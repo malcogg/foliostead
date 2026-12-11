@@ -53,7 +53,7 @@ var PLANS={
    stats:[['345','Credits spent this month'],['1','Live brochure'],['3','Leads captured'],['41','Agent calls']],
    byAction:[['Build (pages, 3D, nearby)',256],['Import',25],['Print-ready PDF',25],['Leads & emails',32],['Hosting',7]],
    byKey:[['Claude',241],['Cursor',40],['Dashboard',25],['Automatic (hosting, leads)',39]],
-   brochure:['425 S Beach Rd #7R · Harbor & Pine',345,[['Build and extras',281],['Hosting, leads and emails',39],['Import',25]]],
+   brochure:['425 S Beach Rd #7R · Active Life Properties',345,[['Build and extras',281],['Hosting, leads and emails',39],['Import',25]]],
    keys:[{name:'Claude',k:'3f9a',scope:'generate',day:500,month:2000,call:300,used:'241 this month'},{name:'Cursor',k:'b71c',scope:'generate',day:300,month:1000,call:200,used:'40 this month'},{name:'Website team',k:'09de',scope:'read-only',day:0,month:0,call:0,used:'leads and embed only'}],
    autoTopup:false,alerts:[true,true,true],leadsShown:8,leadsTotal:8},
  power:{label:'Power user',short:'Power user',sub:'High-balance credits user',
@@ -64,7 +64,7 @@ var PLANS={
    stats:[['4,350','Credits spent this month'],['23','Live brochures'],['61','Leads captured'],['1,284','Agent calls']],
    byAction:[['Build (pages, premium, 3D, nearby)',3290],['Custom domain',300],['Leads & emails',266],['Import',233],['Hosting',161],['Insights',100]],
    byKey:[['Claude',1686],['Cursor',1604],['Dashboard',400],['Listings sync',233],['Automatic',427]],
-   brochure:['425 S Beach Rd #7R · Harbor & Pine (premium)',511,[['Build and extras',401],['Hosting, leads, emails, Insights, alerts',110]]],
+   brochure:['425 S Beach Rd #7R · Active Life Properties (premium)',511,[['Build and extras',401],['Hosting, leads, emails, Insights, alerts',110]]],
    keys:[{name:'Claude',k:'3f9a',scope:'publish',day:3000,month:20000,call:600,used:'1,686 this month'},{name:'Cursor',k:'b71c',scope:'generate',day:2000,month:10000,call:600,used:'1,604 this month'},{name:'Listings sync',k:'7d20',scope:'generate',day:500,month:3000,call:300,used:'233 this month'},{name:'Website team',k:'09de',scope:'read-only',day:0,month:0,call:0,used:'leads and embed only'},{name:'Zapier',k:'e113',scope:'send',day:100,month:1000,call:10,used:'64 emails this month'}],
    autoTopup:true,alerts:[true,true,true],leadsShown:8,leadsTotal:61}
 };
@@ -75,20 +75,19 @@ var ORDER=['free','payg','power'];
 var plan=ls('plan');if(!PLANS[plan])plan='payg';
 if(Q2.get('plan')&&PLANS[Q2.get('plan')])plan=Q2.get('plan');
 function P_(){return PLANS[plan]}
-function W(){var w=ls('wallet-'+plan)||{};w.extra=w.extra||[];w.revealed=w.revealed||0;if(!w.keys)w.keys=JSON.parse(JSON.stringify(P_().keys));if(w.auto==null)w.auto=P_().autoTopup;if(!w.alerts)w.alerts=P_().alerts.slice();if(!w.autoCfg)w.autoCfg={under:300,usd:20,cap:100};return w}
+function W(){var w=ls('wallet-'+plan)||{};w.extra=w.extra||[];w.revealed=w.revealed||0;if(!w.keys)w.keys=[];if(w.auto==null)w.auto=false;if(!w.alerts)w.alerts=[false,false,false];if(!w.autoCfg)w.autoCfg={under:300,usd:20,cap:100};return w}
 function saveW(w){ls('wallet-'+plan,w)}
-function baseFinal(){var p=P_();if(p.final!=null)return p.final;return p.ledger.reduce(function(a,r){return a+r[3]},0)}
-function balance(){return baseFinal()+W().extra.reduce(function(a,r){return a+r[3]},0)}
+function baseFinal(){return 0}
+function balance(){return W().extra.reduce(function(a,r){return a+r[3]},0)}
 function locked(f){return P_().locked.indexOf(f)>=0}
 function today(){return 'Dec 8'}
 function addRow(label,src,delta,kind){var w=W();w.extra.push([today(),label,src,delta,kind||'']);saveW(w);refresh()}
 
 /* ---------------- ledger rendering ---------------- */
 function ledgerRows(){
-  var p=P_(),rows=p.ledger.map(function(r){return r.slice()}),w=W();
-  var all=rows.concat(w.extra);
+  var rows=W().extra.map(function(r){return r.slice()});
   var bal=balance(),out=[];
-  for(var i=all.length-1;i>=0;i--){var r=all[i];out.push({d:r[0],a:r[1],s:r[2],c:r[3],b:bal,demo:i>=rows.length});bal-=r[3]}
+  for(var i=rows.length-1;i>=0;i--){var r=rows[i];out.push({d:r[0],a:r[1],s:r[2],c:r[3],b:bal,demo:true});bal-=r[3]}
   return out;
 }
 function credCell(c){return c===0?'<td class="num2 zero">Free</td>':c>0?'<td class="num2 pos">+'+fmt(c)+'</td>':'<td class="num2 neg">−'+fmt(-c)+'</td>'}
@@ -98,8 +97,8 @@ function lockBtn(f,label){return '<button type="button" class="v2-lock" data-loc
 function renderWallet(){
   var p=P_(),w=W(),b=balance(),sec=document.querySelector('.m-pane[data-v=wallet]');if(!sec)return;
   var extraCr=w.extra.reduce(function(a,r){return a+(r[4]==='topup'?r[3]:0)},0);
-  var purchased=p.split.purchased+extraCr, spentExtra=w.extra.reduce(function(a,r){return a+(r[3]<0?r[3]:0)},0);
-  var promo=p.split.promo, bonus=p.split.bonus;
+  var purchased=extraCr, spentExtra=w.extra.reduce(function(a,r){return a+(r[3]<0?r[3]:0)},0);
+  var promo=0, bonus=0;
   /* spend order for demo actions: promo first, then purchased */
   var s=-spentExtra; var usePromo=Math.min(promo,s); promo-=usePromo; s-=usePromo; purchased-=s;
   var pk=PACKS.map(function(x){return '<button type="button" class="wpack'+(x.usd===100?' best':'')+'" data-add="'+x.usd+'"><small>$'+x.usd+'</small><b>'+fmt(x.cr)+'</b><span>credits</span><em>'+(x.bonus?'+'+x.bonus+'% bonus':(x.usd===10?'minimum':''))+'</em></button>'}).join('');
@@ -108,11 +107,12 @@ function renderWallet(){
     : '<div class="sw-row"><div><b>Top up automatically</b><small>'+(w.auto?'On':'Off')+' · under '+fmt(w.autoCfg.under)+' credits add $'+w.autoCfg.usd+' · cap $'+w.autoCfg.cap+'/mo</small></div><button type="button" class="switch" role="switch" aria-checked="'+w.auto+'" data-modal="auto" aria-label="Auto top-up settings"><i></i></button></div>';
   var th=[500,200,0];
   var al=th.map(function(t,i){return '<div class="sw-row"><div><b>Email me at '+t+' credits</b></div><button type="button" class="switch" role="switch" aria-checked="'+w.alerts[i]+'" data-modal="alerts" aria-label="Low-balance alert settings"><i></i></button></div>'}).join('');
-  var rows=ledgerRows().map(function(r){return '<tr'+(r.demo?' class="v2-new"':'')+'><td>'+r.d+'</td><td>'+esc(r.a)+(r.demo?' <span class="m-sample">demo</span>':'')+'</td><td class="hide-s">'+esc(r.s)+'</td>'+credCell(r.c)+'<td class="num2 hide-s">'+fmt(r.b)+'</td></tr>'}).join('');
+  var led=ledgerRows();
+  var rows=led.map(function(r){return '<tr class="v2-new"><td>'+r.d+'</td><td>'+esc(r.a)+'</td><td class="hide-s">'+esc(r.s)+'</td>'+credCell(r.c)+'<td class="num2 hide-s">'+fmt(r.b)+'</td></tr>'}).join('')||'<tr><td colspan="5" style="color:#8d9096">No transactions yet. A new visit starts at 0 credits.</td></tr>';
   var low=b<500?'<div class="m-banner v2-warn" style="margin-top:12px">'+(b<=0?'Balance is empty. Brochures stay live and new leads queue until you top up.':'Low balance: '+fmt(b)+' credits. '+(locked('autotopup')?'Add money to keep building.':'Turn on auto top-up so you never run out.'))+'</div>':'';
   sec.innerHTML=
    '<div class="w-grid">'+
-    '<div class="m-card w-bal"><div class="m-lab">Balance <span class="m-sample">sample data</span></div>'+
+    '<div class="m-card w-bal"><div class="m-lab">Balance</div>'+
      '<div class="w-big"><b id="v2Bal">'+fmt(b)+'</b><span>credits</span></div><div class="w-sub">about '+money(b)+' · 1 credit = $0.01</div>'+
      '<div class="w-split"><div><small>Purchased</small><b>'+fmt(Math.max(purchased,0))+'</b><em>never expire</em></div><div><small>Bonus</small><b>'+fmt(bonus)+'</b><em>expires in 12 months</em></div><div><small>Free monthly</small><b>'+fmt(promo)+'</b><em>'+p.promoNote+'</em></div></div>'+
      low+'<div class="m-banner" style="margin-top:12px">If your balance hits zero, your brochures stay live and new leads queue until you top up. Nothing is lost.</div></div>'+
@@ -125,27 +125,29 @@ function renderWallet(){
      '<p class="w-fine">At most one automatic charge a day. If a charge fails we email you, retry after 3 days, and turn it off after 3 failures.</p>'+(locked('autotopup')?'':'<button type="button" class="m-btn-s" data-modal="auto" style="margin-top:4px">Edit auto top-up</button>')+'</div>'+
     '<div class="m-card" style="padding:18px"><div class="m-lab">Low-balance alerts</div>'+al+'<p class="w-fine">Your agent also sees a low-balance warning in every response, so it can tell you to add money.</p><button type="button" class="m-btn-s" data-modal="alerts" style="margin-top:4px">Edit alerts</button></div>'+
    '</div>'+
-   '<div class="m-lab" style="margin-top:22px">Transaction ledger <span class="m-sample">sample data</span></div>'+
+   '<div class="m-lab" style="margin-top:22px">Transaction ledger</div>'+
    '<div class="m-card" style="padding:6px 4px;overflow-x:auto"><table class="m-tbl w-led"><thead><tr><th>Date</th><th>Activity</th><th class="hide-s">Source</th><th class="num2">Credits</th><th class="num2 hide-s">Balance</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
-   '<p class="pnote" style="margin-top:10px">Sample rows for illustration'+(plan==='power'?' (December only; earlier months are not shown)':'')+'. The real ledger is append-only: your balance is always the sum of these rows.</p>';
+   '<p class="pnote" style="margin-top:10px">Every visit is a new account and starts at 0 credits. Add money or generate a brochure and the rows show up here. Nothing is saved after you leave.</p>';
 }
 function bars(list){var max=list.reduce(function(a,x){return Math.max(a,x[1])},1),tot=list.reduce(function(a,x){return a+x[1]},0);
   return '<div class="bars">'+list.map(function(x){return '<div><span>'+esc(x[0])+'</span><i style="--w:'+(100*x[1]/tot).toFixed(1)+'%"></i><b>'+fmt(x[1])+'</b></div>'}).join('')+'</div>'}
 function renderUsage(){
-  var p=P_(),sec=document.querySelector('.m-pane[data-v=usage]');if(!sec)return;
-  var st=p.stats.map(function(s){return '<div class="m-card m-stat"><b>'+s[0]+'</b><small>'+s[1]+'</small></div>'}).join('');
-  var br=p.brochure;
-  var calls=p.callsDay?'<div class="m-card" style="padding:14px 18px;margin-top:12px"><div class="m-lab">Agent calls today <span>'+p.callsToday+' / '+p.callsDay+'</span></div><div class="v2-meter"><i style="width:'+(100*p.callsToday/p.callsDay)+'%"></i></div><p class="w-fine">The free plan allows 30 agent (MCP) calls a day per key. Pay as you go has no daily call limit beyond your own key caps.</p></div>':'';
-  sec.innerHTML='<div class="m-stats four">'+st+'</div><p class="pnote" style="margin:8px 0 0"><span class="m-sample" style="margin:0 6px 0 0">sample data</span>Numbers are examples for the '+p.label+' level.</p>'+calls+
-   '<div class="w-grid" style="margin-top:14px"><div class="m-card" style="padding:18px"><div class="m-lab">Spent by action</div>'+bars(p.byAction)+'</div><div class="m-card" style="padding:18px"><div class="m-lab">Spent by key</div>'+bars(p.byKey)+'</div></div>'+
-   '<div class="m-card" style="padding:18px;margin-top:12px"><div class="m-lab">What did this brochure cost me?</div><div class="kvl" style="margin-top:0"><div><span>'+esc(br[0])+'</span><span><b style="color:#fff">'+fmt(br[1])+' credits</b> · '+money(br[1])+'</span></div>'+br[2].map(function(x){return '<div><span>'+esc(x[0])+'</span><span>'+fmt(x[1])+' credits</span></div>'}).join('')+'</div>'+
+  var p=P_(),w=W(),sec=document.querySelector('.m-pane[data-v=usage]');if(!sec)return;
+  var spent=-w.extra.reduce(function(a,r){return a+(r[3]<0?r[3]:0)},0);
+  var stats=[[fmt(spent),'Credits spent this visit'],[state&&state.brochure?'1':'0','Live brochures'],[state&&state.leads?'1':'0','Lead lists loaded'],['0','Agent calls']];
+  var st=stats.map(function(s){return '<div class="m-card m-stat"><b>'+s[0]+'</b><small>'+s[1]+'</small></div>'}).join('');
+  var calls=p.callsDay?'<div class="m-card" style="padding:14px 18px;margin-top:12px"><div class="m-lab">Agent calls today <span>0 / '+p.callsDay+'</span></div><div class="v2-meter"><i style="width:0%"></i></div><p class="w-fine">The free plan allows 30 agent (MCP) calls a day per key. Pay as you go has no daily call limit beyond your own key caps.</p></div>':'';
+  var spendList=w.extra.filter(function(r){return r[3]<0}).map(function(r){return [r[1],-r[3]]});
+  sec.innerHTML='<div class="m-stats four">'+st+'</div><p class="pnote" style="margin:8px 0 0">A new visit starts at zero. These numbers are only what happened in this tab.</p>'+calls+
+   '<div class="m-card" style="padding:18px;margin-top:14px"><div class="m-lab">Spent this visit</div>'+(spendList.length?bars(spendList):'<p class="w-fine">Nothing spent yet.</p>')+'</div>'+
+   '<div class="m-card" style="padding:18px;margin-top:12px"><div class="m-lab">What did this brochure cost me?</div><p class="w-fine">'+(spent?'This visit has spent '+fmt(spent)+' credits ('+money(spent)+').':'No brochure charge yet. Generating one spends credits from the balance on this visit.')+'</p>'+
    (locked('insights')?'<div style="margin-top:12px">'+lockBtn('insights','Insights: hot-lead score and per-page time')+'</div>':'')+
    '<div style="margin-top:12px"><button type="button" class="m-btn-s" data-modal="export">Export CSV</button></div></div>';
 }
 function renderKeys(){
   var p=P_(),w=W(),sec=document.querySelector('.m-pane[data-v=keys]');if(!sec)return;
   var rows=w.keys.map(function(k,i){return '<tr><td><b>'+esc(k.name)+'</b><small>fs_live_••••'+k.k+'</small></td><td>'+k.scope+'</td><td class="num2">'+fmt(k.day)+'</td><td class="num2">'+fmt(k.month)+'</td><td class="num2 hide-s">'+fmt(k.call)+'</td><td class="hide-s">'+esc(k.used||'new')+'</td><td class="num2"><button type="button" class="m-btn-s" data-revoke="'+i+'">Revoke</button></td></tr>'}).join('')||'<tr><td colspan="7" style="color:#8d9096">No keys yet. Create one to connect your agent.</td></tr>';
-  sec.innerHTML='<div class="m-lab">API keys <span class="m-sample">sample data</span></div>'+
+  sec.innerHTML='<div class="m-lab">API keys</div>'+
    '<div class="m-card" style="padding:6px 4px;overflow-x:auto"><table class="m-tbl w-keys"><thead><tr><th>Key</th><th>Scope</th><th class="num2">Daily cap</th><th class="num2">Monthly cap</th><th class="num2 hide-s">Per call</th><th class="hide-s">Used</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
    (p.callsDay?'<p class="pnote" style="margin-top:8px">Free plan: '+p.callsDay+' agent calls a day per key, promo credits only.</p>':'')+
    '<div class="w-grid" style="margin-top:12px"><div class="m-card" style="padding:18px"><div class="m-lab">Create a key</div>'+
@@ -460,7 +462,7 @@ try{
     if(view==='leads'&&state.leads)r=Object.assign({},r,{b1:'Export CSV'});
     if(view==='brochures'&&state.brochure)r=Object.assign({},r,{b2:'Share & embed'});
     // v2.2: Free's Brochures tab shows the 16ft Studio sample (same as the spread below), so the top bar matches
-    if(view==='brochures'&&state.brochure&&plan==='free'&&r.b==='Residence 7R \u00b7 Harbor & Pine')r=Object.assign({},r,{b:'16ft Studio \u00b7 Simplify Further'});
+    if(view==='brochures'&&state.brochure&&plan==='free'&&r.b==='Residence 7R \u00b7 Active Life Properties')r=Object.assign({},r,{b:'16ft Studio \u00b7 Simplify Further'});
     if(view==='auto'&&locked('followups'))r=Object.assign({},r,{chip:'Locked on Free',b2:'Unlock'});
     if(view==='tour3d'&&locked('d3'))r=Object.assign({},r,{chip:'Locked on Free',b2:'Unlock'});
     return r};

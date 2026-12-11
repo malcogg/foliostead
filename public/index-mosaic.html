@@ -717,7 +717,7 @@ body.lw-nofab-mobile .lw-fab{--m:1}
                   <div class="m-lab st" style="--k:2">Brochure pages <span>8 of 10 max</span></div>
                   <div class="m-thumbs st" style="--k:3" id="thumbs"></div>
                   <div class="flex flex-wrap gap-2 justify-between items-center mt-auto pt-5 st" style="--k:6">
-                    <span class="m-btn-s">Brand kit: Harbor &amp; Pine</span>
+                    <span class="m-btn-s">Brand kit: Active Life Properties</span>
                     <button type="button" class="m-go" id="goGen"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/></svg><span>Generate brochure</span></button>
                   </div>
                 </div>
@@ -994,7 +994,7 @@ body.lw-nofab-mobile .lw-fab{--m:1}
     <div id="demoAgent" class="mt-10 hidden">
       <div class="mb-6">
         <div class="font-semibold text-[18px]">Find a listing, then make the brochure</div>
-        <p class="muted text-[14px] mt-1 max-w-3xl">Simulated flow: enter a listings URL, see the properties we found, pick one, and generate. The finished brochure is the real 425 S Beach Rd #7R listing in a fictional agent brand. Nothing is fetched from the web.</p>
+        <p class="muted text-[14px] mt-1 max-w-3xl">Simulated flow: enter a listings URL, see the properties we found, pick one, and generate. The finished brochure is the real 425 S Beach Rd #7R listing, presented with Active Life Properties. Nothing is fetched from the web.</p>
       </div>
 
       <div id="agStageUrl" class="card p-6 md:p-8" style="border-radius:28px">
@@ -1032,13 +1032,13 @@ body.lw-nofab-mobile .lw-fab{--m:1}
         <div class="card p-4 md:p-5 mb-6" style="border-radius:24px">
           <div class="flex flex-wrap gap-4 items-end">
             <div><div class="text-[12px] font-semibold mb-2 muted">Brand kit (swappable)</div>
-              <div class="seg" role="group" aria-label="Brand kit"><button type="button" data-bk="hp" aria-pressed="true">Harbor &amp; Pine</button><button type="button" data-bk="cs" aria-pressed="false">Coastline</button></div></div>
+              <div class="seg" role="group" aria-label="Brand kit"><button type="button" data-bk="hp" aria-pressed="true">Active Life Properties</button><button type="button" data-bk="cs" aria-pressed="false">Coastline</button></div></div>
             <div><div class="text-[12px] font-semibold mb-2 muted">View</div>
               <div class="seg" role="group" aria-label="View"><button type="button" data-bv="grid" aria-pressed="true">All pages</button><button type="button" data-bv="flip" aria-pressed="false">Flip pages</button></div></div>
             <div class="flex-1 min-w-[260px] grid grid-cols-3 gap-2">
-              <div><label class="text-[12px] font-semibold block mb-2 muted" for="agName">Agent name</label><input id="agName" class="field" maxlength="26" value="Avery Lane"></div>
-              <div><label class="text-[12px] font-semibold block mb-2 muted" for="agBrand">Brand name</label><input id="agBrand" class="field" maxlength="26" value="Harbor &amp; Pine"></div>
-              <div><label class="text-[12px] font-semibold block mb-2 muted" for="agPhone">Phone</label><input id="agPhone" class="field" maxlength="18" value="(555) 010-0144"></div>
+              <div><label class="text-[12px] font-semibold block mb-2 muted" for="agName">Agent name</label><input id="agName" class="field" maxlength="26" value="Danny O&#8217;Connell"></div>
+              <div><label class="text-[12px] font-semibold block mb-2 muted" for="agBrand">Brand name</label><input id="agBrand" class="field" maxlength="26" value="Active Life Properties"></div>
+              <div><label class="text-[12px] font-semibold block mb-2 muted" for="agPhone">Phone</label><input id="agPhone" class="field" maxlength="18" value="561.635.7877"></div>
             </div>
             <div class="flex gap-2"><button type="button" id="agRestart2" class="btn btn-ghost">Start over</button><button id="agPrint" class="btn btn-ink" type="button">Print / save PDF</button></div>
           </div>
@@ -1052,7 +1052,7 @@ body.lw-nofab-mobile .lw-fab{--m:1}
             <button class="btn btn-ink" id="flipNext" type="button" style="height:40px" aria-label="Next pages">Turn page →</button>
           </div>
         </div>
-        <p class="text-center text-[12px] muted mt-6">Sample mockup, 8 pages at 8.5″ × 11″ (letter), including two full-bleed photo spreads. Photos courtesy of the listing / BeachesMLS, Inc. Not an official document of any brokerage. Agent brand is fictional.</p>
+        <p class="text-center text-[12px] muted mt-6">Sample mockup, 8 pages at 8.5″ × 11″ (letter), including two full-bleed photo spreads. Photos courtesy of the listing / BeachesMLS, Inc. A Foliostead sample, not an official Active Life Properties document.</p>
         <div class="flex flex-wrap justify-center gap-2 mt-4">
           <a class="btn btn-ink" id="openBro" style="height:40px;font-size:14px" data-flip="7r" href="#" target="_blank" rel="noopener">Open brochure</a>
           <a class="btn btn-ghost" id="openBro3d" style="height:40px;font-size:14px" data-flip="7r3d" href="#" target="_blank" rel="noopener">Open 3D brochure</a>
@@ -1151,20 +1151,21 @@ body.lw-nofab-mobile .lw-fab{--m:1}
 (function(){
 const L='assets/listing/';
 const KITS={
- hp:{name:'Harbor & Pine',logo:'assets/harbor-pine.svg',v:{'--bpaper':'#FBFAF7','--bink':'#0F1A17','--bmuted':'#5E6B66','--baccent':'#B08D4C','--brule':'#DCD8CC','--bpanel':'#0F1A17','--bd':'\'Fraunces\',Georgia,serif','--bt':'\'DM Sans\',system-ui,sans-serif'}},
+ hp:{name:'Active Life Properties',logo:'assets/harbor-pine.svg',v:{'--bpaper':'#FBFAF7','--bink':'#0F1A17','--bmuted':'#5E6B66','--baccent':'#B08D4C','--brule':'#DCD8CC','--bpanel':'#0F1A17','--bd':'\'Fraunces\',Georgia,serif','--bt':'\'DM Sans\',system-ui,sans-serif'}},
  cs:{name:'Coastline',logo:"data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="26" fill="#DCEAF0"/><path d="M22 74c12-14 22-14 34 0s22 14 42 0" fill="none" stroke="#0B2233" stroke-width="7" stroke-linecap="round"/><path d="M22 52c12-14 22-14 34 0s22 14 42 0" fill="none" stroke="#2E7D9A" stroke-width="7" stroke-linecap="round"/></svg>'),v:{'--bpaper':'#F8FAFB','--bink':'#0B2233','--bmuted':'#5B6F7C','--baccent':'#2E7D9A','--brule':'#D5E0E6','--bpanel':'#0B2233','--bd':'\'Newsreader\',Georgia,serif','--bt':'\'Inter Tight\',system-ui,sans-serif'}}
 };
-const S={kit:'hp',view:'grid',step:0,agent:'Avery Lane',brand:'Harbor & Pine',phone:'(555) 010-0144'};
+const S={kit:'hp',view:'grid',step:0,agent:'Danny O\u2019Connell',brand:'Active Life Properties',phone:'561.635.7877',email:'doconnell@activelifeproperties.com',addr:'P.O. Box 3023, Jupiter, FL 33469',photo:'assets/agents/danny.jpg'};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ph=(f,style,cap,pos)=>`<figure class="ph" style="${style};margin:0"><img src="${L}${f}" alt="${esc(cap||'Listing photo')}" style="object-position:${pos||'50% 50%'}">${cap?`<figcaption>${esc(cap)}</figcaption>`:''}</figure>`;
-const hd=(sec)=>`<div class="hd"><span>${esc(S.brand)} · Sample brand</span><span>${sec}</span><span>Presented by ${esc(S.agent)} (sample)</span></div>`;
+const hd=(sec)=>`<div class="hd"><span>${esc(S.brand)}</span><span>${sec}</span><span>${esc(S.agent)}</span></div>`;
+const agentCard=()=>`<div class="abs" style="left:40px;top:32px;z-index:3;display:flex;align-items:center;gap:12px;background:var(--bpaper);color:var(--bink);border-radius:16px;padding:8px 16px 8px 8px;max-width:520px"><img src="${S.photo}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:center 18%;flex:0 0 auto"><div style="font:500 11.5px/1.35 var(--bt);min-width:0"><div style="font-weight:700;font-size:13px;letter-spacing:.01em">${esc(S.agent)}</div><div style="color:var(--bmuted)">${esc(S.brand)}</div><div>${esc(S.phone)}</div><div>${esc(S.email)}</div><div>${esc(S.addr)}</div></div></div>`;
 const ft=(n,k)=>`<div class="ft"><img class="lg" src="${KITS[S.kit].logo}" alt="" style="width:16px;height:16px"><b>${esc(S.brand)}</b><span class="mid">Sample mockup · 425 S Beach Rd #7R · MLS B26093629 · Photos courtesy of the listing / BeachesMLS</span><span class="pn">${String(n).padStart(2,"0")} / 08</span></div>`;
 
 
 const PAGES=[
 // 1 cover
 ()=>`<div class="abs dark" style="inset:0">
- <div class="abs" style="left:56px;top:48px;display:flex;align-items:center;gap:12px;background:var(--bpaper);color:var(--bink);border-radius:999px;padding:7px 18px 7px 8px"><img src="${KITS[S.kit].logo}" alt="" style="width:30px;height:30px;border-radius:50%"><span style="font:600 10.5px/1.25 var(--bt);letter-spacing:.12em;text-transform:uppercase">${esc(S.brand)}<br><span style="font-weight:500;letter-spacing:.06em;color:var(--bmuted);text-transform:none">Presented by ${esc(S.agent)} (sample)</span></span></div>
+ ${agentCard()}
  <span class="chipS" style="right:56px;top:58px;color:#F5F3EE">Sample mockup</span>
  <div class="abs eb" style="left:56px;top:160px">Tequesta, Florida · Cliveden on Jupiter Island</div>
  <div class="abs d" style="left:56px;top:190px;font-size:92px;line-height:.98;width:700px">Residence 7R</div>
@@ -1258,11 +1259,11 @@ const PAGES=[
   </div>
  </div>
  <div class="abs" style="left:56px;right:56px;top:640px;display:grid;grid-template-columns:72px 1fr 1fr;gap:20px;padding-top:18px;border-top:1px solid rgba(245,243,238,.22)">
-  <img src="${KITS[S.kit].logo}" alt="" style="width:72px;height:72px;border-radius:16px">
-  <div><div style="font:600 10px/1 var(--bt);letter-spacing:.16em;text-transform:uppercase;opacity:.6">Presented by</div><div class="d" style="font-size:24px;line-height:1.15;margin-top:8px">${esc(S.agent)}</div><div style="font-size:12.5px;opacity:.8;margin-top:2px">Sample agent · ${esc(S.brand)}</div></div>
-  <div style="font-size:13px;line-height:1.7"><div style="font:600 10px/1 var(--bt);letter-spacing:.16em;text-transform:uppercase;opacity:.6;margin-bottom:6px">Contact</div>${esc(S.phone)}<br>agent@example.com<br>example.com</div></div>
+  <img src="${S.photo}" alt="" style="width:72px;height:72px;border-radius:50%;object-fit:cover;object-position:center 18%">
+  <div><div style="font:600 10px/1 var(--bt);letter-spacing:.16em;text-transform:uppercase;opacity:.6">Presented by</div><div class="d" style="font-size:24px;line-height:1.15;margin-top:8px">${esc(S.agent)}</div><div style="font-size:12.5px;opacity:.8;margin-top:2px">${esc(S.brand)}</div></div>
+  <div style="font-size:13px;line-height:1.7"><div style="font:600 10px/1 var(--bt);letter-spacing:.16em;text-transform:uppercase;opacity:.6;margin-bottom:6px">Contact</div>${esc(S.phone)}<br>${esc(S.email)}<br>${esc(S.addr)}</div></div>
  ${ph('04.jpg','left:56px;right:56px;top:760px;width:704px;height:130px','Living room, fireplace and Intracoastal views','50% 50%')}
- <p class="abs" style="left:56px;right:56px;top:900px;margin:0;font-size:9.5px;line-height:1.5;color:rgba(245,243,238,.62)">SAMPLE MOCKUP to show brand-kit customization; agent, brand, and contact details are fictional, and this is not an official document of any brokerage. Listing offered by Carla Ann Christenson, One Sotheby’s International Realty (MLS B26093629, BeachesMLS, Inc.). Foliostead is not affiliated with that brokerage. Photos courtesy of the listing / MLS. Information deemed reliable but not guaranteed; verify with the listing agent.</p>
+ <p class="abs" style="left:56px;right:56px;top:900px;margin:0;font-size:9.5px;line-height:1.5;color:rgba(245,243,238,.62)">SAMPLE MOCKUP by Foliostead, not an official document of Active Life Properties or any brokerage. Listing offered by Carla Ann Christenson, One Sotheby’s International Realty (MLS B26093629, BeachesMLS, Inc.). Contact shown is published by Active Life Properties. Photos courtesy of the listing / MLS. Information deemed reliable but not guaranteed; verify with the listing agent.</p>
  ${ft(8)}
 </div>`
 ];
@@ -1512,7 +1513,7 @@ addEventListener('scroll',req,{passive:true});addEventListener('resize',req);fra
 const TABS=['create','brochure','tour3d','leads','showings','follow'];
 const META={
  create:{url:'foliostead.app/listings/7r',nav:'listings',a:'Listings',b:'425 S Beach Rd #7R',chip:'Draft',b1:'Preview',b2:'Generate'},
- brochure:{url:'foliostead.app/brochures/7r',nav:'brochures',a:'Brochures',b:'Residence 7R · Harbor & Pine',chip:'Published',b1:'Download PDF',b2:'Share'},
+ brochure:{url:'foliostead.app/brochures/7r',nav:'brochures',a:'Brochures',b:'Residence 7R · Active Life Properties',chip:'Published',b1:'Download PDF',b2:'Share'},
  tour3d:{url:'foliostead.app/brochures/7r/360',nav:'brochures',a:'Brochures',b:'Residence 7R · 360° view',chip:'360° live',b1:'Add Matterport',b2:'Publish'},
  leads:{url:'foliostead.app/leads?listing=7r',nav:'leads',a:'Leads',b:'425 S Beach Rd #7R',chip:'3 new',b1:'Export CSV',b2:'Add lead'},
  showings:{url:'foliostead.app/showings/new',nav:'showings',a:'Showings',b:'New showing',chip:'Scheduling',b1:'Calendar',b2:'Confirm'},
@@ -1581,7 +1582,7 @@ const FAQ=[
  ["Do you scrape Zillow or Realtor.com?","No. Their terms prohibit automated collection. You paste a page you own or have rights to, or we use your broker’s licensed MLS feed once it’s available."],
  ["Is the layout really locked?","Yes. AI fills a facts file and writes copy inside hard character limits. A code-locked template does the design, and a proof checks overflow, fonts and photo resolution."],
  ["Which fold types do you offer?","Letter tri-fold, gatefold, double gatefold, accordion (Z), double parallel and French fold. Premium templates for each are rolling out."],
- ["Who is the agent on the Tequesta brochure?","Avery Lane and Harbor & Pine are a fictional sample brand kit. The listing is real (425 S Beach Rd #7R, offered by Carla Ann Christenson, One Sotheby’s International Realty). The brochure is a Foliostead sample, not an official brokerage document."]
+ ["Who is the agent on the Tequesta brochure?","Danny O\u2019Connell of Active Life Properties. The listing is real (425 S Beach Rd #7R, offered by Carla Ann Christenson, One Sotheby\u2019s International Realty). The brochure is a Foliostead sample, not an official brokerage document."]
 ];
 $('#faqList').innerHTML=FAQ.map((f,i)=>`<details class="card px-6 py-5 rv" style="--d:${i*50}ms"><summary class="flex justify-between items-center gap-4 font-semibold text-[16px]">${f[0]}<span class="plus text-[22px] leading-none muted">+</span></summary><p class="muted text-[15px] mt-3 leading-relaxed">${f[1]}</p></details>`).join('');
 $$('#faqList .rv').forEach(el=>SHOT?el.classList.add('in'):ioR.observe(el));

@@ -30,7 +30,7 @@ function meta(){
   if(v==='overview') return {a:'Overview',b:'Welcome',chip:state.listings||state.brochure?'In progress':'New workspace',soon:!state.brochure,b1:'Preview',b2:state.brochure?'Open brochure':'Get started'};
   if(v==='listings') return {a:'Listings',b:state.listings?sel().addr:'Get started',chip:state.brochure&&sel().real?'Ready':state.listings?'Draft':'New',ok:state.brochure&&sel().real,b1:'Preview',b2:state.brochure&&sel().real?'Open brochure':'Generate'};
   if(v==='brochures') return state.brochure
-    ? {a:'Brochures',b:'Residence 7R · Harbor & Pine',chip:'Published',ok:1,b1:'Download PDF',b2:'Share'}
+    ? {a:'Brochures',b:'Residence 7R · Active Life Properties',chip:'Published',ok:1,b1:'Download PDF',b2:'Share'}
     : {a:'Brochures',b:'None yet',chip:'New',soon:1,b1:'Preview',b2:'New brochure'};
   if(v==='tour3d') return state.brochure
     ? {a:'Brochures',b:'Residence 7R · 360° view',chip:'360° live',ok:1,b1:'Add Matterport',b2:'Publish'}
@@ -42,8 +42,8 @@ function meta(){
     ? {a:'Showings',b:'New showing',chip:'Scheduling',b1:'Calendar',b2:'Confirm'}
     : {a:'Showings',b:'None yet',chip:'New',soon:1,b1:'Calendar',b2:'Confirm'};
   if(v==='auto') return {a:'Automations',b:state.brochure?'7R follow-up series':'Follow-up series',chip:'Coming soon',soon:1,b1:'Preview',b2:'Turn on'};
-  if(v==='brand') return {a:'Brand kit',b:state.brochure||state.listings?'Harbor & Pine':'Not set',chip:'Coming soon',soon:1,b1:'Preview',b2:'Edit'};
-  if(v==='wallet') return {a:'Wallet',b:'1,955 credits',chip:'Sample data',soon:1,b1:'Export CSV',b2:'Add money'};
+  if(v==='brand') return {a:'Brand kit',b:state.brochure||state.listings?'Active Life Properties':'Not set',chip:'Coming soon',soon:1,b1:'Preview',b2:'Edit'};
+  if(v==='wallet') return {a:'Wallet',b:'0 credits',chip:'New account',soon:1,b1:'Export CSV',b2:'Add money'};
   if(v==='usage') return {a:'Usage',b:'This month',chip:'Sample data',soon:1,b1:'Export CSV',b2:'Add money'};
   if(v==='keys') return {a:'API keys / MCP',b:'3 keys',chip:'Sample data',soon:1,b1:'Test call',b2:'Create key'};
   return {a:'Overview',b:'Welcome',chip:'New workspace',soon:1,b1:'Preview',b2:'Get started'};
@@ -88,10 +88,10 @@ function paint(){
   // brand kit
   const kitOn=state.listings||state.brochure;
   $('#kitSample').hidden=!kitOn;$('#kitMeta').hidden=!kitOn;$('#kitLogo').hidden=!kitOn;
-  $('#kitName').textContent=kitOn?'Harbor & Pine':'Not set yet';
-  $('#kitWho').textContent=kitOn?'Sample brand kit used on the 7R brochure. Avery Lane is a fictional agent in the sample, not this workspace.':'Add your logo, colours and fonts when this ships. A sample kit is used in the 7R brochure.';
+  $('#kitName').textContent=kitOn?'Active Life Properties':'Not set yet';
+  $('#kitWho').textContent=kitOn?'Danny O\u2019Connell, Active Life Properties, on the 7R brochure.':'Add your logo, colours and fonts when this ships. A sample kit is used in the 7R brochure.';
   $('#kitPrevTitle').textContent=kitOn?'Residence 7R':'Your brochure';
-  $('#kitChip').textContent=kitOn?'Brand kit: Harbor & Pine':'Brand kit: Not set';
+  $('#kitChip').textContent=kitOn?'Brand kit: Active Life Properties':'Brand kit: Not set';
   // checklist
   $$('#steps .step').forEach(s=>{
     const done=s.dataset.step==='listings'?state.listings:s.dataset.step==='brochure'?state.brochure:state.leads||state.brochure;
@@ -187,7 +187,7 @@ function generate(){
       if(sel().real){
         await ensureLinks();
         state.brochure=true;save();paint();
-        $('#result').innerHTML=`<div class="m-card m-result"><div><b>Brochure ready <span class="m-sample">sample</span></b><small>8 pages · Harbor &amp; Pine</small></div><div class="acts"><a class="m-btn-s pri" href="#brochures">Open brochure</a><a class="m-btn-s" href="${state.flip}" target="_blank" rel="noopener">Open flipbook ↗</a></div></div>`;
+        $('#result').innerHTML=`<div class="m-card m-result"><div><b>Brochure ready <span class="m-sample">sample</span></b><small>8 pages · Active Life Properties</small></div><div class="acts"><a class="m-btn-s pri" href="#brochures">Open brochure</a><a class="m-btn-s" href="${state.flip}" target="_blank" rel="noopener">Open flipbook ↗</a></div></div>`;
       }else{
         $('#result').innerHTML=`<div class="m-card m-result"><div><b>Sample only</b><small>The demo has a finished brochure for 425 S Beach Rd #7R.</small></div><div class="acts"><button type="button" class="m-btn-s pri" id="use7r">Use the 7R listing</button></div></div>`;
         $('#use7r').addEventListener('click',()=>{pick(0);$('#result').innerHTML=''});
