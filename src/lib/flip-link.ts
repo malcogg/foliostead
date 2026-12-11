@@ -1,6 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from "crypto";
 
-export const FLIP_KINDS = ["7r", "7r3d", "16ft", "hp"] as const;
+export const FLIP_KINDS = ["7r", "7r3d", "16ft", "hp", "a1a3d", "ls3d"] as const;
 export type FlipKind = (typeof FLIP_KINDS)[number];
 
 export const FLIP_FILES: Record<FlipKind, { file: string; base: string }> = {
@@ -8,6 +8,8 @@ export const FLIP_FILES: Record<FlipKind, { file: string; base: string }> = {
   "7r3d": { file: "content/flipbooks/7r-3d.html", base: "/" },
   hp: { file: "content/flipbooks/hp.html", base: "/brochure-demo/out/" },
   "16ft": { file: "content/flipbooks/16ft.html", base: "/brochure-demo/out/" },
+  a1a3d: { file: "content/flipbooks/a1a-3d.html", base: "/" },
+  ls3d: { file: "content/flipbooks/lake-3d.html", base: "/" },
 };
 
 export function isFlipKind(value: unknown): value is FlipKind {

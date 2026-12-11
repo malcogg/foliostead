@@ -7,6 +7,16 @@ description: Turn a property listing into a hosted, lead-capturing brochure with
 
 > Draft. The MCP server is not live yet. Tool names below match the launch plan. A new workspace visit starts at 0 credits.
 
+## The product
+This is the only thing Foliostead makes. Every brochure, including every `generate_brochure` call once MCP is live, is this same set. Do not design a different viewer.
+
+1. Magazine pages from the locked template, up to 10. Two of them are full-bleed photo spreads: one photo across two facing pages.
+2. A PDF of those pages.
+3. A browser flipbook of those pages: page-turn on a desktop, stacked pages on a phone, and the request-info form.
+4. A 3D look-around on the photo spreads. It opens inside the spread. Drag to look around. Pills use only facts from the listing.
+
+The template, the flipbook, and the 360 layer are the ones already in the project (`brochure-demo/templates/share.html.j2`, `flipbook-7r.html`, `build-interactive.py`). Use them for every brochure.
+
 ## Setup
 1. The user creates an API key at foliostead.app (Dashboard → API keys / MCP) and sets caps.
 2. Add the MCP server `https://foliostead.app/mcp` to your client with the key as a bearer token.
