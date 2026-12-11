@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
         beforeFiles: [
         { source: "/", destination: "/index-mosaic.html" },
         { source: "/index.html", destination: "/classic-home.html" },
+        { source: "/dashboard", destination: "/dashboard.html" },
       ],
     };
   },

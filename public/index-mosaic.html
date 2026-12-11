@@ -180,9 +180,15 @@ html.js .rv.from-l.in,html.js .rv.from-r.in{transform:none}
 .hl{position:relative;display:inline;padding:0 .12em;margin:0 -.06em;color:inherit;font-style:inherit;background:linear-gradient(100deg,rgba(255,90,31,0) 0%,rgba(255,90,31,.34) 4%,rgba(255,150,90,.30) 96%,rgba(255,90,31,0) 100%) no-repeat 0 78%/0% 62%;-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:.35em .7em .4em .8em/.8em .4em .7em .3em;transition:background-size .9s cubic-bezier(.65,.05,.2,1) .25s}
 .hl.in,.in .hl,html:not(.js) .hl{background-size:100% 62%}
 .hl-dark{background-image:linear-gradient(100deg,rgba(255,90,31,0) 0%,rgba(255,90,31,.55) 4%,rgba(255,150,90,.5) 96%,rgba(255,90,31,0) 100%)}
-/* typewriter */
+/* typewriter — the slot stays the width of the longest word so the heading never reflows */
+.tw-hold{display:inline-grid;vertical-align:baseline;white-space:nowrap;overflow-anchor:none}
+.tw-hold .tw-sizer,.tw-hold .tw-row{grid-area:1/1;justify-self:start}
+.tw-sizer{visibility:hidden;white-space:nowrap}
+.tw-sizer::after{content:"";display:inline-block;width:.2em}
+.tw-row{display:inline-flex;align-items:baseline;white-space:nowrap}
 .tw-word{color:var(--accent);white-space:nowrap}
 .tw-caret{display:inline-block;width:.07em;height:.82em;margin-left:.06em;background:var(--accent);vertical-align:-.04em;animation:caret 1s steps(1) infinite;border-radius:2px}
+.tw-hold.is-off .tw-caret{animation:none;opacity:0}
 @keyframes caret{50%{opacity:0}}
 /* nav */
 .m-nav{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);background:color-mix(in srgb,var(--paper) 62%,transparent);border-bottom:1px solid transparent;transition:background .3s,border-color .3s,box-shadow .3s}
@@ -603,11 +609,11 @@ body.lw-nofab-mobile .lw-fab{--m:1}
       <a href="#pricing" class="hover:opacity-70">Pricing</a>
       <a href="agents.html" class="hover:opacity-70">AI agents</a>
       <a href="#faq" class="hover:opacity-70">FAQ</a>
-      <a href="dashboard.html" class="hover:opacity-70" style="color:var(--ink);font-weight:600">Dashboard</a>
+      <a href="/dashboard" class="hover:opacity-70" style="color:var(--ink);font-weight:600">Dashboard</a>
     </nav>
     <div class="flex items-center gap-2">
       <button type="button" class="btn btn-ghost hidden md:inline-flex" data-lead-open style="height:38px;font-size:14px;padding:0 16px">Book a demo</button>
-      <a href="#waitlist" class="btn btn-ink" style="height:38px;font-size:14px;padding:0 16px">Start free</a>
+      <a href="/dashboard" class="btn btn-ink" style="height:38px;font-size:14px;padding:0 16px">Start free</a>
       <button type="button" id="navBtn" class="lg:hidden btn btn-ghost" style="height:38px;width:38px;padding:0" aria-expanded="false" aria-controls="navPanel" aria-label="Open menu">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
@@ -621,7 +627,7 @@ body.lw-nofab-mobile .lw-fab{--m:1}
     <a href="agents.html" class="px-1 py-2">AI agents</a>
     <a href="pricing.html" class="px-1 py-2">Credits</a>
     <a href="#faq" class="px-1 py-2">FAQ</a>
-    <a href="dashboard.html" class="px-1 py-2" style="font-weight:600">Dashboard</a>
+    <a href="/dashboard" class="px-1 py-2" style="font-weight:600">Dashboard</a>
   </div>
   <div class="m-prog" aria-hidden="true"></div>
 </header>
@@ -634,7 +640,7 @@ body.lw-nofab-mobile .lw-fab{--m:1}
     <h1 class="m-h1 rv" style="--d:80ms">Turn any listing<br>into a <span class="tw-word" id="twHero" aria-live="off">brochure</span><span class="tw-caret" aria-hidden="true"></span></h1>
     <p class="mx-auto mt-6 text-[18px] md:text-[21px] leading-relaxed muted max-w-2xl rv" style="--d:160ms">A magazine-quality brochure, an interactive flipbook, and the buyer leads that follow. One listing in, one share link out.</p>
     <div class="flex flex-col sm:flex-row gap-3 justify-center mt-9 rv" style="--d:240ms">
-      <a href="#waitlist" class="btn btn-accent shine">Start free <span class="arrow-r">→</span></a>
+      <a href="/dashboard" class="btn btn-accent shine">Start free <span class="arrow-r">→</span></a>
       <a href="#demos" class="btn btn-ghost">See demos</a>
     </div>
     <p class="text-[13px] muted mt-4 rv" style="--d:300ms">Launch pricing: packs from $25 per brochure, down to $10.</p>
@@ -671,8 +677,8 @@ body.lw-nofab-mobile .lw-fab{--m:1}
      <div class="m-win" id="tourWin" data-pause>
       <div class="m-chrome">
         <div class="m-dots"><i></i><i></i><i></i></div>
-        <a class="m-url" href="dashboard.html" title="Open the app" aria-label="Open the Foliostead app (sample dashboard)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><span id="tourUrl">foliostead.app/listings/7r</span></a>
-        <a class="m-openapp" href="dashboard.html">Open app ↗</a>
+        <a class="m-url" href="/dashboard" title="Open the app" aria-label="Open the Foliostead app (sample dashboard)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><span id="tourUrl">foliostead.app/listings/7r</span></a>
+        <a class="m-openapp" href="/dashboard">Open app ↗</a>
       </div>
       <div class="m-app">
         <aside class="m-side" aria-hidden="true">
@@ -726,10 +732,10 @@ body.lw-nofab-mobile .lw-fab{--m:1}
                   <div class="m-ctl"><span class="m-btn-s" id="spPrev" role="button" tabindex="0" aria-label="Previous spread">←</span><span id="spLbl" style="min-width:64px;text-align:center">2–3 / 8</span><span class="m-btn-s" id="spNext" role="button" tabindex="0" aria-label="Next spread">→</span></div>
                 </div>
                 <div class="m-mini">
-                  <div class="m-card m-row st" style="--k:1"><div><small>Share link <span class="m-sample">sample</span></small><b>foliostead.app/b/7r</b></div></div>
+                  <div class="m-card m-row st" style="--k:1"><div><small>Share link <span class="m-sample">sample</span></small><b>foliostead.app/b/…</b></div></div>
                   <div class="m-card m-row st" style="--k:2"><img src="brochure-demo/out/qr.png" alt="QR code" width="44" height="44" style="border-radius:6px;background:#fff;padding:3px"><div><small>QR code</small><b>On the back page</b></div></div>
                   <a class="m-card m-row st" style="--k:3" href="brochure-demo/out/425-s-beach-rd-7r--harbor-pine--SAMPLE.pdf" target="_blank" rel="noopener"><div><small>PDF · 8 pages</small><b>Download sample PDF ↗</b></div></a>
-                  <a class="m-card m-row st" style="--k:4" href="flipbook-7r.html" target="_blank" rel="noopener"><div><small>Flipbook</small><b>Open the 7R flipbook ↗</b></div></a>
+                  <a class="m-card m-row st" style="--k:4" data-flip="7r" href="#" target="_blank" rel="noopener"><div><small>Flipbook</small><b>Open the 7R flipbook ↗</b></div></a>
                 </div>
               </div>
             </div>
@@ -742,7 +748,7 @@ body.lw-nofab-mobile .lw-fab{--m:1}
               </div>
               <div class="flex flex-wrap justify-between items-center gap-3 mt-4 st" style="--k:2">
                 <div class="text-[#9a9da2] text-[12.5px]">Glass pills mark nearby places and views. Paste a Matterport link and the same button opens the real tour.</div>
-                <a class="m-btn-s pri" href="flipbook-7r-interactive.html" target="_blank" rel="noopener">Open the live 3D brochure ↗</a>
+                <a class="m-btn-s pri" data-flip="7r3d" href="#" target="_blank" rel="noopener">Open the live 3D brochure ↗</a>
               </div>
             </div>
 
@@ -803,7 +809,7 @@ body.lw-nofab-mobile .lw-fab{--m:1}
       </div>
      </div>
     </div>
-    <p class="text-center mt-6"><a class="m-link" href="dashboard.html">Open the app <span class="arrow-r">→</span></a></p>
+    <p class="text-center mt-6"><a class="m-link" href="/dashboard">Open the app <span class="arrow-r">→</span></a></p>
     <p class="text-center text-[12px] muted mt-3">Illustrative workspace with sample names and numbers. Brochure, flipbook, 360° view and the lead form are live in the demos; automations and analytics are coming soon.</p>
   </div>
 </section>
@@ -833,7 +839,7 @@ body.lw-nofab-mobile .lw-fab{--m:1}
       </article>
       <!-- 2 FLIPBOOK -->
       <article class="m-tile m-dark m-w5 m-h3r rv" style="--mh:420px">
-        <div class="head"><span class="m-tag live pd">Live</span><h3>An online flipbook.</h3><p>Page-turn on desktop, a stacked reader on phones. One share link for any channel.</p><a class="m-link mt-4" href="flipbook-7r.html" target="_blank" rel="noopener" style="color:#fff">Open the 7R flipbook <span class="arrow-r">→</span></a></div>
+        <div class="head"><span class="m-tag live pd">Live</span><h3>An online flipbook.</h3><p>Page-turn on desktop, a stacked reader on phones. One share link for any channel.</p><a class="m-link mt-4" data-flip="7r" href="#" target="_blank" rel="noopener" style="color:#fff">Open the 7R flipbook <span class="arrow-r">→</span></a></div>
         <div class="m-media m-sp" data-par="0.06"><img src="assets/tour/p6.jpg" alt="" loading="lazy"><img src="assets/tour/p7.jpg" alt="" loading="lazy"></div>
       </article>
       <!-- 3 3D -->
@@ -841,7 +847,7 @@ body.lw-nofab-mobile .lw-fab{--m:1}
         <div class="m-media" style="inset:0"><img class="m-pimg m-zoom" data-pimg="0.07" src="assets/mosaic/l05.jpg" alt="Living room of 425 S Beach Rd #7R" loading="lazy" style="--ps:1.14"></div>
         <div class="m-shade"></div>
         <div class="m-pills" aria-hidden="true"><span style="left:8%;top:30%">Coral Cove Park</span><span style="left:46%;top:22%;animation-delay:-2s">Beach access · short walk</span><span style="right:8%;top:42%;animation-delay:-4s">Intracoastal views</span></div>
-        <div class="head" style="position:relative;z-index:3;margin-top:auto;padding:30px"><span class="m-tag demo pd">Live demo</span><h3>Interactive 3D, 360° and nearby-place pills.</h3><p style="color:rgba(255,255,255,.78)">Touch and drag to look around inside the brochure. Glass pills slide in with what’s close by.</p><a class="m-link mt-4" href="flipbook-7r-interactive.html" target="_blank" rel="noopener" style="color:#fff">Try the interactive 7R <span class="arrow-r">→</span></a></div>
+        <div class="head" style="position:relative;z-index:3;margin-top:auto;padding:30px"><span class="m-tag demo pd">Live demo</span><h3>Interactive 3D, 360° and nearby-place pills.</h3><p style="color:rgba(255,255,255,.78)">Touch and drag to look around inside the brochure. Glass pills slide in with what’s close by.</p><a class="m-link mt-4" data-flip="7r3d" href="#" target="_blank" rel="noopener" style="color:#fff">Try the interactive 7R <span class="arrow-r">→</span></a></div>
       </article>
       <!-- 4 LEADS + SHOWINGS -->
       <article class="m-tile m-soft m-w4 m-h3r rv" style="--mh:420px">
@@ -870,7 +876,7 @@ body.lw-nofab-mobile .lw-fab{--m:1}
       <!-- 8 QR + SHARE -->
       <article class="m-tile m-pap m-w4 m-h2r rv" style="--mh:280px">
         <div class="head"><span class="m-tag live pd">In the demos</span><h3>QR code and share link.</h3><p>For signs, flyers and open houses.</p></div>
-        <span class="m-url2">foliostead.app/b/7r <span class="m-sample" style="border-color:rgba(12,13,15,.3);color:var(--muted)">sample</span></span>
+        <span class="m-url2">foliostead.app/b/… <span class="m-sample" style="border-color:rgba(12,13,15,.3);color:var(--muted)">sample</span></span>
         <div class="m-qr"><img src="brochure-demo/out/qr.png" alt="Sample QR code" loading="lazy"></div>
       </article>
       <!-- 9 PASTE LINK -->
@@ -964,7 +970,7 @@ body.lw-nofab-mobile .lw-fab{--m:1}
                 <span class="chip show"><b>6 pages</b> · 8.5×11</span><span class="chip show"><span class="ok">●</span> 0 overflow</span><span class="chip show"><span class="warn">●</span> 7 photos under 150 ppi</span>
               </div>
               <div class="flex gap-2">
-                <a class="btn btn-ghost" style="height:36px;font-size:13px" href="brochure-demo/out/share--simplify-further.html" target="_blank" rel="noopener">Open flipbook</a>
+                <a class="btn btn-ghost" style="height:36px;font-size:13px" data-flip="16ft" href="#" target="_blank" rel="noopener">Open flipbook</a>
                 <a class="btn btn-ink" style="height:36px;font-size:13px" href="brochure-demo/out/16ft-studio--simplify-further.pdf" target="_blank" rel="noopener">View PDF</a>
               </div>
             </div>
@@ -978,7 +984,7 @@ body.lw-nofab-mobile .lw-fab{--m:1}
       <div class="grid grid-cols-2 md:grid-cols-6 gap-3 md:gap-4" id="pages"></div>
       <p class="text-center text-[12px] muted mt-4">Actual pages from the demo render (6 × 8.5″×11″). Photos come from the builder’s public listing.</p>
       <div class="flex flex-wrap justify-center gap-2 mt-5">
-        <a class="btn btn-ghost" style="height:40px;font-size:14px" id="openFlip" href="brochure-demo/out/share--simplify-further.html" target="_blank" rel="noopener">Open flipbook</a>
+        <a class="btn btn-ghost" style="height:40px;font-size:14px" id="openFlip" data-flip="16ft" href="#" target="_blank" rel="noopener">Open flipbook</a>
         <a class="btn btn-ink" style="height:40px;font-size:14px" id="openPdf" href="brochure-demo/out/16ft-studio--simplify-further.pdf" target="_blank" rel="noopener">View PDF</a>
         <a class="btn btn-ghost" style="height:40px;font-size:14px" id="pdfShop" href="brochure-demo/out/16ft-studio--simplify-further--print-shop-bleed.pdf" target="_blank" rel="noopener">Bleed PDF</a>
       </div>
@@ -1048,8 +1054,8 @@ body.lw-nofab-mobile .lw-fab{--m:1}
         </div>
         <p class="text-center text-[12px] muted mt-6">Sample mockup, 8 pages at 8.5″ × 11″ (letter), including two full-bleed photo spreads. Photos courtesy of the listing / BeachesMLS, Inc. Not an official document of any brokerage. Agent brand is fictional.</p>
         <div class="flex flex-wrap justify-center gap-2 mt-4">
-          <a class="btn btn-ink" id="openBro" style="height:40px;font-size:14px" href="flipbook-7r.html" target="_blank" rel="noopener">Open brochure</a>
-          <a class="btn btn-ghost" id="openBro3d" style="height:40px;font-size:14px" href="flipbook-7r-interactive.html" target="_blank" rel="noopener">Open 3D brochure</a>
+          <a class="btn btn-ink" id="openBro" style="height:40px;font-size:14px" data-flip="7r" href="#" target="_blank" rel="noopener">Open brochure</a>
+          <a class="btn btn-ghost" id="openBro3d" style="height:40px;font-size:14px" data-flip="7r3d" href="#" target="_blank" rel="noopener">Open 3D brochure</a>
         </div>
       </div>
     </div>
@@ -1135,7 +1141,7 @@ body.lw-nofab-mobile .lw-fab{--m:1}
 <footer class="py-10 text-[13px] muted m-foot" style="border-top:1px solid var(--line)">
   <div class="max-w-6xl mx-auto px-5 flex flex-col md:flex-row gap-3 justify-between">
     <span>Foliostead · property brochures, leads and follow-up · launch pricing, November 2026</span>
-    <span><a href="#demos">Demos</a> · <a href="#pricing">Pricing</a> · <a href="agents.html">AI agents</a> · <a href="pricing.html">Credits</a> · <a href="whats-new.html">What’s new</a> · <a href="#waitlist">Start free</a></span>
+    <span><a href="#demos">Demos</a> · <a href="#pricing">Pricing</a> · <a href="agents.html">AI agents</a> · <a href="pricing.html">Credits</a> · <a href="whats-new.html">What’s new</a> · <a href="/dashboard">Start free</a></span>
   </div>
 </footer>
 <div id="printStack" aria-hidden="true"></div>
@@ -1327,7 +1333,10 @@ function drawPages(k){
   $$('[data-kit]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kit===k));
   const name=k==='sf'?'simplify-further':'harbor-pine';
   $('#pages').innerHTML=[1,2,3,4,5,6].map(i=>`<a href="assets/pages/${k}-p${i}.jpg" target="_blank" rel="noopener" class="block group"><img class="pg w-full transition group-hover:-translate-y-1" src="assets/pages/${k}-p${i}.jpg" alt="Page ${i}" loading="lazy"></a>`).join('');
-  $('#openFlip').href=`brochure-demo/out/share--${name}.html`;
+  $('#openFlip').dataset.flip=k==='sf'?'16ft':'hp';
+  $('#openFlip').href='#';
+  delete $('#openFlip').dataset.armed;
+  $('#openFlip')._flip=null;
   $('#openPdf').href=`brochure-demo/out/16ft-studio--${name}.pdf`;
   $('#pdfShop').href=`brochure-demo/out/16ft-studio--${name}--print-shop-bleed.pdf`;
   $('#idleL').src=`assets/pages/${k}-p1.jpg`;
@@ -1441,17 +1450,43 @@ const ioC=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){tick(
 $$('[data-count]:not([data-tickon])').forEach(el=>{if(STATIC)return;ioC.observe(el)});
 
 /* ---- typewriter ---- */
-function typewriter(el,words,o){
-  o=Object.assign({type:70,del:36,hold:1700,gap:380},o||{});
-  el.textContent=words[0];if(STATIC)return;
-  let w=0,i=words[0].length,dir=-1;
-  (function step(){const word=words[w];
-    if(dir>0){i++;el.textContent=word.slice(0,i);if(i>=word.length){dir=-1;return setTimeout(step,o.hold)}return setTimeout(step,o.type+Math.random()*45)}
-    i--;el.textContent=word.slice(0,i);if(i<=0){dir=1;w=(w+1)%words.length;return setTimeout(step,o.gap)}return setTimeout(step,o.del)})();
-  // first delete starts after a hold
+function twStart(id,words,delay){
+  const el=$(id);if(!el)return;
+  el.textContent=words[0];
+  if(STATIC)return;
+  const caret=el.nextElementSibling&&el.nextElementSibling.classList.contains('tw-caret')?el.nextElementSibling:null;
+  const hold=document.createElement('span');hold.className='tw-hold';
+  const sizer=document.createElement('span');sizer.className='tw-sizer';sizer.setAttribute('aria-hidden','true');
+  const row=document.createElement('span');row.className='tw-row';
+  el.before(hold);hold.append(sizer,row);row.append(el);if(caret)row.append(caret);
+  const fit=()=>{
+    const probe=document.createElement('span');
+    probe.style.cssText='position:absolute;visibility:hidden;white-space:nowrap;pointer-events:none';
+    probe.style.font=getComputedStyle(el).font;
+    hold.appendChild(probe);
+    let best=words[0],max=0;
+    words.forEach(word=>{probe.textContent=word;const width=probe.getBoundingClientRect().width;if(width>max){max=width;best=word}});
+    probe.remove();sizer.textContent=best;
+  };
+  fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+  const o={type:70,del:36,hold:1700,gap:380};
+  let timer=0,w=0,i=words[0].length,dir=-1,dead=false,armed=false;
+  function step(){
+    if(dead)return;
+    const word=words[w];
+    if(dir>0){i++;el.textContent=word.slice(0,i);timer=i>=word.length?(dir=-1,setTimeout(step,o.hold)):setTimeout(step,o.type+Math.random()*45);return}
+    i--;
+    if(i<=0){dir=1;w=(w+1)%words.length;el.textContent='';timer=setTimeout(step,o.gap);return}
+    el.textContent=word.slice(0,i);timer=setTimeout(step,o.del);
+  }
+  function stop(){if(dead)return;dead=true;clearTimeout(timer);el.textContent=words[0];hold.classList.add('is-off')}
+  const io=new IntersectionObserver(entries=>{
+    const box=entries[0].boundingClientRect;
+    if(box.bottom<=0){stop();io.disconnect();return}
+    if(entries[0].isIntersecting&&!armed){armed=true;timer=setTimeout(step,delay)}
+  },{threshold:0});
+  io.observe(hold);
 }
-setTimeout(()=>{},0);
-function twStart(id,words,delay){const el=$(id);if(!el)return;el.textContent=words[0];if(STATIC)return;setTimeout(()=>typewriter(el,words),delay)}
 twStart('#twHero',['brochure','3D tour','lead','showing'],4200);
 twStart('#twFeat',['showing','lead','brochure','follow-up'],2600);
 twStart('#twCta',['listing','open house','showing'],2000);
@@ -1562,7 +1597,7 @@ setTab(0);
 req();
 
 /* ---- tour Create mock opens the dashboard ---- */
-(function(){const go=h=>{location.href='dashboard.html'+(h?'#'+h:'')};
+(function(){const go=h=>{location.href='/dashboard'+(h?'#'+h:'')};
  $$('#tourWin .m-nav-i').forEach(n=>n.addEventListener('click',()=>go(n.dataset.n)));
  $$('#tourWin .m-li').forEach(n=>n.addEventListener('click',()=>go('listings')));
  $('#thumbs').addEventListener('click',e=>{if(e.target.tagName==='IMG')go('listings')});})();
@@ -1697,5 +1732,6 @@ if(Q.get('view')||Q.get('kit')){
   if(lq==='1'||lq==='date')setTimeout(function(){window.openLead({focus:lq==='date'?'date':''})},60);
 })();
 </script>
+<script src="assets/flip-links.js"></script>
 </body>
 </html>

@@ -1,0 +1,276 @@
+/* Foliostead dashboard. New-user empty state, with optional sample data from the homepage tour. Nothing is sent or stored on a server. */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const Q=new URLSearchParams(location.search);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches||Q.has('shot')||Q.get('shot')==='1';
+const KEY='foliostead-demo-v1';
+const toast=(t)=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)};
+const DEMO='Demo only. Nothing is saved or sent.';
+
+const L=[
+ {addr:'425 S Beach Rd #7R',meta:'Tequesta, FL · 2 bd · 2,750 sq ft',px:'$4.4M',img:'assets/mosaic/l01.jpg',real:1},
+ {addr:'19750 S Beach Rd #6050',meta:'Jupiter, FL · 3 bd · 2,905 sq ft',px:'$3.45M',img:'assets/listing/sample-19750.jpg'},
+ {addr:'350 S Beach Rd #403',meta:'Tequesta, FL · 2 bd · 1,404 sq ft',px:'$3.55M',img:'assets/listing/sample-350.jpg'},
+ {addr:'19670 Beach Rd #D314',meta:'Jupiter, FL · 3 bd · 3,025 sq ft',px:'$2.6M',img:'assets/listing/sample-19670.jpg'}
+];
+
+const blank=()=>({listings:false,brochure:false,leads:false,url:'',i:0,flip:'',d3:'',flip16:''});
+function loadState(){
+  try{localStorage.removeItem(KEY)}catch(e){}
+  if(Q.get('demo')==='full'){return {listings:true,brochure:true,leads:true,url:'https://activelifeproperties.com',i:0,flip:'',d3:'',flip16:''}}
+  return blank();
+}
+let state=loadState();
+const save=()=>{};
+const sel=()=>L[state.i]||L[0];
+
+/* ---- views / chrome ---- */
+const NAV_FOR={tour3d:'brochures'};
+function meta(){
+  const v=view;
+  if(v==='overview') return {a:'Overview',b:'Welcome',chip:state.listings||state.brochure?'In progress':'New workspace',soon:!state.brochure,b1:'Preview',b2:state.brochure?'Open brochure':'Get started'};
+  if(v==='listings') return {a:'Listings',b:state.listings?sel().addr:'Get started',chip:state.brochure&&sel().real?'Ready':state.listings?'Draft':'New',ok:state.brochure&&sel().real,b1:'Preview',b2:state.brochure&&sel().real?'Open brochure':'Generate'};
+  if(v==='brochures') return state.brochure
+    ? {a:'Brochures',b:'Residence 7R · Harbor & Pine',chip:'Published',ok:1,b1:'Download PDF',b2:'Share'}
+    : {a:'Brochures',b:'None yet',chip:'New',soon:1,b1:'Preview',b2:'New brochure'};
+  if(v==='tour3d') return state.brochure
+    ? {a:'Brochures',b:'Residence 7R · 360° view',chip:'360° live',ok:1,b1:'Add Matterport',b2:'Publish'}
+    : {a:'Brochures',b:'360° view',chip:'New',soon:1,b1:'Add Matterport',b2:'Publish'};
+  if(v==='leads') return state.leads
+    ? {a:'Leads',b:'425 S Beach Rd #7R',chip:'3 new',b1:'Export CSV',b2:'Add lead'}
+    : {a:'Leads',b:'All listings',chip:'None yet',soon:1,b1:'Export CSV',b2:'Add lead'};
+  if(v==='showings') return state.leads
+    ? {a:'Showings',b:'New showing',chip:'Scheduling',b1:'Calendar',b2:'Confirm'}
+    : {a:'Showings',b:'None yet',chip:'New',soon:1,b1:'Calendar',b2:'Confirm'};
+  if(v==='auto') return {a:'Automations',b:state.brochure?'7R follow-up series':'Follow-up series',chip:'Coming soon',soon:1,b1:'Preview',b2:'Turn on'};
+  if(v==='brand') return {a:'Brand kit',b:state.brochure||state.listings?'Harbor & Pine':'Not set',chip:'Coming soon',soon:1,b1:'Preview',b2:'Edit'};
+  if(v==='wallet') return {a:'Wallet',b:'1,955 credits',chip:'Sample data',soon:1,b1:'Export CSV',b2:'Add money'};
+  if(v==='usage') return {a:'Usage',b:'This month',chip:'Sample data',soon:1,b1:'Export CSV',b2:'Add money'};
+  if(v==='keys') return {a:'API keys / MCP',b:'3 keys',chip:'Sample data',soon:1,b1:'Test call',b2:'Create key'};
+  return {a:'Overview',b:'Welcome',chip:'New workspace',soon:1,b1:'Preview',b2:'Get started'};
+}
+let view='overview';
+function setChip(t,cls){const c=$('#chip');c.className='m-chip'+(cls?' '+cls:'');c.querySelector('span').textContent=t}
+function setView(v){
+  if(!['overview','listings','brochures','tour3d','leads','showings','auto','brand','wallet','usage','keys'].includes(v)) v=state.listings&&Q.get('demo')==='full'?'listings':'overview';
+  view=v;const m=meta();
+  $$('.m-pane').forEach(p=>{const on=p.dataset.v===v;p.hidden=!on;p.classList.toggle('on',on)});
+  const nav=NAV_FOR[v]||v;
+  $$('.m-nav-i').forEach(n=>n.classList.toggle('on',n.dataset.n===nav));
+  $('#crumbA').textContent=m.a;$('#crumbB').textContent=m.b;
+  setChip(m.chip,m.ok?'ok':m.soon?'soon':'');
+  $('#b1').textContent=m.b1;$('#b2').textContent=m.b2;
+  $('#panes').scrollTop=0;
+  if(v==='leads'&&state.leads)$$('#leadsFull [data-count]').forEach(tick);
+  closeNav();
+}
+function tick(el){const to=+el.dataset.count;if(RM){el.textContent=to;return}el.textContent='0';let n=0;const s=performance.now();(function f(t){const p=Math.min((t-s)/700,1);el.textContent=Math.round(to*p);if(p<1)requestAnimationFrame(f)})(s)}
+addEventListener('hashchange',()=>setView(location.hash.slice(1)));
+
+function closeNav(){document.body.classList.remove('nav-open');$('#burger').setAttribute('aria-expanded','false')}
+$('#burger').addEventListener('click',()=>{const o=document.body.classList.toggle('nav-open');$('#burger').setAttribute('aria-expanded',o)});
+$('#scrim').addEventListener('click',closeNav);
+addEventListener('keydown',e=>{if(e.key==='Escape')closeNav()});
+
+/* ---- paint empty / full ---- */
+function paint(){
+  document.body.classList.toggle('has-listings',state.listings);
+  document.body.classList.toggle('has-brochure',state.brochure);
+  document.body.classList.toggle('has-leads',state.leads);
+  $('#url').value=state.url||'';
+  $('#foundRow').hidden=!state.listings;
+  $('#listEmpty').hidden=state.listings;
+  if(state.listings) drawList();
+  drawPages();
+  $('#broEmpty').hidden=state.brochure;$('#broFull').hidden=!state.brochure;
+  $('#d3Empty').hidden=state.brochure;$('#d3Full').hidden=!state.brochure;
+  $('#leadsEmpty').hidden=state.leads;$('#leadsFull').hidden=!state.leads;
+  $('#showEmpty').hidden=state.leads;$('#showFull').hidden=!state.leads;
+  // brand kit
+  const kitOn=state.listings||state.brochure;
+  $('#kitSample').hidden=!kitOn;$('#kitMeta').hidden=!kitOn;$('#kitLogo').hidden=!kitOn;
+  $('#kitName').textContent=kitOn?'Harbor & Pine':'Not set yet';
+  $('#kitWho').textContent=kitOn?'Sample brand kit used on the 7R brochure. Avery Lane is a fictional agent in the sample, not this workspace.':'Add your logo, colours and fonts when this ships. A sample kit is used in the 7R brochure.';
+  $('#kitPrevTitle').textContent=kitOn?'Residence 7R':'Your brochure';
+  $('#kitChip').textContent=kitOn?'Brand kit: Harbor & Pine':'Brand kit: Not set';
+  // checklist
+  $$('#steps .step').forEach(s=>{
+    const done=s.dataset.step==='listings'?state.listings:s.dataset.step==='brochure'?state.brochure:state.leads||state.brochure;
+    s.classList.toggle('done',done);
+    const btn=s.querySelector('a');
+    if(s.dataset.step==='listings'){btn.textContent=done?'View':'Start';btn.href='#listings'}
+    if(s.dataset.step==='brochure'){btn.textContent=done?'Open brochure':'Open listings';btn.href=done?'#brochures':'#listings'}
+    if(s.dataset.step==='leads'){btn.textContent=done&&state.brochure?'Open brochures':'Open brochures';btn.href='#brochures'}
+  });
+  applyLinks();
+  if(state.brochure&&(!state.flip||!state.d3)){
+    ensureLinks().then(()=>paint()).catch(()=>toast('Could not create a share link. Try again.'));
+  }
+  if(view) setView(view);
+}
+
+function applyLinks(){
+  const path=state.flip||'';
+  const card=$('#shareCard'),label=$('#shareUrl'),flip=$('#openFlipbook'),d3=$('#open3d');
+  const hold=(el)=>{if(!el)return;el.onclick=(e)=>e.preventDefault()};
+  if(card){if(path){card.href=path;card.onclick=null}else hold(card)}
+  if(label)label.textContent=path?('foliostead.app'+path):'Creating link…';
+  if(flip){if(path){flip.href=path;flip.onclick=null}else hold(flip)}
+  if(d3){if(state.d3){d3.href=state.d3;d3.onclick=null}else hold(d3)}
+}
+window.applyLinks=applyLinks;
+
+async function mintKind(kind){
+  const r=await fetch('/api/flipbook',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind})});
+  if(!r.ok)throw new Error('mint');
+  const j=await r.json();
+  if(!j.path||typeof j.path!=='string'||!j.path.startsWith('/b/'))throw new Error('mint');
+  return j.path;
+}
+window.mintKind=mintKind;
+let linkJob=null;
+function ensureLinks(){
+  if(state.flip&&state.d3)return Promise.resolve();
+  if(linkJob)return linkJob;
+  linkJob=Promise.all([mintKind('7r'),mintKind('7r3d')]).then(([flip,d3])=>{
+    state.flip=flip;state.d3=d3;linkJob=null;
+  }).catch(e=>{linkJob=null;throw e});
+  return linkJob;
+}
+window.ensureLinks=ensureLinks;
+
+/* ---- listings ---- */
+function drawList(){
+  $('#list').innerHTML=L.map((l,i)=>`<button type="button" class="m-li${i===state.i?' sel':''}" data-i="${i}" aria-pressed="${i===state.i}"><img src="${l.img}" alt="" width="64" height="46"><div><b>${l.addr}</b><small>${l.meta}</small></div><span class="px">${l.px}</span></button>`).join('');
+}
+function drawPages(){
+  const empty=!state.listings;
+  const l=empty?null:sel();
+  if(empty){$('#thumbs').innerHTML='<div class="ph"></div>'.repeat(8);$('#pgcount').textContent='0 of 10 max';return}
+  $('#thumbs').innerHTML=l.real?[1,2,3,4,5,6,7,8].map(n=>`<img src="assets/tour/p${n}.jpg" alt="Brochure page ${n}" loading="lazy">`).join(''):'<div class="ph"></div>'.repeat(8);
+  $('#pgcount').textContent=l.real?'8 of 10 max':'0 of 10 max';
+}
+function pick(i){
+  state.i=i;save();
+  $$('#list .m-li').forEach((b,k)=>{b.classList.toggle('sel',k===i);b.setAttribute('aria-pressed',k===i)});
+  if(view==='listings'){$('#crumbB').textContent=sel().addr;setChip(state.brochure&&sel().real?'Ready':'Draft',state.brochure&&sel().real?'ok':'')}
+  $('#result').innerHTML='';
+  drawPages();
+}
+$('#list').addEventListener('click',e=>{const b=e.target.closest('.m-li');if(b)pick(+b.dataset.i)});
+
+function findListings(fromSample){
+  const b=$('#find');if(b.dataset.busy)return;
+  if(!fromSample && !($('#url').value||'').trim()){toast('Paste a listings URL, or try the sample.');return}
+  b.dataset.busy=1;b.textContent='Scanning…';
+  if(fromSample)$('#url').value='https://activelifeproperties.com';
+  const go=()=>{delete b.dataset.busy;b.textContent='Find listings';
+    state.listings=true;state.url=$('#url').value.trim()||'https://activelifeproperties.com';state.i=0;save();
+    $('#result').innerHTML='';paint();};
+  if(RM) go(); else setTimeout(go,900);
+}
+$('#find').addEventListener('click',()=>findListings(false));
+$('#url').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findListings(false)}});
+$('#trySample').addEventListener('click',()=>findListings(true));
+
+/* ---- generate ---- */
+const STEPS=['Reading listing…','Filling template…','Proofing layout…'];
+let busy=false;
+function generate(){
+  if(view!=='listings'){location.hash='#listings';return}
+  if(!state.listings){toast('Find listings first, or try the sample.');return}
+  if(busy)return;
+  if(state.brochure&&sel().real){location.hash='#brochures';return}
+  busy=true;const b=$('#goGen'),s=b.querySelector('span');b.classList.add('busy');
+  let k=0;const step=()=>{s.textContent=STEPS[k];b.style.setProperty('--p',(k+1)/(STEPS.length+1));k++;if(k<STEPS.length)setTimeout(step,RM?30:650);else setTimeout(done,RM?30:650)};
+  const done=()=>{b.style.setProperty('--p',1);setTimeout(async()=>{
+    try{
+      if(sel().real){
+        await ensureLinks();
+        state.brochure=true;save();paint();
+        $('#result').innerHTML=`<div class="m-card m-result"><div><b>Brochure ready <span class="m-sample">sample</span></b><small>8 pages · Harbor &amp; Pine</small></div><div class="acts"><a class="m-btn-s pri" href="#brochures">Open brochure</a><a class="m-btn-s" href="${state.flip}" target="_blank" rel="noopener">Open flipbook ↗</a></div></div>`;
+      }else{
+        $('#result').innerHTML=`<div class="m-card m-result"><div><b>Sample only</b><small>The demo has a finished brochure for 425 S Beach Rd #7R.</small></div><div class="acts"><button type="button" class="m-btn-s pri" id="use7r">Use the 7R listing</button></div></div>`;
+        $('#use7r').addEventListener('click',()=>{pick(0);$('#result').innerHTML=''});
+      }
+    }catch(e){toast('Could not create a share link. Try again.')}
+    finally{b.classList.remove('busy');b.style.setProperty('--p',0);busy=false;s.textContent='Generate brochure'}
+  },RM?0:350)};
+  step();
+}
+$('#goGen').addEventListener('click',generate);
+
+/* ---- top buttons ---- */
+const PDF='brochure-demo/out/425-s-beach-rd-7r--harbor-pine--SAMPLE.pdf';
+const B1={
+  overview:()=>location.hash='#listings',
+  listings:()=>state.brochure&&sel().real&&state.flip?window.open(state.flip,'_blank','noopener'):toast('Preview is available after you generate the 7R sample brochure.'),
+  brochures:()=>state.brochure?window.open(PDF,'_blank'):location.hash='#listings',
+  tour3d:()=>toast('Pasting a Matterport link is coming soon.'),
+  leads:()=>toast(state.leads?DEMO:'No leads to export yet.'),
+  showings:()=>toast(DEMO),
+  auto:()=>toast('Automations are coming soon.'),
+  brand:()=>toast('Brand kit editing is coming soon.'),
+  wallet:()=>toast(DEMO),
+  usage:()=>toast(DEMO),
+  keys:()=>toast('Test call OK (demo). Nothing was sent or charged.')
+};
+const B2={
+  overview:()=>location.hash=state.brochure?'#brochures':'#listings',
+  listings:generate,
+  brochures:()=>state.brochure&&state.flip?(navigator.clipboard&&navigator.clipboard.writeText('https://www.foliostead.app'+state.flip),toast('Share link copied')):location.hash='#listings',
+  tour3d:()=>state.brochure?toast('Published (demo).'):location.hash='#listings',
+  leads:()=>state.leads?toast(DEMO):loadLeads(),
+  showings:()=>state.leads?$('#schOk').click():loadLeads(),
+  auto:()=>toast('Automations are coming soon.'),
+  brand:()=>toast('Brand kit editing is coming soon.'),
+  wallet:()=>$('.wpacks').scrollIntoView({behavior:'smooth',block:'center'}),
+  usage:()=>{location.hash='#wallet'},
+  keys:()=>toast('New key created (demo). Real keys are shown once.')
+};
+$('#b1').addEventListener('click',()=>B1[view]&&B1[view]());
+$('#b2').addEventListener('click',()=>B2[view]&&B2[view]());
+
+/* ---- leads sample ---- */
+function loadLeads(){state.leads=true;save();paint();toast('Sample leads loaded. Names are made up.');}
+$$('[data-load-leads]').forEach(b=>b.addEventListener('click',loadLeads));
+
+/* ---- brochure spread (same spreads as the tour) ---- */
+const SP=[[2,3],[4,5],[6,7]];let spI=0;
+/* v2.1: v2.js can swap the sample brochure per plan (Free shows the 6-page 16ft Studio) */
+function spCfg(){return window.V2_SPREAD||{list:SP,dir:'assets/tour/',total:8}}
+function spread(d){const C=spCfg(),L=C.list;spI=((spI+d)%L.length+L.length)%L.length;const sp=$('#spread');
+  const set=()=>{const C=spCfg(),S=C.list[spI%C.list.length];$('#spL').src=`${C.dir}p${S[0]}.jpg`;$('#spR').src=`${C.dir}p${S[1]}.jpg`;$('#spL').alt='Brochure page '+S[0];$('#spR').alt='Brochure page '+S[1];$('#spLbl').textContent=`${S[0]}–${S[1]} / ${C.total}`};
+  if(RM){set();return}sp.classList.remove('flip');void sp.offsetWidth;sp.classList.add('flip');setTimeout(set,330)}
+[['spPrev',-1],['spNext',1]].forEach(([id,d])=>{const b=$('#'+id);b.addEventListener('click',()=>spread(d));b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();spread(d)}})});
+
+/* ---- showings scheduler (same as the tour) ---- */
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],TIMES=['8:00 AM','10:00 AM','12:00 PM','2:00 PM','5:00 PM'];
+let sd='Sat',st='10:00 AM';
+const HEAT=[[0,0,1,0,1,2,1],[1,1,1,1,1,3,2],[0,1,0,1,1,2,1],[0,0,0,0,1,1,0],[0,0,0,0,0,1,0]];
+$('#heat').innerHTML=HEAT.map(r=>r.map(v=>`<i class="${['','m','h','x'][v]}"></i>`).join('')).join('')+'MTWTFSS'.split('').map(c=>`<em>${c}</em>`).join('');
+function schDraw(){$('#days').innerHTML=DAYS.map(d=>`<button type="button" class="${d===sd?'on':''}" data-d="${d}">${d}</button>`).join('');
+  $('#times').innerHTML=TIMES.map(t=>`<button type="button" class="${t===st?'on':''}" data-t="${t}">${t}</button>`).join('');
+  const s=$('#sum');s.classList.remove('ok');s.textContent=`${sd}, ${st}`;$('#schOk').textContent='Confirm'}
+schDraw();
+$('#days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sd=b.dataset.d;schDraw()});
+$('#times').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st=b.dataset.t;schDraw()});
+$('#schCancel').addEventListener('click',()=>{sd='Sat';st='10:00 AM';schDraw()});
+$('#schOk').addEventListener('click',()=>{const s=$('#sum');s.classList.add('ok');s.textContent=`Confirmed · ${sd}, ${st} (demo)`;$('#schOk').textContent='Confirmed ✓'});
+
+/* ---- brand swatches ---- */
+const SWS=['#2F5D50','#B08D4C','#FF5A1F','#1F4FD8','#9C2F45'];
+$('#sw').innerHTML=SWS.map((c,i)=>`<button type="button" style="background:${c}" aria-label="Accent ${c}" aria-pressed="${i===0}" data-c="${c}"></button>`).join('');
+$('#kitprev').style.setProperty('--kc',SWS[0]);
+$('#sw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#sw button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#kitprev').style.setProperty('--kc',b.dataset.c)});
+
+/* ---- reset ---- */
+$('#resetDemo').addEventListener('click',()=>{
+  try{localStorage.removeItem(KEY)}catch(e){}
+  const u=new URL(location.href);u.searchParams.delete('demo');u.hash='#overview';
+  location.replace(u.pathname+u.search+'#overview');
+  state=blank();view='overview';paint();
+});
+
+/* ---- boot ---- */
+view=location.hash.slice(1)||(Q.get('demo')==='full'?'listings':'overview');
+paint();

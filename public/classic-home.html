@@ -347,7 +347,7 @@ details[open] .plus{transform:rotate(45deg)}
                 <span class="chip show"><b>6 pages</b> · 8.5×11</span><span class="chip show"><span class="ok">●</span> 0 overflow</span><span class="chip show"><span class="warn">●</span> 7 photos under 150 ppi</span>
               </div>
               <div class="flex gap-2">
-                <a class="btn btn-ghost" style="height:36px;font-size:13px" href="brochure-demo/out/share--simplify-further.html" target="_blank" rel="noopener">Open flipbook</a>
+                <a class="btn btn-ghost" style="height:36px;font-size:13px" data-flip="16ft" href="#" target="_blank" rel="noopener">Open flipbook</a>
                 <a class="btn btn-ink" style="height:36px;font-size:13px" href="brochure-demo/out/16ft-studio--simplify-further.pdf" target="_blank" rel="noopener">View PDF</a>
               </div>
             </div>
@@ -361,7 +361,7 @@ details[open] .plus{transform:rotate(45deg)}
       <div class="grid grid-cols-2 md:grid-cols-6 gap-3 md:gap-4" id="pages"></div>
       <p class="text-center text-[12px] muted mt-4">Actual pages from the demo render (6 × 8.5″×11″). Photos come from the builder’s public listing.</p>
       <div class="flex flex-wrap justify-center gap-2 mt-5">
-        <a class="btn btn-ghost" style="height:40px;font-size:14px" id="openFlip" href="brochure-demo/out/share--simplify-further.html" target="_blank" rel="noopener">Open flipbook</a>
+        <a class="btn btn-ghost" style="height:40px;font-size:14px" id="openFlip" data-flip="16ft" href="#" target="_blank" rel="noopener">Open flipbook</a>
         <a class="btn btn-ink" style="height:40px;font-size:14px" id="openPdf" href="brochure-demo/out/16ft-studio--simplify-further.pdf" target="_blank" rel="noopener">View PDF</a>
         <a class="btn btn-ghost" style="height:40px;font-size:14px" id="pdfShop" href="brochure-demo/out/16ft-studio--simplify-further--print-shop-bleed.pdf" target="_blank" rel="noopener">Bleed PDF</a>
       </div>
@@ -431,8 +431,8 @@ details[open] .plus{transform:rotate(45deg)}
         </div>
         <p class="text-center text-[12px] muted mt-6">Sample mockup, 8 pages at 8.5″ × 11″ (letter), including two full-bleed photo spreads. Photos courtesy of the listing / BeachesMLS, Inc. Not an official document of any brokerage. Agent brand is fictional.</p>
         <div class="flex flex-wrap justify-center gap-2 mt-4">
-          <a class="btn btn-ink" id="openBro" style="height:40px;font-size:14px" href="flipbook-7r.html" target="_blank" rel="noopener">Open brochure</a>
-          <a class="btn btn-ghost" id="openBro3d" style="height:40px;font-size:14px" href="flipbook-7r-interactive.html" target="_blank" rel="noopener">Open 3D brochure</a>
+          <a class="btn btn-ink" id="openBro" style="height:40px;font-size:14px" data-flip="7r" href="#" target="_blank" rel="noopener">Open brochure</a>
+          <a class="btn btn-ghost" id="openBro3d" style="height:40px;font-size:14px" data-flip="7r3d" href="#" target="_blank" rel="noopener">Open 3D brochure</a>
         </div>
       </div>
     </div>
@@ -828,7 +828,10 @@ function drawPages(k){
   $$('[data-kit]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kit===k));
   const name=k==='sf'?'simplify-further':'harbor-pine';
   $('#pages').innerHTML=[1,2,3,4,5,6].map(i=>`<a href="assets/pages/${k}-p${i}.jpg" target="_blank" rel="noopener" class="block group"><img class="pg w-full transition group-hover:-translate-y-1" src="assets/pages/${k}-p${i}.jpg" alt="Page ${i}" loading="lazy"></a>`).join('');
-  $('#openFlip').href=`brochure-demo/out/share--${name}.html`;
+  $('#openFlip').dataset.flip=k==='sf'?'16ft':'hp';
+  $('#openFlip').href='#';
+  delete $('#openFlip').dataset.armed;
+  $('#openFlip')._flip=null;
   $('#openPdf').href=`brochure-demo/out/16ft-studio--${name}.pdf`;
   $('#pdfShop').href=`brochure-demo/out/16ft-studio--${name}--print-shop-bleed.pdf`;
   $('#idleL').src=`assets/pages/${k}-p1.jpg`;
@@ -990,6 +993,6 @@ if(Q.get('view')||Q.get('kit')){
   setTimeout(()=>{if(window.__bro){window.__bro.render();if(Q.get('view')==='flip')window.__bro.setView('flip');if(Q.get('kit')==='cs')window.__bro.setKit('cs');if(Q.get('step'))window.__bro.flip(+Q.get('step'));window.__bro.fit()}},0);
 }
 </script>
-
+<script src="assets/flip-links.js"></script>
 </body>
 </html>

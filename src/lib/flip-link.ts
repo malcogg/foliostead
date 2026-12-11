@@ -1,0 +1,50 @@
+import { createHmac, randomBytes, timingSafeEqual } from "crypto";
+
+export const FLIP_KINDS = ["7r", "7r3d", "16ft", "hp"] as const;
+export type FlipKind = (typeof FLIP_KINDS)[number];
+
+export const FLIP_FILES: Record<FlipKind, { file: string; base: string }> = {
+  "7r": { file: "content/flipbooks/7r.html", base: "/" },
+  "7r3d": { file: "content/flipbooks/7r-3d.html", base: "/" },
+  hp: { file: "content/flipbooks/hp.html", base: "/brochure-demo/out/" },
+  "16ft": { file: "content/flipbooks/16ft.html", base: "/brochure-demo/out/" },
+};
+
+export function isFlipKind(value: unknown): value is FlipKind {
+  return typeof value === "string" && (FLIP_KINDS as readonly string[]).includes(value);
+}
+
+function secret() {
+  const value = process.env.FOLIOSTEAD_LINK_SECRET;
+  if (!value || value.length < 32) {
+    throw new Error("FOLIOSTEAD_LINK_SECRET is not set");
+  }
+  return value;
+}
+
+/** 16 random bytes plus a signature. The next slug cannot be derived from this one. */
+export function mintFlipLink(kind: FlipKind) {
+  const payload = Buffer.concat([
+    Buffer.from([1, FLIP_KINDS.indexOf(kind)]),
+    randomBytes(16),
+  ]);
+  const sig = createHmac("sha256", secret()).update(payload).digest().subarray(0, 16);
+  return `${payload.toString("base64url")}~${sig.toString("base64url")}`;
+}
+
+export function readFlipLink(slug: string): FlipKind | null {
+  const parts = slug.split("~");
+  if (parts.length !== 2) return null;
+  const payload = Buffer.from(parts[0], "base64url");
+  const sig = Buffer.from(parts[1], "base64url");
+  if (payload.length !== 18 || sig.length !== 16 || payload[0] !== 1) return null;
+  const expect = createHmac("sha256", secret()).update(payload).digest().subarray(0, 16);
+  if (!timingSafeEqual(sig, expect)) return null;
+  return FLIP_KINDS[payload[1]] ?? null;
+}
+
+export function withBase(html: string, base: string) {
+  const tag = `<base href="${base}">`;
+  if (html.includes("<base ")) return html.replace(/<base href="[^"]*">/, tag);
+  return html.replace("<head>", `<head>${tag}`);
+}
