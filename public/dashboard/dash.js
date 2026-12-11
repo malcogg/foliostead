@@ -159,14 +159,18 @@ function pick(i){
 $('#list').addEventListener('click',e=>{const b=e.target.closest('.m-li');if(b)pick(+b.dataset.i)});
 
 function findListings(fromSample){
-  const b=$('#find');if(b.dataset.busy)return;
-  if(!fromSample && !($('#url').value||'').trim()){toast('Paste a listings URL, or try the sample.');return}
+  const b=$('#find');
+  if(b.dataset.busy)return Promise.resolve();
+  if(fromSample&&state.listings)return Promise.resolve();
+  if(!fromSample && !($('#url').value||'').trim()){toast('Paste a listings URL, or try the sample.');return Promise.resolve()}
   b.dataset.busy=1;b.textContent='Scanning…';
   if(fromSample)$('#url').value='https://activelifeproperties.com';
-  const go=()=>{delete b.dataset.busy;b.textContent='Find listings';
-    state.listings=true;state.url=$('#url').value.trim()||'https://activelifeproperties.com';state.i=0;save();
-    $('#result').innerHTML='';paint();};
-  if(RM) go(); else setTimeout(go,900);
+  return new Promise(function(resolve){
+    const go=()=>{delete b.dataset.busy;b.textContent='Find listings';
+      state.listings=true;state.url=$('#url').value.trim()||'https://activelifeproperties.com';state.i=0;save();
+      $('#result').innerHTML='';paint();resolve();};
+    if(RM) go(); else setTimeout(go,900);
+  });
 }
 $('#find').addEventListener('click',()=>findListings(false));
 $('#url').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findListings(false)}});
@@ -232,6 +236,12 @@ $('#b2').addEventListener('click',()=>B2[view]&&B2[view]());
 
 /* ---- leads sample ---- */
 function loadLeads(){state.leads=true;save();paint();toast('Sample leads loaded. Names are made up.');}
+function showBrochure(){
+  if(state.brochure&&state.flip&&state.d3)return Promise.resolve();
+  state.listings=true;state.url='https://activelifeproperties.com';state.i=0;state.brochure=true;
+  return ensureLinks().then(function(){paint()});
+}
+window.FS={sample:function(){return findListings(true)},showBrochure:showBrochure,showLeads:loadLeads};
 $$('[data-load-leads]').forEach(b=>b.addEventListener('click',loadLeads));
 
 /* ---- brochure spread (same spreads as the tour) ---- */
@@ -258,7 +268,7 @@ $('#schCancel').addEventListener('click',()=>{sd='Sat';st='10:00 AM';schDraw()})
 $('#schOk').addEventListener('click',()=>{const s=$('#sum');s.classList.add('ok');s.textContent=`Confirmed · ${sd}, ${st} (demo)`;$('#schOk').textContent='Confirmed ✓'});
 
 /* ---- brand swatches ---- */
-const SWS=['#2F5D50','#B08D4C','#FF5A1F','#1F4FD8','#9C2F45'];
+const SWS=['#FF5A1F','#0C0D0F','#B08D4C','#1F4FD8','#9C2F45'];
 $('#sw').innerHTML=SWS.map((c,i)=>`<button type="button" style="background:${c}" aria-label="Accent ${c}" aria-pressed="${i===0}" data-c="${c}"></button>`).join('');
 $('#kitprev').style.setProperty('--kc',SWS[0]);
 $('#sw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#sw button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#kitprev').style.setProperty('--kc',b.dataset.c)});

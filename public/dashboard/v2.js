@@ -108,7 +108,7 @@ function renderWallet(){
   var th=[500,200,0];
   var al=th.map(function(t,i){return '<div class="sw-row"><div><b>Email me at '+t+' credits</b></div><button type="button" class="switch" role="switch" aria-checked="'+w.alerts[i]+'" data-modal="alerts" aria-label="Low-balance alert settings"><i></i></button></div>'}).join('');
   var led=ledgerRows();
-  var rows=led.map(function(r){return '<tr class="v2-new"><td>'+r.d+'</td><td>'+esc(r.a)+'</td><td class="hide-s">'+esc(r.s)+'</td>'+credCell(r.c)+'<td class="num2 hide-s">'+fmt(r.b)+'</td></tr>'}).join('')||'<tr><td colspan="5" style="color:#8d9096">No transactions yet. A new visit starts at 0 credits.</td></tr>';
+  var rows=led.map(function(r){return '<tr class="v2-new"><td>'+r.d+'</td><td>'+esc(r.a)+'</td><td class="hide-s">'+esc(r.s)+'</td>'+credCell(r.c)+'<td class="num2 hide-s">'+fmt(r.b)+'</td></tr>'}).join('')||'<tr><td colspan="5" style="color:#6B6E73">No transactions yet. A new visit starts at 0 credits.</td></tr>';
   var low=b<500?'<div class="m-banner v2-warn" style="margin-top:12px">'+(b<=0?'Balance is empty. Brochures stay live and new leads queue until you top up.':'Low balance: '+fmt(b)+' credits. '+(locked('autotopup')?'Add money to keep building.':'Turn on auto top-up so you never run out.'))+'</div>':'';
   sec.innerHTML=
    '<div class="w-grid">'+
@@ -146,7 +146,7 @@ function renderUsage(){
 }
 function renderKeys(){
   var p=P_(),w=W(),sec=document.querySelector('.m-pane[data-v=keys]');if(!sec)return;
-  var rows=w.keys.map(function(k,i){return '<tr><td><b>'+esc(k.name)+'</b><small>fs_live_••••'+k.k+'</small></td><td>'+k.scope+'</td><td class="num2">'+fmt(k.day)+'</td><td class="num2">'+fmt(k.month)+'</td><td class="num2 hide-s">'+fmt(k.call)+'</td><td class="hide-s">'+esc(k.used||'new')+'</td><td class="num2"><button type="button" class="m-btn-s" data-revoke="'+i+'">Revoke</button></td></tr>'}).join('')||'<tr><td colspan="7" style="color:#8d9096">No keys yet. Create one to connect your agent.</td></tr>';
+  var rows=w.keys.map(function(k,i){return '<tr><td><b>'+esc(k.name)+'</b><small>fs_live_••••'+k.k+'</small></td><td>'+k.scope+'</td><td class="num2">'+fmt(k.day)+'</td><td class="num2">'+fmt(k.month)+'</td><td class="num2 hide-s">'+fmt(k.call)+'</td><td class="hide-s">'+esc(k.used||'new')+'</td><td class="num2"><button type="button" class="m-btn-s" data-revoke="'+i+'">Revoke</button></td></tr>'}).join('')||'<tr><td colspan="7" style="color:#6B6E73">No keys yet. Create one to connect your agent.</td></tr>';
   sec.innerHTML='<div class="m-lab">API keys</div>'+
    '<div class="m-card" style="padding:6px 4px;overflow-x:auto"><table class="m-tbl w-keys"><thead><tr><th>Key</th><th>Scope</th><th class="num2">Daily cap</th><th class="num2">Monthly cap</th><th class="num2 hide-s">Per call</th><th class="hide-s">Used</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
    (p.callsDay?'<p class="pnote" style="margin-top:8px">Free plan: '+p.callsDay+' agent calls a day per key, promo credits only.</p>':'')+
@@ -154,7 +154,7 @@ function renderKeys(){
     '<div class="kvl" style="margin-top:0"><div><span>Scope</span><span>read-only · generate · publish · send</span></div><div><span>Daily / monthly cap</span><span>500 / 2,000 credits (default)</span></div><div><span>Per-call max</span><span>300 credits (default)</span></div><div><span>Ask me to confirm above</span><span>200 credits (default)</span></div></div>'+
     '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button type="button" class="m-btn-s pri" data-modal="newkey">Create key</button><button type="button" class="m-btn-s" data-modal="testcall">Send a test call</button>'+(locked('team')?lockBtn('team','Team seats'):'')+'</div>'+
     '<p class="w-fine">Keys are shown once and stored hashed. When a cap is hit, your agent gets a clear error and you see it here.</p></div>'+
-   '<div class="m-card" style="padding:18px"><div class="m-lab">Connect your agent</div><p style="color:#b3b5ba;font-size:12.5px;margin:0 0 12px">Point Claude, ChatGPT, Cursor or any MCP client at <b style="color:#fff">foliostead.app/mcp</b>.</p><button type="button" class="m-btn-s pri" data-modal="connect">Connect your AI agent</button><p class="w-fine">Example config for the product concept. See <a class="text-link" href="agents.html">Build from your AI agent</a>.</p></div></div>';
+   '<div class="m-card" style="padding:18px"><div class="m-lab">Connect your agent</div><p style="color:#6B6E73;font-size:12.5px;margin:0 0 12px">Point Claude, ChatGPT, Cursor or any MCP client at <b style="color:#0C0D0F">foliostead.app/mcp</b>.</p><button type="button" class="m-btn-s pri" data-modal="connect">Connect your AI agent</button><p class="w-fine">Example config for the product concept. See <a class="text-link" href="agents.html">Build from your AI agent</a>.</p></div></div>';
 }
 
 /* leads table per plan */
@@ -166,7 +166,7 @@ function renderLeads(){
   tb.innerHTML=LEADS.map(function(l,i){
     if(i<shown)return '<tr><td><b>'+l[0]+'</b></td><td>'+l[1]+'</td><td>'+pv(l[2])+'</td><td class="hide-s">'+l[3]+'</td><td><span class="m-pill-s '+l[5]+'">'+l[4]+'</span></td></tr>';
     return '<tr class="v2-lockrow"><td><b class="v2-blur">Hidden buyer</b></td><td class="v2-blur">'+l[1]+'</td><td class="v2-blur">'+pv(l[2])+'</td><td class="hide-s v2-blur">••••</td><td><button type="button" class="v2-lock" data-reveal="'+i+'">'+LOCK_ICON+'<span>Unlock · '+P.lead+' cr</span></button></td></tr>';
-  }).join('')+(p.leadsTotal>LEADS.length?'<tr><td colspan="5" style="color:#8d9096">+ '+(p.leadsTotal-LEADS.length)+' more leads this month (sample)</td></tr>':'');
+  }).join('')+(p.leadsTotal>LEADS.length?'<tr><td colspan="5" style="color:#6B6E73">+ '+(p.leadsTotal-LEADS.length)+' more leads this month (sample)</td></tr>':'');
   var lockedN=LEADS.length-shown;
   var note=document.getElementById('v2LeadNote');
   if(!note){note=document.createElement('div');note.id='v2LeadNote';tb.closest('.m-card').insertAdjacentElement('beforebegin',note)}
@@ -253,7 +253,7 @@ function renderStrip(){
   s.innerHTML='<span class="v2-vlab">Viewing as</span><div class="v2-seg" role="radiogroup" aria-label="Plan level">'+
     ORDER.map(function(k){return '<button type="button" role="radio" aria-checked="'+(k===plan)+'" data-plan="'+k+'">'+PLANS[k].short+'</button>'}).join('')+
     '<button type="button" role="radio" aria-checked="false" aria-disabled="true" class="dis" data-lock="team" title="Agency plan: coming later">Agency <small>later</small></button></div>'+
-    '<span class="v2-sline">'+p.strip+'</span><button type="button" class="m-btn-s" data-modal="included">What’s included</button><a class="m-btn-s v2-demo-link" href="demo/index.html">Guided demo ↗</a>';
+    '<span class="v2-sline">'+p.strip+'</span><button type="button" class="m-btn-s" data-modal="included">What’s included</button><a class="m-btn-s v2-demo-link" href="/guide">Guided tour ↗</a>';
 }
 function setPlan(k){if(!PLANS[k])return;plan=k;ls('plan',k);refresh();if(window.toast)toast('Viewing as '+PLANS[k].label+' (sample data)')}
 
@@ -408,7 +408,7 @@ M.newbro=function(opts){
        '<div><label class="fm-lab">Extras</label><label style="display:flex;gap:8px;align-items:center;margin-top:4px"><input type="checkbox" id="fmNb" checked> Nearby places (+'+P.nearby+')</label><label style="display:flex;gap:8px;align-items:center;margin-top:4px"><input type="checkbox" id="fmD3"'+lk('d3')+'> 3D / 360 (+'+P.d3+')'+(locked('d3')?' 🔒':'')+'</label></div></div>'+
        (p.maxPages<10?'<p class="w-fine">'+LOCK_ICON+' Free: up to 6 pages, no premium or 3D. <button type="button" class="text-link" id="fmUp">See what unlocks</button></p>':'')+
        '<div class="fm-sum v2-quote" id="fmQ"></div>';
-      function draw(){var c=q(),after=balance()-c.total;b.querySelector('#fmQ').innerHTML='<div><span style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700">Price quote · no charge yet</span><span></span></div><div><span>Discover + import</span><b>'+(c.discover+c.import)+'</b></div><div><span>'+o.pages+' pages × '+P.page+(c.premium?' + premium':'')+'</span><b>'+(c.pages+c.premium)+'</b></div>'+(c.nearby?'<div><span>Nearby places</span><b>'+c.nearby+'</b></div>':'')+(c.d3?'<div><span>3D / 360</span><b>'+c.d3+'</b></div>':'')+'<div><span>Copy</span><b>'+(c.copy||'0 (your agent)')+'</b></div><div><span>Hosting, first month</span><b>'+c.host+'</b></div><div class="tot"><span>Total</span><span>'+c.total+' credits ('+money(c.total)+')</span></div><div><span>Balance after</span><b style="color:'+(after<0?'#ff8a7a':'inherit')+'">'+fmt(after)+'</b></div>'}
+      function draw(){var c=q(),after=balance()-c.total;b.querySelector('#fmQ').innerHTML='<div><span style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700">Price quote · no charge yet</span><span></span></div><div><span>Discover + import</span><b>'+(c.discover+c.import)+'</b></div><div><span>'+o.pages+' pages × '+P.page+(c.premium?' + premium':'')+'</span><b>'+(c.pages+c.premium)+'</b></div>'+(c.nearby?'<div><span>Nearby places</span><b>'+c.nearby+'</b></div>':'')+(c.d3?'<div><span>3D / 360</span><b>'+c.d3+'</b></div>':'')+'<div><span>Copy</span><b>'+(c.copy||'0 (your agent)')+'</b></div><div><span>Hosting, first month</span><b>'+c.host+'</b></div><div class="tot"><span>Total</span><span>'+c.total+' credits ('+money(c.total)+')</span></div><div><span>Balance after</span><b style="color:'+(after<0?'#b42318':'inherit')+'">'+fmt(after)+'</b></div>'}
       b.querySelector('#fmPg').addEventListener('change',function(e){o.pages=+e.target.value;draw()});
       b.querySelector('#fmTpl').addEventListener('change',function(e){o.tpl=e.target.value;draw()});
       b.querySelector('#fmCopy').addEventListener('change',function(e){o.copy=e.target.value;draw()});

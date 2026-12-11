@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
         { source: "/", destination: "/index-mosaic.html" },
         { source: "/index.html", destination: "/classic-home.html" },
         { source: "/dashboard", destination: "/dashboard.html" },
+        { source: "/guide", destination: "/dashboard.html" },
       ],
     };
   },
