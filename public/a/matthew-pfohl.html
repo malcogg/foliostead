@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matthew Pfohl — Active Life Properties</title>
+<meta name="description" content="Matthew Pfohl of United Country Active Life Properties. His page for 1660 S Highway A1A #122 and 220 Lake Shore DR #1008, with the photos and virtual tours.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F6F5F1">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F6F5F1;--paper2:#EFEDE7;--ink:#0C0D0F;--muted:#6B6E73;--line:rgba(12,13,15,.10);--card:#fff;--accent:#FF5A1F}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img{display:block;max-width:100%}
+button,a.btn{font:inherit}
+.cover{width:100%;height:min(480px,54vh);min-height:280px;overflow:hidden;background:#111}
+.cover img{width:100%;height:100%;object-fit:cover;object-position:center top}
+.page{width:min(760px,calc(100% - 32px));margin:-88px auto 0;padding:0 0 108px;position:relative}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:22px}
+.head{padding:0 22px 22px}
+.avatar{width:104px;height:104px;margin-top:-52px;border-radius:50%;object-fit:cover;object-position:center 18%;border:4px solid #fff;background:#fff;box-shadow:0 10px 28px -16px rgba(12,13,15,.55)}
+.who{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;margin-top:12px}
+h1{font:400 40px/1 "Instrument Serif",Georgia,serif;margin:0;letter-spacing:-.02em}
+.brand{color:var(--muted);font-size:14px;margin-top:4px}
+.brand a{font-weight:600;text-decoration:none}
+.brand a:hover{color:var(--accent)}
+.sample{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;border:1px dashed rgba(12,13,15,.28);color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.bio{margin:14px 0 0;font-size:15.5px;max-width:52ch}
+.contacts{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;font-size:13.5px}
+.contacts a{font-weight:600;text-decoration:none}
+.contacts a:hover{color:var(--accent)}
+.share{display:flex;align-items:center;gap:10px;margin-top:16px;padding:8px 8px 8px 14px;border-radius:14px;background:var(--paper);border:1px solid var(--line)}
+.share small{display:block;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.share b{display:block;font-size:13.5px;font-weight:600}
+.share button{margin-left:auto;height:36px;padding:0 14px;border-radius:999px;border:0;background:var(--ink);color:#F6F5F1;font-weight:600;font-size:13px;cursor:pointer}
+.share button:hover{background:#000}
+.section{margin-top:28px}
+.section h2{font:400 28px/1 "Instrument Serif",Georgia,serif;margin:0 0 6px}
+.section .lede{color:var(--muted);font-size:14px;margin:0 0 14px;max-width:58ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.card .shot{position:relative;aspect-ratio:16/9;background:#111}
+.card .shot img{width:100%;height:100%;object-fit:cover}
+.card .px{position:absolute;left:12px;bottom:12px;background:#fff;border-radius:999px;padding:6px 12px;font:400 20px/1 "Instrument Serif",Georgia,serif}
+.card .body{padding:16px 16px 18px}
+.card h3{margin:0;font-size:18px;font-weight:650;letter-spacing:-.02em}
+.card .meta{color:var(--muted);font-size:13px;margin-top:3px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.facts div{background:var(--paper);border-radius:14px;padding:12px 12px 10px}
+.facts b{display:block;font:400 22px/1 "Instrument Serif",Georgia,serif}
+.facts span{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.desc{margin:14px 0 0;font-size:14.5px}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.gallery a{display:block;border-radius:12px;overflow:hidden;background:#111}
+.gallery img{width:100%;height:100%;aspect-ratio:3/2;object-fit:cover}
+.gallery .wide{grid-column:1 / -1}
+.gallery .wide img{aspect-ratio:16/9}
+.actions{display:grid;grid-template-columns:1.2fr .8fr;gap:8px;margin-top:14px}
+.btn{display:flex;align-items:center;justify-content:center;height:44px;border-radius:999px;text-decoration:none;font-weight:650;font-size:14px;border:1px solid var(--line);background:#fff}
+.btn.pri{background:var(--accent);color:#fff;border-color:transparent}
+.btn.pri:hover{filter:brightness(1.05)}
+.btn:hover{background:var(--paper2)}
+.foot{margin-top:28px;color:var(--muted);font-size:12.5px;line-height:1.55}
+.foot a{font-weight:600}
+.toast{position:fixed;left:50%;bottom:74px;transform:translate(-50%,12px);opacity:0;background:var(--ink);color:#F6F5F1;padding:10px 14px;border-radius:12px;font-weight:600;font-size:13px;transition:.3s;pointer-events:none;z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.brand-pill{position:fixed;left:50%;bottom:18px;z-index:40;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;height:44px;max-width:calc(100% - 28px);padding:0 16px 0 10px;border-radius:999px;background:#0C0D0F;color:#F6F5F1;text-decoration:none;font-weight:600;font-size:13.5px;white-space:nowrap;box-shadow:0 16px 36px -16px rgba(12,13,15,.7)}
+.brand-pill svg{flex:0 0 auto}
+.brand-pill:hover{background:#000}
+.brand-pill em{font-style:normal;color:#ffb089}
+@media(max-width:640px){
+  .cover{height:240px;min-height:0}
+  .page{margin-top:-64px}
+  h1{font-size:34px}
+  .who{flex-direction:column;align-items:flex-start}
+  .facts,.actions,.gallery{grid-template-columns:1fr}
+  .gallery .wide{grid-column:auto}
+  .brand-pill{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+}
+</style>
+</head>
+<body>
+<div class="cover"><img src="/assets/listings/a1a-122/pool.webp" alt="Pool and Atlantic Ocean at Jupiter by the Sea, 1660 S Highway A1A"></div>
+<div class="page">
+  <article class="sheet">
+    <div class="head">
+      <img class="avatar" src="/assets/agents/matthew.webp" alt="Matthew Pfohl">
+      <div class="who">
+        <div>
+          <h1>Matthew Pfohl</h1>
+          <div class="brand"><a href="/a/active-life-properties">United Country Active Life Properties</a> · Jupiter, FL</div>
+        </div>
+        <span class="sample">Foliostead sample</span>
+      </div>
+      <p class="bio">One page for the agent. Both finished listings are here, each with its photos and virtual tour. This is the link you send.</p>
+      <div class="contacts">
+        <a href="tel:+15615290054">561.529.0054</a>
+        <a href="mailto:mpfohl@activelifeproperties.com">mpfohl@activelifeproperties.com</a>
+      </div>
+      <div class="share">
+        <div><small>Agent link</small><b>foliostead.app/a/matthew-pfohl</b></div>
+        <button type="button" id="copyPage">Copy link</button>
+      </div>
+    </div>
+  </article>
+
+  <section class="section" aria-label="Listing">
+    <h2>1660 S Highway A1A #122</h2>
+    <p class="lede">Jupiter by the Sea. Two residences per floor, a balcony toward the Atlantic and a balcony toward the lake.</p>
+
+    <article class="card">
+      <div class="shot">
+        <img src="/assets/listings/a1a-122/living.webp" alt="Living room opening to the balcony and palms">
+        <span class="px">$1.435M</span>
+      </div>
+      <div class="body">
+        <h3>Jupiter, FL 33477</h3>
+        <div class="meta">Condo · 3 beds · 2 baths · 2,200 sq ft · built 1996</div>
+        <div class="facts">
+          <div><b>$652</b><span>per sq ft</span></div>
+          <div><b>$6,164</b><span>HOA per quarter</span></div>
+          <div><b>R11132447</b><span>MLS</span></div>
+        </div>
+        <p class="desc">About 2,200 square feet, with impact glass throughout. The residence was designed with three bedrooms and is set up now as two bedrooms and a den. Beach access is across A1A. The community has a pool, a fitness center, tennis, and pickleball. Furnishings are negotiable. Parking is interior space 15 and one unassigned exterior space.</p>
+        <div class="gallery">
+          <a class="wide" href="/assets/listings/a1a-122/pool.webp"><img src="/assets/listings/a1a-122/pool.webp" alt="Community pool with the ocean beyond A1A"></a>
+          <a href="/assets/listings/a1a-122/beach.webp"><img src="/assets/listings/a1a-122/beach.webp" alt="The beach in front of Jupiter by the Sea"></a>
+          <a href="/assets/listings/a1a-122/palms.webp"><img src="/assets/listings/a1a-122/palms.webp" alt="Palms and the Atlantic from the residence"></a>
+          <a href="/assets/listings/a1a-122/balcony.webp"><img src="/assets/listings/a1a-122/balcony.webp" alt="Balcony dining among the palms"></a>
+          <a href="/assets/listings/a1a-122/lake.webp"><img src="/assets/listings/a1a-122/lake.webp" alt="West balcony looking over the lake"></a>
+          <a href="/assets/listings/a1a-122/kitchen-view.webp"><img src="/assets/listings/a1a-122/kitchen-view.webp" alt="Kitchen opening toward the balcony"></a>
+          <a href="/assets/listings/a1a-122/kitchen.webp"><img src="/assets/listings/a1a-122/kitchen.webp" alt="Kitchen with wood floors and a view through to the living room"></a>
+          <a href="/assets/listings/a1a-122/living-2.webp"><img src="/assets/listings/a1a-122/living-2.webp" alt="Living room and kitchen"></a>
+          <a href="/assets/listings/a1a-122/den.webp"><img src="/assets/listings/a1a-122/den.webp" alt="Sitting room opening to a balcony"></a>
+          <a href="/assets/listings/a1a-122/primary.webp"><img src="/assets/listings/a1a-122/primary.webp" alt="Primary bedroom with doors to the balcony"></a>
+          <a href="/assets/listings/a1a-122/bedroom.webp"><img src="/assets/listings/a1a-122/bedroom.webp" alt="Bedroom"></a>
+          <a class="wide" href="/assets/listings/a1a-122/bath.webp"><img src="/assets/listings/a1a-122/bath.webp" alt="Primary bath with a soaking tub"></a>
+        </div>
+        <div class="actions">
+          <a class="btn pri" href="https://www.propertypanorama.com/1660-S-Highway-A1a-122-Jupiter-FL-33477/unbranded" target="_blank" rel="noopener">Open the virtual tour</a>
+          <a class="btn" href="https://activelifeproperties.com/listing-detail/1176508043/1660-S-Highway-A1A-122-Jupiter-FL" target="_blank" rel="noopener">Listing page</a>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="section" aria-label="Second listing">
+    <h2>220 Lake Shore DR #1008</h2>
+    <p class="lede">Nautilus 220, beside Lake Park Harbor Marina. South Building residence 1008, with the water on the balcony.</p>
+
+    <article class="card">
+      <div class="shot">
+        <img src="/assets/listings/lake-shore-1008/living.webp" alt="Dining and living room looking out to the water">
+        <span class="px">$1.895M</span>
+      </div>
+      <div class="body">
+        <h3>Lake Park, FL 33403</h3>
+        <div class="meta">Condo · 3 beds · 3 full + 1 half baths · 2,232 sq ft · built 2025</div>
+        <div class="facts">
+          <div><b>$849</b><span>per sq ft</span></div>
+          <div><b>$7,686</b><span>HOA per quarter</span></div>
+          <div><b>B26102093</b><span>MLS</span></div>
+        </div>
+        <p class="desc">3 bedrooms plus a den. Miele appliances, motorized shades, and the custom primary closet stay with the residence. Furniture is negotiable and is not included in the price. Dockage, the boat club, and charters are arranged separately.</p>
+        <div class="gallery">
+          <a class="wide" href="/assets/listings/lake-shore-1008/marina.webp"><img src="/assets/listings/lake-shore-1008/marina.webp" alt="Nautilus 220 beside Lake Park Harbor Marina"></a>
+          <a href="/assets/listings/lake-shore-1008/water.webp"><img src="/assets/listings/lake-shore-1008/water.webp" alt="Intracoastal view over the pool"></a>
+          <a href="/assets/listings/lake-shore-1008/balcony.webp"><img src="/assets/listings/lake-shore-1008/balcony.webp" alt="Balcony looking over the marina"></a>
+          <a href="/assets/listings/lake-shore-1008/living-2.webp"><img src="/assets/listings/lake-shore-1008/living-2.webp" alt="Living room opening to the balcony"></a>
+          <a href="/assets/listings/lake-shore-1008/rooftop.webp"><img src="/assets/listings/lake-shore-1008/rooftop.webp" alt="Rooftop pool looking over the water"></a>
+          <a href="/assets/listings/lake-shore-1008/pools.webp"><img src="/assets/listings/lake-shore-1008/pools.webp" alt="Community pools between the towers"></a>
+          <a href="/assets/listings/lake-shore-1008/kitchen.webp"><img src="/assets/listings/lake-shore-1008/kitchen.webp" alt="Kitchen with a Miele wall oven"></a>
+          <a href="/assets/listings/lake-shore-1008/primary-sunset.webp"><img src="/assets/listings/lake-shore-1008/primary-sunset.webp" alt="Primary bedroom at sunset"></a>
+          <a href="/assets/listings/lake-shore-1008/primary.webp"><img src="/assets/listings/lake-shore-1008/primary.webp" alt="Primary bedroom looking toward the water"></a>
+          <a href="/assets/listings/lake-shore-1008/bedroom.webp"><img src="/assets/listings/lake-shore-1008/bedroom.webp" alt="Bedroom"></a>
+          <a href="/assets/listings/lake-shore-1008/twins.webp"><img src="/assets/listings/lake-shore-1008/twins.webp" alt="Bedroom with two beds"></a>
+          <a href="/assets/listings/lake-shore-1008/den.webp"><img src="/assets/listings/lake-shore-1008/den.webp" alt="Den"></a>
+          <a href="/assets/listings/lake-shore-1008/bath.webp"><img src="/assets/listings/lake-shore-1008/bath.webp" alt="Primary bath"></a>
+          <a href="/assets/listings/lake-shore-1008/tub.webp"><img src="/assets/listings/lake-shore-1008/tub.webp" alt="Soaking tub and shower"></a>
+        </div>
+        <div class="actions">
+          <a class="btn pri" href="https://www.propertypanorama.com/220-Lake-Shore-Drive-Unit-1008-Lake-Park-FL-33403--B26102093/unbranded" target="_blank" rel="noopener">Open the virtual tour</a>
+          <a class="btn" href="https://activelifeproperties.com/listing-detail/1192400554/220-Lake-Shore-DR-1008-Lake-Park-FL" target="_blank" rel="noopener">Listing page</a>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <p class="foot">A Foliostead sample, not an official Active Life Properties page. Both homes are listed by Matthew Pfohl, Active Life Properties, LLC. 1660 S Highway A1A #122, MLS R11132447. 220 Lake Shore DR #1008, MLS B26102093. Photos supplied for this sample. Office: <a href="tel:+15612202329">561.220.2329</a> · <a href="mailto:info@activelifeproperties.com">info@activelifeproperties.com</a> · <a href="https://activelifeproperties.com/">activelifeproperties.com</a></p>
+</div>
+<a class="brand-pill" href="/" aria-label="Make your own page with Foliostead">
+  <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="18" height="24" rx="2.5" fill="none" stroke="#F6F5F1" stroke-width="2"/><path d="M23 3l4 4v20a2 2 0 01-2 2H9" fill="none" stroke="#F6F5F1" stroke-width="2"/><rect x="9" y="8" width="10" height="7" rx="1" fill="#FF5A1F"/><path d="M9 19h10M9 22.5h6" stroke="#F6F5F1" stroke-width="2" stroke-linecap="round"/></svg>
+  Make your page <em>with Foliostead</em>
+</a>
+<div class="toast" id="toast" role="status">Link copied</div>
+<script>
+document.getElementById('copyPage').addEventListener('click',function(){
+  var url='https://www.foliostead.app/a/matthew-pfohl';
+  var t=document.getElementById('toast');
+  var show=function(){t.classList.add('on');setTimeout(function(){t.classList.remove('on')},1600)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(show,show);
+  else show();
+});
+</script>
+</body>
+</html>

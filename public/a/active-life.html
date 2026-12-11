@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Danny O’Connell — Active Life Properties</title>
-<meta name="description" content="Foliostead sample profile for Danny O’Connell of Active Life Properties. One page for the agent. Each listing keeps its own 3D brochure and flipbook.">
+<meta name="description" content="Danny O’Connell of Active Life Properties. One page for the agent, with the live 3D brochure and flipbook for 425 S Beach Rd #7R.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#F6F5F1">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -27,6 +27,8 @@ button,a.btn{font:inherit}
 .who{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;margin-top:12px}
 h1{font:400 40px/1 "Instrument Serif",Georgia,serif;margin:0;letter-spacing:-.02em}
 .brand{color:var(--muted);font-size:14px;margin-top:4px}
+.brand a{font-weight:600;text-decoration:none}
+.brand a:hover{color:var(--accent)}
 .sample{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;border:1px dashed rgba(12,13,15,.28);color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
 .bio{margin:14px 0 0;font-size:15.5px;max-width:46ch}
 .contacts{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;font-size:13.5px}
@@ -54,9 +56,12 @@ h1{font:400 40px/1 "Instrument Serif",Georgia,serif;margin:0;letter-spacing:-.02
 .btn.pri{background:var(--accent);color:#fff;border-color:transparent}
 .btn.pri:hover{filter:brightness(1.05)}
 .btn:hover{background:var(--paper2)}
-.hint{margin:10px 0 0;color:var(--muted);font-size:12.5px}
-.wait{padding:16px 16px 18px}
-.wait h3{margin-top:0}
+.pages{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.pages img{width:100%;aspect-ratio:8.5/11;object-fit:cover;border-radius:8px;background:#111}
+.can{display:grid;gap:10px;margin-top:14px}
+.can div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.can b{display:block;font-size:14px}
+.can span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 .foot{margin-top:28px;color:var(--muted);font-size:12.5px;line-height:1.55}
 .foot a{font-weight:600}
 .toast{position:fixed;left:50%;bottom:74px;transform:translate(-50%,12px);opacity:0;background:var(--ink);color:#F6F5F1;padding:10px 14px;border-radius:12px;font-weight:600;font-size:13px;transition:.3s;pointer-events:none;z-index:50}
@@ -85,11 +90,11 @@ h1{font:400 40px/1 "Instrument Serif",Georgia,serif;margin:0;letter-spacing:-.02
       <div class="who">
         <div>
           <h1>Danny O’Connell</h1>
-          <div class="brand">Active Life Properties · Jupiter, FL</div>
+          <div class="brand"><a href="/a/active-life-properties">Active Life Properties</a> · Jupiter, FL</div>
         </div>
         <span class="sample">Foliostead sample</span>
       </div>
-      <p class="bio">One page for the agent. Every brochure he publishes shows up here. On a listing, the button opens just that property.</p>
+      <p class="bio">One page for the agent. The finished brochure opens here as a 3D tour or a flipbook. This is the link you send.</p>
       <div class="contacts">
         <a href="tel:+15616357877">561.635.7877</a>
         <a href="mailto:doconnell@activelifeproperties.com">doconnell@activelifeproperties.com</a>
@@ -102,9 +107,9 @@ h1{font:400 40px/1 "Instrument Serif",Georgia,serif;margin:0;letter-spacing:-.02
     </div>
   </article>
 
-  <section class="section" aria-label="Brochures">
-    <h2>Brochures</h2>
-    <p class="lede">The 3D tour is the one you send to sell the house. The flipbook is the same listing, as pages. Each has its own private link.</p>
+  <section class="section" aria-label="Brochure">
+    <h2>The brochure</h2>
+    <p class="lede">425 S Beach Rd #7R is the listing that is finished. Open it in 3D, or turn the same pages in the flipbook.</p>
 
     <article class="card">
       <div class="shot">
@@ -112,33 +117,26 @@ h1{font:400 40px/1 "Instrument Serif",Georgia,serif;margin:0;letter-spacing:-.02
         <span class="px">$4.4M</span>
       </div>
       <div class="body">
-        <span class="sample">Sample brochure</span>
         <h3>425 S Beach Rd #7R</h3>
-        <div class="meta">Tequesta, FL · 2 bd · 2,750 sq ft</div>
+        <div class="meta">Tequesta, FL · 2 beds · 2 full + 1 half baths · 2,750 sq ft</div>
+        <div class="pages">
+          <img src="/assets/tour/p1.jpg" alt="Brochure cover">
+          <img src="/assets/tour/p2.jpg" alt="Brochure photo spread">
+          <img src="/assets/tour/p4.jpg" alt="Brochure details">
+          <img src="/assets/tour/p6.jpg" alt="Brochure interior page">
+        </div>
         <div class="actions">
           <a class="btn pri" data-flip="7r3d" href="#" target="_blank" rel="noopener">Open the 3D brochure</a>
           <a class="btn" data-flip="7r" href="#" target="_blank" rel="noopener">Open the flipbook</a>
         </div>
-        <p class="hint">On the listing, these two buttons are the only links you add. This profile stays the link for everything Danny has published.</p>
       </div>
     </article>
 
-    <article class="card">
-      <div class="shot"><img src="/assets/listing/sample-19750.jpg" alt=""></div>
-      <div class="wait">
-        <span class="sample">Sample neighbor</span>
-        <h3>19750 S Beach Rd #6050</h3>
-        <div class="meta">No brochure yet. When it is made, a 3D button and a flipbook button appear here, each with its own link.</div>
-      </div>
-    </article>
-    <article class="card">
-      <div class="shot"><img src="/assets/listing/sample-350.jpg" alt=""></div>
-      <div class="wait">
-        <span class="sample">Sample neighbor</span>
-        <h3>350 S Beach Rd #403</h3>
-        <div class="meta">Placeholder only. Nothing was fetched from a listings site.</div>
-      </div>
-    </article>
+    <div class="can">
+      <div><b>3D brochure</b><span>Look around the room. Nearby places sit on the photo. No app to install.</span></div>
+      <div><b>Flipbook</b><span>The same listing as pages. Turn them on a desktop, or read them stacked on a phone.</span></div>
+      <div><b>One link</b><span>Send this page. The two buttons open only this house, each on its own private link.</span></div>
+    </div>
   </section>
 
   <p class="foot">A Foliostead sample, not an official Active Life Properties page. 425 S Beach Rd #7R is offered by Carla Ann Christenson, One Sotheby’s International Realty, MLS B26093629. Photos courtesy of the listing / BeachesMLS. Office: <a href="tel:+15612202329">+1 (561) 220-2329</a> · <a href="mailto:info@activelifeproperties.com">info@activelifeproperties.com</a> · <a href="https://activelifeproperties.com/">activelifeproperties.com</a></p>

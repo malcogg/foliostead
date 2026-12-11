@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Active Life Properties — Foliostead</title>
+<meta name="description" content="Foliostead sample for United Country Active Life Properties. The company page, then a page for each agent and the listings that are finished.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F6F5F1">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F6F5F1;--paper2:#EFEDE7;--ink:#0C0D0F;--muted:#6B6E73;--line:rgba(12,13,15,.10);--card:#fff;--accent:#FF5A1F}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img{display:block;max-width:100%}
+button,a.btn{font:inherit}
+.cover{width:100%;height:min(480px,54vh);min-height:280px;overflow:hidden;background:#111}
+.cover img{width:100%;height:100%;object-fit:cover;object-position:center 55%}
+.page{width:min(760px,calc(100% - 32px));margin:-88px auto 0;padding:0 0 108px;position:relative}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:22px}
+.head{padding:0 22px 22px}
+.mark{display:inline-block;max-width:100%;margin:-58px 0 2px;background:#101B3A;line-height:0;border-radius:0;box-shadow:0 10px 28px -16px rgba(12,13,15,.55)}
+.mark img{width:min(440px,100%);height:auto;border:0;border-radius:0}
+.who{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;margin-top:12px}
+h1{font:400 40px/1.05 "Instrument Serif",Georgia,serif;margin:0;letter-spacing:-.02em}
+.brand{color:var(--muted);font-size:14px;margin-top:4px}
+.sample{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;border:1px dashed rgba(12,13,15,.28);color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.bio{margin:14px 0 0;font-size:15.5px;max-width:52ch}
+.contacts{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;font-size:13.5px}
+.contacts a{font-weight:600;text-decoration:none}
+.contacts a:hover{color:var(--accent)}
+.share{display:flex;align-items:center;gap:10px;margin-top:16px;padding:8px 8px 8px 14px;border-radius:14px;background:var(--paper);border:1px solid var(--line)}
+.share small{display:block;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.share b{display:block;font-size:13.5px;font-weight:600}
+.share button{margin-left:auto;height:36px;padding:0 14px;border-radius:999px;border:0;background:var(--ink);color:#F6F5F1;font-weight:600;font-size:13px;cursor:pointer}
+.share button:hover{background:#000}
+.section{margin-top:28px}
+.section h2{font:400 28px/1 "Instrument Serif",Georgia,serif;margin:0 0 6px}
+.section .lede{color:var(--muted);font-size:14px;margin:0 0 14px;max-width:56ch}
+.people{display:grid;gap:12px}
+.person{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;text-decoration:none}
+.person:hover{background:var(--paper2)}
+.person img,.person .ph{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:center 18%;flex:0 0 auto;background:var(--paper2)}
+.person .ph{display:grid;place-items:center;font:400 22px/1 "Instrument Serif",Georgia,serif}
+.person b{display:block;font-size:16px}
+.person span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.person em{margin-left:auto;font-style:normal;font-weight:650;font-size:13px;color:var(--accent);white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.card+.card{margin-top:12px}
+.card a.hit{display:block;text-decoration:none}
+.card .shot{position:relative;aspect-ratio:16/8;background:#111}
+.card .shot img{width:100%;height:100%;object-fit:cover}
+.card .px{position:absolute;left:12px;bottom:12px;background:#fff;border-radius:999px;padding:6px 12px;font:400 20px/1 "Instrument Serif",Georgia,serif}
+.card .body{padding:14px 16px 16px}
+.card h3{margin:0;font-size:18px;font-weight:650;letter-spacing:-.02em}
+.card .meta{color:var(--muted);font-size:13px;margin-top:3px}
+.foot{margin-top:28px;color:var(--muted);font-size:12.5px;line-height:1.55}
+.foot a{font-weight:600}
+.toast{position:fixed;left:50%;bottom:74px;transform:translate(-50%,12px);opacity:0;background:var(--ink);color:#F6F5F1;padding:10px 14px;border-radius:12px;font-weight:600;font-size:13px;transition:.3s;pointer-events:none;z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.brand-pill{position:fixed;left:50%;bottom:18px;z-index:40;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;height:44px;max-width:calc(100% - 28px);padding:0 16px 0 10px;border-radius:999px;background:#0C0D0F;color:#F6F5F1;text-decoration:none;font-weight:600;font-size:13.5px;white-space:nowrap;box-shadow:0 16px 36px -16px rgba(12,13,15,.7)}
+.brand-pill svg{flex:0 0 auto}
+.brand-pill:hover{background:#000}
+.brand-pill em{font-style:normal;color:#ffb089}
+@media(max-width:640px){
+  .cover{height:240px;min-height:0}
+  .page{margin-top:-64px}
+  h1{font-size:34px}
+  .who{flex-direction:column;align-items:flex-start}
+  .person em{display:none}
+  .brand-pill{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+}
+</style>
+</head>
+<body>
+<div class="cover"><img src="/assets/listings/a1a-122/coast.jpg" alt="Jupiter coastline"></div>
+<div class="page">
+  <article class="sheet">
+    <div class="head">
+      <div class="mark"><img src="/assets/brand/active-life.webp" alt="United Country Real Estate · Active Life Properties"></div>
+      <div class="who">
+        <div>
+          <h1>Active Life Properties</h1>
+          <div class="brand">United Country · Jupiter, FL</div>
+        </div>
+        <span class="sample">Foliostead sample</span>
+      </div>
+      <p class="bio">The company page. Each agent has a page of their own, and a listing shows up there once it is finished.</p>
+      <div class="contacts">
+        <a href="tel:+15612202329">561.220.2329</a>
+        <a href="mailto:info@activelifeproperties.com">info@activelifeproperties.com</a>
+        <a href="https://activelifeproperties.com/">activelifeproperties.com</a>
+      </div>
+      <div class="share">
+        <div><small>Company link</small><b>foliostead.app/a/active-life-properties</b></div>
+        <button type="button" id="copyPage">Copy link</button>
+      </div>
+    </div>
+  </article>
+
+  <section class="section" aria-label="Agents">
+    <h2>Agents</h2>
+    <p class="lede">Send the company link for the whole team. Send an agent link when the note is from one person.</p>
+    <div class="people">
+      <a class="person" href="/a/active-life">
+        <img src="/assets/agents/danny.jpg" alt="">
+        <div><b>Danny O’Connell</b><span>561.635.7877 · 425 S Beach Rd #7R</span></div>
+        <em>His page</em>
+      </a>
+      <a class="person" href="/a/matthew-pfohl">
+        <img src="/assets/agents/matthew.webp" alt="">
+        <div><b>Matthew Pfohl</b><span>561.529.0054 · two listings</span></div>
+        <em>His page</em>
+      </a>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Listings">
+    <h2>On their pages</h2>
+    <p class="lede">These are finished. Each one lives on the agent’s page.</p>
+    <article class="card">
+      <a class="hit" href="/a/active-life">
+        <div class="shot"><img src="/assets/mosaic/l01.jpg" alt=""><span class="px">$4.4M</span></div>
+        <div class="body"><h3>425 S Beach Rd #7R</h3><div class="meta">Danny O’Connell · Tequesta · 3D brochure and flipbook</div></div>
+      </a>
+    </article>
+    <article class="card">
+      <a class="hit" href="/a/matthew-pfohl">
+        <div class="shot"><img src="/assets/listings/a1a-122/living.webp" alt=""><span class="px">$1.435M</span></div>
+        <div class="body"><h3>1660 S Highway A1A #122</h3><div class="meta">Matthew Pfohl · Jupiter · photos and virtual tour</div></div>
+      </a>
+    </article>
+    <article class="card">
+      <a class="hit" href="/a/matthew-pfohl">
+        <div class="shot"><img src="/assets/listings/lake-shore-1008/living.webp" alt=""><span class="px">$1.895M</span></div>
+        <div class="body"><h3>220 Lake Shore DR #1008</h3><div class="meta">Matthew Pfohl · Lake Park · photos and virtual tour</div></div>
+      </a>
+    </article>
+  </section>
+
+  <p class="foot">A Foliostead sample, not an official Active Life Properties page. 425 S Beach Rd #7R is offered by Carla Ann Christenson, One Sotheby’s International Realty, MLS B26093629. 1660 S Highway A1A #122, MLS R11132447, and 220 Lake Shore DR #1008, MLS B26102093, are listed by Matthew Pfohl, Active Life Properties, LLC. <a href="https://activelifeproperties.com/">activelifeproperties.com</a></p>
+</div>
+<a class="brand-pill" href="/" aria-label="Make your own page with Foliostead">
+  <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="18" height="24" rx="2.5" fill="none" stroke="#F6F5F1" stroke-width="2"/><path d="M23 3l4 4v20a2 2 0 01-2 2H9" fill="none" stroke="#F6F5F1" stroke-width="2"/><rect x="9" y="8" width="10" height="7" rx="1" fill="#FF5A1F"/><path d="M9 19h10M9 22.5h6" stroke="#F6F5F1" stroke-width="2" stroke-linecap="round"/></svg>
+  Make your page <em>with Foliostead</em>
+</a>
+<div class="toast" id="toast" role="status">Link copied</div>
+<script>
+document.getElementById('copyPage').addEventListener('click',function(){
+  var url='https://www.foliostead.app/a/active-life-properties';
+  var t=document.getElementById('toast');
+  var show=function(){t.classList.add('on');setTimeout(function(){t.classList.remove('on')},1600)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(show,show);
+  else show();
+});
+</script>
+</body>
+</html>
