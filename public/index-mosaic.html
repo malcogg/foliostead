@@ -1,0 +1,1702 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foliostead — Brochures, leads and follow-up for every listing</title>
+<meta name="description" content="Turn any listing into a magazine-quality brochure, an interactive flipbook with 360° view, and the leads that follow. Pay per brochure from $25, down to $10.">
+<meta name="theme-color" content="#F6F5F1">
+<link rel="canonical" href="https://foliostead.app/"><meta name="robots" content="noindex">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Foliostead">
+<meta property="og:title" content="Foliostead — Pixel-perfect property brochures">
+<meta property="og:description" content="Print-ready brochures and flipbooks for tiny home builders and real estate agents. Locked templates, your brand kit, up to 10 pages.">
+<meta property="og:url" content="https://foliostead.app/">
+<meta property="og:image" content="https://foliostead.app/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Foliostead — Pixel-perfect property brochures">
+<meta name="twitter:description" content="Print-ready brochures and flipbooks for tiny home builders and real estate agents. Pay as you go from $10. About $2.81 a brochure.">
+<meta name="twitter:image" content="https://foliostead.app/assets/og.jpg">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Fraunces:opsz,wght@9..144,400;9..144,600&family=DM+Sans:wght@400;500;600&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add("js")</script>
+<style>
+@font-face{font-family:"Fraunces";src:url("brochure-demo/assets/fonts/Fraunces.ttf");font-weight:100 900;font-style:normal}
+@font-face{font-family:"DM Sans";src:url("brochure-demo/assets/fonts/DMSans.ttf");font-weight:100 1000}
+@font-face{font-family:"Newsreader";src:url("brochure-demo/assets/fonts/Newsreader.ttf");font-weight:200 800;font-style:normal}
+@font-face{font-family:"Inter Tight";src:url("brochure-demo/assets/fonts/InterTight.ttf");font-weight:100 900}
+:root{--paper:#F6F5F1;--paper2:#EFEDE7;--ink:#0C0D0F;--muted:#6B6E73;--line:rgba(12,13,15,.10);--card:#FFFFFF;--accent:#FF5A1F;--accent-ink:#FFFFFF;--accent-soft:#FFE6DC}
+*{-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink);overflow-x:hidden}
+::selection{background:var(--accent-soft);color:var(--ink)}
+.serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:-.01em}
+.muted{color:var(--muted)}.line{border-color:var(--line)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px}
+.btn{height:46px;padding:0 20px;border-radius:999px;font-weight:600;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s,background .2s,opacity .2s;white-space:nowrap}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.btn-ink{background:var(--ink);color:var(--paper)}.btn-ink:hover{opacity:.88}
+.btn-accent{background:var(--accent);color:var(--accent-ink)}.btn-accent:hover{filter:brightness(1.05)}
+.btn-ghost{border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--accent)}
+.seg{display:inline-flex;padding:4px;border-radius:999px;background:var(--paper2);border:1px solid var(--line);max-width:100%;flex-wrap:wrap}
+.seg button{white-space:nowrap;height:36px;padding:0 16px;border-radius:999px;font-weight:600;font-size:14px;color:var(--muted);transition:all .25s}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08),0 4px 14px -6px rgba(0,0,0,.18)}
+input,select{outline:none}
+.field{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:15px;color:var(--ink);width:100%}
+.field:focus{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section[id]{scroll-margin-top:88px}
+.spread{perspective:2200px}
+.spread-inner{transform:rotateX(14deg) rotateZ(-1deg);transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.spread:hover .spread-inner{transform:rotateX(6deg) rotateZ(0)}
+.pg{border-radius:6px;box-shadow:0 30px 60px -30px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.05);background:#fff;display:block}
+.crop{display:none;position:absolute;width:18px;height:18px;border-color:var(--muted);opacity:.55}
+@media(min-width:768px){.crop{display:block}}
+.crop.tl{left:-26px;top:-26px;border-right:1px solid;border-bottom:1px solid}
+.crop.tr{right:-26px;top:-26px;border-left:1px solid;border-bottom:1px solid}
+.crop.bl{left:-26px;bottom:-26px;border-right:1px solid;border-top:1px solid}
+.crop.br{right:-26px;bottom:-26px;border-left:1px solid;border-top:1px solid}
+.step{display:flex;gap:12px;align-items:flex-start;opacity:.35;transition:opacity .4s}
+.step.on,.step.done{opacity:1}
+.dot{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);flex:0 0 22px;display:grid;place-items:center;font-size:12px;margin-top:1px}
+.step.on .dot{border-color:var(--accent);border-top-color:transparent;animation:spin .8s linear infinite}
+.step.done .dot{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);opacity:0;transform:translateY(6px);transition:all .35s}
+.chip.show{opacity:1;transform:none}
+.chip b{font-weight:600}
+.chip .ok{color:#178a52}.chip .warn{color:#b26a00}
+.tile{position:absolute;width:31%;aspect-ratio:8.5/11;border-radius:5px;overflow:hidden;box-shadow:0 18px 40px -22px rgba(0,0,0,.5);opacity:0;transition:all .7s cubic-bezier(.2,.8,.2,1)}
+.tile img{width:100%;height:100%;object-fit:cover}
+.scan{position:absolute;left:0;right:0;height:2px;background:var(--accent);box-shadow:0 0 18px var(--accent);opacity:0}
+.scan.go{animation:scan 1.2s ease-in-out 2}
+@keyframes scan{0%{top:0;opacity:1}100%{top:100%;opacity:.2}}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.reveal{opacity:1;transform:none}}
+details summary{list-style:none;cursor:pointer}details summary::-webkit-details-marker{display:none}
+details[open] .plus{transform:rotate(45deg)}
+.plus{transition:transform .25s}
+.mini-page{aspect-ratio:8.5/11;background:var(--kit-paper,#F7F6F2);border-radius:8px;overflow:hidden;position:relative;box-shadow:0 30px 70px -35px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.06)}
+.swatch{width:30px;height:30px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.swatch[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.tag{white-space:nowrap;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:999px}
+.t-live{background:#E3F4EA;color:#14653d}.t-plan{background:var(--paper2);color:var(--muted)}.t-mls{background:var(--accent-soft);color:#a33a10}
+.logo-strip{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:768px){.logo-strip{grid-template-columns:repeat(4,1fr)}}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.nav-panel{display:none}
+.nav-panel.open{display:flex;flex-direction:column;gap:4px;padding:8px 20px 16px;border-top:1px solid var(--line)}
+.list-card{text-align:left;border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--line);cursor:pointer;transition:box-shadow .2s,transform .2s}
+.list-card:hover{transform:translateY(-2px)}
+.list-card[aria-pressed=true]{box-shadow:0 0 0 2px var(--accent)}
+.list-card img,.list-card .ph-grad{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#d9d6ce}
+.scan-track{height:6px;border-radius:999px;background:var(--paper2);overflow:hidden}
+.scan-track i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px;animation:fill 1.8s ease-in-out forwards}
+@keyframes fill{to{width:100%}}
+#printStack{display:none}
+@media print{
+ @page{size:letter;margin:0}
+ html,body{background:#fff!important}
+ body.print-brochure>*:not(#printStack),
+ body:has(#printStack .bp)>*:not(#printStack){display:none!important}
+ body.print-brochure #printStack,
+ body:has(#printStack .bp) #printStack{display:block!important}
+ #printStack .bp{width:8.5in;height:11in;page-break-after:always;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #printStack .bp:last-child{page-break-after:auto;break-after:auto}
+}
+.bp-stage{width:100%}
+.bp-sw{width:100%;position:relative}
+.bp-sc{position:absolute;left:0;top:0;transform-origin:0 0}
+.bp{width:816px;height:1056px;position:relative;overflow:hidden;background:var(--bpaper);color:var(--bink);font-family:var(--bt);font-size:13px;line-height:1.5}
+.bp *{box-sizing:border-box}
+.bp .abs{position:absolute}
+.bp img{display:block;width:100%;height:100%;object-fit:cover}
+.bp .ph{position:absolute;overflow:hidden;border-radius:6px;background:#d9d6ce}
+.bp .ph figcaption,.bp .cap{position:absolute;left:0;right:0;bottom:0;padding:18px 12px 8px;font-size:10.5px;letter-spacing:.04em;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+.bp .eb{font:600 11px/1 var(--bt);letter-spacing:.17em;text-transform:uppercase;color:var(--baccent)}
+.bp .d{font-family:var(--bd);font-weight:400;letter-spacing:-.01em}
+.bp .hd{position:absolute;left:56px;right:56px;top:34px;display:flex;justify-content:space-between;font:600 10px/1 var(--bt);letter-spacing:.14em;text-transform:uppercase;color:var(--bmuted);padding-bottom:12px;border-bottom:1px solid var(--brule)}
+.bp .ft{position:absolute;left:56px;right:56px;bottom:30px;display:flex;align-items:center;gap:10px;font:500 10px/1.3 var(--bt);color:var(--bmuted);padding-top:10px;border-top:1px solid var(--brule)}
+.bp .ft b{color:var(--bink);font-weight:600}
+.bp .ft .lg{width:16px;height:16px;border-radius:4px;flex:0 0 16px}
+.bp .ft .pn{margin-left:auto;white-space:nowrap}
+.bp .ft .mid{flex:1;text-align:center;padding:0 8px}
+.bp .dark{background:var(--bpanel);color:#F5F3EE}
+.bp .dark .hd,.bp .dark .ft{color:rgba(245,243,238,.62);border-color:rgba(245,243,238,.18)}
+.bp .dark .ft b{color:#fff}
+.bp .rule{border-top:1px solid var(--bink)}
+.bp .fact{border-top:1px solid var(--bink);padding-top:10px}
+.bp .fact .v{font-family:var(--bd);font-size:28px;line-height:1.05}
+.bp .fact .l{font:600 10px/1.3 var(--bt);letter-spacing:.12em;text-transform:uppercase;color:var(--bmuted);margin-top:6px}
+.bp ul.ls{list-style:none;margin:0;padding:0}
+.bp ul.ls li{display:flex;gap:9px;padding:7px 0;border-bottom:1px solid var(--brule);font-size:13px;line-height:1.35}
+.bp ul.ls li:before{content:"";flex:0 0 5px;height:5px;margin-top:6px;border-radius:50%;background:var(--baccent)}
+.bp .chipS{position:absolute;font:700 10px/1 var(--bt);letter-spacing:.14em;text-transform:uppercase;padding:7px 11px;border-radius:999px;border:1px solid currentColor;opacity:.85}
+.bp .pill{display:inline-flex;align-items:center;height:36px;padding:0 20px;border-radius:999px;background:var(--baccent);color:var(--bpanel);font:600 13px/1 var(--bt)}
+.bp .tbl{display:grid;grid-template-columns:150px 1fr;font-size:13px}
+.bp .tbl div{padding:10px 0;border-bottom:1px solid var(--brule)}
+.bp .tbl .k{color:var(--bmuted);font-weight:500}
+/* flip book */
+.bk{position:relative;width:1632px;height:1056px;perspective:3400px;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.lf{position:absolute;left:816px;top:0;width:816px;height:1056px;transform-origin:left center;transform-style:preserve-3d;transition:transform .95s cubic-bezier(.45,.05,.25,1)}
+.lf.fl{transform:rotateY(-180deg)}
+.lf .fc{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.06)}
+.lf .fc.bk2{transform:rotateY(180deg)}
+.bk-empty{position:absolute;left:816px;top:0;width:816px;height:1056px;background:var(--paper2);border:1px dashed var(--line)}
+.bk-ends{position:absolute;left:0;top:0;width:816px;height:1056px;background:var(--paper2);border:1px dashed var(--line);opacity:.0}.spread-clip{position:absolute;inset:0;overflow:hidden;background:#0a0c0e}
+.spread-pane{position:absolute;top:0;left:0;height:100%;width:200%}
+.spread-pg.is-right .spread-pane{left:-100%}
+.spread-pane img{width:100%;height:100%;object-fit:cover;object-position:50% 58%;display:block;border:0}
+.bk-endpaper{position:absolute;top:0;width:816px;height:1056px;background:#1c1a17;z-index:0}
+.bk-endpaper.l{left:0}.bk-endpaper.r{left:816px}
+
+
+.layout-toggle{display:inline-flex;padding:3px;border-radius:999px;background:var(--paper2);border:1px solid var(--line);font-size:12.5px;font-weight:600}
+.layout-toggle a{padding:5px 12px;border-radius:999px;color:var(--muted);transition:all .2s}
+.layout-toggle a[aria-current=page]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.layout-toggle a:not([aria-current]):hover{color:var(--ink)}
+
+/* ===================== MOSAIC LAYOUT (index-mosaic.html) ===================== */
+html.js .rv{opacity:0;transform:translate3d(0,26px,0) scale(.975);transition:opacity .8s cubic-bezier(.2,.8,.2,1) var(--d,0ms),transform .9s cubic-bezier(.2,.8,.2,1) var(--d,0ms)}
+html.js .rv.in{opacity:1;transform:none}
+html.js .rv.from-l{transform:translate3d(-30px,0,0)}html.js .rv.from-r{transform:translate3d(30px,0,0)}
+html.js .rv.from-l.in,html.js .rv.from-r.in{transform:none}
+.m-sec{padding:96px 0}
+@media(max-width:767px){.m-sec{padding:64px 0}}
+.m-wrap{max-width:1152px;margin:0 auto;padding:0 20px}
+.m-h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:-.015em;font-size:42px;line-height:1.03}
+@media(min-width:768px){.m-h2{font-size:64px}}
+.m-lede{color:var(--muted);font-size:18px;line-height:1.55;margin-top:18px}
+.m-center{text-align:center;margin-left:auto;margin-right:auto}
+/* highlighter */
+.hl{position:relative;display:inline;padding:0 .12em;margin:0 -.06em;color:inherit;font-style:inherit;background:linear-gradient(100deg,rgba(255,90,31,0) 0%,rgba(255,90,31,.34) 4%,rgba(255,150,90,.30) 96%,rgba(255,90,31,0) 100%) no-repeat 0 78%/0% 62%;-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:.35em .7em .4em .8em/.8em .4em .7em .3em;transition:background-size .9s cubic-bezier(.65,.05,.2,1) .25s}
+.hl.in,.in .hl,html:not(.js) .hl{background-size:100% 62%}
+.hl-dark{background-image:linear-gradient(100deg,rgba(255,90,31,0) 0%,rgba(255,90,31,.55) 4%,rgba(255,150,90,.5) 96%,rgba(255,90,31,0) 100%)}
+/* typewriter */
+.tw-word{color:var(--accent);white-space:nowrap}
+.tw-caret{display:inline-block;width:.07em;height:.82em;margin-left:.06em;background:var(--accent);vertical-align:-.04em;animation:caret 1s steps(1) infinite;border-radius:2px}
+@keyframes caret{50%{opacity:0}}
+/* nav */
+.m-nav{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);background:color-mix(in srgb,var(--paper) 62%,transparent);border-bottom:1px solid transparent;transition:background .3s,border-color .3s,box-shadow .3s}
+.m-nav .bar{height:68px;transition:height .35s cubic-bezier(.2,.8,.2,1)}
+.m-nav.scrolled{background:color-mix(in srgb,var(--paper) 84%,transparent);border-color:var(--line);box-shadow:0 10px 30px -22px rgba(0,0,0,.35)}
+.m-nav.scrolled .bar{height:54px}
+.m-nav .logo-mark{transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.m-nav.scrolled .logo-mark{transform:scale(.88)}
+.m-prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent);transform-origin:0 50%;transform:scaleX(var(--sp,0));opacity:.9}
+.layout-toggle{display:inline-flex;padding:3px;border-radius:999px;background:var(--paper2);border:1px solid var(--line);font-size:12.5px;font-weight:600}
+.layout-toggle a{padding:5px 12px;border-radius:999px;color:var(--muted);transition:all .2s}
+.layout-toggle a[aria-current=page]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.layout-toggle a:not([aria-current]):hover{color:var(--ink)}
+/* buttons */
+.btn{position:relative;overflow:hidden;transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .2s,opacity .2s,box-shadow .25s,filter .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-accent:hover{box-shadow:0 14px 30px -12px rgba(255,90,31,.7)}
+.btn-ink:hover{box-shadow:0 14px 30px -14px rgba(12,13,15,.6)}
+.btn.shine::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);transform:skewX(-20deg) translateX(-120%);transition:transform .0s}
+.btn.shine:hover::after{transform:skewX(-20deg) translateX(520%);transition:transform .8s ease}
+.arrow-r{display:inline-block;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+a:hover>.arrow-r,button:hover>.arrow-r,.m-link:hover .arrow-r{transform:translateX(4px)}
+.m-link{font-weight:600;font-size:14px;display:inline-flex;gap:6px;align-items:center;text-decoration:none}
+/* hero */
+.m-hero{position:relative;padding:72px 0 0;overflow:hidden}
+@media(min-width:768px){.m-hero{padding-top:104px}}
+.m-hero::before{content:"";position:absolute;left:50%;top:-10%;width:1100px;height:700px;margin-left:-550px;background:radial-gradient(closest-side,rgba(255,90,31,.14),transparent 70%);pointer-events:none;animation:glow 9s ease-in-out infinite alternate}
+@keyframes glow{to{transform:translate3d(60px,30px,0) scale(1.1);opacity:.8}}
+.m-h1{font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:-.02em;font-size:54px;line-height:1;max-width:900px;margin:22px auto 0}
+@media(min-width:768px){.m-h1{font-size:96px;line-height:.98}}
+.m-visual{position:relative;margin:40px auto 0;max-width:980px;height:270px;perspective:1800px}
+@media(min-width:640px){.m-visual{height:430px}}
+@media(min-width:900px){.m-visual{height:520px}}
+.m-vp{position:absolute;bottom:0;border-radius:8px;overflow:hidden;box-shadow:0 40px 80px -30px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.06);background:#fff;transform:translate3d(0,var(--py,0),0) rotate(var(--r,0deg));will-change:transform}
+.m-vp img{display:block;width:100%;height:100%;object-fit:cover}
+.m-vp.a{right:calc(50% + min(340px,44%) - 70px);width:min(300px,38%);aspect-ratio:8.5/11;--r:-7deg;bottom:-16px;z-index:1}
+.m-vp.b{right:50%;width:min(340px,44%);aspect-ratio:8.5/11;z-index:2;border-radius:8px 2px 2px 8px}
+.m-vp.c{left:50%;width:min(340px,44%);aspect-ratio:8.5/11;z-index:2;border-radius:2px 8px 8px 2px;margin-left:-1px}
+.m-vp.d{left:calc(50% + min(340px,44%) - 70px);width:min(300px,38%);aspect-ratio:8.5/11;--r:7deg;bottom:-16px;z-index:1}
+.m-float{position:absolute;z-index:5;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.7);box-shadow:0 14px 34px -14px rgba(0,0,0,.4);font-weight:600;font-size:13px;white-space:nowrap;animation:bob 6s ease-in-out infinite}
+.m-float i{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+@keyframes bob{50%{transform:translate3d(0,-10px,0)}}
+@media(max-width:639px){.m-float{display:none}}
+/* tour */
+.m-tabs{display:inline-flex;gap:2px;padding:5px;border-radius:999px;background:rgba(255,255,255,.7);backdrop-filter:blur(10px);border:1px solid var(--line);box-shadow:0 10px 30px -18px rgba(0,0,0,.25);max-width:100%;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.m-tabs::-webkit-scrollbar{display:none}
+.m-tab{position:relative;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;font-weight:600;font-size:14px;color:var(--muted);white-space:nowrap;transition:color .25s,background .3s,transform .25s;scroll-snap-align:center;flex:0 0 auto}
+.m-tab svg{opacity:.8;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.m-tab:hover{color:var(--ink)}
+.m-tab:hover svg{transform:scale(1.15) rotate(-6deg)}
+.m-tab[aria-selected=true]{background:var(--ink);color:#fff;box-shadow:0 8px 20px -10px rgba(12,13,15,.7)}
+.m-tab[aria-selected=true] svg{opacity:1;color:var(--accent)}
+.m-tab .bar{position:absolute;left:18px;right:18px;bottom:5px;height:2px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden;opacity:0}
+.m-tab[aria-selected=true] .bar{opacity:1}
+.m-tab .bar i{display:block;height:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(var(--p,0))}
+.m-tourwrap{perspective:1800px;margin-top:34px}
+.m-win{transform-origin:50% 0;transform:translate3d(0,var(--ty,0px),0) rotateX(var(--rx,0deg)) scale(var(--sc,1));will-change:transform;background:#131415;color:#ecebe7;border-radius:20px;border:1px solid rgba(255,255,255,.1);box-shadow:0 70px 120px -50px rgba(12,13,15,.6),0 20px 40px -24px rgba(12,13,15,.4);overflow:hidden;text-align:left;font-size:13px}
+.m-chrome{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;padding:11px 16px;background:#18191a;border-bottom:1px solid rgba(255,255,255,.07)}
+.m-dots{display:flex;gap:7px}.m-dots i{width:11px;height:11px;border-radius:50%;background:#35373b}
+.m-dots i:nth-child(1){background:#ff5f57}.m-dots i:nth-child(2){background:#febc2e}.m-dots i:nth-child(3){background:#28c840}
+.m-url{justify-self:center;display:flex;align-items:center;gap:7px;padding:5px 14px;border-radius:8px;background:#232426;color:#a3a5aa;font:12px ui-monospace,SFMono-Regular,Menlo,monospace;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap}
+.m-url span{transition:opacity .25s}
+a.m-url{text-decoration:none;transition:background .2s,color .2s}a.m-url:hover{background:#2c2d30;color:#fff}
+.m-openapp{justify-self:end;font-size:11.5px;font-weight:600;color:#9a9da2;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.12);white-space:nowrap;transition:background .2s,color .2s}.m-openapp:hover{background:#232527;color:#fff}
+.m-win .m-side .m-nav-i,.m-win .m-li,.m-win .m-thumbs img{cursor:pointer}
+.m-app{display:grid;grid-template-columns:196px minmax(0,1fr)}
+.m-side{padding:16px 10px;border-right:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;gap:2px;background:#151617}
+.m-brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:14px;padding:4px 10px 16px}
+.m-nav-i{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:9px;color:#9a9da2;font-weight:500;font-size:13px;transition:background .3s,color .3s}
+.m-nav-i.on{background:#232527;color:#fff}
+.m-nav-i svg{flex:0 0 auto;opacity:.85}
+.m-me{margin-top:auto;display:flex;align-items:center;gap:9px;padding:10px;color:#c9cacd;font-size:12.5px}
+.m-me i{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#FF5A1F,#B08D4C)}
+.m-top{display:flex;align-items:center;gap:10px;padding:10px 16px;min-height:52px;border-bottom:1px solid rgba(255,255,255,.07);background:#151617}
+.m-crumb{display:flex;align-items:center;gap:8px;min-width:0;color:#8d9096;font-size:13px;white-space:nowrap;overflow:hidden}
+.m-crumb b{color:#fff;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.m-chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.14);font-size:11.5px;color:#d5d6d9;white-space:nowrap;transition:all .3s}
+.m-chip i{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.m-chip.soon i{background:#8d9096}
+.m-btn-s{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:#1e1f21;color:#e6e6e8;font-weight:600;font-size:12px;transition:background .2s,transform .2s;white-space:nowrap;cursor:pointer}
+.m-btn-s:hover{background:#2a2b2e;transform:translateY(-1px)}
+.m-btn-s.pri{background:#f1f0ec;color:#0C0D0F;border-color:transparent}
+.m-top .sp{margin-left:auto;display:flex;align-items:center;gap:8px}
+.m-panes{display:grid;padding:22px;background:#131415}
+.m-pane{grid-area:1/1;min-width:0;opacity:0;visibility:hidden;transform:translate3d(18px,0,0) scale(.985);transition:opacity .4s ease,transform .55s cubic-bezier(.2,.8,.2,1),visibility 0s .4s}
+.m-pane.out{transform:translate3d(-18px,0,0) scale(.985)}
+.m-pane.on{opacity:1;visibility:visible;transform:none;transition:opacity .5s ease .12s,transform .6s cubic-bezier(.2,.8,.2,1) .12s,visibility 0s}
+.m-pane.on .st{animation:stIn .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--k,0)*70ms + 180ms)}
+@keyframes stIn{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+.m-card{background:#1a1b1d;border:1px solid rgba(255,255,255,.08);border-radius:14px}
+.m-lab{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#8d9096;margin-bottom:10px}
+.m-sample{display:inline-block;font-size:10px;letter-spacing:.06em;padding:2px 7px;border-radius:999px;border:1px dashed rgba(255,255,255,.25);color:#b9bbbf;text-transform:uppercase;margin-left:6px;font-weight:600}
+.m-two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:900px){.m-two{grid-template-columns:1fr}}
+.m-input{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:11px;background:#1a1b1d;border:1px solid rgba(255,255,255,.1);color:#d5d6d9;font-size:13px}
+.m-input span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m-list{display:grid;gap:8px}
+.m-li{display:flex;align-items:center;gap:12px;padding:8px;border-radius:12px;background:#1a1b1d;border:1px solid rgba(255,255,255,.07);transition:border-color .25s,transform .25s}
+.m-li:hover{transform:translateY(-1px)}
+.m-li.sel{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,90,31,.14)}
+.m-li img{width:64px;height:46px;border-radius:8px;object-fit:cover;flex:0 0 auto}
+.m-li b{display:block;font-size:13px;font-weight:600;color:#fff}.m-li small{color:#8d9096;font-size:11.5px}
+.m-li .px{margin-left:auto;font:600 13px "Instrument Serif",serif;font-size:19px;color:#f0efec}
+.m-thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.m-thumbs img{width:100%;aspect-ratio:8.5/11;object-fit:cover;border-radius:5px;box-shadow:0 0 0 1px rgba(255,255,255,.08);transition:transform .3s}
+.m-thumbs img:hover{transform:translateY(-4px) scale(1.04)}
+.m-go{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 18px;border-radius:999px;background:var(--accent);color:#fff;font-weight:600;font-size:13px;cursor:pointer;transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s}
+.m-go:hover{transform:translateY(-2px);box-shadow:0 12px 26px -10px rgba(255,90,31,.7)}
+.m-go.busy{opacity:.75;pointer-events:none}
+.m-book{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:22px;align-items:start}
+@media(max-width:900px){.m-book{grid-template-columns:1fr}}
+.m-spread{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:2px;perspective:1600px;max-width:560px;margin:0 auto}
+.m-spread img{width:100%;aspect-ratio:8.5/11;object-fit:cover;display:block;box-shadow:0 30px 50px -24px rgba(0,0,0,.7)}
+.m-spread img:first-child{border-radius:6px 1px 1px 6px}.m-spread img:last-child{border-radius:1px 6px 6px 1px}
+.m-spread .pgL{transform-origin:100% 50%}.m-spread .pgR{transform-origin:0 50%}
+.m-spread.flip .pgR{animation:turnR .7s cubic-bezier(.45,.05,.25,1)}
+@keyframes turnR{0%{transform:rotateY(0)}49%{transform:rotateY(-90deg)}50%,100%{transform:rotateY(0)}}
+.m-ctl{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:14px;color:#9a9da2;font-size:12px}
+.m-mini{display:flex;flex-direction:column;gap:10px}
+.m-row{display:flex;align-items:center;gap:10px;padding:11px 12px}
+.m-row small{display:block;color:#8d9096;font-size:11px}.m-row b{font-size:12.5px;font-weight:600}
+.m-3d{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/8.2;background:#000;min-height:260px}
+.m-3d img{position:absolute;left:-6%;top:0;width:112%;height:100%;object-fit:cover;animation:pan 16s ease-in-out infinite alternate}
+@keyframes pan{from{transform:translate3d(-3%,0,0)}to{transform:translate3d(3%,0,0)}}
+.m-3d .hud{position:absolute;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:999px;background:rgba(20,20,22,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.18);color:#fff;font-weight:600;font-size:12px}
+.m-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.m-stat{padding:14px 16px}.m-stat b{display:block;font:400 34px/1 "Instrument Serif",serif;color:#fff}.m-stat small{color:#8d9096;font-size:11.5px}
+.m-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.m-tbl th{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#7e8187;text-align:left;font-weight:600;padding:0 12px 9px}
+.m-tbl td{padding:11px 12px;border-top:1px solid rgba(255,255,255,.07);color:#d5d6d9;white-space:nowrap}
+.m-tbl tr{transition:background .2s}.m-tbl tbody tr:hover{background:rgba(255,255,255,.03)}
+.m-tbl td b{color:#fff;font-weight:600}
+.m-pv{display:inline-flex;gap:2px;vertical-align:middle;margin-right:8px}.m-pv i{width:6px;height:14px;border-radius:2px;background:#303236}.m-pv i.f{background:var(--accent)}
+.m-pill-s{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;background:#232527;color:#c9cacd}
+.m-pill-s.hot{background:rgba(255,90,31,.18);color:#ff9a72}.m-pill-s.ok{background:rgba(40,200,120,.16);color:#6fe0a6}
+@media(max-width:700px){.m-tbl .hide-s{display:none}.m-stats{grid-template-columns:1fr 1fr 1fr}.m-stat b{font-size:26px}}
+.m-sched{max-width:392px;margin:0 auto;padding:22px}
+.m-sched h4{font:600 17px/1.2 Inter,sans-serif;color:#fff;margin:0}
+.m-sched p{color:#8d9096;font-size:12px;margin:5px 0 0}
+.m-best{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 0 18px;padding:14px;border-radius:12px;background:#222325;border:1px solid rgba(255,255,255,.05)}
+.m-best small{display:flex;align-items:center;gap:6px;color:#8d9096;font-size:11px}.m-best div b{display:block;font-size:13px;font-weight:600;color:#fff;margin-top:7px;line-height:1.35}
+.m-heat{display:grid;grid-template-columns:repeat(7,6px);gap:3px;flex:0 0 auto}
+.m-heat i{width:6px;height:6px;border-radius:50%;background:#3a3c40}.m-heat i.m{background:#6a6d73}.m-heat i.h{background:#f1f0ec}.m-heat i.x{background:var(--accent);box-shadow:0 0 8px rgba(255,90,31,.8)}
+.m-heat em{font:normal 600 8px/1 Inter;color:#6a6d73;text-align:center}
+.m-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:16px}
+.m-days button,.m-times button{cursor:pointer;transition:background .2s,color .2s,transform .25s cubic-bezier(.34,1.56,.64,1),border-color .2s}
+.m-days button{height:36px;border-radius:9px;background:transparent;color:#9a9da2;font-weight:500;font-size:12px}
+.m-days button:hover{background:#232527;color:#fff}
+.m-days button.on{background:#f1f0ec;color:#0C0D0F;font-weight:600;transform:scale(1.04)}
+.m-times{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.m-times button{height:30px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#b3b5ba;font-size:12px}
+.m-times button:hover{border-color:rgba(255,255,255,.4);color:#fff}
+.m-times button.on{background:#f1f0ec;color:#0C0D0F;border-color:transparent;font-weight:600;transform:scale(1.05)}
+.m-sum{padding:12px 14px;border-radius:11px;background:#222325;font-weight:600;font-size:13px;color:#fff;transition:background .3s}
+.m-sum.ok{background:rgba(40,200,120,.14);color:#8ff0bf}
+.m-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.m-tl{position:relative;display:grid;gap:12px;padding-left:34px}
+.m-tl::before{content:"";position:absolute;left:11px;top:8px;bottom:8px;width:2px;background:linear-gradient(#FF5A1F,rgba(255,255,255,.1));border-radius:2px;transform-origin:0 0;transform:scaleY(0)}
+.m-pane.on .m-tl::before{animation:grow 1.2s cubic-bezier(.2,.8,.2,1) .25s forwards}
+@keyframes grow{to{transform:scaleY(1)}}
+.m-tn{position:relative;padding:12px 14px}
+.m-tn::before{content:"";position:absolute;left:-30px;top:16px;width:12px;height:12px;border-radius:50%;background:#131415;border:2px solid var(--accent)}
+.m-tn small{color:#8d9096;font-size:11px;letter-spacing:.07em;text-transform:uppercase;font-weight:600}.m-tn b{display:block;font-size:13px;font-weight:600;color:#fff;margin-top:3px}
+.m-banner{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.2);color:#cfd0d3;font-size:12.5px}
+@media(max-width:899px){.m-app{grid-template-columns:1fr}.m-side{display:none}.m-top .m-btn-s{display:none}.m-panes{padding:16px}.m-chrome{grid-template-columns:auto 1fr}.m-chrome>:last-child{display:none}}
+@media(min-width:900px) and (max-width:1050px){.m-app{grid-template-columns:150px minmax(0,1fr)}}
+/* mosaic grid */
+.m-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:132px;gap:16px;margin-top:56px}
+.m-tile{position:relative;overflow:hidden;border-radius:28px;background:var(--card);border:1px solid var(--line);padding:26px;display:flex;flex-direction:column;min-width:0;isolation:isolate;transition:transform .5s cubic-bezier(.2,.8,.2,1) var(--hd,0ms),box-shadow .4s,opacity .8s cubic-bezier(.2,.8,.2,1) var(--d,0ms)}
+.m-tile:hover{transform:translate3d(0,-6px,0)!important;box-shadow:0 34px 60px -34px rgba(12,13,15,.4);transition-delay:0ms}
+html.js .m-tile.rv{transition:opacity .8s cubic-bezier(.2,.8,.2,1) var(--d,0ms),transform .9s cubic-bezier(.2,.8,.2,1) var(--d,0ms),box-shadow .4s}
+html.js .m-tile.rv.in{transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .4s}
+.m-tile h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:30px;line-height:1.04;letter-spacing:-.01em;margin-top:12px}
+.m-tile.big h3{font-size:42px}
+.m-tile p{color:var(--muted);font-size:14.5px;line-height:1.5;margin-top:8px;max-width:34ch}
+.m-tile .head{position:relative;z-index:3}
+.m-dark{background:#0C0D0F;color:#F6F5F1;border-color:#0C0D0F}.m-dark p{color:rgba(246,245,241,.66)}
+.m-soft{background:var(--accent-soft);border-color:rgba(255,90,31,.18)}.m-soft p{color:#7a4d3b}
+.m-pap{background:var(--paper2)}
+.m-w3{grid-column:span 3}.m-w4{grid-column:span 4}.m-w5{grid-column:span 5}.m-w6{grid-column:span 6}.m-w7{grid-column:span 7}.m-w8{grid-column:span 8}
+.m-h2r{grid-row:span 2}.m-h3r{grid-row:span 3}
+.m-tag{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;height:22px;padding:0 9px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
+.m-tag.live{background:#E3F4EA;color:#14653d}.m-tag.demo{background:#fff;color:#a33a10;border:1px solid rgba(255,90,31,.3)}.m-tag.soon{background:transparent;color:var(--muted);border:1px dashed rgba(12,13,15,.3)}
+.m-tag.rollout{background:var(--paper2);color:var(--ink);border:1px solid var(--line)}
+.m-dark .m-tag.live{background:rgba(40,200,120,.16);color:#6fe0a6}.m-dark .m-tag.soon{color:rgba(246,245,241,.6);border-color:rgba(246,245,241,.3)}.m-dark .m-tag.demo{background:rgba(255,90,31,.18);color:#ffab8a;border-color:transparent}
+.m-tag.pd::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.m-media{position:absolute;pointer-events:none}
+.m-pimg{display:block;width:100%;height:100%;object-fit:cover;transform:translate3d(0,var(--py,0px),0) scale(var(--ps,1));will-change:transform;transition:filter .5s}
+.m-tile:hover .m-zoom{transform:scale(1.06)}
+.m-zoom{transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.m-fan{right:-4%;bottom:-18%;width:54%;height:112%}
+.m-fan img{position:absolute;width:44%;aspect-ratio:8.5/11;object-fit:cover;border-radius:6px;box-shadow:0 26px 50px -22px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.06);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.m-fan img:nth-child(1){left:0;top:14%;transform:rotate(-9deg)}.m-fan img:nth-child(2){left:28%;top:2%;transform:rotate(-1deg);z-index:2}.m-fan img:nth-child(3){left:56%;top:12%;transform:rotate(8deg)}
+.m-tile:hover .m-fan img:nth-child(1){transform:rotate(-14deg) translate(-12px,6px)}.m-tile:hover .m-fan img:nth-child(2){transform:rotate(-1deg) translateY(-12px)}.m-tile:hover .m-fan img:nth-child(3){transform:rotate(13deg) translate(12px,6px)}
+.m-sp{left:50%;bottom:-34%;width:112%;margin-left:-56%;display:grid;grid-template-columns:1fr 1fr;gap:2px;perspective:1200px}
+.m-sp img{width:100%;aspect-ratio:8.5/11;object-fit:cover;box-shadow:0 30px 50px -20px rgba(0,0,0,.8);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.m-sp img:first-child{transform:rotateY(8deg);transform-origin:100% 50%;border-radius:6px 0 0 0}.m-sp img:last-child{transform:rotateY(-8deg);transform-origin:0 50%;border-radius:0 6px 0 0}
+.m-tile:hover .m-sp img:first-child{transform:rotateY(0)}.m-tile:hover .m-sp img:last-child{transform:rotateY(-22deg)}
+.m-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.65));z-index:1}
+.m-pills{position:absolute;inset:0;z-index:2;pointer-events:none}
+.m-pills span{position:absolute;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 13px;border-radius:999px;background:rgba(255,255,255,.2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.35);color:#fff;font-weight:600;font-size:12.5px;white-space:nowrap;animation:bob 7s ease-in-out infinite}
+.m-mock{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 40px -26px rgba(0,0,0,.4);padding:14px;font-size:12px;color:var(--ink)}
+.m-mock .pillrow{display:flex;gap:4px;margin:8px 0}.m-mock .pillrow i{flex:1;height:30px;border-radius:9px;background:#faf9f6;border:1px solid #e4e3de;display:grid;place-items:center;font:600 11px Inter;font-style:normal;color:#6b6f75;transition:all .3s}
+.m-mock .pillrow i.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.m-mock .tp{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}.m-mock .tp i{font:500 11px Inter;font-style:normal;border:1px solid #d4d3ce;border-radius:999px;padding:5px 10px}.m-mock .tp i.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.m-mock .fld{height:30px;border:1px solid #d4d3ce;border-radius:8px;margin-bottom:6px;display:flex;align-items:center;padding:0 10px;color:#9b9ea3}
+.m-mock .go{height:34px;border-radius:999px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:600;font-size:12px}
+.m-tile:hover .m-mock .pillrow i:nth-child(3){background:var(--ink);color:#fff}.m-tile:hover .m-mock .pillrow i:nth-child(2){background:#faf9f6;color:#6b6f75}
+.m-email{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 22px 36px -24px rgba(0,0,0,.35);font-size:12px;position:absolute;left:26px;right:26px;bottom:-18px;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.m-tile:hover .m-email{transform:translateY(-10px)}
+.m-email small{color:var(--muted)}.m-email b{display:block;margin:3px 0 8px;font-size:13px}.m-email .cta{display:inline-block;background:var(--accent);color:#fff;padding:6px 14px;border-radius:999px;font-weight:600;font-size:11.5px}
+.m-seq{display:flex;align-items:flex-start;justify-content:space-between;position:relative;margin-top:auto;padding-top:18px}
+.m-seq::before{content:"";position:absolute;left:8px;right:8px;top:25px;height:2px;background:var(--line)}
+.m-seq::after{content:"";position:absolute;left:8px;right:8px;top:25px;height:2px;background:var(--accent);transform-origin:0 50%;transform:scaleX(var(--seq,0));transition:transform 1.6s cubic-bezier(.2,.8,.2,1) .3s}
+.in .m-seq,.m-seq.in{--seq:1}
+.m-seq div{position:relative;z-index:1;text-align:center;font-size:11px;font-weight:600;color:var(--muted)}.m-seq div i{display:block;width:16px;height:16px;border-radius:50%;background:var(--card);border:2px solid var(--accent);margin:0 auto 8px;font-style:normal}
+.m-seq div:first-child i{background:var(--accent)}
+.m-notes{display:grid;gap:8px;margin-top:auto}
+.m-note{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);font-size:12.5px;color:#f1f0ec;animation:noteIn 6s ease-in-out infinite both}
+.m-note:nth-child(2){animation-delay:1.4s}
+.m-note i{width:26px;height:26px;border-radius:50%;background:var(--accent);display:grid;place-items:center;flex:0 0 auto;font-style:normal;font-size:12px}
+@keyframes noteIn{0%{opacity:0;transform:translateY(14px)}12%,86%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
+.m-marq{overflow:hidden;margin:auto -26px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.m-marq div{display:flex;gap:8px;width:max-content;animation:marq 26s linear infinite}
+.m-tile:hover .m-marq div{animation-play-state:paused}
+.m-marq span{display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:999px;background:#fff;border:1px solid var(--line);font-weight:600;font-size:12.5px;white-space:nowrap}
+@keyframes marq{to{transform:translateX(-50%)}}
+.m-folds{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:auto}
+.m-fold{display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;font-size:12px;font-weight:600;line-height:1.2;animation:flo 5s ease-in-out infinite;animation-delay:calc(var(--i)*.35s)}
+.m-fold svg{width:100%;max-width:74px;height:auto;color:var(--ink);transition:transform .4s cubic-bezier(.34,1.56,.64,1),color .3s}
+.m-fold:hover svg{transform:scale(1.14) rotate(-3deg);color:var(--accent)}
+@keyframes flo{50%{transform:translate3d(0,-6px,0)}}
+@media(max-width:700px){.m-folds{grid-template-columns:repeat(3,1fr);gap:18px 10px}}
+.m-sw{display:flex;gap:9px;margin-top:auto}
+.m-sw button{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.m-sw button:hover{transform:scale(1.18)}.m-sw button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.m-brandpg{position:absolute;right:22px;top:26px;width:92px;aspect-ratio:8.5/11;border-radius:6px;background:#fff;box-shadow:0 20px 34px -18px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.06);padding:9px;transform:rotate(5deg);transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.m-tile:hover .m-brandpg{transform:rotate(0) scale(1.06)}
+.m-brandpg i{display:block;height:5px;border-radius:2px;background:var(--bk,#2F5D50);margin-bottom:5px;transition:background .4s}.m-brandpg i.g{background:#e5e3dc;height:3px}.m-brandpg b{display:block;height:32px;border-radius:3px;background:linear-gradient(135deg,var(--bk,#2F5D50),#0c0d0f);margin:7px 0;transition:background .4s}
+.m-spark{margin-top:auto;height:90px;display:flex;align-items:flex-end;gap:7px;filter:blur(1.6px);opacity:.55}
+.m-spark i{flex:1;border-radius:5px 5px 2px 2px;background:linear-gradient(var(--accent),rgba(255,90,31,.25));height:var(--h);transform-origin:0 100%;transform:scaleY(0);transition:transform .9s cubic-bezier(.2,.8,.2,1) calc(var(--i)*60ms+300ms)}
+.in .m-spark i,.m-spark.in i{transform:none}
+.m-qr{position:absolute;right:22px;bottom:22px;width:92px;height:92px;border-radius:14px;background:#fff;padding:8px;box-shadow:0 18px 30px -18px rgba(0,0,0,.4),0 0 0 1px var(--line);transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.m-tile:hover .m-qr{transform:rotate(-6deg) scale(1.08)}.m-qr img{width:100%;height:100%;display:block}
+.m-url2{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px;border-radius:999px;background:var(--paper2);border:1px solid var(--line);font:600 12px ui-monospace,Menlo,monospace;margin-top:auto;align-self:flex-start}
+.m-find{display:flex;gap:6px;margin-top:auto;opacity:.75}.m-find span{flex:1;height:38px;border-radius:11px;border:1px dashed rgba(12,13,15,.3);display:flex;align-items:center;padding:0 12px;font-size:12.5px;color:var(--muted);overflow:hidden;white-space:nowrap}
+.m-find b{height:38px;padding:0 14px;display:inline-flex;align-items:center;border-radius:11px;background:var(--paper2);font-size:12.5px;color:var(--muted)}
+.m-stripe{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:44px}
+.m-stripe>div{min-width:150px;text-align:center;padding:4px 18px}
+.m-stripe b{display:block;font:400 54px/1 "Instrument Serif",serif;letter-spacing:-.01em}
+.m-stripe small{display:block;color:var(--muted);font-size:13px;margin-top:6px}
+.m-lane{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:30px;font-weight:600;font-size:14px}
+.m-lane span.s{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.m-lane span.s:hover{transform:translateY(-3px)}.m-lane span.s em{font-style:normal;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:11px}
+.m-lane .ar{color:var(--muted)}
+@media(max-width:1023px){
+ .m-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto}
+ .m-tile{min-height:var(--mh,300px)}
+ .m-w7,.m-w8,.m-w6{grid-column:span 2}.m-w3,.m-w4,.m-w5{grid-column:span 1}.m-h2r,.m-h3r{grid-row:auto}
+}
+@media(max-width:700px){.m-grid{grid-template-columns:1fr;gap:12px}.m-w3,.m-w4,.m-w5,.m-w6,.m-w7,.m-w8{grid-column:auto}.m-tile{padding:22px;border-radius:24px}.m-tile h3,.m-tile.big h3{font-size:32px}.m-fan{width:70%}.m-stripe b{font-size:44px}}
+/* pricing */
+.m-packs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:44px}
+@media(max-width:900px){.m-packs{grid-template-columns:repeat(2,1fr)}}
+.m-pack{border-radius:24px;padding:22px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;transition:transform .4s cubic-bezier(.34,1.56,.64,1),box-shadow .3s}
+.m-pack:hover{transform:translateY(-6px);box-shadow:0 26px 44px -28px rgba(0,0,0,.4)}
+.m-pack small{color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.m-pack .pr{font:400 52px/1 "Instrument Serif",serif;margin-top:14px;letter-spacing:-.01em}
+.m-pack .pe{color:var(--muted);font-size:13px;margin-top:4px}
+.m-pack.best{background:var(--ink);color:#fff;border-color:var(--ink)}.m-pack.best small,.m-pack.best .pe{color:rgba(255,255,255,.62)}
+.m-incl{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin-top:26px;font-size:14px}
+.m-incl span:before{content:"✓";color:var(--accent);margin-right:7px;font-weight:700}
+.m-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+@media(max-width:700px){.m-plans{grid-template-columns:1fr}}
+.m-plan{border-radius:20px;padding:18px 20px;border:1px dashed rgba(12,13,15,.25);display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--muted);background:transparent}
+.m-plan b{color:var(--ink);font-size:15px}.m-plan small{font-size:12px}
+/* final cta */
+.m-cta{position:relative;overflow:hidden;border-radius:36px;background:var(--ink);color:#fff;padding:72px 24px;text-align:center}
+.m-cta::before{content:"";position:absolute;left:50%;top:-40%;width:800px;height:600px;margin-left:-400px;background:radial-gradient(closest-side,rgba(255,90,31,.45),transparent 70%);animation:glow 8s ease-in-out infinite alternate}
+.m-cta>*{position:relative}
+.m-cta .field{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff}.m-cta .field::placeholder{color:rgba(255,255,255,.5)}.m-cta select.field option{color:#000}
+@media(max-width:767px){.m-cta{padding:52px 20px;border-radius:28px}}
+.m-foot a{text-decoration:underline}
+/* motion safety */
+@media (prefers-reduced-motion:reduce){
+ html.js .rv{opacity:1!important;transform:none!important}
+ .hl{background-size:100% 62%!important}
+ .m-float,.m-fold,.m-pills span,.m-3d img,.m-marq div,.m-hero::before,.m-cta::before{animation:none!important}
+ .m-pane.on .st{animation:none!important}.m-tl::before{transform:none!important;animation:none!important}
+ .m-spark i{transform:none!important}.m-seq{--seq:1}.m-win{transform:none!important}
+ html{scroll-behavior:auto}
+}
+.m-media[data-par]{transform:translate3d(0,var(--py,0px),0);will-change:transform}
+
+/* v2.2: one pay-as-you-go credits card in place of the three planned monthly plan tiles (same dashed m-plan style) */
+.m-plans.m-credits{grid-template-columns:minmax(0,1fr)}
+.m-plan.m-credit{display:grid;grid-template-columns:1.05fr 1fr 1.15fr;gap:0 28px;padding:20px 26px;align-items:start}
+.m-credit .mc-col+.mc-col{border-left:1px dashed rgba(12,13,15,.18);padding-left:28px}
+.m-credit .mc-k{display:block;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.m-credit .mc-price{display:flex;align-items:baseline;gap:10px;margin-top:6px;flex-wrap:wrap}
+.m-credit .mc-price b{font:400 40px/1 "Instrument Serif",serif;color:var(--ink);letter-spacing:-.01em}
+.m-credit .mc-price span{font-size:12.5px}
+.m-credit p{margin:8px 0 0;font-size:13px}
+.m-credit .mc-list{list-style:none;margin:6px 0 0;padding:0}
+.m-credit .mc-list li{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;padding:3px 0}
+.m-credit .mc-list b{color:var(--ink);font-weight:600;white-space:nowrap}
+.m-credit .mc-sub{font-size:12px;margin-top:4px}
+.m-credit .mc-packs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.m-credit .mc-packs span{border:1px dashed rgba(12,13,15,.22);border-radius:999px;padding:4px 10px;font-size:12.5px;color:var(--ink);white-space:nowrap}
+.m-credit .mc-link{display:inline-block;margin-top:10px;font-size:13.5px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:860px){.m-plan.m-credit{grid-template-columns:1fr;gap:16px 0}.m-credit .mc-col+.mc-col{border-left:0;padding-left:0;border-top:1px dashed rgba(12,13,15,.18);padding-top:16px}}
+
+/* ===== Foliostead floating lead widget (pill → card; bottom sheet on phones) ===== */
+.lw-fab{position:fixed;right:20px;bottom:20px;z-index:40;height:52px;padding:0 22px 0 18px;border:0;border-radius:999px;background:var(--accent);color:#fff;font:600 14px/1 Inter,system-ui,sans-serif;display:inline-flex;align-items:center;gap:10px;cursor:pointer;box-shadow:0 14px 34px -12px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.12);transform:translateY(18px) scale(.96);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .35s,filter .2s}
+.lw-fab.ready{transform:none;opacity:1;pointer-events:auto;transition:transform .6s cubic-bezier(.34,1.56,.64,1),opacity .35s,filter .2s}
+.lw-fab:hover{filter:brightness(1.07);transform:translateY(-2px)}
+.lw-fab:active{transform:scale(.98)}
+.lw-fab svg{flex:0 0 auto}
+.lw-fab .lw-dot{position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--accent);box-sizing:border-box}
+.lw-fab.ready .lw-dot{animation:lwpulse 2.4s ease-out 1.2s 3}
+@keyframes lwpulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}100%{box-shadow:0 0 0 14px rgba(255,255,255,0)}}
+body.lead-open .lw-fab{transform:translateY(12px) scale(.9);opacity:0;visibility:hidden;pointer-events:none}
+.lw-scrim{display:none}
+.lead-panel{position:fixed;right:20px;bottom:20px;z-index:45;width:min(372px,calc(100vw - 40px));max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow:auto;background:#fff;color:var(--ink);border:1px solid rgba(0,0,0,.08);border-radius:22px;box-shadow:0 30px 70px -20px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.08);padding:24px 22px 20px;transform-origin:100% 100%;transform:translateY(14px) scale(.92);opacity:0;visibility:hidden;pointer-events:none;transition:transform .4s cubic-bezier(.2,.8,.2,1),opacity .25s,visibility 0s .4s;font-family:Inter,system-ui,sans-serif}
+.lead-panel.open{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .55s cubic-bezier(.34,1.56,.64,1),opacity .25s,visibility 0s}
+.lead-panel h2{font:600 21px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:8px 0 8px;padding-right:34px}
+.lead-panel .kicker{font:600 11px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.lead-panel p{font-size:13.5px;line-height:1.5;color:#6b6f75;margin:0 0 14px}
+.lead-panel label,.lead-panel legend{display:block;font:600 12px Inter,sans-serif;margin:0 0 10px;padding:0;color:var(--ink)}
+.lead-panel input{display:block;width:100%;height:42px;margin-top:5px;border:1px solid #d4d3ce;border-radius:10px;padding:0 12px;font:15px Inter,sans-serif;color:var(--ink);background:#fff;box-sizing:border-box;-webkit-appearance:none;appearance:none}
+.lead-panel input[type=date]{min-height:42px;line-height:40px}
+.lead-panel .lw-times input{margin-top:0}
+.lead-panel input:focus{outline:2px solid var(--accent);outline-offset:2px}
+.lead-panel button[type=submit]{width:100%;height:46px;border:0;border-radius:999px;background:var(--accent);color:#fff;font:600 14px Inter,sans-serif;cursor:pointer;margin-top:6px;transition:filter .2s,transform .15s}
+.lead-panel button[type=submit]:hover{filter:brightness(1.07)}
+.lead-panel button[type=submit]:active{transform:scale(.98)}
+.lead-note{font-size:12px;color:#6b6f75;margin:10px 0 0!important}
+.lead-close{position:absolute;top:14px;right:14px;width:34px;height:34px;border:1px solid #d4d3ce;border-radius:999px;background:#fff;cursor:pointer;font-size:18px;line-height:1;color:var(--ink);padding:0}
+.lead-close:hover{background:#f4f3ef}
+.lw-times{border:0;margin:0 0 4px;padding:0;min-width:0}
+.lw-chips{display:flex;flex-wrap:wrap;gap:6px}
+.lw-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.lw-day{position:relative;margin:0!important}
+.lw-day input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.lw-day span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:50px;border-radius:12px;border:1px solid #e4e3de;background:#faf9f6;color:#6b6f75;transition:all .15s}
+.lw-day small{font:500 11px Inter,sans-serif}.lw-day b{font:600 15px Inter,sans-serif;color:var(--ink)}
+.lw-day:hover span{border-color:#b9b8b2}
+.lw-day input:checked+span{background:var(--ink);border-color:var(--ink);color:rgba(255,255,255,.7)}
+.lw-day input:checked+span b{color:#fff}
+.lw-day input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.lw-more{margin:8px 0 0;padding:0;border:0;background:none;font:500 12px Inter,sans-serif;color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.lw-datepick{margin-top:8px!important}
+.lw-summary{margin:2px 0 12px;padding:11px 14px;border-radius:12px;background:#f4f3ef;color:#6b6f75;font:500 13px Inter,sans-serif}
+.lw-summary.on{color:var(--ink);font-weight:600}
+.lw-times{margin-bottom:12px!important}
+.lw-chip{position:relative}
+.lw-chip input{margin:0!important}
+.lw-chip input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.lw-chip{margin:0!important}
+.lw-chip span{display:flex;align-items:center;justify-content:center;height:34px;padding:0 13px;border:1px solid #d4d3ce;border-radius:999px;font:500 13px Inter,sans-serif;color:var(--ink);background:#fff;transition:all .15s}
+.lw-chip:hover span{border-color:#b9b8b2}
+.lw-chip input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
+.lw-chip input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.lead-thanks{display:none;padding:6px 0 4px}
+.lead-thanks.on{display:block;animation:lwin .4s cubic-bezier(.2,.8,.2,1)}
+.lead-thanks .lw-check{width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:22px;margin-bottom:12px}
+.lead-thanks .lw-sum{display:inline-block;margin:0 0 10px;padding:8px 12px;border-radius:12px;background:#f4f3ef;color:var(--ink);font:600 13px Inter,sans-serif}
+@keyframes lwin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#leadForm.sent{display:none}
+body.lw-nofab-mobile .lw-fab{--m:1}
+@media (max-width:760px){
+ .lw-fab{right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+ body.lw-nofab-mobile .lw-fab{display:none}
+ .lw-scrim{display:block;position:fixed;inset:0;z-index:44;background:rgba(10,12,14,.42);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility 0s .3s}
+ body.lead-open .lw-scrim{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .3s}
+ .lead-panel{top:auto;right:0;left:0;bottom:0;width:100%;height:auto;max-height:88vh;max-height:88dvh;border-radius:22px 22px 0 0;border-width:1px 0 0;padding:26px 20px calc(22px + env(safe-area-inset-bottom,0px));transform:translateY(110%) scale(1);opacity:1;visibility:hidden;pointer-events:none;transform-origin:50% 100%;box-shadow:0 -18px 50px -24px rgba(0,0,0,.35)}
+ .lead-panel.open{transform:none;visibility:visible;pointer-events:auto}
+ .lead-panel::before{content:"";position:absolute;top:8px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:4px;background:#d4d3ce}
+ body.lead-open{overflow:hidden}
+}
+@media (prefers-reduced-motion:reduce){.lw-fab,.lead-panel,.lead-panel.open{transition:none!important}.lw-fab.ready .lw-dot{animation:none}}
+
+.lead-panel input[hidden],.lw-more[hidden]{display:none!important}
+
+/* Flipbook pages: dock as a full-height right sidebar (same place as the original
+   Request info side panel). The stage reserves that width and the book scales down
+   so the brochure is never covered. Landing-page floating card is unchanged. */
+@media (min-width:761px){
+  body.lw-dock{--lw-side:380px;--lw-reserve:400px}
+  body.lw-dock .lead-panel{top:0;right:0;bottom:0;width:var(--lw-side);max-height:none;height:auto;border-radius:0;border:0;box-shadow:-18px 0 50px -24px rgba(0,0,0,.35);padding:28px 24px;transform:translateX(100%);transform-origin:100% 50%;opacity:1;visibility:visible;pointer-events:none;z-index:30;transition:transform .35s cubic-bezier(.3,.1,.2,1)}
+  body.lw-dock .lead-panel.open{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .35s cubic-bezier(.3,.1,.2,1)}
+  body.lw-dock .top,body.lw-dock .stage,body.lw-dock .ctrl.desk,body.lw-dock .book{transition:padding .35s cubic-bezier(.3,.1,.2,1),width .35s cubic-bezier(.3,.1,.2,1)}
+  body.lw-dock.lead-open .top,body.lw-dock.lead-open .stage,body.lw-dock.lead-open .ctrl.desk{padding-right:var(--lw-reserve)}
+  body.lw-dock .book{width:min(1100px,92vw,100%)}
+  /* Opener pill sits in the control-row margin, not over the pages */
+  body.lw-dock .lw-fab{right:20px;bottom:22px;z-index:25}
+  body.lw-dock .ctrl.desk{padding-right:290px}
+  body.lw-dock.lead-open .ctrl.desk{padding-right:var(--lw-reserve)}
+}
+@media (min-width:761px) and (prefers-reduced-motion:reduce){
+  body.lw-dock .lead-panel,body.lw-dock .lead-panel.open,body.lw-dock .top,body.lw-dock .stage,body.lw-dock .ctrl.desk,body.lw-dock .book{transition:none!important}
+}
+</style>
+<link rel="stylesheet" href="v2/v2.css">
+</head>
+<body>
+<div class="v2-banner"><b>New</b><span>Use Foliostead from your AI agent: Claude, ChatGPT, Cursor</span><a href="agents.html">Connect your agent →</a><span class="sep">·</span><a href="pricing.html">Prepaid credits</a><span class="sep">·</span><a href="whats-new.html">What’s new in v2</a></div>
+<header class="m-nav" id="mNav">
+  <div class="max-w-6xl mx-auto px-5 bar flex items-center justify-between gap-3">
+    <a href="#top" class="flex items-center gap-2.5 font-semibold tracking-tight text-[17px]" id="top">
+      <svg class="logo-mark" width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="18" height="24" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M23 3l4 4v20a2 2 0 01-2 2H9" fill="none" stroke="currentColor" stroke-width="2"/><rect x="9" y="8" width="10" height="7" rx="1" fill="var(--accent)"/><path d="M9 19h10M9 22.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      Foliostead
+    </a>
+    <nav class="hidden lg:flex items-center gap-7 text-[14px] muted">
+      <a href="#tour" class="hover:opacity-70">Tour</a>
+      <a href="#features" class="hover:opacity-70">What we cover</a>
+      <a href="#demos" class="hover:opacity-70">Demos</a>
+      <a href="#pricing" class="hover:opacity-70">Pricing</a>
+      <a href="agents.html" class="hover:opacity-70">AI agents</a>
+      <a href="#faq" class="hover:opacity-70">FAQ</a>
+      <a href="dashboard.html" class="hover:opacity-70" style="color:var(--ink);font-weight:600">Dashboard</a>
+    </nav>
+    <div class="flex items-center gap-2">
+      <div class="layout-toggle hidden sm:inline-flex" role="group" aria-label="Page layout"><a href="index.html">Classic</a><a href="index-mosaic.html" aria-current="page">Mosaic</a></div>
+      <button type="button" class="btn btn-ghost hidden md:inline-flex" data-lead-open style="height:38px;font-size:14px;padding:0 16px">Book a demo</button>
+      <a href="#waitlist" class="btn btn-ink" style="height:38px;font-size:14px;padding:0 16px">Start free</a>
+      <button type="button" id="navBtn" class="lg:hidden btn btn-ghost" style="height:38px;width:38px;padding:0" aria-expanded="false" aria-controls="navPanel" aria-label="Open menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div id="navPanel" class="nav-panel lg:hidden text-[15px] max-w-6xl mx-auto">
+    <a href="#tour" class="px-1 py-2">Tour</a>
+    <a href="#features" class="px-1 py-2">What we cover</a>
+    <a href="#demos" class="px-1 py-2">Demos</a>
+    <a href="#pricing" class="px-1 py-2">Pricing</a>
+    <a href="agents.html" class="px-1 py-2">AI agents</a>
+    <a href="pricing.html" class="px-1 py-2">Credits</a>
+    <a href="#faq" class="px-1 py-2">FAQ</a>
+    <a href="dashboard.html" class="px-1 py-2" style="font-weight:600">Dashboard</a>
+    <div class="px-1 py-2"><div class="layout-toggle" role="group" aria-label="Page layout"><a href="index.html">Classic</a><a href="index-mosaic.html" aria-current="page">Mosaic</a></div></div>
+  </div>
+  <div class="m-prog" aria-hidden="true"></div>
+</header>
+
+<main>
+<!-- HERO -->
+<section class="m-hero">
+  <div class="m-wrap text-center">
+    <div class="eyebrow rv">For real estate agents and home builders</div>
+    <h1 class="m-h1 rv" style="--d:80ms">Turn any listing<br>into a <span class="tw-word" id="twHero" aria-live="off">brochure</span><span class="tw-caret" aria-hidden="true"></span></h1>
+    <p class="mx-auto mt-6 text-[18px] md:text-[21px] leading-relaxed muted max-w-2xl rv" style="--d:160ms">A magazine-quality brochure, an interactive flipbook, and the buyer leads that follow. One listing in, one share link out.</p>
+    <div class="flex flex-col sm:flex-row gap-3 justify-center mt-9 rv" style="--d:240ms">
+      <a href="#waitlist" class="btn btn-accent shine">Start free <span class="arrow-r">→</span></a>
+      <a href="#demos" class="btn btn-ghost">See demos</a>
+    </div>
+    <p class="text-[13px] muted mt-4 rv" style="--d:300ms">Launch pricing: packs from $25 per brochure, down to $10.</p>
+  </div>
+  <div class="m-visual rv" style="--d:320ms" aria-label="The 425 S Beach Rd #7R brochure: cover and photo spread">
+    <div class="m-vp a" data-par="0.10" style="--r:-7deg"><img src="assets/tour/p1.jpg" alt="Brochure cover: Residence 7R, Tequesta" width="380" height="492"></div>
+    <div class="m-vp b" data-par="0.04"><img src="assets/tour/p2.jpg" alt="Brochure page 2: sunset photo spread" width="380" height="492"></div>
+    <div class="m-vp c" data-par="0.04"><img src="assets/tour/p3.jpg" alt="Brochure page 3: two waters, one living room" width="380" height="492"></div>
+    <div class="m-vp d" data-par="0.14" style="--r:7deg"><img src="assets/tour/p8.jpg" alt="Brochure back page with QR code and agent card" width="380" height="492"></div>
+    <span class="m-float" style="left:2%;top:18%;animation-delay:-1s"><i></i>360° look-around</span>
+    <span class="m-float" style="right:3%;top:30%;animation-delay:-3s"><i></i>Book a showing</span>
+    <span class="m-float" style="right:15%;top:6%;animation-delay:-2s"><i></i>10-page PDF</span>
+  </div>
+</section>
+
+<!-- PRODUCT TOUR -->
+<section id="tour" class="m-sec" style="padding-top:72px;background:linear-gradient(180deg,var(--paper) 0,var(--paper2) 100%)">
+  <div class="m-wrap">
+    <div class="text-center max-w-3xl mx-auto">
+      <div class="eyebrow rv">Product tour</div>
+      <h2 class="m-h2 mt-4 rv" style="--d:60ms">From a pasted link to a <mark class="hl">booked showing</mark>.</h2>
+      <p class="m-lede rv" style="--d:120ms">One workspace for the brochure, the 360° view, the leads and the follow-up. Click through the six steps.</p>
+    </div>
+    <div class="flex justify-center mt-10 rv" style="--d:160ms"><div class="m-tabs" role="tablist" aria-label="Product tour" id="tourTabs">
+      <button class="m-tab" role="tab" aria-selected="true" data-t="create"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/></svg>Create<span class="bar"><i></i></span></button>
+      <button class="m-tab" role="tab" aria-selected="false" data-t="brochure"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5C6.5 4 9.5 4 12 5.5c2.5-1.5 5.5-1.5 8 0v13c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z"/><path d="M12 5.5v13"/></svg>Brochure<span class="bar"><i></i></span></button>
+      <button class="m-tab" role="tab" aria-selected="false" data-t="tour3d"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>3D<span class="bar"><i></i></span></button>
+      <button class="m-tab" role="tab" aria-selected="false" data-t="leads"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.5-3.6 3-5.5 6-5.5s5.5 1.9 6 5.5"/><path d="M16 5.2a3 3 0 010 5.6M18 14.8c1.8.7 2.8 2.4 3 4.7"/></svg>Leads<span class="bar"><i></i></span></button>
+      <button class="m-tab" role="tab" aria-selected="false" data-t="showings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M9 15l2 2 4-4"/></svg>Showings<span class="bar"><i></i></span></button>
+      <button class="m-tab" role="tab" aria-selected="false" data-t="follow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M3.5 7.5L12 13l8.5-5.5"/></svg>Follow-ups<span class="bar"><i></i></span></button>
+    </div></div>
+
+    <div class="m-tourwrap" id="tourWrap">
+     <div class="m-win" id="tourWin" data-pause>
+      <div class="m-chrome">
+        <div class="m-dots"><i></i><i></i><i></i></div>
+        <a class="m-url" href="dashboard.html" title="Open the app" aria-label="Open the Foliostead app (sample dashboard)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><span id="tourUrl">foliostead.app/listings/7r</span></a>
+        <a class="m-openapp" href="dashboard.html">Open app ↗</a>
+      </div>
+      <div class="m-app">
+        <aside class="m-side" aria-hidden="true">
+          <div class="m-brand"><svg width="18" height="18" viewBox="0 0 32 32"><rect x="5" y="3" width="18" height="24" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M23 3l4 4v20a2 2 0 01-2 2H9" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="9" y="8" width="10" height="7" rx="1" fill="#FF5A1F"/></svg>Foliostead</div>
+          <div class="m-nav-i" data-n="overview"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>Overview</div>
+          <div class="m-nav-i on" data-n="listings"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg>Listings</div>
+          <div class="m-nav-i" data-n="brochures"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5.5C6.5 4 9.5 4 12 5.5c2.5-1.5 5.5-1.5 8 0v13c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z"/></svg>Brochures</div>
+          <div class="m-nav-i" data-n="leads"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.5-3.6 3-5.5 6-5.5s5.5 1.9 6 5.5"/></svg>Leads</div>
+          <div class="m-nav-i" data-n="showings"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>Showings</div>
+          <div class="m-nav-i" data-n="auto"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6.5" cy="7" r="2.5"/><circle cx="17.5" cy="17" r="2.5"/><path d="M9 7h5a3 3 0 013 3v4.5"/></svg>Automations</div>
+          <div class="m-nav-i" data-n="brand"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="8.5" cy="10" r="1.2"/><circle cx="12" cy="7.8" r="1.2"/><circle cx="15.5" cy="10" r="1.2"/></svg>Brand kit</div>
+          <div class="m-me"><i></i>Avery Lane</div>
+        </aside>
+        <div class="m-main">
+          <div class="m-top">
+            <div class="m-crumb"><span id="crumbA">Listings</span><span>›</span><b id="crumbB">425 S Beach Rd #7R</b></div>
+            <span class="m-chip" id="tourChip"><i></i><span>Draft</span></span>
+            <div class="sp"><span class="m-btn-s" id="tourB1">Preview</span><span class="m-btn-s pri" id="tourB2">Generate</span></div>
+          </div>
+          <div class="m-panes" id="tourPanes">
+
+            <!-- 1 CREATE -->
+            <div class="m-pane on" data-pane="create" role="tabpanel">
+              <div class="m-two">
+                <div>
+                  <div class="m-lab st" style="--k:0">Your listings page</div>
+                  <div class="m-input st" style="--k:1"><span>https://activelifeproperties.com</span><span class="m-btn-s" style="flex:0 0 auto">Find listings</span></div>
+                  <div class="m-lab st" style="--k:2;margin-top:18px">4 properties found <span class="m-sample">sample</span></div>
+                  <div class="m-list">
+                    <div class="m-li sel st" style="--k:3"><img src="assets/mosaic/l01.jpg" alt=""><div><b>425 S Beach Rd #7R</b><small>Tequesta, FL · 2 bd · 2,750 sq ft</small></div><span class="px">$4.4M</span></div>
+                    <div class="m-li st" style="--k:4"><img src="assets/listing/sample-19750.jpg" alt=""><div><b>19750 S Beach Rd #6050</b><small>Jupiter, FL · 3 bd · 2,905 sq ft</small></div><span class="px">$3.45M</span></div>
+                    <div class="m-li st" style="--k:5"><img src="assets/listing/sample-350.jpg" alt=""><div><b>350 S Beach Rd #403</b><small>Tequesta, FL · 2 bd · 1,404 sq ft</small></div><span class="px">$3.55M</span></div>
+                  </div>
+                </div>
+                <div class="flex flex-col">
+                  <div class="m-lab st" style="--k:2">Brochure pages <span>8 of 10 max</span></div>
+                  <div class="m-thumbs st" style="--k:3" id="thumbs"></div>
+                  <div class="flex flex-wrap gap-2 justify-between items-center mt-auto pt-5 st" style="--k:6">
+                    <span class="m-btn-s">Brand kit: Harbor &amp; Pine</span>
+                    <button type="button" class="m-go" id="goGen"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/></svg><span>Generate brochure</span></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2 BROCHURE -->
+            <div class="m-pane" data-pane="brochure" role="tabpanel">
+              <div class="m-book">
+                <div class="st" style="--k:0">
+                  <div class="m-spread" id="spread"><img class="pgL" id="spL" src="assets/tour/p2.jpg" alt="Brochure page 2"><img class="pgR" id="spR" src="assets/tour/p3.jpg" alt="Brochure page 3"></div>
+                  <div class="m-ctl"><span class="m-btn-s" id="spPrev" role="button" tabindex="0" aria-label="Previous spread">←</span><span id="spLbl" style="min-width:64px;text-align:center">2–3 / 8</span><span class="m-btn-s" id="spNext" role="button" tabindex="0" aria-label="Next spread">→</span></div>
+                </div>
+                <div class="m-mini">
+                  <div class="m-card m-row st" style="--k:1"><div><small>Share link <span class="m-sample">sample</span></small><b>foliostead.app/b/7r</b></div></div>
+                  <div class="m-card m-row st" style="--k:2"><img src="brochure-demo/out/qr.png" alt="QR code" width="44" height="44" style="border-radius:6px;background:#fff;padding:3px"><div><small>QR code</small><b>On the back page</b></div></div>
+                  <a class="m-card m-row st" style="--k:3" href="brochure-demo/out/425-s-beach-rd-7r--harbor-pine--SAMPLE.pdf" target="_blank" rel="noopener"><div><small>PDF · 8 pages</small><b>Download sample PDF ↗</b></div></a>
+                  <a class="m-card m-row st" style="--k:4" href="flipbook-7r.html" target="_blank" rel="noopener"><div><small>Flipbook</small><b>Open the 7R flipbook ↗</b></div></a>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3 3D -->
+            <div class="m-pane" data-pane="tour3d" role="tabpanel">
+              <div class="m-3d st" style="--k:0"><img src="assets/tour/3d-view.jpg" alt="Interactive 360° view of the 7R living room with nearby-place pills" loading="lazy">
+                <span class="hud" style="left:14px;top:14px">⟲ 360°</span>
+                <span class="hud" style="left:50%;bottom:14px;transform:translateX(-50%)">↔ Drag to look around</span>
+              </div>
+              <div class="flex flex-wrap justify-between items-center gap-3 mt-4 st" style="--k:2">
+                <div class="text-[#9a9da2] text-[12.5px]">Glass pills mark nearby places and views. Paste a Matterport link and the same button opens the real tour.</div>
+                <a class="m-btn-s pri" href="flipbook-7r-interactive.html" target="_blank" rel="noopener">Open the live 3D brochure ↗</a>
+              </div>
+            </div>
+
+            <!-- 4 LEADS -->
+            <div class="m-pane" data-pane="leads" role="tabpanel">
+              <div class="m-stats">
+                <div class="m-card m-stat st" style="--k:0"><b data-count="24" data-tickon="leads">24</b><small>Brochure opens</small></div>
+                <div class="m-card m-stat st" style="--k:1"><b data-count="6" data-tickon="leads">6</b><small>Info requests</small></div>
+                <div class="m-card m-stat st" style="--k:2"><b data-count="3" data-tickon="leads">3</b><small>Showings asked</small></div>
+              </div>
+              <div class="m-card st" style="--k:3;padding:14px 4px 6px;overflow-x:auto"><table class="m-tbl">
+                <thead><tr><th>Buyer <span class="m-sample">sample</span></th><th>Opened</th><th>Pages viewed</th><th class="hide-s">Showing</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td><b>Jordan M.</b></td><td>2 min ago</td><td><span class="m-pv"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span>7 / 8</td><td class="hide-s">Sat 10:00 AM</td><td><span class="m-pill-s hot">Hot</span></td></tr>
+                  <tr><td><b>Priya S.</b></td><td>41 min ago</td><td><span class="m-pv"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i></span>5 / 8</td><td class="hide-s">—</td><td><span class="m-pill-s">Requested info</span></td></tr>
+                  <tr><td><b>Marcus T.</b></td><td>Yesterday</td><td><span class="m-pv"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i><i></i></span>3 / 8</td><td class="hide-s">—</td><td><span class="m-pill-s">Opened</span></td></tr>
+                  <tr><td><b>Elena R.</b></td><td>Yesterday</td><td><span class="m-pv"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span>6 / 8</td><td class="hide-s">Sun 1:00 PM</td><td><span class="m-pill-s ok">Showing set</span></td></tr>
+                </tbody></table></div>
+            </div>
+
+            <!-- 5 SHOWINGS -->
+            <div class="m-pane" data-pane="showings" role="tabpanel">
+              <div class="m-card m-sched st" style="--k:0">
+                <h4>Book a showing</h4>
+                <p>Request from Jordan M. <span class="m-sample" style="margin-left:2px">sample</span> · 425 S Beach Rd #7R</p>
+                <div class="m-best">
+                  <div><small><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/></svg>Best time <span class="m-sample" style="margin-left:2px">sample insight</span></small><b>This buyer opens the brochure most on Saturday around 10 AM</b></div>
+                  <div class="m-heat" id="heat" aria-hidden="true"></div>
+                </div>
+                <div class="m-lab" style="margin-bottom:8px">Day</div>
+                <div class="m-days" id="days"></div>
+                <div class="m-lab" style="margin-bottom:8px">Time</div>
+                <div class="m-times" id="times"></div>
+                <div class="m-sum" id="sum">Sat, 10:00 AM</div>
+                <div class="m-acts"><button type="button" class="m-btn-s" id="schCancel" style="height:34px;padding:0 16px">Cancel</button><button type="button" class="m-btn-s pri" id="schOk" style="height:34px;padding:0 16px">Confirm</button></div>
+              </div>
+            </div>
+
+            <!-- 6 FOLLOW-UPS -->
+            <div class="m-pane" data-pane="follow" role="tabpanel">
+              <div class="m-two" style="grid-template-columns:1.25fr 1fr;align-items:start">
+                <div class="m-tl">
+                  <div class="m-card m-tn st" style="--k:0"><small>Instant · day 0</small><b>“Your brochure for 425 S Beach Rd #7R is here”</b></div>
+                  <div class="m-card m-tn st" style="--k:1"><small>Day 1</small><b>“Want to see it in person? Pick a time.”</b></div>
+                  <div class="m-card m-tn st" style="--k:2"><small>Day 3</small><b>“Three things buyers ask about 7R”</b></div>
+                  <div class="m-card m-tn st" style="--k:3"><small>Day 7</small><b>“Still thinking it over? Here’s the 360° tour.”</b></div>
+                  <div class="m-card m-tn st" style="--k:4"><small>Day 14</small><b>“Last note from Avery about 7R”</b></div>
+                </div>
+                <div class="grid gap-3">
+                  <div class="m-banner st" style="--k:2"><span class="m-tag soon" style="border-color:rgba(255,255,255,.3);color:#e0e1e3">Coming soon</span>Automated emails ship with the full platform.</div>
+                  <div class="m-card st" style="--k:3;padding:16px"><div class="m-lab" style="margin-bottom:6px">Rules</div><div class="text-[#d5d6d9] text-[12.5px] leading-relaxed">✓ Stops the moment a buyer replies<br>✓ Always in your voice and brand kit<br>✓ Agent alert when a buyer opens or asks</div></div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+     </div>
+    </div>
+    <p class="text-center mt-6"><a class="m-link" href="dashboard.html">Open the app <span class="arrow-r">→</span></a></p>
+    <p class="text-center text-[12px] muted mt-3">Illustrative workspace with sample names and numbers. Brochure, flipbook, 360° view and the lead form are live in the demos; automations and analytics are coming soon.</p>
+  </div>
+</section>
+
+<!-- WHAT WE COVER (MOSAIC) -->
+<section id="features" class="m-sec">
+  <div class="m-wrap">
+    <div class="text-center max-w-3xl mx-auto">
+      <div class="eyebrow rv">What we cover</div>
+      <h2 class="m-h2 mt-4 rv" style="--d:60ms">Everything from listing to <span class="tw-word" id="twFeat">showing</span><span class="tw-caret" aria-hidden="true"></span>.</h2>
+      <p class="m-lede rv" style="--d:120ms">Four steps, one lane: <mark class="hl">make the brochure</mark>, capture the lead, reply instantly, follow up. Tags are honest about what is live today and what is coming.</p>
+    </div>
+    <div class="m-lane rv" style="--d:160ms"><span class="s"><em>1</em>Brochure</span><span class="ar">→</span><span class="s"><em>2</em>Lead</span><span class="ar">→</span><span class="s"><em>3</em>Auto-reply</span><span class="ar">→</span><span class="s"><em>4</em>Follow-up</span></div>
+    <div class="m-stripe rv" style="--d:200ms">
+      <div><b data-count="10">10</b><small>pages per brochure</small></div>
+      <div><b data-count="6">6</b><small>fold types offered</small></div>
+      <div><b data-count="10" data-prefix="$">$10</b><small>lowest price per brochure</small></div>
+      <div><b data-count="360" data-suffix="°">360°</b><small>look-around, no app</small></div>
+    </div>
+
+    <div class="m-grid" id="mGrid">
+      <!-- 1 PDF -->
+      <article class="m-tile big m-w7 m-h3r rv" style="--mh:420px">
+        <div class="head" style="max-width:50%"><span class="m-tag live pd">Live</span><h3>Magazine-quality.<br>Ten pages, locked layout.</h3><p>A print-ready PDF with full-bleed photo spreads. Your brand kit, your agent card, every key detail.</p>
+          <div class="flex flex-wrap gap-2 mt-5"><a class="m-link" href="brochure-demo/out/425-s-beach-rd-7r--harbor-pine--SAMPLE.pdf" target="_blank" rel="noopener">See the 7R PDF <span class="arrow-r">→</span></a></div></div>
+        <div class="m-media m-fan" data-par="0.05"><img src="assets/tour/p1.jpg" alt="Brochure cover" loading="lazy"><img src="assets/tour/p2.jpg" alt="Brochure photo spread" loading="lazy"><img src="assets/tour/p4.jpg" alt="Brochure details page" loading="lazy"></div>
+      </article>
+      <!-- 2 FLIPBOOK -->
+      <article class="m-tile m-dark m-w5 m-h3r rv" style="--mh:420px">
+        <div class="head"><span class="m-tag live pd">Live</span><h3>An online flipbook.</h3><p>Page-turn on desktop, a stacked reader on phones. One share link for any channel.</p><a class="m-link mt-4" href="flipbook-7r.html" target="_blank" rel="noopener" style="color:#fff">Open the 7R flipbook <span class="arrow-r">→</span></a></div>
+        <div class="m-media m-sp" data-par="0.06"><img src="assets/tour/p6.jpg" alt="" loading="lazy"><img src="assets/tour/p7.jpg" alt="" loading="lazy"></div>
+      </article>
+      <!-- 3 3D -->
+      <article class="m-tile big m-dark m-w8 m-h3r rv" style="--mh:400px;padding:0">
+        <div class="m-media" style="inset:0"><img class="m-pimg m-zoom" data-pimg="0.07" src="assets/mosaic/l05.jpg" alt="Living room of 425 S Beach Rd #7R" loading="lazy" style="--ps:1.14"></div>
+        <div class="m-shade"></div>
+        <div class="m-pills" aria-hidden="true"><span style="left:8%;top:30%">Coral Cove Park</span><span style="left:46%;top:22%;animation-delay:-2s">Beach access · short walk</span><span style="right:8%;top:42%;animation-delay:-4s">Intracoastal views</span></div>
+        <div class="head" style="position:relative;z-index:3;margin-top:auto;padding:30px"><span class="m-tag demo pd">Live demo</span><h3>Interactive 3D, 360° and nearby-place pills.</h3><p style="color:rgba(255,255,255,.78)">Touch and drag to look around inside the brochure. Glass pills slide in with what’s close by.</p><a class="m-link mt-4" href="flipbook-7r-interactive.html" target="_blank" rel="noopener" style="color:#fff">Try the interactive 7R <span class="arrow-r">→</span></a></div>
+      </article>
+      <!-- 4 LEADS + SHOWINGS -->
+      <article class="m-tile m-soft m-w4 m-h3r rv" style="--mh:420px">
+        <div class="head"><span class="m-tag demo pd">Demo form</span><h3>Lead capture and showing requests.</h3><p>Floating widget with day and time pickers.</p></div>
+        <div class="m-mock" style="margin-top:auto"><b style="font-size:12.5px">Interested in this property?</b>
+          <div class="pillrow"><i>Sun</i><i class="on">Mon</i><i>Tue</i><i>Wed</i><i>Thu</i></div>
+          <div class="tp"><i>9:00 AM</i><i class="on">11:00 AM</i><i>1:00 PM</i></div>
+          <div class="go">I’m interested in this property</div></div>
+        <button type="button" class="btn btn-ink mt-4 self-start" data-lead-open="date" style="height:40px;font-size:14px;flex:0 0 auto">Try the form <span class="arrow-r">→</span></button>
+      </article>
+      <!-- 5 AUTO REPLY -->
+      <article class="m-tile m-w4 m-h2r rv" style="--mh:300px">
+        <div class="head"><span class="m-tag soon">Coming soon</span><h3>Instant auto-reply.</h3><p>The buyer gets the brochure by email in seconds.</p></div>
+        <div class="m-email"><small>To: jordan@example.com</small><b>Your brochure for 425 S Beach Rd #7R</b><span class="cta">Book a showing</span></div>
+      </article>
+      <!-- 6 FOLLOW UP -->
+      <article class="m-tile m-w4 m-h2r rv" style="--mh:300px">
+        <div class="head"><span class="m-tag soon">Coming soon</span><h3>A two-week follow-up series.</h3><p>Stops the moment they reply.</p></div>
+        <div class="m-seq"><div><i></i>Now</div><div><i></i>D1</div><div><i></i>D3</div><div><i></i>D7</div><div><i></i>D14</div></div>
+      </article>
+      <!-- 7 ALERTS -->
+      <article class="m-tile m-dark m-w4 m-h2r rv" style="--mh:300px">
+        <div class="head"><span class="m-tag soon">Coming soon</span><h3>Agent alerts.</h3><p>Know the moment a buyer opens or asks.</p></div>
+        <div class="m-notes" aria-hidden="true"><div class="m-note"><i>👀</i>Jordan M. opened the brochure</div><div class="m-note"><i>📅</i>Showing requested · Sat 10 AM</div></div>
+      </article>
+      <!-- 8 QR + SHARE -->
+      <article class="m-tile m-pap m-w4 m-h2r rv" style="--mh:280px">
+        <div class="head"><span class="m-tag live pd">In the demos</span><h3>QR code and share link.</h3><p>For signs, flyers and open houses.</p></div>
+        <span class="m-url2">foliostead.app/b/7r <span class="m-sample" style="border-color:rgba(12,13,15,.3);color:var(--muted)">sample</span></span>
+        <div class="m-qr"><img src="brochure-demo/out/qr.png" alt="Sample QR code" loading="lazy"></div>
+      </article>
+      <!-- 9 PASTE LINK -->
+      <article class="m-tile m-w4 m-h2r rv" style="--mh:280px">
+        <div class="head"><span class="m-tag soon">Coming soon</span><h3>Paste a listing link.</h3><p>Through a licensed MLS feed. No scraping portals.</p></div>
+        <div class="m-find"><span>https://your-listing-page.com</span><b>Find</b></div>
+      </article>
+      <!-- 10 PRINT -->
+      <article class="m-tile m-w4 m-h2r rv" style="--mh:280px">
+        <div class="head"><span class="m-tag rollout">Add-on · by order</span><h3>Print add-ons.</h3><p>Premium paper, soft-touch, spot UV. From $75 for 25 copies. Launch pricing.</p></div>
+        <div class="m-marq" aria-hidden="true"><div><span>100lb gloss</span><span>130lb silk</span><span>Soft-touch cover</span><span>Spot UV</span><span>QR sign-in cards</span><span>Flyers</span><span>Social pack</span><span>100lb gloss</span><span>130lb silk</span><span>Soft-touch cover</span><span>Spot UV</span><span>QR sign-in cards</span><span>Flyers</span><span>Social pack</span></div></div>
+      </article>
+      <!-- 11 FOLDS -->
+      <article class="m-tile m-w8 m-h2r rv" style="--mh:300px">
+        <div class="head flex flex-wrap items-start justify-between gap-3"><div><span class="m-tag rollout">Layouts rolling out</span><h3>Six fold types we offer.</h3></div><p style="max-width:30ch;margin-top:30px">Premium templates for every fold, designed in-house.</p></div>
+        <div class="m-folds">
+          <div class="m-fold" style="--i:0"><svg viewBox="0 0 72 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="66" height="40" rx="3"/><path d="M25 4v40M47 4v40"/></svg>Letter tri-fold</div>
+          <div class="m-fold" style="--i:1"><svg viewBox="0 0 72 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="4" width="66" height="40" rx="3"/><path d="M20 4v40M52 4v40M12 20l4 4-4 4M60 20l-4 4 4 4"/></svg>Gatefold</div>
+          <div class="m-fold" style="--i:2"><svg viewBox="0 0 72 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="66" height="40" rx="3"/><path d="M11 4v40M20 4v40M52 4v40M61 4v40"/></svg>Double gatefold</div>
+          <div class="m-fold" style="--i:3"><svg viewBox="0 0 72 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="4" width="66" height="40" rx="3"/><path d="M19.5 4v40M36 4v40M52.5 4v40"/><path d="M9 14l10 6-0 0 16.5-6 16.5 6 11-6" stroke-width="1.4"/></svg>Accordion (Z)</div>
+          <div class="m-fold" style="--i:4"><svg viewBox="0 0 72 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="66" height="40" rx="3"/><path d="M19.5 4v40M36 4v40M52.5 4v40"/></svg>Double parallel</div>
+          <div class="m-fold" style="--i:5"><svg viewBox="0 0 72 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="66" height="40" rx="3"/><path d="M36 4v40M3 24h66"/></svg>French fold</div>
+        </div>
+      </article>
+      <!-- 12 BRAND KITS -->
+      <article class="m-tile m-w4 m-h2r rv" style="--mh:280px" id="brandTile">
+        <div class="head" style="max-width:62%"><span class="m-tag live pd">Live</span><h3>Your brand kit.</h3><p>Logo, colors, fonts. Click a swatch.</p></div>
+        <div class="m-brandpg" aria-hidden="true"><i></i><i class="g"></i><b></b><i class="g"></i><i class="g" style="width:60%"></i></div>
+        <div class="m-sw" id="swatchRow"></div>
+      </article>
+      <!-- 13 BUILDERS -->
+      <article class="m-tile m-w7 m-h2r rv" style="--mh:300px;padding:0;flex-direction:row">
+        <div class="head" style="padding:26px;flex:1;display:flex;flex-direction:column;align-items:flex-start;min-width:0"><span class="m-tag live pd">Live demo</span><h3>Builders too.</h3><p>Tiny homes, park models and prefab. Every model in one catalog, your logo on every page.</p><a class="m-link mt-auto" href="#demos" data-demo-go="builders">See the 16ft Studio demo <span class="arrow-r">→</span></a></div>
+        <div style="position:relative;flex:0 0 42%;overflow:hidden;display:flex;gap:10px;padding:18px 18px 0 0;align-items:flex-end"><img class="m-zoom" src="assets/mosaic/sf-p1.jpg" alt="16ft Studio brochure cover" loading="lazy" style="width:52%;border-radius:8px 8px 0 0;box-shadow:0 20px 40px -20px rgba(0,0,0,.5);transform:translateY(14px) rotate(-3deg)"><img class="m-zoom" src="assets/mosaic/sf-p2.jpg" alt="16ft Studio brochure page 2" loading="lazy" style="width:52%;border-radius:8px 8px 0 0;box-shadow:0 20px 40px -20px rgba(0,0,0,.5);transform:translateY(34px) rotate(3deg)"></div>
+      </article>
+      <!-- 14 ANALYTICS -->
+      <article class="m-tile m-w5 m-h2r rv" style="--mh:280px">
+        <div class="head"><span class="m-tag soon">Coming soon</span><h3>Analytics.</h3><p>Opens, pages read and time on each spread.</p></div>
+        <div class="m-spark" aria-hidden="true"><i style="--h:30%;--i:0"></i><i style="--h:48%;--i:1"></i><i style="--h:38%;--i:2"></i><i style="--h:70%;--i:3"></i><i style="--h:55%;--i:4"></i><i style="--h:90%;--i:5"></i><i style="--h:64%;--i:6"></i><i style="--h:78%;--i:7"></i></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- DEMOS -->
+<section id="demos" class="py-20 md:py-28" style="background:var(--paper2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="max-w-6xl mx-auto px-5">
+    <div class="text-center max-w-3xl mx-auto">
+      <div class="eyebrow">Demos</div>
+      <h2 class="m-h2 mt-4 rv">See it on a <mark class="hl">real listing</mark>.</h2>
+      <p class="muted text-[18px] mt-5">Two working demos, in the browser. Nothing on this page fetches, scrapes, or stores data.</p>
+    </div>
+    <div class="flex justify-center mt-8"><div class="seg" role="group" aria-label="Choose a demo">
+      <button type="button" data-demo="builders" aria-pressed="true">Tiny home builder</button>
+      <button type="button" data-demo="agents" aria-pressed="false">Real estate agent</button>
+    </div></div>
+
+    <!-- BUILDER DEMO -->
+    <div id="demoBuilder" class="mt-10">
+      <div class="flex flex-wrap items-end justify-between gap-3 mb-6">
+        <div>
+          <div class="font-semibold text-[18px]">16ft Studio · Simplify Further</div>
+          <p class="muted text-[14px] mt-1">A real tiny home listing, rendered in two brand kits. Click Generate to watch the assembly, or browse the pages below.</p>
+        </div>
+        <button type="button" id="genBtn" class="btn btn-accent">Generate brochure</button>
+      </div>
+      <div id="idle" class="spread max-w-4xl mx-auto mb-8">
+        <div class="spread-inner relative grid grid-cols-2 gap-[2px] mx-auto" style="max-width:820px">
+          <img class="pg w-full" id="idleL" src="assets/pages/sf-p1.jpg" alt="Brochure cover: 16ft Studio" style="border-radius:8px 2px 2px 8px">
+          <img class="pg w-full" id="idleR" src="assets/pages/sf-p2.jpg" alt="Brochure page 2" style="border-radius:2px 8px 8px 2px">
+        </div>
+      </div>
+      <div id="demo" class="hidden max-w-5xl mx-auto card p-5 md:p-7 mb-8" style="border-radius:28px">
+        <div class="flex items-center justify-between mb-5 gap-3 flex-wrap">
+          <div class="flex items-center gap-2"><span class="tag t-mls">Demo</span><span class="text-[13px] muted" id="demoLabel">Pre-rendered from the real 16ft Studio listing · builder brand kit</span></div>
+          <button type="button" id="replay" class="text-[13px] font-semibold underline underline-offset-4">Replay</button>
+        </div>
+        <div class="grid md:grid-cols-[1fr_1.25fr] gap-7">
+          <ol class="space-y-5">
+            <li class="step" data-s="0"><span class="dot">1</span><div><div class="font-semibold">Read the page you own</div><div class="text-[13px] muted" id="s0">prefabricated.co › Simplify Further › 16ft Studio</div></div></li>
+            <li class="step" data-s="1"><span class="dot">2</span><div><div class="font-semibold">Structure the facts</div><div class="text-[13px] muted">Every field carries its source. Missing = ask, never guess.</div><div class="flex flex-wrap gap-1.5 mt-2.5" id="chips"></div></div></li>
+            <li class="step" data-s="2"><span class="dot">3</span><div><div class="font-semibold">Rank &amp; crop photos</div><div class="text-[13px] muted" id="s2">9 photos found → cover: exterior side. 7 are under 150 ppi at print size, so we’ll ask for originals.</div></div></li>
+            <li class="step" data-s="3"><span class="dot">4</span><div><div class="font-semibold">Lock the layout</div><div class="text-[13px] muted">Template + brand kit. No one can drag a box off the page.</div></div></li>
+            <li class="step" data-s="4"><span class="dot">5</span><div><div class="font-semibold">Proof and publish</div><div class="text-[13px] muted">Overflow, fonts, safe area, and photo ppi, then PDF + flipbook.</div></div></li>
+          </ol>
+          <div class="relative min-h-[280px] rounded-2xl overflow-hidden" style="background:var(--paper2)">
+            <div class="scan" id="scan"></div>
+            <div id="tiles" class="absolute inset-0"></div>
+            <div id="result" class="hidden absolute bottom-3 left-3 right-3 flex flex-wrap items-center gap-2 justify-between">
+              <div class="flex flex-wrap gap-1.5">
+                <span class="chip show"><b>6 pages</b> · 8.5×11</span><span class="chip show"><span class="ok">●</span> 0 overflow</span><span class="chip show"><span class="warn">●</span> 7 photos under 150 ppi</span>
+              </div>
+              <div class="flex gap-2">
+                <a class="btn btn-ghost" style="height:36px;font-size:13px" href="brochure-demo/out/share--simplify-further.html" target="_blank" rel="noopener">Open flipbook</a>
+                <a class="btn btn-ink" style="height:36px;font-size:13px" href="brochure-demo/out/16ft-studio--simplify-further.pdf" target="_blank" rel="noopener">View PDF</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-center mb-6"><div class="seg" role="group">
+        <button type="button" data-kit="sf" aria-pressed="true">Simplify Further kit</button>
+        <button type="button" data-kit="hp" aria-pressed="false">Harbor &amp; Pine sample kit</button>
+      </div></div>
+      <div class="grid grid-cols-2 md:grid-cols-6 gap-3 md:gap-4" id="pages"></div>
+      <p class="text-center text-[12px] muted mt-4">Actual pages from the demo render (6 × 8.5″×11″). Photos come from the builder’s public listing.</p>
+      <div class="flex flex-wrap justify-center gap-2 mt-5">
+        <a class="btn btn-ghost" style="height:40px;font-size:14px" id="openFlip" href="brochure-demo/out/share--simplify-further.html" target="_blank" rel="noopener">Open flipbook</a>
+        <a class="btn btn-ink" style="height:40px;font-size:14px" id="openPdf" href="brochure-demo/out/16ft-studio--simplify-further.pdf" target="_blank" rel="noopener">View PDF</a>
+        <a class="btn btn-ghost" style="height:40px;font-size:14px" id="pdfShop" href="brochure-demo/out/16ft-studio--simplify-further--print-shop-bleed.pdf" target="_blank" rel="noopener">Bleed PDF</a>
+      </div>
+    </div>
+
+    <!-- AGENT DEMO -->
+    <div id="demoAgent" class="mt-10 hidden">
+      <div class="mb-6">
+        <div class="font-semibold text-[18px]">Find a listing, then make the brochure</div>
+        <p class="muted text-[14px] mt-1 max-w-3xl">Simulated flow: enter a listings URL, see the properties we found, pick one, and generate. The finished brochure is the real 425 S Beach Rd #7R listing in a fictional agent brand. Nothing is fetched from the web.</p>
+      </div>
+
+      <div id="agStageUrl" class="card p-6 md:p-8" style="border-radius:28px">
+        <label class="text-[13px] font-semibold block mb-2" for="agUrl">Your website or listings URL</label>
+        <form id="agFind" class="flex flex-col sm:flex-row gap-2" action="#" method="get">
+          <input id="agUrl" class="field sm:flex-1" type="url" inputmode="url" placeholder="https://activelifeproperties.com" value="https://activelifeproperties.com" autocomplete="off" aria-describedby="agUrlNote">
+          <button type="submit" class="btn btn-accent">Find listings</button>
+        </form>
+        <p id="agUrlNote" class="text-[12px] muted mt-3">Demo only — any URL shows the same sample results. Nothing is sent or scraped.</p>
+      </div>
+
+      <div id="agStageScan" class="hidden card p-8 md:p-12 text-center" style="border-radius:28px">
+        <div class="eyebrow">Reading listings</div>
+        <div class="serif text-[32px] md:text-[40px] mt-3" id="agScanTitle">Looking for properties…</div>
+        <p class="muted mt-2" id="agScanSub">Checking the listings page.</p>
+        <div class="scan-track max-w-md mx-auto mt-8"><i></i></div>
+      </div>
+
+      <div id="agStageGrid" class="hidden">
+        <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
+          <div>
+            <div class="font-semibold text-[18px]" id="agFoundTitle">We found 4 properties</div>
+            <p class="muted text-[13px] mt-1">Select a listing, then make a brochure. One card is the ready demo; the others are sample neighbors.</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" class="btn btn-ghost" id="agRestart1" style="height:40px;font-size:14px">Start over</button>
+            <button type="button" class="btn btn-accent" id="agMake" style="height:40px;font-size:14px" disabled>Make brochure</button>
+          </div>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4" id="agGrid"></div>
+      </div>
+
+      <div id="demoBro" class="hidden">
+        <div id="agBroNote" class="hidden card p-4 mb-4 text-[13px]" style="border-radius:16px">Sample listing selected. This demo renders the finished brochure for <b>425 S Beach Rd #7R</b>.</div>
+        <div class="card p-4 md:p-5 mb-6" style="border-radius:24px">
+          <div class="flex flex-wrap gap-4 items-end">
+            <div><div class="text-[12px] font-semibold mb-2 muted">Brand kit (swappable)</div>
+              <div class="seg" role="group" aria-label="Brand kit"><button type="button" data-bk="hp" aria-pressed="true">Harbor &amp; Pine</button><button type="button" data-bk="cs" aria-pressed="false">Coastline</button></div></div>
+            <div><div class="text-[12px] font-semibold mb-2 muted">View</div>
+              <div class="seg" role="group" aria-label="View"><button type="button" data-bv="grid" aria-pressed="true">All pages</button><button type="button" data-bv="flip" aria-pressed="false">Flip pages</button></div></div>
+            <div class="flex-1 min-w-[260px] grid grid-cols-3 gap-2">
+              <div><label class="text-[12px] font-semibold block mb-2 muted" for="agName">Agent name</label><input id="agName" class="field" maxlength="26" value="Avery Lane"></div>
+              <div><label class="text-[12px] font-semibold block mb-2 muted" for="agBrand">Brand name</label><input id="agBrand" class="field" maxlength="26" value="Harbor &amp; Pine"></div>
+              <div><label class="text-[12px] font-semibold block mb-2 muted" for="agPhone">Phone</label><input id="agPhone" class="field" maxlength="18" value="(555) 010-0144"></div>
+            </div>
+            <div class="flex gap-2"><button type="button" id="agRestart2" class="btn btn-ghost">Start over</button><button id="agPrint" class="btn btn-ink" type="button">Print / save PDF</button></div>
+          </div>
+        </div>
+        <div id="bpGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+        <div id="bpFlip" class="hidden">
+          <div class="mx-auto" style="max-width:1100px"><div class="bp-sw" id="flipSw" data-nw="1632" data-nh="1056"><div class="bp-sc" id="flipSc"></div></div></div>
+          <div class="flex items-center justify-center gap-3 mt-6">
+            <button class="btn btn-ghost" id="flipPrev" type="button" style="height:40px" aria-label="Previous pages">← Back</button>
+            <span class="text-[13px] muted min-w-[160px] text-center" id="flipLbl">Cover</span>
+            <button class="btn btn-ink" id="flipNext" type="button" style="height:40px" aria-label="Next pages">Turn page →</button>
+          </div>
+        </div>
+        <p class="text-center text-[12px] muted mt-6">Sample mockup, 8 pages at 8.5″ × 11″ (letter), including two full-bleed photo spreads. Photos courtesy of the listing / BeachesMLS, Inc. Not an official document of any brokerage. Agent brand is fictional.</p>
+        <div class="flex flex-wrap justify-center gap-2 mt-4">
+          <a class="btn btn-ink" id="openBro" style="height:40px;font-size:14px" href="flipbook-7r.html" target="_blank" rel="noopener">Open brochure</a>
+          <a class="btn btn-ghost" id="openBro3d" style="height:40px;font-size:14px" href="flipbook-7r-interactive.html" target="_blank" rel="noopener">Open 3D brochure</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- PRICING -->
+<section id="pricing" class="m-sec">
+  <div class="m-wrap">
+    <div class="text-center max-w-3xl mx-auto">
+      <div class="eyebrow rv">Launch pricing</div>
+      <h2 class="m-h2 mt-4 rv" style="--d:60ms">Pay per brochure. <mark class="hl">No subscription</mark>.</h2>
+      <p class="m-lede rv" style="--d:120ms">Buy a pack and use it when listings come. The more you buy, the less each one costs. Digital brochures are delivered by hand at launch.</p>
+    </div>
+    <div class="m-packs" data-stagger>
+      <div class="m-pack rv"><small>1–6 brochures</small><div class="pr">$<span data-count="25">25</span></div><div class="pe">each</div></div>
+      <div class="m-pack rv"><small>7-pack</small><div class="pr">$<span data-count="100">100</span></div><div class="pe">about $14.29 each</div></div>
+      <div class="m-pack rv"><small>20-pack</small><div class="pr">$<span data-count="250">250</span></div><div class="pe">$12.50 each</div></div>
+      <div class="m-pack best rv"><small>50-pack</small><div class="pr">$<span data-count="500">500</span></div><div class="pe">$10 each</div></div>
+      <div class="m-pack rv"><small>50+ brochures</small><div class="pr">$<span data-count="10">10</span></div><div class="pe">each additional</div></div>
+    </div>
+    <div class="m-incl rv"><span>10-page print-ready PDF</span><span>Flipbook link</span><span>QR code</span><span>Your brand kit</span></div>
+    <p class="text-center text-[13.5px] muted mt-5 max-w-2xl mx-auto rv">Print add-ons are priced per property: premium paper from $120 for 25 copies, rush 48-hour +$15, custom template $199 one-time. Launch pricing, print costs may vary. <a class="underline" href="pricing-tool.html">Open the quote tool</a>.</p>
+    <!-- v2.2: the three "planned" monthly plan tiles are replaced by one pay-as-you-go credits card (same dashed style) -->
+    <div class="text-center mt-12 rv"><span class="m-tag soon" style="display:inline-flex">Do it yourself</span><div class="font-semibold text-[17px] mt-3">Or do it yourself, pay as you go</div></div>
+    <div class="m-plans m-credits">
+      <div class="m-plan m-credit rv">
+        <div class="mc-col mc-main">
+          <small class="mc-k">Pay as you go · credits</small>
+          <div class="mc-price"><b>$10</b><span>minimum top-up · 1 credit = $0.01</span></div>
+          <p>Pay only for what you make. Purchased credits never expire.</p>
+        </div>
+        <div class="mc-col">
+          <small class="mc-k">What a brochure costs</small>
+          <ul class="mc-list">
+            <li><span>Standard brochure</span><b>about $2.81</b></li>
+            <li><span>Premium with 3D</span><b>about $4.01</b></li>
+            <li><span>Free tier</span><b>200 credits a month</b></li>
+          </ul>
+          <p class="mc-sub">Free: 6-page max, 2 live brochures with a badge.</p>
+        </div>
+        <div class="mc-col">
+          <small class="mc-k">Top-up packs</small>
+          <div class="mc-packs"><span>$20 = 2,100</span><span>$50 = 5,500</span><span>$100 = 11,500</span><span>$250 = 30,000</span></div>
+          <a class="mc-link" href="pricing.html">See credits &amp; pricing →</a>
+        </div>
+      </div>
+    </div>
+    <p class="text-center text-[13.5px] mt-6 rv"><span class="m-tag soon" style="display:inline-flex;margin-right:8px">New in v2</span>Using an AI agent? Pay as you go with prepaid credits, from $10. <a class="underline font-semibold" href="pricing.html">See credits &amp; pricing</a> · <a class="underline font-semibold" href="agents.html">Build from your agent</a></p>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="m-sec" style="background:var(--paper2);border-top:1px solid var(--line)">
+  <div class="max-w-3xl mx-auto px-5">
+    <div class="text-center"><div class="eyebrow rv">FAQ</div><h2 class="m-h2 mt-4 rv" style="--d:60ms">Questions, <mark class="hl">answered</mark>.</h2></div>
+    <div class="mt-10 space-y-3" id="faqList"></div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section id="waitlist" class="m-sec" style="padding-bottom:72px">
+  <div class="m-wrap">
+    <div class="m-cta rv">
+      <h2 class="m-h2" style="color:#fff">Your next <span class="tw-word" id="twCta">listing</span><span class="tw-caret" aria-hidden="true"></span><br>deserves a better brochure.</h2>
+      <p class="mt-5 mx-auto max-w-xl" style="color:rgba(255,255,255,.7);font-size:17px">Start free. Your first brochure is on us. We’re onboarding a small group of agents and builders.</p>
+      <form id="wl" class="mt-8 max-w-xl mx-auto grid sm:grid-cols-[1fr_auto] gap-2 text-left" novalidate>
+        <input class="field" type="email" id="wlEmail" placeholder="you@company.com" required aria-label="Email" autocomplete="email">
+        <select class="field sm:w-[200px]" id="wlRole" aria-label="I am a"><option>Real estate agent</option><option>Tiny home builder</option><option>Dealer</option><option>Brokerage</option></select>
+        <button class="btn btn-accent shine sm:col-span-2" type="submit">Join the waitlist <span class="arrow-r">→</span></button>
+        <p class="text-[12px] sm:col-span-2" style="color:rgba(255,255,255,.55)">Placeholder form. Nothing is sent or stored yet.</p>
+        <p id="wlErr" class="hidden text-[13px] sm:col-span-2" style="color:#ffb089">Enter a valid email.</p>
+      </form>
+      <div id="wlThanks" class="hidden mt-8" role="status" aria-live="polite"><div class="mx-auto w-12 h-12 rounded-full grid place-items-center text-[22px]" style="background:var(--accent);color:#fff">✓</div><div class="font-semibold text-[18px] mt-4">You’re on the list.</div><p class="text-[14px] mt-1" style="color:rgba(255,255,255,.65)">This is a placeholder confirmation. Nothing was sent or stored.</p></div>
+      <div class="mt-6"><button type="button" class="btn btn-ghost" data-lead-open style="background:transparent;color:#fff;border-color:rgba(255,255,255,.3)">Or book a demo</button></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="py-10 text-[13px] muted m-foot" style="border-top:1px solid var(--line)">
+  <div class="max-w-6xl mx-auto px-5 flex flex-col md:flex-row gap-3 justify-between">
+    <span>Foliostead · property brochures, leads and follow-up · launch pricing, November 2026</span>
+    <span><a href="index.html">Classic layout</a> · <a href="#demos">Demos</a> · <a href="#pricing">Pricing</a> · <a href="agents.html">AI agents</a> · <a href="pricing.html">Credits</a> · <a href="whats-new.html">What’s new</a> · <a href="#waitlist">Start free</a></span>
+  </div>
+</footer>
+<div id="printStack" aria-hidden="true"></div>
+
+<script>
+/* ===== Real estate agent tab ===== */
+(function(){
+const L='assets/listing/';
+const KITS={
+ hp:{name:'Harbor & Pine',logo:'assets/harbor-pine.svg',v:{'--bpaper':'#FBFAF7','--bink':'#0F1A17','--bmuted':'#5E6B66','--baccent':'#B08D4C','--brule':'#DCD8CC','--bpanel':'#0F1A17','--bd':'\'Fraunces\',Georgia,serif','--bt':'\'DM Sans\',system-ui,sans-serif'}},
+ cs:{name:'Coastline',logo:"data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="26" fill="#DCEAF0"/><path d="M22 74c12-14 22-14 34 0s22 14 42 0" fill="none" stroke="#0B2233" stroke-width="7" stroke-linecap="round"/><path d="M22 52c12-14 22-14 34 0s22 14 42 0" fill="none" stroke="#2E7D9A" stroke-width="7" stroke-linecap="round"/></svg>'),v:{'--bpaper':'#F8FAFB','--bink':'#0B2233','--bmuted':'#5B6F7C','--baccent':'#2E7D9A','--brule':'#D5E0E6','--bpanel':'#0B2233','--bd':'\'Newsreader\',Georgia,serif','--bt':'\'Inter Tight\',system-ui,sans-serif'}}
+};
+const S={kit:'hp',view:'grid',step:0,agent:'Avery Lane',brand:'Harbor & Pine',phone:'(555) 010-0144'};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ph=(f,style,cap,pos)=>`<figure class="ph" style="${style};margin:0"><img src="${L}${f}" alt="${esc(cap||'Listing photo')}" style="object-position:${pos||'50% 50%'}">${cap?`<figcaption>${esc(cap)}</figcaption>`:''}</figure>`;
+const hd=(sec)=>`<div class="hd"><span>${esc(S.brand)} · Sample brand</span><span>${sec}</span><span>Presented by ${esc(S.agent)} (sample)</span></div>`;
+const ft=(n,k)=>`<div class="ft"><img class="lg" src="${KITS[S.kit].logo}" alt="" style="width:16px;height:16px"><b>${esc(S.brand)}</b><span class="mid">Sample mockup · 425 S Beach Rd #7R · MLS B26093629 · Photos courtesy of the listing / BeachesMLS</span><span class="pn">${String(n).padStart(2,"0")} / 08</span></div>`;
+
+
+const PAGES=[
+// 1 cover
+()=>`<div class="abs dark" style="inset:0">
+ <div class="abs" style="left:56px;top:48px;display:flex;align-items:center;gap:12px;background:var(--bpaper);color:var(--bink);border-radius:999px;padding:7px 18px 7px 8px"><img src="${KITS[S.kit].logo}" alt="" style="width:30px;height:30px;border-radius:50%"><span style="font:600 10.5px/1.25 var(--bt);letter-spacing:.12em;text-transform:uppercase">${esc(S.brand)}<br><span style="font-weight:500;letter-spacing:.06em;color:var(--bmuted);text-transform:none">Presented by ${esc(S.agent)} (sample)</span></span></div>
+ <span class="chipS" style="right:56px;top:58px;color:#F5F3EE">Sample mockup</span>
+ <div class="abs eb" style="left:56px;top:160px">Tequesta, Florida · Cliveden on Jupiter Island</div>
+ <div class="abs d" style="left:56px;top:190px;font-size:92px;line-height:.98;width:700px">Residence 7R</div>
+ <div class="abs" style="left:56px;top:300px;font:500 17px/1.4 var(--bt);color:rgba(245,243,238,.8)">425 S Beach Road · Tequesta, FL 33469</div>
+ <div class="abs" style="left:56px;right:56px;top:350px;border-top:1px solid rgba(245,243,238,.28);padding-top:20px;display:flex;justify-content:space-between;align-items:flex-start;gap:30px">
+  <div style="width:440px;font-size:16px;line-height:1.55;color:rgba(245,243,238,.86)">The Atlantic and the Intracoastal, in one view. Seventh floor, completely redesigned, and offered for the first time in over 20 years.</div>
+  <div class="d" style="font-size:50px;line-height:1;color:var(--baccent);white-space:nowrap">$4,400,000</div></div>
+ <div class="abs" style="left:56px;right:56px;top:468px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;font-size:12px">
+  <div><b style="font-size:22px;font-weight:600">2</b><br><span style="opacity:.7;letter-spacing:.1em;text-transform:uppercase;font-size:10px">Bedrooms</span></div>
+  <div><b style="font-size:22px;font-weight:600">2 + ½</b><br><span style="opacity:.7;letter-spacing:.1em;text-transform:uppercase;font-size:10px">Full + half baths</span></div>
+  <div><b style="font-size:22px;font-weight:600">2,750</b><br><span style="opacity:.7;letter-spacing:.1em;text-transform:uppercase;font-size:10px">Square feet</span></div>
+  <div><b style="font-size:22px;font-weight:600">2-car</b><br><span style="opacity:.7;letter-spacing:.1em;text-transform:uppercase;font-size:10px">Private garage</span></div></div>
+ <div class="abs" style="left:0;right:0;top:560px;bottom:0"><img src="${L}01.jpg" alt="Living room at sunset with Atlantic and Intracoastal views" style="object-position:50% 60%"><div class="cap" style="left:56px;right:56px;padding-left:0;padding-bottom:20px;background:none;text-shadow:0 1px 6px rgba(0,0,0,.6)">Photo courtesy of the listing / BeachesMLS</div></div>
+</div>`,
+// 2–3 magazine photo spread (sunset living room). Left half / right half of one image, aligned across the gutter.
+()=>`<div class="abs spread-pg is-left" style="inset:0">
+  <div class="spread-clip"><div class="spread-pane"><img src="${L}05.jpg" alt=""></div></div>
+  <div class="abs" style="left:28px;bottom:28px;z-index:2;color:#fff;font:500 10px/1.4 var(--bt);letter-spacing:.08em;text-transform:uppercase;text-shadow:0 1px 8px rgba(0,0,0,.6);opacity:.9">02 / 08</div>
+</div>`,
+()=>`<div class="abs spread-pg is-right" style="inset:0">
+  <div class="spread-clip"><div class="spread-pane"><img src="${L}05.jpg" alt="Living room at sunset, looking toward the Intracoastal"></div></div>
+  <div class="abs" style="left:40px;right:40px;bottom:36px;z-index:2;color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.55)">
+    <div class="eb" style="color:#fff;opacity:.85">Cliveden · Seventh floor</div>
+    <div class="d" style="font-size:34px;line-height:1.1;margin-top:8px">Sunset across the Intracoastal.</div>
+    <div style="margin-top:10px;font:500 11px/1.4 var(--bt);opacity:.85">Photo courtesy of the listing / BeachesMLS · 03 / 08</div>
+  </div>
+</div>`,
+// 4 residence
+
+()=>`${hd('The residence')}
+ <div class="abs" style="left:56px;top:88px;width:290px"><div class="eb">The residence</div>
+  <div class="d" style="font-size:44px;line-height:1.02;margin-top:14px">Two waters, one living room.</div>
+  <p style="margin:18px 0 0;font-size:13.5px;line-height:1.6;color:var(--bmuted)">Walls of glass and a wraparound balcony frame the Atlantic Ocean on one side and the Intracoastal Waterway on the other. Sunrise over the ocean, sunset across the water, from the same sofa.</p>
+  <p style="margin:12px 0 0;font-size:13.5px;line-height:1.6;color:var(--bmuted)">Cliveden has only 20 residences, two per floor, and each has its own private elevator entrance.</p></div>
+ ${ph('12.jpg','left:378px;top:88px;width:382px;height:440px','Intracoastal views from the living room','50% 50%')}
+ ${ph('10.jpg','left:56px;top:552px;width:704px;height:270px','The living room','50% 50%')}
+ <div class="abs" style="left:56px;right:56px;top:846px;display:grid;grid-template-columns:repeat(5,1fr);gap:16px">
+  <div class="fact"><div class="v">2</div><div class="l">Bedrooms</div></div>
+  <div class="fact"><div class="v">2 + ½</div><div class="l">Full + half baths</div></div>
+  <div class="fact"><div class="v">2,750</div><div class="l">Square feet</div></div>
+  <div class="fact"><div class="v">7 of 10</div><div class="l">Floor</div></div>
+  <div class="fact"><div class="v">$1,600</div><div class="l">Per sq ft</div></div></div>
+ ${ft(4)}`,
+// 5 design + rooms
+()=>`${hd('Design')}
+ <div class="abs" style="left:56px;top:88px;width:704px"><div class="eb">Design &amp; features</div>
+  <div class="d" style="font-size:42px;line-height:1.02;margin-top:12px;max-width:620px">Renovated with no predetermined budget.</div>
+  <p style="margin:12px 0 0;max-width:640px;font-size:13.5px;line-height:1.55;color:var(--bmuted)">Joseph C. Fava of Fava Design Group transformed the residence using the finest products and finishes available, many imported from Italy, Germany, and Israel.</p></div>
+ <div class="abs" style="left:56px;right:56px;top:268px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px">
+  <div><div class="eb" style="color:var(--bink);padding-bottom:8px;border-bottom:1px solid var(--bink)">Interiors</div><ul class="ls"><li>Downsview cabinetry</li><li>Imported German interior doors</li><li>Custom countertops and fixtures</li></ul></div>
+  <div><div class="eb" style="color:var(--bink);padding-bottom:8px;border-bottom:1px solid var(--bink)">Technology</div><ul class="ls"><li>Hardwired motorized shades</li><li>Projection-screen theater</li><li>Phone control of light, climate, entertainment</li></ul></div>
+  <div><div class="eb" style="color:var(--bink);padding-bottom:8px;border-bottom:1px solid var(--bink)">Comfort</div><ul class="ls"><li>Custom architectural lighting</li><li>Fireplace</li><li>Private, climate-controlled 2-car garage</li></ul></div></div>
+ ${ph('06.jpg','left:56px;top:500px;width:224px;height:250px','Private elevator foyer','50% 50%')}
+ ${ph('07.jpg','left:296px;top:500px;width:224px;height:250px','Gallery hall','40% 50%')}
+ ${ph('15.jpg','left:536px;top:500px;width:224px;height:250px','Kitchen island','50% 50%')}
+ <div class="abs" style="left:56px;right:56px;top:770px;display:flex;gap:24px;align-items:center;padding:16px 20px;background:var(--bpanel);color:#F5F3EE;border-radius:10px"><div class="d" style="font-size:26px;line-height:1.1;color:var(--baccent);white-space:nowrap">Florida Design</div><div style="font-size:13px;line-height:1.5;opacity:.9">The interiors were featured in Florida Design magazine. The listing notes more than $40,000 invested in just three doors.</div></div>
+ <div class="abs" style="left:56px;right:56px;top:880px;font-family:var(--bd);font-size:17px;line-height:1.35;font-style:italic">“A lifelong appreciation for luxury, fine art, and exceptional craftsmanship is reflected in every detail.”</div>
+ ${ft(5)}`,
+// 6–7 second magazine photo spread (daytime living room / Intracoastal)
+()=>`<div class="abs spread-pg is-left" style="inset:0">
+  <div class="spread-clip"><div class="spread-pane"><img src="${L}12.jpg" alt=""></div></div>
+  <div class="abs" style="left:28px;bottom:28px;z-index:2;color:#fff;font:500 10px/1.4 var(--bt);letter-spacing:.08em;text-transform:uppercase;text-shadow:0 1px 8px rgba(0,0,0,.6);opacity:.9">06 / 08</div>
+</div>`,
+()=>`<div class="abs spread-pg is-right" style="inset:0">
+  <div class="spread-clip"><div class="spread-pane"><img src="${L}12.jpg" alt="Living room in daylight with Intracoastal views"></div></div>
+  <div class="abs" style="left:40px;right:40px;bottom:36px;z-index:2;color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.55)">
+    <div class="eb" style="color:#fff;opacity:.85">Atlantic Ocean + Intracoastal</div>
+    <div class="d" style="font-size:34px;line-height:1.1;margin-top:8px">Morning light, both waters.</div>
+    <div style="margin-top:10px;font:500 11px/1.4 var(--bt);opacity:.85">Photo courtesy of the listing / BeachesMLS · 07 / 08</div>
+  </div>
+</div>`,
+// 8 back
+
+()=>`<div class="abs dark" style="inset:0">
+ ${hd('Next step')}
+ <div class="abs eb" style="left:56px;top:100px">Next step</div>
+ <div class="abs d" style="left:56px;top:128px;font-size:56px;line-height:1.02;width:430px">See it in person.</div>
+ <p class="abs" style="left:56px;top:260px;width:400px;margin:0;font-size:14px;line-height:1.55;color:rgba(245,243,238,.8)">Take the virtual tour from anywhere, or schedule a private showing of Residence 7R at Cliveden.</p>
+ <div class="abs" style="left:56px;top:340px"><span class="pill">Schedule a private showing</span></div>
+ <div class="abs" style="right:56px;top:104px;width:190px;background:#fff;border-radius:14px;padding:12px"><img src="${L}qr-virtual-tour.svg" alt="QR code to the virtual tour" style="width:166px;height:166px;object-fit:contain"><div style="text-align:center;color:#555;font:600 9.5px/1.3 var(--bt);letter-spacing:.12em;text-transform:uppercase;margin-top:4px">Scan for the virtual tour</div></div>
+ <div class="abs" style="left:56px;right:56px;top:410px;display:grid;grid-template-columns:1.1fr 1fr;gap:28px;padding-top:18px;border-top:1px solid rgba(245,243,238,.22)">
+  <div>
+    <div style="font:600 10px/1 var(--bt);letter-spacing:.16em;text-transform:uppercase;opacity:.6;margin-bottom:10px">Cliveden amenities</div>
+    <ul class="ls" style="border:0"><li style="border-color:rgba(245,243,238,.15)">Waterfront pool, spa, fitness, social rooms</li><li style="border-color:rgba(245,243,238,.15)">Beach access · marina · no fixed bridges</li><li style="border-color:rgba(245,243,238,.15)">On-site manager · 20 residences only</li></ul>
+  </div>
+  <div class="tbl" style="color:#F5F3EE">
+    <div class="k" style="color:rgba(245,243,238,.62)">Price</div><div>$4,400,000</div>
+    <div class="k" style="color:rgba(245,243,238,.62)">Est. payment</div><div>$29,513/mo (portal est.)</div>
+    <div class="k" style="color:rgba(245,243,238,.62)">HOA / tax</div><div>$2,617/mo · $28,400 (2025)</div>
+    <div class="k" style="color:rgba(245,243,238,.62)">Schools / pets</div><div>Jupiter Elem/Middle/High · Pets not allowed</div>
+  </div>
+ </div>
+ <div class="abs" style="left:56px;right:56px;top:640px;display:grid;grid-template-columns:72px 1fr 1fr;gap:20px;padding-top:18px;border-top:1px solid rgba(245,243,238,.22)">
+  <img src="${KITS[S.kit].logo}" alt="" style="width:72px;height:72px;border-radius:16px">
+  <div><div style="font:600 10px/1 var(--bt);letter-spacing:.16em;text-transform:uppercase;opacity:.6">Presented by</div><div class="d" style="font-size:24px;line-height:1.15;margin-top:8px">${esc(S.agent)}</div><div style="font-size:12.5px;opacity:.8;margin-top:2px">Sample agent · ${esc(S.brand)}</div></div>
+  <div style="font-size:13px;line-height:1.7"><div style="font:600 10px/1 var(--bt);letter-spacing:.16em;text-transform:uppercase;opacity:.6;margin-bottom:6px">Contact</div>${esc(S.phone)}<br>agent@example.com<br>example.com</div></div>
+ ${ph('04.jpg','left:56px;right:56px;top:760px;width:704px;height:130px','Living room, fireplace and Intracoastal views','50% 50%')}
+ <p class="abs" style="left:56px;right:56px;top:900px;margin:0;font-size:9.5px;line-height:1.5;color:rgba(245,243,238,.62)">SAMPLE MOCKUP to show brand-kit customization; agent, brand, and contact details are fictional, and this is not an official document of any brokerage. Listing offered by Carla Ann Christenson, One Sotheby’s International Realty (MLS B26093629, BeachesMLS, Inc.). Foliostead is not affiliated with that brokerage. Photos courtesy of the listing / MLS. Information deemed reliable but not guaranteed; verify with the listing agent.</p>
+ ${ft(8)}
+</div>`
+];
+
+const style=()=>Object.entries(KITS[S.kit].v).map(([k,v])=>`${k}:${v}`).join(';');
+const page=i=>`<div class="bp" style="${style()}">${PAGES[i]()}</div>`;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const LBL=['Cover','Pages 2–3 · photo spread','Pages 4–5','Pages 6–7 · photo spread','Back page'];
+
+function fit(){$$('#demoAgent .bp-sw').forEach(sw=>{const nw=+sw.dataset.nw,nh=+sw.dataset.nh,w=sw.clientWidth;if(!w)return;const s=w/nw;sw.style.height=(nh*s)+'px';const sc=sw.firstElementChild;if(sc)sc.style.transform=`scale(${s})`})}
+function render(){
+ const caps=['Cover','Spread · sunset (left)','Spread · sunset (right)','The residence','Design & features','Spread · daylight (left)','Spread · daylight (right)','Back page'];
+ $('#bpGrid').innerHTML=PAGES.map((_,i)=>`<div><div class="bp-sw" data-nw="816" data-nh="1056" style="box-shadow:0 30px 60px -34px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.07);border-radius:6px;overflow:hidden"><div class="bp-sc" style="width:816px;height:1056px">${page(i)}</div></div><div class="text-center text-[12px] muted mt-2.5">${caps[i]}</div></div>`).join('');
+ const leaf=(a,b,z)=>`<div class="lf" data-z="${z}"><div class="fc">${page(a)}</div><div class="fc bk2">${page(b)}</div></div>`;
+ const bookHTML=`<div class="bk"><div class="bk-endpaper l"></div><div class="bk-endpaper r" style="opacity:0"></div>${leaf(0,1,0)}${leaf(2,3,1)}${leaf(4,5,2)}${leaf(6,7,3)}</div>`;
+ $('#flipSc').innerHTML=bookHTML;
+ $('#printStack').innerHTML=PAGES.map((_,i)=>page(i)).join('');
+ const keep=S.step||0;fit();flip(0,true);if(keep)flip(keep,true);
+}
+function flip(n,init){S.step=Math.max(0,Math.min(4,n));
+ $$('.bk').forEach(bk=>{
+  [...bk.querySelectorAll('.lf')].forEach((l,i)=>{const f=i<S.step;l.classList.toggle('fl',f);l.style.zIndex=f?30+i:10-i});
+  const epL=bk.querySelector('.bk-endpaper.l'),epR=bk.querySelector('.bk-endpaper.r');
+  if(epL)epL.style.display=S.step===0?'block':'none';if(epR)epR.style.display=S.step===4?'block':'none';
+ });
+ const atStart=S.step===0,atEnd=S.step===4,lbl=LBL[S.step];
+ ['flipLbl'].forEach(id=>{const el=$('#'+id);if(el)el.textContent=lbl});
+ ['flipPrev'].forEach(id=>{const el=$('#'+id);if(el){el.disabled=atStart;el.style.opacity=atStart?.4:1}});
+ ['flipNext'].forEach(id=>{const el=$('#'+id);if(el){el.disabled=atEnd;el.style.opacity=atEnd?.4:1}});
+}
+function setView(v){S.view=v;$$('[data-bv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bv===v));$('#bpGrid').classList.toggle('hidden',v!=='grid');$('#bpFlip').classList.toggle('hidden',v!=='flip');fit()}
+function setKit(k){S.kit=k;$$('[data-bk]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bk===k));S.brand=KITS[k].name;$('#agBrand').value=S.brand;const st=S.step;render();flip(st)}
+$$('[data-bk]').forEach(b=>b.addEventListener('click',()=>setKit(b.dataset.bk)));
+$$('[data-bv]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.bv)));
+[['agName','agent'],['agBrand','brand'],['agPhone','phone']].forEach(([id,k])=>$('#'+id).addEventListener('input',e=>{S[k]=e.target.value;const st=S.step;render();flip(st,true)}));
+$('#flipPrev').addEventListener('click',()=>flip(S.step-1));$('#flipNext').addEventListener('click',()=>flip(S.step+1));
+document.addEventListener('keydown',e=>{const flipping=S.view==='flip'&&$('#demoBro')&&!$('#demoBro').hidden;if(!flipping||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight')flip(S.step+1);if(e.key==='ArrowLeft')flip(S.step-1);});
+$('#agPrint').addEventListener('click',()=>{document.body.classList.add('print-brochure');window.print();});
+window.addEventListener('afterprint',()=>document.body.classList.remove('print-brochure'));
+window.addEventListener('resize',fit);
+
+window.__bro={flip,setView,setKit,render,fit,prev:()=>flip(S.step-1),next:()=>flip(S.step+1),get step(){return S.step}};
+})();
+
+</script>
+<script>
+const Q=new URLSearchParams(location.search);
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+/* mobile nav */
+$('#navBtn').addEventListener('click',()=>{
+  const p=$('#navPanel');const open=!p.classList.contains('open');
+  p.classList.toggle('open',open);$('#navBtn').setAttribute('aria-expanded',open);
+});
+$('#navPanel').addEventListener('click',e=>{if(e.target.closest('a')){$('#navPanel').classList.remove('open');$('#navBtn').setAttribute('aria-expanded','false')}});
+
+/* demos switch */
+function setDemo(a,push){
+  $$('[data-demo]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.demo===a));
+  $('#demoBuilder').classList.toggle('hidden',a!=='builders');
+  $('#demoAgent').classList.toggle('hidden',a!=='agents');
+  if(a==='agents'){setTimeout(()=>{if(window.__bro)window.__bro.fit()},50)}
+  if(push)history.replaceState(null,'',a==='agents'?'#demos-agent':'#demos');
+}
+$$('[data-demo]').forEach(b=>b.addEventListener('click',()=>setDemo(b.dataset.demo,true)));
+
+/* builder pages gallery */
+function drawPages(k){
+  $$('[data-kit]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kit===k));
+  const name=k==='sf'?'simplify-further':'harbor-pine';
+  $('#pages').innerHTML=[1,2,3,4,5,6].map(i=>`<a href="assets/pages/${k}-p${i}.jpg" target="_blank" rel="noopener" class="block group"><img class="pg w-full transition group-hover:-translate-y-1" src="assets/pages/${k}-p${i}.jpg" alt="Page ${i}" loading="lazy"></a>`).join('');
+  $('#openFlip').href=`brochure-demo/out/share--${name}.html`;
+  $('#openPdf').href=`brochure-demo/out/16ft-studio--${name}.pdf`;
+  $('#pdfShop').href=`brochure-demo/out/16ft-studio--${name}--print-shop-bleed.pdf`;
+  $('#idleL').src=`assets/pages/${k}-p1.jpg`;
+  $('#idleR').src=`assets/pages/${k}-p2.jpg`;
+}
+$$('#demoBuilder [data-kit]').forEach(b=>b.addEventListener('click',()=>drawPages(b.dataset.kit)));
+
+/* builder generate animation */
+let timers=[];
+function T(fn,ms){timers.push(setTimeout(fn,ms))}
+const CHIPS=[["Model","16ft Studio","ok"],["Price","$23,000","ok"],["Size","16 × 8 ft","ok"],["Weight","~7,000 lb","ok"],["Power","50-amp","ok"],["Delivery","$3/mile","ok"],["NOAH","not stated → omitted","warn"]];
+function runDemo(){
+  timers.forEach(clearTimeout);timers=[];
+  $('#idle').classList.add('hidden');$('#demo').classList.remove('hidden');
+  $('#result').classList.add('hidden');
+  $$('#demo .step').forEach(s=>{s.classList.remove('on','done');s.querySelector('.dot').textContent=+s.dataset.s+1});
+  $('#chips').innerHTML=CHIPS.map(c=>`<span class="chip"><span class="${c[2]}">●</span>${c[0]}: <b>${c[1]}</b></span>`).join('');
+  const tiles=$('#tiles');tiles.innerHTML='';
+  const pos=[[3,4],[34.5,4],[66,4],[3,52],[34.5,52],[66,52]];
+  for(let i=1;i<=6;i++){const t=document.createElement('div');t.className='tile';t.innerHTML=`<img src="assets/pages/sf-p${i}.jpg" alt="Page ${i}">`;
+    t.style.left='34.5%';t.style.top='28%';t.style.transform='scale(.6) rotate('+(i*7-24)+'deg)';t.style.width='31%';tiles.appendChild(t)}
+  const scan=$('#scan');scan.classList.remove('go');
+  const step=(i,ms)=>T(()=>$(`.step[data-s="${i}"]`).classList.add('on'),ms);
+  const done=(i,ms)=>T(()=>{const s=$(`.step[data-s="${i}"]`);s.classList.remove('on');s.classList.add('done');s.querySelector('.dot').textContent='✓'},ms);
+  step(0,100);T(()=>{void scan.offsetWidth;scan.classList.add('go')},150);done(0,1500);
+  step(1,1500);$$('#chips .chip').forEach((c,i)=>T(()=>c.classList.add('show'),1650+i*170));done(1,1700+CHIPS.length*170);
+  const t2=1900+CHIPS.length*170;step(2,t2);
+  [...tiles.children].forEach((t,i)=>T(()=>{t.style.opacity=1;t.style.transform='scale(.82) rotate('+(i*4-10)+'deg)'},t2+i*120));
+  done(2,t2+1100);step(3,t2+1100);
+  [...tiles.children].forEach((t,i)=>T(()=>{t.style.left=pos[i][0]+'%';t.style.top=pos[i][1]+'%';t.style.transform='none'},t2+1250+i*110));
+  done(3,t2+2200);step(4,t2+2200);done(4,t2+3300);
+  T(()=>$('#result').classList.remove('hidden'),t2+3300);
+}
+$('#genBtn').addEventListener('click',runDemo);
+$('#replay').addEventListener('click',runDemo);
+
+drawPages('sf');
+/* agent find-listings demo (simulated, no network) */
+const LISTINGS=[
+  {id:'7r',ready:true,addr:'425 S Beach Rd #7R',city:'Tequesta, FL 33469',price:'$4,400,000',meta:'2 beds · 2 full + 1 half baths · 2,750 sq ft',img:'assets/listing/01.jpg',alt:'Living room of 425 S Beach Rd #7R at sunset'},
+  {id:'6050',ready:false,addr:'19750 S Beach Rd #6050',city:'Jupiter, FL 33469',price:'$3,450,000',meta:'3 beds · 4 baths · 2,905 sq ft',img:'assets/listing/sample-19750.jpg',alt:'Placeholder image for a sample listing, not a photo of the property'},
+  {id:'d314',ready:false,addr:'19670 Beach Rd #D314',city:'Jupiter, FL 33469',price:'$2,599,000',meta:'3 beds · 3 baths · 3,025 sq ft',img:'assets/listing/sample-19670.jpg',alt:'Placeholder image for a sample listing, not a photo of the property'},
+  {id:'403',ready:false,addr:'350 S Beach Rd #403',city:'Tequesta, FL 33469',price:'$3,550,000',meta:'2 beds · 2 baths · 1,404 sq ft',img:'assets/listing/sample-350.jpg',alt:'Placeholder image for a sample listing, not a photo of the property'}
+];
+let picked=null,scanTimer=null;
+function hostOf(u){try{return new URL(u.startsWith('http')?u:'https://'+u).hostname.replace(/^www\./,'')}catch{return 'activelifeproperties.com'}}
+function showStage(id){['agStageUrl','agStageScan','agStageGrid','demoBro'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id))}
+function renderGrid(){
+  $('#agGrid').innerHTML=LISTINGS.map(l=>`<button type="button" class="list-card" data-id="${l.id}" aria-pressed="false">
+    <img src="${l.img}" alt="${l.alt}">
+    <div class="p-4">
+      <div class="flex items-center justify-between gap-2"><div class="serif text-[26px] leading-none">${l.price}</div>${l.ready?'<span class="tag t-live">Ready demo</span>':'<span class="tag t-plan">Sample listing</span>'}</div>
+      <div class="font-semibold mt-2 text-[15px]">${l.addr}</div>
+      <div class="muted text-[13px]">${l.city}</div>
+      <div class="muted text-[13px] mt-1">${l.meta}</div>
+      ${l.ready?'':'<div class="text-[12px] mt-2 muted">Demo brochure uses 425 S Beach Rd #7R</div>'}
+    </div>
+  </button>`).join('');
+  $$('#agGrid .list-card').forEach(b=>b.addEventListener('click',()=>{
+    picked=LISTINGS.find(x=>x.id===b.dataset.id);
+    $$('#agGrid .list-card').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    $('#agMake').disabled=false;
+  }));
+}
+$('#agFind').addEventListener('submit',e=>{
+  e.preventDefault();
+  const raw=$('#agUrl').value.trim()||'https://activelifeproperties.com';
+  const host=hostOf(raw);
+  $('#agScanTitle').textContent='Reading '+host+'…';
+  $('#agScanSub').textContent='Looking for listings. Demo only — nothing is fetched.';
+  showStage('agStageScan');
+  clearTimeout(scanTimer);
+  scanTimer=setTimeout(()=>{
+    $('#agFoundTitle').textContent='We found 4 properties on '+host;
+    picked=null;$('#agMake').disabled=true;renderGrid();showStage('agStageGrid');
+  },1900);
+});
+function startOver(){picked=null;$('#agMake').disabled=true;showStage('agStageUrl')}
+
+$('#agRestart1').addEventListener('click',startOver);
+$('#agRestart2').addEventListener('click',startOver);
+$('#agMake').addEventListener('click',()=>{
+  if(!picked)return;
+  $('#agBroNote').classList.toggle('hidden',!!picked.ready);
+  showStage('demoBro');
+  if(window.__bro){window.__bro.render();setTimeout(window.__bro.fit,60);setTimeout(window.__bro.fit,300)}
+  $('#demoBro').scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+/* ===================== MOSAIC: motion + tour ===================== */
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,SHOT=!!Q.get('shot'),STATIC=RM||SHOT;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=t=>1-Math.pow(1-t,3);
+
+if(SHOT)$$('img[loading=lazy]').forEach(i=>i.loading='eager');
+/* ---- scroll reveal (staggered) ---- */
+$$('[data-stagger]').forEach(c=>[...c.querySelectorAll('.rv')].forEach((el,i)=>el.style.setProperty('--d',i*80+'ms')));
+$$('#mGrid .m-tile').forEach((t,i)=>t.style.setProperty('--d',(i%3)*90+'ms'));
+$$('.m-stripe>div').forEach((el,i)=>el.style.setProperty('--d',i*90+'ms'));
+const ioR=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');ioR.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+$$('.rv').forEach(el=>SHOT?el.classList.add('in'):ioR.observe(el));
+$$('.hl').forEach(el=>{if(SHOT)el.classList.add('in')});
+
+/* ---- animated counters ---- */
+function tick(el){
+  const to=+el.dataset.count,pre=el.dataset.prefix||'',suf=el.dataset.suffix||'';
+  if(STATIC){el.textContent=pre+to+suf;return}
+  const t0=performance.now(),dur=1300;
+  (function f(now){const p=clamp((now-t0)/dur,0,1);el.textContent=pre+Math.round(to*ease(p))+suf;if(p<1)requestAnimationFrame(f)})(t0);
+}
+const ioC=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){tick(e.target);ioC.unobserve(e.target)}}),{threshold:.6});
+$$('[data-count]:not([data-tickon])').forEach(el=>{if(STATIC)return;ioC.observe(el)});
+
+/* ---- typewriter ---- */
+function typewriter(el,words,o){
+  o=Object.assign({type:70,del:36,hold:1700,gap:380},o||{});
+  el.textContent=words[0];if(STATIC)return;
+  let w=0,i=words[0].length,dir=-1;
+  (function step(){const word=words[w];
+    if(dir>0){i++;el.textContent=word.slice(0,i);if(i>=word.length){dir=-1;return setTimeout(step,o.hold)}return setTimeout(step,o.type+Math.random()*45)}
+    i--;el.textContent=word.slice(0,i);if(i<=0){dir=1;w=(w+1)%words.length;return setTimeout(step,o.gap)}return setTimeout(step,o.del)})();
+  // first delete starts after a hold
+}
+setTimeout(()=>{},0);
+function twStart(id,words,delay){const el=$(id);if(!el)return;el.textContent=words[0];if(STATIC)return;setTimeout(()=>typewriter(el,words),delay)}
+twStart('#twHero',['brochure','3D tour','lead','showing'],4200);
+twStart('#twFeat',['showing','lead','brochure','follow-up'],2600);
+twStart('#twCta',['listing','open house','showing'],2000);
+
+/* ---- parallax + nav + tour tilt (single rAF, transform/opacity only) ---- */
+const navEl=$('#mNav'),parEls=$$('[data-par]'),pimgs=$$('[data-pimg]'),tourWrap=$('#tourWrap'),tourWin=$('#tourWin');
+let raf=0;
+function frame(){
+  raf=0;const y=scrollY,vh=innerHeight;
+  navEl.classList.toggle('scrolled',y>24);
+  const max=document.documentElement.scrollHeight-vh;navEl.style.setProperty('--sp',max>0?(y/max).toFixed(4):0);
+  if(!STATIC){
+    parEls.forEach(el=>{const r=el.getBoundingClientRect();if(r.bottom<-200||r.top>vh+200)return;const d=(r.top+r.height/2)-vh/2;el.style.setProperty('--py',(-d*parseFloat(el.dataset.par)).toFixed(1)+'px')});
+    pimgs.forEach(el=>{const r=el.parentElement.getBoundingClientRect();if(r.bottom<-100||r.top>vh+100)return;const d=(r.top+r.height/2)-vh/2;el.style.setProperty('--py',clamp(-d*parseFloat(el.dataset.pimg),-24,24).toFixed(1)+'px')});
+    const r=tourWrap.getBoundingClientRect();const p=ease(clamp((vh*.96-r.top)/(vh*.62),0,1));
+    tourWin.style.setProperty('--rx',(16*(1-p)).toFixed(2)+'deg');tourWin.style.setProperty('--sc',(.9+.1*p).toFixed(4));tourWin.style.setProperty('--ty',(46*(1-p)).toFixed(1)+'px');
+  }
+}
+function req(){if(!raf)raf=requestAnimationFrame(frame)}
+addEventListener('scroll',req,{passive:true});addEventListener('resize',req);frame();
+
+/* ---- product tour ---- */
+const TABS=['create','brochure','tour3d','leads','showings','follow'];
+const META={
+ create:{url:'foliostead.app/listings/7r',nav:'listings',a:'Listings',b:'425 S Beach Rd #7R',chip:'Draft',b1:'Preview',b2:'Generate'},
+ brochure:{url:'foliostead.app/brochures/7r',nav:'brochures',a:'Brochures',b:'Residence 7R · Harbor & Pine',chip:'Published',b1:'Download PDF',b2:'Share'},
+ tour3d:{url:'foliostead.app/brochures/7r/360',nav:'brochures',a:'Brochures',b:'Residence 7R · 360° view',chip:'360° live',b1:'Add Matterport',b2:'Publish'},
+ leads:{url:'foliostead.app/leads?listing=7r',nav:'leads',a:'Leads',b:'425 S Beach Rd #7R',chip:'3 new',b1:'Export CSV',b2:'Add lead'},
+ showings:{url:'foliostead.app/showings/new',nav:'showings',a:'Showings',b:'New showing',chip:'Scheduling',b1:'Calendar',b2:'Confirm'},
+ follow:{url:'foliostead.app/automations/7r',nav:'auto',a:'Automations',b:'7R follow-up series',chip:'Coming soon',b1:'Preview',b2:'Turn on',soon:true}
+};
+let cur=0,prog=0,paused=false,inView=false,spreadT=0;
+const tabs=$$('#tourTabs .m-tab'),panes=$$('#tourPanes .m-pane');
+function swapText(el,txt){if(el.textContent===txt)return;if(STATIC){el.textContent=txt;return}el.style.opacity=0;setTimeout(()=>{el.textContent=txt;el.style.opacity=1},160)}
+function setTab(i,user){
+  const prev=cur;cur=(i+TABS.length)%TABS.length;prog=0;spreadT=0;const id=TABS[cur],m=META[id];
+  tabs.forEach((t,k)=>{t.setAttribute('aria-selected',k===cur);t.querySelector('.bar i').style.setProperty('--p',0);t.tabIndex=k===cur?0:-1});
+  panes.forEach((p,k)=>{p.classList.toggle('on',k===cur);p.classList.toggle('out',k<cur&&k!==cur)});
+  swapText($('#tourUrl'),m.url);swapText($('#crumbA'),m.a);swapText($('#crumbB'),m.b);swapText($('#tourB1'),m.b1);swapText($('#tourB2'),m.b2);
+  const chip=$('#tourChip');chip.classList.toggle('soon',!!m.soon);swapText(chip.querySelector('span'),m.chip);
+  $$('.m-nav-i').forEach(n=>n.classList.toggle('on',n.dataset.n===m.nav));
+  if(id==='leads')$$('[data-tickon="leads"]').forEach(el=>{el.textContent='0';setTimeout(()=>tick(el),350)});
+  if(user&&tabs[cur].scrollIntoView&&innerWidth<900)tabs[cur].scrollIntoView({inline:'center',block:'nearest',behavior:STATIC?'auto':'smooth'});
+}
+tabs.forEach((t,i)=>t.addEventListener('click',()=>setTab(i,true)));
+$('#tourTabs').addEventListener('keydown',e=>{if(e.key==='ArrowRight'){setTab(cur+1,true);tabs[cur].focus();e.preventDefault()}if(e.key==='ArrowLeft'){setTab(cur-1,true);tabs[cur].focus();e.preventDefault()}});
+['mouseenter','focusin','touchstart'].forEach(ev=>{$('#tourWin').addEventListener(ev,()=>paused=true,{passive:true});$('#tourTabs').addEventListener(ev,()=>paused=true,{passive:true})});
+['mouseleave','focusout'].forEach(ev=>{$('#tourWin').addEventListener(ev,()=>paused=false);$('#tourTabs').addEventListener(ev,()=>paused=false)});
+new IntersectionObserver(es=>es.forEach(e=>inView=e.isIntersecting),{threshold:.35}).observe($('#tourWrap'));
+let last=performance.now();
+(function loop(now){const dt=Math.min(now-last,100);last=now;
+  if(!STATIC&&inView&&!paused&&!document.hidden){
+    prog+=dt/6500;tabs[cur].querySelector('.bar i').style.setProperty('--p',Math.min(prog,1).toFixed(3));
+    if(TABS[cur]==='brochure'){spreadT+=dt;if(spreadT>2300){spreadT=0;spread(1)}}
+    if(prog>=1)setTab(cur+1);
+  }
+  requestAnimationFrame(loop)})(last);
+/* create pane */
+$('#thumbs').innerHTML=[1,2,3,4,5,6,7,8].map(n=>`<img src="assets/tour/p${n}.jpg" alt="Brochure page ${n}" loading="lazy">`).join('');
+$('#goGen').addEventListener('click',()=>{const b=$('#goGen'),s=b.querySelector('span');b.classList.add('busy');s.textContent='Generating…';setTimeout(()=>{s.textContent='Generate brochure';b.classList.remove('busy');setTab(1,true)},STATIC?200:1100)});
+/* brochure spread viewer */
+const SP=[[2,3],[4,5],[6,7]];let spI=0;
+function spread(d){spI=(spI+d+SP.length)%SP.length;const sp=$('#spread');
+  const set=()=>{$('#spL').src=`assets/tour/p${SP[spI][0]}.jpg`;$('#spR').src=`assets/tour/p${SP[spI][1]}.jpg`;$('#spL').alt='Brochure page '+SP[spI][0];$('#spR').alt='Brochure page '+SP[spI][1];$('#spLbl').textContent=`${SP[spI][0]}–${SP[spI][1]} / 8`};
+  if(STATIC){set();return}sp.classList.remove('flip');void sp.offsetWidth;sp.classList.add('flip');setTimeout(set,330)}
+[['spPrev',-1],['spNext',1]].forEach(([id,d])=>{const b=$('#'+id);b.addEventListener('click',()=>{spread(d);spreadT=0});b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();spread(d);spreadT=0}})});
+/* showings scheduler (interactive, demo only) */
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],TIMES=['8:00 AM','10:00 AM','12:00 PM','2:00 PM','5:00 PM'];
+let sd='Sat',st='10:00 AM';
+const HEAT=[[0,0,1,0,1,2,1],[1,1,1,1,1,3,2],[0,1,0,1,1,2,1],[0,0,0,0,1,1,0],[0,0,0,0,0,1,0]];
+$('#heat').innerHTML=HEAT.map(r=>r.map(v=>`<i class="${['','m','h','x'][v]}"></i>`).join('')).join('')+'MTWTFSS'.split('').map(c=>`<em>${c}</em>`).join('');
+function schDraw(){$('#days').innerHTML=DAYS.map(d=>`<button type="button" class="${d===sd?'on':''}" data-d="${d}">${d}</button>`).join('');
+  $('#times').innerHTML=TIMES.map(t=>`<button type="button" class="${t===st?'on':''}" data-t="${t}">${t}</button>`).join('');
+  const s=$('#sum');s.classList.remove('ok');s.textContent=`${sd}, ${st}`;$('#schOk').textContent='Confirm'}
+schDraw();
+$('#days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sd=b.dataset.d;schDraw()});
+$('#times').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st=b.dataset.t;schDraw()});
+$('#schCancel').addEventListener('click',()=>{sd='Sat';st='10:00 AM';schDraw()});
+$('#schOk').addEventListener('click',()=>{const s=$('#sum');s.classList.add('ok');s.textContent=`Confirmed · ${sd}, ${st} (demo)`;$('#schOk').textContent='Confirmed ✓'});
+
+/* ---- brand kit tile ---- */
+const SWS=['#2F5D50','#B08D4C','#FF5A1F','#1F4FD8','#9C2F45'];
+$('#swatchRow').innerHTML=SWS.map((c,i)=>`<button type="button" style="background:${c}" aria-label="Accent ${c}" aria-pressed="${i===0}" data-c="${c}"></button>`).join('');
+$('#swatchRow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#swatchRow button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#brandTile').style.setProperty('--bk',b.dataset.c)});
+
+/* ---- FAQ ---- */
+const FAQ=[
+ ["Is this live?","We’re preparing to launch. The demos on this page work in your browser, and brochures are made by hand at launch. The waitlist and lead forms are placeholders: nothing is sent or stored yet."],
+ ["What’s live today, and what’s coming?","Live now: the 10-page brochure PDF, the online flipbook, the interactive 360° view with nearby-place pills, QR codes and share links, brand kits, and a demo lead form with showing requests. Coming soon: auto-reply emails, follow-up series, agent alerts, analytics, and pasting a listing link."],
+ ["How does pay-per-brochure work?","Buy a pack: $25 each for 1–6, a 7-pack for $100, a 20-pack for $250, or a 50-pack for $500. Beyond 50 it is $10 per brochure. A brochure is one listing, up to 10 pages. Doing it yourself? Pay as you go with prepaid credits, from $10 (1 credit = $0.01)."],
+ ["Can you print it?","Yes. Print add-ons are priced per property, from $75 for 25 copies on standard stock, with premium and luxury paper options. Launch pricing, print costs may vary."],
+ ["Do you scrape Zillow or Realtor.com?","No. Their terms prohibit automated collection. You paste a page you own or have rights to, or we use your broker’s licensed MLS feed once it’s available."],
+ ["Is the layout really locked?","Yes. AI fills a facts file and writes copy inside hard character limits. A code-locked template does the design, and a proof checks overflow, fonts and photo resolution."],
+ ["Which fold types do you offer?","Letter tri-fold, gatefold, double gatefold, accordion (Z), double parallel and French fold. Premium templates for each are rolling out."],
+ ["Who is the agent on the Tequesta brochure?","Avery Lane and Harbor & Pine are a fictional sample brand kit. The listing is real (425 S Beach Rd #7R, offered by Carla Ann Christenson, One Sotheby’s International Realty). The brochure is a Foliostead sample, not an official brokerage document."]
+];
+$('#faqList').innerHTML=FAQ.map((f,i)=>`<details class="card px-6 py-5 rv" style="--d:${i*50}ms"><summary class="flex justify-between items-center gap-4 font-semibold text-[16px]">${f[0]}<span class="plus text-[22px] leading-none muted">+</span></summary><p class="muted text-[15px] mt-3 leading-relaxed">${f[1]}</p></details>`).join('');
+$$('#faqList .rv').forEach(el=>SHOT?el.classList.add('in'):ioR.observe(el));
+
+/* ---- waitlist placeholder ---- */
+$('#wl').addEventListener('submit',e=>{e.preventDefault();const v=$('#wlEmail').value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){$('#wlErr').classList.remove('hidden');$('#wlEmail').focus();return}
+  $('#wlErr').classList.add('hidden');$('#wl').classList.add('hidden');$('#wl').setAttribute('aria-hidden','true');$('#wlThanks').classList.remove('hidden');
+});
+/* builders tile → builder demo */
+$$('[data-demo-go]').forEach(a=>a.addEventListener('click',()=>setDemo(a.dataset.demoGo,true)));
+setTab(0);
+req();
+
+/* ---- tour Create mock opens the dashboard ---- */
+(function(){const go=h=>{location.href='dashboard.html'+(h?'#'+h:'')};
+ $$('#tourWin .m-nav-i').forEach(n=>n.addEventListener('click',()=>go(n.dataset.n)));
+ $$('#tourWin .m-li').forEach(n=>n.addEventListener('click',()=>go('listings')));
+ $('#thumbs').addEventListener('click',e=>{if(e.target.tagName==='IMG')go('listings')});})();
+
+const hash=location.hash;
+if(hash==='#agent'||hash==='#demos-agent'||Q.get('tab')==='agent'||Q.get('demo')==='agents'){
+  setDemo('agents');
+  if(document.querySelector(hash==='#agent'?'#demos':'#demos')||true){/* stay */}
+}
+if(Q.get('agent')==='grid'){
+  setDemo('agents');renderGrid();showStage('agStageGrid');
+  const first=LISTINGS[0];picked=first;
+  setTimeout(()=>{const b=document.querySelector('.list-card[data-id="7r"]');if(b){b.setAttribute('aria-pressed','true');$('#agMake').disabled=false}},0);
+}
+if(Q.get('print')==='1'){
+  setDemo('agents');showStage('demoBro');document.body.classList.add('print-brochure');
+  if(window.__bro){window.__bro.render();if(Q.get('kit')==='cs')window.__bro.setKit('cs');}
+}
+if(Q.get('view')||Q.get('kit')){
+  setDemo('agents');
+  showStage('demoBro');
+  document.addEventListener('DOMContentLoaded',()=>{});
+  setTimeout(()=>{if(window.__bro){window.__bro.render();if(Q.get('view')==='flip')window.__bro.setView('flip');if(Q.get('kit')==='cs')window.__bro.setKit('cs');if(Q.get('step'))window.__bro.flip(+Q.get('step'));window.__bro.fit()}},0);
+}
+</script>
+<script>window.LEADW={fab:'Book a demo',kicker:'Book a demo',title:'See Foliostead on your listings.',blurb:'Pick a day and time and we\u2019ll walk you through it. ',submit:'Book my demo',dateLabel:'Preferred demo date',timeLabel:'Preferred time',summaryWord:'Demo request',thanksTitle:'Demo requested.',thanksBody:'This is a demo confirmation. Nothing was sent or stored.',aria:'Book a demo',fabOnMobile:true};</script>
+<script>
+/* ===== Foliostead floating lead widget — demo only, nothing is sent or stored ===== */
+(function(){
+  var C=Object.assign({
+    fab:'Request info \u00b7 Book a showing', kicker:'Lead form', title:'Interested in this property?',
+    blurb:'Leave your details and pick a time for a showing, if you like. ',
+    submit:'I\u2019m interested in this property', dateLabel:'Preferred showing date', timeLabel:'Preferred time',
+    summaryWord:'Showing request', thanksTitle:'You\u2019re on the list.',
+    thanksBody:'This is a demo confirmation. Nothing was sent or stored.', fabOnMobile:true,
+    needContact:true, aria:'Request info'
+  },window.LEADW||{});
+  var TIMES=['9:00 AM','11:00 AM','1:00 PM','3:00 PM','5:00 PM','Flexible'];
+  var root=document.createElement('div');
+  root.innerHTML=
+   '<button type="button" class="lw-fab" id="leadFab" aria-haspopup="dialog" aria-expanded="false" aria-controls="leadPanel">'+
+     '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>'+
+     '<span>'+C.fab+'</span><i class="lw-dot"></i></button>'+
+   '<div class="lw-scrim" id="leadScrim"></div>'+
+   '<aside id="leadPanel" class="lead-panel" role="dialog" aria-modal="false" aria-hidden="true" aria-label="'+C.aria+'" tabindex="-1">'+
+     '<button type="button" class="lead-close" id="leadClose" aria-label="Close">\u00d7</button>'+
+     '<div class="kicker">'+C.kicker+'</div><h2>'+C.title+'</h2>'+
+     '<p>'+C.blurb+'<strong>Demo only \u2014 nothing is sent or stored.</strong></p>'+
+     '<form id="leadForm" novalidate>'+
+       '<label>Name<input type="text" name="name" autocomplete="name" required></label>'+
+       '<label>Phone<input type="tel" name="phone" autocomplete="tel" required></label>'+
+       '<label>Email<input type="email" name="email" autocomplete="email" required></label>'+
+       '<fieldset class="lw-times"><legend>'+C.dateLabel+'</legend><div class="lw-days" id="leadDays" role="radiogroup" aria-label="'+C.dateLabel+'"></div>'+
+         '<button type="button" class="lw-more" id="leadMore">More dates</button>'+
+         '<input type="date" name="datepick" id="leadDate" class="lw-datepick" aria-label="Pick another date" hidden></fieldset>'+
+       '<fieldset class="lw-times"><legend>'+C.timeLabel+'</legend><div class="lw-chips" role="radiogroup" aria-label="'+C.timeLabel+'">'+
+         TIMES.map(function(t){return '<label class="lw-chip"><input type="radio" name="time" value="'+t+'"><span>'+t+'</span></label>'}).join('')+
+       '</div></fieldset>'+
+       '<div class="lw-summary" id="leadPick" aria-live="polite"></div>'+
+       '<button type="submit">'+C.submit+'</button>'+
+       '<p class="lead-note">Placeholder form. Nothing is sent or stored.</p>'+
+       '<p id="leadErr" class="lead-note" style="color:#b42318;display:none" role="alert">Please fill in your name, phone, and a valid email.</p>'+
+     '</form>'+
+     '<div id="leadThanks" class="lead-thanks" role="status"><div class="lw-check">\u2713</div><h2 style="padding-right:0">'+C.thanksTitle+'</h2><div class="lw-sum" id="leadSum" style="display:none"></div><p>'+C.thanksBody+'</p></div>'+
+   '</aside>';
+  while(root.firstChild)document.body.appendChild(root.firstChild);
+  var panel=document.getElementById('leadPanel'),fab=document.getElementById('leadFab'),form=document.getElementById('leadForm'),
+      dateEl=document.getElementById('leadDate'),last=null;
+  if(!C.fabOnMobile)document.body.classList.add('lw-nofab-mobile');
+  if(C.dock || document.querySelector('.book, .stage'))document.body.classList.add('lw-dock');
+  function pad(n){return (n<10?'0':'')+n}
+  function iso(x){return x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate())}
+  var d=new Date();dateEl.min=iso(d);
+  var daysEl=document.getElementById('leadDays'),pickEl=document.getElementById('leadPick');
+  var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],tmp=[];
+  for(var i=1;i<=7;i++){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i);
+    tmp.push('<label class="lw-day"><input type="radio" name="date" value="'+iso(x)+'"><span><small>'+WD[x.getDay()]+'</small><b>'+x.getDate()+'</b></span></label>');}
+  daysEl.innerHTML=tmp.join('');
+  function fmt(v){var p=v.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
+  function selDate(){var r=form.querySelector('input[name=date]:checked');return r?r.value:(dateEl.hidden?'':dateEl.value)}
+  function selTime(){var r=form.querySelector('input[name=time]:checked');return r?r.value:''}
+  function upd(){var dv=selDate(),tv=selTime();
+    pickEl.textContent=(dv||tv)?((dv?fmt(dv):'Any day')+' \u00b7 '+(tv||'Any time')):'Optional \u2014 pick a day and time';
+    pickEl.classList.toggle('on',!!(dv||tv));}
+  form.addEventListener('change',function(e){
+    if(e.target.name==='datepick'){form.querySelectorAll('input[name=date]').forEach(function(r){r.checked=false})}
+    if(e.target.name==='date'){dateEl.value=''}
+    upd();});
+  document.getElementById('leadMore').addEventListener('click',function(){dateEl.hidden=false;this.style.display='none';dateEl.focus()});
+  upd();
+  setTimeout(function(){fab.classList.add('ready')},500);
+  var phone=window.matchMedia('(max-width:760px)');
+  window.openLead=function(opts){
+    opts=opts||{};last=document.activeElement;
+    panel.classList.add('open');panel.setAttribute('aria-hidden','false');document.body.classList.add('lead-open');fab.setAttribute('aria-expanded','true');
+    setTimeout(function(){
+      if(opts.focus==='date'){var fd0=form.querySelector('input[name=date]');fd0.focus({preventScroll:true});}
+      else if(!phone.matches){var f=form.classList.contains('sent')?panel:form.querySelector('input');f.focus({preventScroll:true});}
+      else panel.focus({preventScroll:true});
+    },80);
+  };
+  window.closeLead=function(){
+    if(!panel.classList.contains('open'))return;
+    panel.classList.remove('open');panel.setAttribute('aria-hidden','true');document.body.classList.remove('lead-open');fab.setAttribute('aria-expanded','false');
+    if(last&&last.focus&&document.body.contains(last)&&last!==document.body){try{last.focus({preventScroll:true})}catch(e){}}
+  };
+  fab.addEventListener('click',function(){window.openLead()});
+  document.getElementById('leadClose').addEventListener('click',window.closeLead);
+  document.getElementById('leadScrim').addEventListener('click',window.closeLead);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')window.closeLead()});
+  // existing triggers on the page
+  ['leadOpen','leadOpenMob'].forEach(function(id){var b=document.getElementById(id);if(b)b.addEventListener('click',function(){window.openLead()})});
+  document.querySelectorAll('a[href="#lead"],[data-lead-open]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();window.openLead({focus:a.getAttribute('data-lead-open')==='date'||a.getAttribute('href')==='#lead'&&/showing/i.test(a.textContent)?'date':''})})});
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var fd=new FormData(form),name=(fd.get('name')||'').toString().trim(),ph=(fd.get('phone')||'').toString().trim(),em=(fd.get('email')||'').toString().trim(),
+        err=document.getElementById('leadErr');
+    if(!name||!ph||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){err.style.display='block';return}
+    err.style.display='none';
+    var dv=selDate(),tv=selTime(),sum=document.getElementById('leadSum');
+    if(dv||tv){
+      var txt='';
+      if(dv)txt=fmt(dv);
+      txt+=(dv?' \u00b7 ':'')+(tv||'Any time');
+      sum.textContent=C.summaryWord+': '+txt;sum.style.display='inline-block';
+    }
+    form.classList.add('sent');document.getElementById('leadThanks').classList.add('on');
+    window.dispatchEvent(new CustomEvent('foliostead:lead-demo',{detail:{name:name,date:dv,time:tv}}));
+  });
+  // ?lead=1 opens it; ?lead=date opens with the date field focused (used for screenshots)
+  var lq=new URLSearchParams(location.search).get('lead');
+  if(lq==='1'||lq==='date')setTimeout(function(){window.openLead({focus:lq==='date'?'date':''})},60);
+})();
+</script>
+</body>
+</html>

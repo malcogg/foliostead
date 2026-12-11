@@ -3,7 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   async rewrites() {
     return {
-      beforeFiles: [{ source: "/", destination: "/classic-home.html" }],
+        beforeFiles: [
+        { source: "/", destination: "/index-mosaic.html" },
+        { source: "/index.html", destination: "/classic-home.html" },
+      ],
     };
   },
   cacheComponents: true,
