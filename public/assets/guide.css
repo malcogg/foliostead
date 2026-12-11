@@ -18,10 +18,17 @@
 .fs-guide .fs-next:hover{background:#000}
 .fs-guide .fs-next:disabled{opacity:.55;cursor:progress}
 .fs-pill{position:fixed;right:16px;bottom:16px;z-index:80;height:40px;padding:0 16px;border-radius:999px;border:0;background:#0C0D0F;color:#F6F5F1;font:600 13px/1 Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 14px 36px -18px rgba(12,13,15,.6)}
+@media(min-width:1100px){body.links-open .fs-guide,body.links-open .fs-pill{right:396px}}
+/* Keep the tour clear of the Book a demo button */
+body:has(.lw-fab) .fs-pill{right:20px;bottom:calc(20px + 52px + 12px)}
+body:has(.lw-fab) .fs-guide{bottom:calc(20px + 52px + 12px)}
+body.lead-open .fs-pill,body.lead-open .fs-guide{z-index:30}
 .fs-pill:hover{background:#000}
 .fs-spot{outline:3px solid #FF5A1F;outline-offset:4px;border-radius:16px}
 body.fs-on #panes{padding-bottom:220px}
 @media(max-width:760px){
   .fs-guide{right:12px;left:12px;bottom:12px;width:auto}
   .fs-guide h2{font-size:22px}
+  body:has(.lw-fab) .fs-pill{right:14px;bottom:calc(14px + 52px + 10px + env(safe-area-inset-bottom,0px))}
+  body:has(.lw-fab) .fs-guide{bottom:calc(14px + 52px + 10px + env(safe-area-inset-bottom,0px))}
 }

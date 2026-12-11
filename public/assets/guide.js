@@ -67,7 +67,12 @@
     Promise.resolve(job).then(function(){
       if(s.click){var n=document.querySelector(s.click);if(n)n.click()}
       if(s.hash&&location.hash!=='#'+s.hash)location.hash=s.hash;
-      requestAnimationFrame(function(){spot(s.spot)});
+      requestAnimationFrame(function(){
+        var el=s.spot?document.querySelector(s.spot):null;
+        if(el&&el.closest&&el.closest('#linkSheet')){if(window.FS&&window.FS.openLinks)window.FS.openLinks()}
+        else if(window.FS&&window.FS.closeLinks)window.FS.closeLinks();
+        spot(s.spot);
+      });
     }).catch(function(){
       card.querySelector('p').textContent='This step could not load. Go back, or refresh and try again.';
     }).then(function(){busy=false;btn.disabled=false});
@@ -126,8 +131,7 @@
 
   var step=STEPS[i]||STEPS[0];
   if(page==='home'){
-    if(st.hide)pill.hidden=false;
-    else if(step.page==='home')show(i);
+    if(restart)show(0);
     else pill.hidden=false;
   }else if(force||(!st.hide&&step.page==='dash')){
     show(Math.max(i,firstDash));

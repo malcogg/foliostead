@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Danny O’Connell — Active Life Properties</title>
+<meta name="description" content="Foliostead sample profile for Danny O’Connell of Active Life Properties. One page for the agent. Each listing keeps its own 3D brochure and flipbook.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F6F5F1">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F6F5F1;--paper2:#EFEDE7;--ink:#0C0D0F;--muted:#6B6E73;--line:rgba(12,13,15,.10);--card:#fff;--accent:#FF5A1F;--accent-soft:#FFE6DC}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img{display:block;max-width:100%}
+button,a.btn{font:inherit}
+.cover{width:100%;height:min(480px,54vh);min-height:280px;overflow:hidden;background:#111}
+.cover img{width:100%;height:100%;object-fit:cover;object-position:center 42%}
+.page{width:min(680px,calc(100% - 32px));margin:-88px auto 0;padding:0 0 108px;position:relative}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:22px}
+.head{padding:0 22px 22px}
+.avatar{width:104px;height:104px;margin-top:-52px;border-radius:50%;object-fit:cover;object-position:center 18%;border:4px solid #fff;background:#fff;box-shadow:0 10px 28px -16px rgba(12,13,15,.55)}
+.who{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;margin-top:12px}
+h1{font:400 40px/1 "Instrument Serif",Georgia,serif;margin:0;letter-spacing:-.02em}
+.brand{color:var(--muted);font-size:14px;margin-top:4px}
+.sample{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;border:1px dashed rgba(12,13,15,.28);color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.bio{margin:14px 0 0;font-size:15.5px;max-width:46ch}
+.contacts{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;font-size:13.5px}
+.contacts a{font-weight:600;text-decoration:none}
+.contacts a:hover{color:var(--accent)}
+.contacts span{color:var(--muted)}
+.share{display:flex;align-items:center;gap:10px;margin-top:16px;padding:8px 8px 8px 14px;border-radius:14px;background:var(--paper);border:1px solid var(--line)}
+.share small{display:block;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.share b{display:block;font-size:13.5px;font-weight:600}
+.share button{margin-left:auto;height:36px;padding:0 14px;border-radius:999px;border:0;background:var(--ink);color:#F6F5F1;font-weight:600;font-size:13px;cursor:pointer}
+.share button:hover{background:#000}
+.section{margin-top:28px}
+.section h2{font:400 28px/1 "Instrument Serif",Georgia,serif;margin:0 0 6px}
+.section .lede{color:var(--muted);font-size:14px;margin:0 0 14px;max-width:52ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.card+.card{margin-top:12px}
+.card .shot{position:relative;aspect-ratio:16/9;background:#111}
+.card .shot img{width:100%;height:100%;object-fit:cover}
+.card .px{position:absolute;left:12px;bottom:12px;background:#fff;border-radius:999px;padding:6px 12px;font:400 20px/1 "Instrument Serif",Georgia,serif}
+.card .body{padding:16px 16px 18px}
+.card h3{margin:8px 0 0;font-size:18px;font-weight:650;letter-spacing:-.02em}
+.card .meta{color:var(--muted);font-size:13px;margin-top:3px}
+.actions{display:grid;grid-template-columns:1.15fr .85fr;gap:8px;margin-top:14px}
+.btn{display:flex;align-items:center;justify-content:center;height:44px;border-radius:999px;text-decoration:none;font-weight:650;font-size:14px;border:1px solid var(--line);background:#fff}
+.btn.pri{background:var(--accent);color:#fff;border-color:transparent}
+.btn.pri:hover{filter:brightness(1.05)}
+.btn:hover{background:var(--paper2)}
+.hint{margin:10px 0 0;color:var(--muted);font-size:12.5px}
+.wait{padding:16px 16px 18px}
+.wait h3{margin-top:0}
+.foot{margin-top:28px;color:var(--muted);font-size:12.5px;line-height:1.55}
+.foot a{font-weight:600}
+.toast{position:fixed;left:50%;bottom:74px;transform:translate(-50%,12px);opacity:0;background:var(--ink);color:#F6F5F1;padding:10px 14px;border-radius:12px;font-weight:600;font-size:13px;transition:.3s;pointer-events:none;z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.brand-pill{position:fixed;left:50%;bottom:18px;z-index:40;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;height:44px;max-width:calc(100% - 28px);padding:0 16px 0 10px;border-radius:999px;background:#0C0D0F;color:#F6F5F1;text-decoration:none;font-weight:600;font-size:13.5px;white-space:nowrap;box-shadow:0 16px 36px -16px rgba(12,13,15,.7)}
+.brand-pill svg{flex:0 0 auto}
+.brand-pill:hover{background:#000}
+.brand-pill em{font-style:normal;color:#ffb089}
+@media(max-width:640px){
+  .cover{height:240px;min-height:0}
+  .page{margin-top:-64px}
+  h1{font-size:34px}
+  .who{flex-direction:column;align-items:flex-start}
+  .actions{grid-template-columns:1fr}
+  .brand-pill{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+}
+</style>
+</head>
+<body>
+<div class="cover"><img src="/assets/tour/3d-view.jpg" alt="Living room at 425 S Beach Rd #7R at sunset"></div>
+<div class="page">
+  <article class="sheet">
+    <div class="head">
+      <img class="avatar" src="/assets/agents/danny.jpg" alt="Danny O’Connell">
+      <div class="who">
+        <div>
+          <h1>Danny O’Connell</h1>
+          <div class="brand">Active Life Properties · Jupiter, FL</div>
+        </div>
+        <span class="sample">Foliostead sample</span>
+      </div>
+      <p class="bio">One page for the agent. Every brochure he publishes shows up here. On a listing, the button opens just that property.</p>
+      <div class="contacts">
+        <a href="tel:+15616357877">561.635.7877</a>
+        <a href="mailto:doconnell@activelifeproperties.com">doconnell@activelifeproperties.com</a>
+        <span>P.O. Box 3023, Jupiter, FL 33469</span>
+      </div>
+      <div class="share">
+        <div><small>Agent link</small><b>foliostead.app/a/active-life</b></div>
+        <button type="button" id="copyPage">Copy link</button>
+      </div>
+    </div>
+  </article>
+
+  <section class="section" aria-label="Brochures">
+    <h2>Brochures</h2>
+    <p class="lede">The 3D tour is the one you send to sell the house. The flipbook is the same listing, as pages. Each has its own private link.</p>
+
+    <article class="card">
+      <div class="shot">
+        <img src="/assets/mosaic/l01.jpg" alt="425 S Beach Rd #7R living room">
+        <span class="px">$4.4M</span>
+      </div>
+      <div class="body">
+        <span class="sample">Sample brochure</span>
+        <h3>425 S Beach Rd #7R</h3>
+        <div class="meta">Tequesta, FL · 2 bd · 2,750 sq ft</div>
+        <div class="actions">
+          <a class="btn pri" data-flip="7r3d" href="#" target="_blank" rel="noopener">Open the 3D brochure</a>
+          <a class="btn" data-flip="7r" href="#" target="_blank" rel="noopener">Open the flipbook</a>
+        </div>
+        <p class="hint">On the listing, these two buttons are the only links you add. This profile stays the link for everything Danny has published.</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="shot"><img src="/assets/listing/sample-19750.jpg" alt=""></div>
+      <div class="wait">
+        <span class="sample">Sample neighbor</span>
+        <h3>19750 S Beach Rd #6050</h3>
+        <div class="meta">No brochure yet. When it is made, a 3D button and a flipbook button appear here, each with its own link.</div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="shot"><img src="/assets/listing/sample-350.jpg" alt=""></div>
+      <div class="wait">
+        <span class="sample">Sample neighbor</span>
+        <h3>350 S Beach Rd #403</h3>
+        <div class="meta">Placeholder only. Nothing was fetched from a listings site.</div>
+      </div>
+    </article>
+  </section>
+
+  <p class="foot">A Foliostead sample, not an official Active Life Properties page. 425 S Beach Rd #7R is offered by Carla Ann Christenson, One Sotheby’s International Realty, MLS B26093629. Photos courtesy of the listing / BeachesMLS. Office: <a href="tel:+15612202329">+1 (561) 220-2329</a> · <a href="mailto:info@activelifeproperties.com">info@activelifeproperties.com</a> · <a href="https://activelifeproperties.com/">activelifeproperties.com</a></p>
+</div>
+<a class="brand-pill" href="/" aria-label="Make your own page with Foliostead">
+  <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="18" height="24" rx="2.5" fill="none" stroke="#F6F5F1" stroke-width="2"/><path d="M23 3l4 4v20a2 2 0 01-2 2H9" fill="none" stroke="#F6F5F1" stroke-width="2"/><rect x="9" y="8" width="10" height="7" rx="1" fill="#FF5A1F"/><path d="M9 19h10M9 22.5h6" stroke="#F6F5F1" stroke-width="2" stroke-linecap="round"/></svg>
+  Make your page <em>with Foliostead</em>
+</a>
+<div class="toast" id="toast" role="status">Link copied</div>
+<script src="/assets/flip-links.js"></script>
+<script>
+document.getElementById('copyPage').addEventListener('click',function(){
+  var url='https://www.foliostead.app/a/active-life';
+  var t=document.getElementById('toast');
+  var show=function(){t.classList.add('on');setTimeout(function(){t.classList.remove('on')},1600)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(show,show);
+  else show();
+});
+</script>
+</body>
+</html>

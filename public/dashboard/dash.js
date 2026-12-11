@@ -61,15 +61,35 @@ function setView(v){
   $('#b1').textContent=m.b1;$('#b2').textContent=m.b2;
   $('#panes').scrollTop=0;
   if(v==='leads'&&state.leads)$$('#leadsFull [data-count]').forEach(tick);
+  if(v!=='brochures')closeLinks();
   closeNav();
 }
 function tick(el){const to=+el.dataset.count;if(RM){el.textContent=to;return}el.textContent='0';let n=0;const s=performance.now();(function f(t){const p=Math.min((t-s)/700,1);el.textContent=Math.round(to*p);if(p<1)requestAnimationFrame(f)})(s)}
 addEventListener('hashchange',()=>setView(location.hash.slice(1)));
 
 function closeNav(){document.body.classList.remove('nav-open');$('#burger').setAttribute('aria-expanded','false')}
-$('#burger').addEventListener('click',()=>{const o=document.body.classList.toggle('nav-open');$('#burger').setAttribute('aria-expanded',o)});
-$('#scrim').addEventListener('click',closeNav);
-addEventListener('keydown',e=>{if(e.key==='Escape')closeNav()});
+function openLinks(){
+  const s=$('#linkSheet'),b=$('#openLinks');
+  if(!s)return;
+  closeNav();
+  s.classList.add('open');
+  s.inert=false;
+  s.setAttribute('aria-hidden','false');
+  document.body.classList.add('links-open');
+  if(b)b.setAttribute('aria-expanded','true');
+}
+function closeLinks(){
+  const s=$('#linkSheet'),b=$('#openLinks');
+  if(s){s.classList.remove('open');s.inert=true;s.setAttribute('aria-hidden','true')}
+  document.body.classList.remove('links-open');
+  if(b)b.setAttribute('aria-expanded','false');
+}
+$('#burger').addEventListener('click',()=>{closeLinks();const o=document.body.classList.toggle('nav-open');$('#burger').setAttribute('aria-expanded',o)});
+$('#scrim').addEventListener('click',()=>{closeNav();closeLinks()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeNav();closeLinks()}});
+const openLinksBtn=$('#openLinks'),closeLinksBtn=$('#closeLinks');
+if(openLinksBtn)openLinksBtn.addEventListener('click',openLinks);
+if(closeLinksBtn)closeLinksBtn.addEventListener('click',closeLinks);
 
 /* ---- paint empty / full ---- */
 function paint(){
@@ -108,12 +128,34 @@ function paint(){
   if(view) setView(view);
 }
 
+function shortLink(path){
+  if(!path)return 'Creating link…';
+  const slug=path.split('/').pop()||'';
+  return 'foliostead.app/b/'+slug.slice(0,10)+'…';
+}
+function wireShare(card,label,path){
+  const full=path?('https://www.foliostead.app'+path):'';
+  const open=card?(card.matches&&card.matches('a')?card:card.querySelector('a')):null;
+  if(open){if(path){open.href=path;open.onclick=null}else open.onclick=(e)=>e.preventDefault()}
+  if(label){label.textContent=shortLink(path);label.title=full}
+  const btn=card&&card.querySelector('[data-copy-link]');
+  if(btn){
+    btn.disabled=!path;
+    btn.onclick=(e)=>{
+      e.preventDefault();e.stopPropagation();
+      if(!full)return;
+      const done=()=>toast('Link copied');
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(full).then(done,done);
+      else done();
+    };
+  }
+}
+window.wireShare=wireShare;
 function applyLinks(){
   const path=state.flip||'';
   const card=$('#shareCard'),label=$('#shareUrl'),flip=$('#openFlipbook'),d3=$('#open3d');
   const hold=(el)=>{if(!el)return;el.onclick=(e)=>e.preventDefault()};
-  if(card){if(path){card.href=path;card.onclick=null}else hold(card)}
-  if(label)label.textContent=path?('foliostead.app'+path):'Creating link…';
+  wireShare(card,label,path);
   if(flip){if(path){flip.href=path;flip.onclick=null}else hold(flip)}
   if(d3){if(state.d3){d3.href=state.d3;d3.onclick=null}else hold(d3)}
 }
@@ -241,7 +283,7 @@ function showBrochure(){
   state.listings=true;state.url='https://activelifeproperties.com';state.i=0;state.brochure=true;
   return ensureLinks().then(function(){paint()});
 }
-window.FS={sample:function(){return findListings(true)},showBrochure:showBrochure,showLeads:loadLeads};
+window.FS={sample:function(){return findListings(true)},showBrochure:showBrochure,showLeads:loadLeads,openLinks:openLinks,closeLinks:closeLinks};
 $$('[data-load-leads]').forEach(b=>b.addEventListener('click',loadLeads));
 
 /* ---- brochure spread (same spreads as the tour) ---- */

@@ -195,7 +195,7 @@ function decorate(){
     var miniB=BF.querySelector('.m-mini');
     if(freeB&&BF.dataset.bro!=='sf'){
       window.V2_SPREAD={list:[[1,2],[3,4],[5,6]],dir:'brochure-demo/out/web/simplify-further/',total:6};
-      miniB.innerHTML='<a class="m-card m-row" id="share16" href="#" target="_blank" rel="noopener"><div><small>Share link <span class="m-sample">sample</span></small><b id="share16url">Creating link…</b></div></a>'+
+      miniB.innerHTML='<div class="m-card m-row" id="share16"><a href="#" target="_blank" rel="noopener"><div><small>Share link <span class="m-sample">sample</span></small><b id="share16url">Creating link…</b></div></a><button type="button" class="m-copy" data-copy-link aria-label="Copy share link"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg></button></div>'+
         '<div class="m-card m-row"><img src="brochure-demo/out/qr.png" alt="QR code" width="44" height="44" style="border-radius:6px;background:#fff;padding:3px"><div><small>QR code</small><b>On the back page</b></div></div>'+
         '<a class="m-card m-row" href="brochure-demo/out/16ft-studio--simplify-further.pdf" target="_blank" rel="noopener"><div><small>PDF · 6 pages</small><b>Download sample PDF ↗</b></div></a>'+
         '<a class="m-card m-row" id="open16" href="#" target="_blank" rel="noopener"><div><small>Web brochure</small><b>Open the 16ft Studio brochure ↗</b></div></a>'+
@@ -236,9 +236,9 @@ function fill16(){
   function set(path){
     var card=document.getElementById('share16'),label=document.getElementById('share16url'),open=document.getElementById('open16');
     if(!path)return;
-    if(card){card.href=path;card.onclick=null}
     if(open){open.href=path;open.onclick=null}
-    if(label)label.textContent='foliostead.app'+path;
+    if(window.wireShare)window.wireShare(card,label,path);
+    else if(label){label.textContent='foliostead.app'+path;label.title='https://www.foliostead.app'+path}
   }
   if(state.flip16){set(state.flip16);return}
   if(typeof mintKind!=='function')return;
