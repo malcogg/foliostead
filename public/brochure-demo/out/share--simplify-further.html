@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>16ft Studio · Simplify Further</title>
+<style>
+:root{--ink:#16191C;--accent:#2F5D50;--paper:#F7F6F2}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,-apple-system,"Segoe UI",sans-serif;background:#ECEBE7;color:var(--ink);min-height:100vh}
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px 28px}
+.top b{font-size:15px}.top span{font-size:13px;color:#6b6f75}
+.demo{font-size:11px;letter-spacing:.12em;text-transform:uppercase;background:#fff;border:1px solid #ddd;border-radius:999px;padding:5px 10px}
+.stage{display:flex;justify-content:center;align-items:center;padding:8px 20px 0;perspective:2600px}
+.book{position:relative;width:min(1100px,92vw);aspect-ratio:17/11}
+.leaf{position:absolute;top:0;left:50%;width:50%;height:100%;transform-origin:left center;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,.1,.2,1)}
+.leaf.flipped{transform:rotateY(-180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;overflow:hidden;background:#fff;box-shadow:0 20px 50px -20px rgba(0,0,0,.35)}
+.face img{width:100%;height:100%;object-fit:cover;display:block}
+.face.front{border-radius:0 12px 12px 0}.face.back{transform:rotateY(180deg);border-radius:12px 0 0 12px}
+.ctrl{display:flex;gap:10px;justify-content:center;align-items:center;padding:22px;flex-wrap:wrap}
+.ctrl button,.ctrl a{height:44px;border-radius:999px;border:1px solid #d4d3ce;background:#fff;padding:0 18px;font:600 14px Inter,sans-serif;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
+.ctrl .arrow{width:44px;padding:0;justify-content:center}
+.ctrl .cta{background:var(--accent);color:#fff;border-color:transparent}
+.count{font:500 13px Inter,sans-serif;color:#6b6f75;min-width:60px;text-align:center}
+.reader{display:none}
+@media (max-width:760px){.stage,.ctrl.desk{display:none}.reader{display:flex;flex-direction:column;gap:14px;padding:6px 14px 100px}.reader img{width:100%;border-radius:12px;box-shadow:0 10px 30px -14px rgba(0,0,0,.4)}
+ .ctrl.mob{position:fixed;left:0;right:0;bottom:0;background:rgba(236,235,231,.92);backdrop-filter:blur(10px);padding:12px;z-index:15}}
+@media (min-width:761px){.ctrl.mob{display:none}}
+/* lead widget — floating pill + card (widget/lead-widget.css) */
+/* ===== Foliostead floating lead widget (pill → card; bottom sheet on phones) ===== */
+.lw-fab{position:fixed;right:20px;bottom:20px;z-index:40;height:52px;padding:0 22px 0 18px;border:0;border-radius:999px;background:var(--accent);color:#fff;font:600 14px/1 Inter,system-ui,sans-serif;display:inline-flex;align-items:center;gap:10px;cursor:pointer;box-shadow:0 14px 34px -12px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.12);transform:translateY(18px) scale(.96);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .35s,filter .2s}
+.lw-fab.ready{transform:none;opacity:1;pointer-events:auto;transition:transform .6s cubic-bezier(.34,1.56,.64,1),opacity .35s,filter .2s}
+.lw-fab:hover{filter:brightness(1.07);transform:translateY(-2px)}
+.lw-fab:active{transform:scale(.98)}
+.lw-fab svg{flex:0 0 auto}
+.lw-fab .lw-dot{position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--accent);box-sizing:border-box}
+.lw-fab.ready .lw-dot{animation:lwpulse 2.4s ease-out 1.2s 3}
+@keyframes lwpulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}100%{box-shadow:0 0 0 14px rgba(255,255,255,0)}}
+body.lead-open .lw-fab{transform:translateY(12px) scale(.9);opacity:0;visibility:hidden;pointer-events:none}
+.lw-scrim{display:none}
+.lead-panel{position:fixed;right:20px;bottom:20px;z-index:45;width:min(372px,calc(100vw - 40px));max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow:auto;background:#fff;color:var(--ink);border:1px solid rgba(0,0,0,.08);border-radius:22px;box-shadow:0 30px 70px -20px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.08);padding:24px 22px 20px;transform-origin:100% 100%;transform:translateY(14px) scale(.92);opacity:0;visibility:hidden;pointer-events:none;transition:transform .4s cubic-bezier(.2,.8,.2,1),opacity .25s,visibility 0s .4s;font-family:Inter,system-ui,sans-serif}
+.lead-panel.open{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .55s cubic-bezier(.34,1.56,.64,1),opacity .25s,visibility 0s}
+.lead-panel h2{font:600 21px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:8px 0 8px;padding-right:34px}
+.lead-panel .kicker{font:600 11px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.lead-panel p{font-size:13.5px;line-height:1.5;color:#6b6f75;margin:0 0 14px}
+.lead-panel label,.lead-panel legend{display:block;font:600 12px Inter,sans-serif;margin:0 0 10px;padding:0;color:var(--ink)}
+.lead-panel input{display:block;width:100%;height:42px;margin-top:5px;border:1px solid #d4d3ce;border-radius:10px;padding:0 12px;font:15px Inter,sans-serif;color:var(--ink);background:#fff;box-sizing:border-box;-webkit-appearance:none;appearance:none}
+.lead-panel input[type=date]{min-height:42px;line-height:40px}
+.lead-panel .lw-times input{margin-top:0}
+.lead-panel input:focus{outline:2px solid var(--accent);outline-offset:2px}
+.lead-panel button[type=submit]{width:100%;height:46px;border:0;border-radius:999px;background:var(--accent);color:#fff;font:600 14px Inter,sans-serif;cursor:pointer;margin-top:6px;transition:filter .2s,transform .15s}
+.lead-panel button[type=submit]:hover{filter:brightness(1.07)}
+.lead-panel button[type=submit]:active{transform:scale(.98)}
+.lead-note{font-size:12px;color:#6b6f75;margin:10px 0 0!important}
+.lead-close{position:absolute;top:14px;right:14px;width:34px;height:34px;border:1px solid #d4d3ce;border-radius:999px;background:#fff;cursor:pointer;font-size:18px;line-height:1;color:var(--ink);padding:0}
+.lead-close:hover{background:#f4f3ef}
+.lw-times{border:0;margin:0 0 4px;padding:0;min-width:0}
+.lw-chips{display:flex;flex-wrap:wrap;gap:6px}
+.lw-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.lw-day{position:relative;margin:0!important}
+.lw-day input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.lw-day span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:50px;border-radius:12px;border:1px solid #e4e3de;background:#faf9f6;color:#6b6f75;transition:all .15s}
+.lw-day small{font:500 11px Inter,sans-serif}.lw-day b{font:600 15px Inter,sans-serif;color:var(--ink)}
+.lw-day:hover span{border-color:#b9b8b2}
+.lw-day input:checked+span{background:var(--ink);border-color:var(--ink);color:rgba(255,255,255,.7)}
+.lw-day input:checked+span b{color:#fff}
+.lw-day input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.lw-more{margin:8px 0 0;padding:0;border:0;background:none;font:500 12px Inter,sans-serif;color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.lw-datepick{margin-top:8px!important}
+.lw-summary{margin:2px 0 12px;padding:11px 14px;border-radius:12px;background:#f4f3ef;color:#6b6f75;font:500 13px Inter,sans-serif}
+.lw-summary.on{color:var(--ink);font-weight:600}
+.lw-times{margin-bottom:12px!important}
+.lw-chip{position:relative}
+.lw-chip input{margin:0!important}
+.lw-chip input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.lw-chip{margin:0!important}
+.lw-chip span{display:flex;align-items:center;justify-content:center;height:34px;padding:0 13px;border:1px solid #d4d3ce;border-radius:999px;font:500 13px Inter,sans-serif;color:var(--ink);background:#fff;transition:all .15s}
+.lw-chip:hover span{border-color:#b9b8b2}
+.lw-chip input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
+.lw-chip input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.lead-thanks{display:none;padding:6px 0 4px}
+.lead-thanks.on{display:block;animation:lwin .4s cubic-bezier(.2,.8,.2,1)}
+.lead-thanks .lw-check{width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:22px;margin-bottom:12px}
+.lead-thanks .lw-sum{display:inline-block;margin:0 0 10px;padding:8px 12px;border-radius:12px;background:#f4f3ef;color:var(--ink);font:600 13px Inter,sans-serif}
+@keyframes lwin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#leadForm.sent{display:none}
+body.lw-nofab-mobile .lw-fab{--m:1}
+@media (max-width:760px){
+ .lw-fab{right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+ body.lw-nofab-mobile .lw-fab{display:none}
+ .lw-scrim{display:block;position:fixed;inset:0;z-index:44;background:rgba(10,12,14,.42);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility 0s .3s}
+ body.lead-open .lw-scrim{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .3s}
+ .lead-panel{top:auto;right:0;left:0;bottom:0;width:100%;height:auto;max-height:88vh;max-height:88dvh;border-radius:22px 22px 0 0;border-width:1px 0 0;padding:26px 20px calc(22px + env(safe-area-inset-bottom,0px));transform:translateY(110%) scale(1);opacity:1;visibility:hidden;pointer-events:none;transform-origin:50% 100%;box-shadow:0 -18px 50px -24px rgba(0,0,0,.35)}
+ .lead-panel.open{transform:none;visibility:visible;pointer-events:auto}
+ .lead-panel::before{content:"";position:absolute;top:8px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:4px;background:#d4d3ce}
+ body.lead-open{overflow:hidden}
+}
+@media (prefers-reduced-motion:reduce){.lw-fab,.lead-panel,.lead-panel.open{transition:none!important}.lw-fab.ready .lw-dot{animation:none}}
+
+.lead-panel input[hidden],.lw-more[hidden]{display:none!important}
+
+/* Flipbook pages: dock as a full-height right sidebar (same place as the original
+   Request info side panel). The stage reserves that width and the book scales down
+   so the brochure is never covered. Landing-page floating card is unchanged. */
+@media (min-width:761px){
+  body.lw-dock{--lw-side:380px;--lw-reserve:400px}
+  body.lw-dock .lead-panel{top:0;right:0;bottom:0;width:var(--lw-side);max-height:none;height:auto;border-radius:0;border:0;box-shadow:-18px 0 50px -24px rgba(0,0,0,.35);padding:28px 24px;transform:translateX(100%);transform-origin:100% 50%;opacity:1;visibility:visible;pointer-events:none;z-index:30;transition:transform .35s cubic-bezier(.3,.1,.2,1)}
+  body.lw-dock .lead-panel.open{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .35s cubic-bezier(.3,.1,.2,1)}
+  body.lw-dock .top,body.lw-dock .stage,body.lw-dock .ctrl.desk,body.lw-dock .book{transition:padding .35s cubic-bezier(.3,.1,.2,1),width .35s cubic-bezier(.3,.1,.2,1)}
+  body.lw-dock.lead-open .top,body.lw-dock.lead-open .stage,body.lw-dock.lead-open .ctrl.desk{padding-right:var(--lw-reserve)}
+  body.lw-dock .book{width:min(1100px,92vw,100%)}
+  /* Opener pill sits in the control-row margin, not over the pages */
+  body.lw-dock .lw-fab{right:20px;bottom:22px;z-index:25}
+  body.lw-dock .ctrl.desk{padding-right:290px}
+  body.lw-dock.lead-open .ctrl.desk{padding-right:var(--lw-reserve)}
+}
+@media (min-width:761px) and (prefers-reduced-motion:reduce){
+  body.lw-dock .lead-panel,body.lw-dock .lead-panel.open,body.lw-dock .top,body.lw-dock .stage,body.lw-dock .ctrl.desk,body.lw-dock .book{transition:none!important}
+}
+</style></head><body>
+<div class="top"><div><b>16ft Studio · $23,000</b><br><span>Simplify Further · Lake Butler, Florida</span></div><span class="demo">Demo share link · not live</span></div>
+<div class="stage"><div class="book" id="book"></div></div>
+<div class="ctrl desk"><button class="arrow" id="prev" aria-label="Previous">←</button><span class="count" id="count"></span><button class="arrow" id="next" aria-label="Next">→</button><a href="16ft-studio--simplify-further.pdf" download>Download PDF</a><a href="https://cal.com/tinyhomes">Book a call</a><button type="button" class="cta" id="leadOpen">Request info</button></div>
+<div class="reader"><img src="web/simplify-further/p1.jpg" alt="Page 1" loading="lazy"><img src="web/simplify-further/p2.jpg" alt="Page 2" loading="lazy"><img src="web/simplify-further/p3.jpg" alt="Page 3" loading="lazy"><img src="web/simplify-further/p4.jpg" alt="Page 4" loading="lazy"><img src="web/simplify-further/p5.jpg" alt="Page 5" loading="lazy"><img src="web/simplify-further/p6.jpg" alt="Page 6" loading="lazy"></div>
+<div class="ctrl mob"><a href="16ft-studio--simplify-further.pdf" download>PDF</a><button type="button" class="cta" id="leadOpenMob">Request info</button></div>
+<script>
+const P=["web/simplify-further/p1.jpg", "web/simplify-further/p2.jpg", "web/simplify-further/p3.jpg", "web/simplify-further/p4.jpg", "web/simplify-further/p5.jpg", "web/simplify-further/p6.jpg"];const book=document.getElementById('book');
+// leaf 0: front=cover; then pairs (back=even page, front=odd page)
+const leaves=[];const sheets=[[null,P[0]]];for(let i=1;i<P.length;i+=2)sheets.push([P[i],P[i+1]||null]);
+sheets.forEach((s,i)=>{const l=document.createElement('div');l.className='leaf';l.style.zIndex=sheets.length-i;
+ const fr=document.createElement('div');fr.className='face front';if(s[1])fr.innerHTML=`<img src="${s[1]}" alt="">`;else fr.style.visibility='hidden';
+ l.appendChild(fr);book.appendChild(l);leaves.push(l);
+ if(i>0){const bk=document.createElement('div');bk.className='face back';bk.innerHTML=`<img src="${s[0]}" alt="">`;leaves[i-1].appendChild(bk);}});
+let at=0;const count=document.getElementById('count');
+function draw(){leaves.forEach((l,i)=>{const f=i<at;l.classList.toggle('flipped',f);l.style.zIndex=f?i+1:leaves.length-i});
+ count.textContent=at===0?'Cover':(at*2+1<=P.length?`${at*2}–${at*2+1} / ${P.length}`:`${at*2} / ${P.length}`);}
+document.getElementById('next').onclick=()=>{if(at<leaves.length-1){at++;draw()}};
+document.getElementById('prev').onclick=()=>{if(at>0){at--;draw()}};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')document.getElementById('next').click();if(e.key==='ArrowLeft')document.getElementById('prev').click();if(e.key==='Escape')closeLead()});
+draw();
+
+/* lead widget (widget/lead-widget.js) */
+window.LEADW=window.LEADW||{fabOnMobile:false,dock:true}; /* phone: the bottom bar already has Request info */
+/* ===== Foliostead floating lead widget — demo only, nothing is sent or stored ===== */
+(function(){
+  var C=Object.assign({
+    fab:'Request info \u00b7 Book a showing', kicker:'Lead form', title:'Interested in this property?',
+    blurb:'Leave your details and pick a time for a showing, if you like. ',
+    submit:'I\u2019m interested in this property', dateLabel:'Preferred showing date', timeLabel:'Preferred time',
+    summaryWord:'Showing request', thanksTitle:'You\u2019re on the list.',
+    thanksBody:'This is a demo confirmation. Nothing was sent or stored.', fabOnMobile:true,
+    needContact:true, aria:'Request info'
+  },window.LEADW||{});
+  var TIMES=['9:00 AM','11:00 AM','1:00 PM','3:00 PM','5:00 PM','Flexible'];
+  var root=document.createElement('div');
+  root.innerHTML=
+   '<button type="button" class="lw-fab" id="leadFab" aria-haspopup="dialog" aria-expanded="false" aria-controls="leadPanel">'+
+     '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>'+
+     '<span>'+C.fab+'</span><i class="lw-dot"></i></button>'+
+   '<div class="lw-scrim" id="leadScrim"></div>'+
+   '<aside id="leadPanel" class="lead-panel" role="dialog" aria-modal="false" aria-hidden="true" aria-label="'+C.aria+'" tabindex="-1">'+
+     '<button type="button" class="lead-close" id="leadClose" aria-label="Close">\u00d7</button>'+
+     '<div class="kicker">'+C.kicker+'</div><h2>'+C.title+'</h2>'+
+     '<p>'+C.blurb+'<strong>Demo only \u2014 nothing is sent or stored.</strong></p>'+
+     '<form id="leadForm" novalidate>'+
+       '<label>Name<input type="text" name="name" autocomplete="name" required></label>'+
+       '<label>Phone<input type="tel" name="phone" autocomplete="tel" required></label>'+
+       '<label>Email<input type="email" name="email" autocomplete="email" required></label>'+
+       '<fieldset class="lw-times"><legend>'+C.dateLabel+'</legend><div class="lw-days" id="leadDays" role="radiogroup" aria-label="'+C.dateLabel+'"></div>'+
+         '<button type="button" class="lw-more" id="leadMore">More dates</button>'+
+         '<input type="date" name="datepick" id="leadDate" class="lw-datepick" aria-label="Pick another date" hidden></fieldset>'+
+       '<fieldset class="lw-times"><legend>'+C.timeLabel+'</legend><div class="lw-chips" role="radiogroup" aria-label="'+C.timeLabel+'">'+
+         TIMES.map(function(t){return '<label class="lw-chip"><input type="radio" name="time" value="'+t+'"><span>'+t+'</span></label>'}).join('')+
+       '</div></fieldset>'+
+       '<div class="lw-summary" id="leadPick" aria-live="polite"></div>'+
+       '<button type="submit">'+C.submit+'</button>'+
+       '<p class="lead-note">Placeholder form. Nothing is sent or stored.</p>'+
+       '<p id="leadErr" class="lead-note" style="color:#b42318;display:none" role="alert">Please fill in your name, phone, and a valid email.</p>'+
+     '</form>'+
+     '<div id="leadThanks" class="lead-thanks" role="status"><div class="lw-check">\u2713</div><h2 style="padding-right:0">'+C.thanksTitle+'</h2><div class="lw-sum" id="leadSum" style="display:none"></div><p>'+C.thanksBody+'</p></div>'+
+   '</aside>';
+  while(root.firstChild)document.body.appendChild(root.firstChild);
+  var panel=document.getElementById('leadPanel'),fab=document.getElementById('leadFab'),form=document.getElementById('leadForm'),
+      dateEl=document.getElementById('leadDate'),last=null;
+  if(!C.fabOnMobile)document.body.classList.add('lw-nofab-mobile');
+  if(C.dock || document.querySelector('.book, .stage'))document.body.classList.add('lw-dock');
+  function pad(n){return (n<10?'0':'')+n}
+  function iso(x){return x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate())}
+  var d=new Date();dateEl.min=iso(d);
+  var daysEl=document.getElementById('leadDays'),pickEl=document.getElementById('leadPick');
+  var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],tmp=[];
+  for(var i=1;i<=7;i++){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i);
+    tmp.push('<label class="lw-day"><input type="radio" name="date" value="'+iso(x)+'"><span><small>'+WD[x.getDay()]+'</small><b>'+x.getDate()+'</b></span></label>');}
+  daysEl.innerHTML=tmp.join('');
+  function fmt(v){var p=v.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
+  function selDate(){var r=form.querySelector('input[name=date]:checked');return r?r.value:(dateEl.hidden?'':dateEl.value)}
+  function selTime(){var r=form.querySelector('input[name=time]:checked');return r?r.value:''}
+  function upd(){var dv=selDate(),tv=selTime();
+    pickEl.textContent=(dv||tv)?((dv?fmt(dv):'Any day')+' \u00b7 '+(tv||'Any time')):'Optional \u2014 pick a day and time';
+    pickEl.classList.toggle('on',!!(dv||tv));}
+  form.addEventListener('change',function(e){
+    if(e.target.name==='datepick'){form.querySelectorAll('input[name=date]').forEach(function(r){r.checked=false})}
+    if(e.target.name==='date'){dateEl.value=''}
+    upd();});
+  document.getElementById('leadMore').addEventListener('click',function(){dateEl.hidden=false;this.style.display='none';dateEl.focus()});
+  upd();
+  setTimeout(function(){fab.classList.add('ready')},500);
+  var phone=window.matchMedia('(max-width:760px)');
+  window.openLead=function(opts){
+    opts=opts||{};last=document.activeElement;
+    panel.classList.add('open');panel.setAttribute('aria-hidden','false');document.body.classList.add('lead-open');fab.setAttribute('aria-expanded','true');
+    setTimeout(function(){
+      if(opts.focus==='date'){var fd0=form.querySelector('input[name=date]');fd0.focus({preventScroll:true});}
+      else if(!phone.matches){var f=form.classList.contains('sent')?panel:form.querySelector('input');f.focus({preventScroll:true});}
+      else panel.focus({preventScroll:true});
+    },80);
+  };
+  window.closeLead=function(){
+    if(!panel.classList.contains('open'))return;
+    panel.classList.remove('open');panel.setAttribute('aria-hidden','true');document.body.classList.remove('lead-open');fab.setAttribute('aria-expanded','false');
+    if(last&&last.focus&&document.body.contains(last)&&last!==document.body){try{last.focus({preventScroll:true})}catch(e){}}
+  };
+  fab.addEventListener('click',function(){window.openLead()});
+  document.getElementById('leadClose').addEventListener('click',window.closeLead);
+  document.getElementById('leadScrim').addEventListener('click',window.closeLead);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')window.closeLead()});
+  // existing triggers on the page
+  ['leadOpen','leadOpenMob'].forEach(function(id){var b=document.getElementById(id);if(b)b.addEventListener('click',function(){window.openLead()})});
+  document.querySelectorAll('a[href="#lead"],[data-lead-open]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();window.openLead({focus:a.getAttribute('data-lead-open')==='date'||a.getAttribute('href')==='#lead'&&/showing/i.test(a.textContent)?'date':''})})});
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var fd=new FormData(form),name=(fd.get('name')||'').toString().trim(),ph=(fd.get('phone')||'').toString().trim(),em=(fd.get('email')||'').toString().trim(),
+        err=document.getElementById('leadErr');
+    if(!name||!ph||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){err.style.display='block';return}
+    err.style.display='none';
+    var dv=selDate(),tv=selTime(),sum=document.getElementById('leadSum');
+    if(dv||tv){
+      var txt='';
+      if(dv)txt=fmt(dv);
+      txt+=(dv?' \u00b7 ':'')+(tv||'Any time');
+      sum.textContent=C.summaryWord+': '+txt;sum.style.display='inline-block';
+    }
+    form.classList.add('sent');document.getElementById('leadThanks').classList.add('on');
+    window.dispatchEvent(new CustomEvent('foliostead:lead-demo',{detail:{name:name,date:dv,time:tv}}));
+  });
+  // ?lead=1 opens it; ?lead=date opens with the date field focused (used for screenshots)
+  var lq=new URLSearchParams(location.search).get('lead');
+  if(lq==='1'||lq==='date')setTimeout(function(){window.openLead({focus:lq==='date'?'date':''})},60);
+})();
+
+const q=new URLSearchParams(location.search);
+if(q.get('page')==='spread'||q.get('at')){const n=+(q.get('at')||1);at=Math.max(0,Math.min(leaves.length-1,n));draw()}
+</script></body></html>

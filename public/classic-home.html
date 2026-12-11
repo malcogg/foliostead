@@ -1,0 +1,995 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foliostead — Pixel-perfect property brochures</title>
+<meta name="description" content="Print-ready brochures and flipbooks for tiny home builders and real estate agents. Locked templates, your brand kit, up to 10 pages. Pay as you go from $10. About $2.81 a brochure.">
+<meta name="theme-color" content="#F6F5F1">
+<link rel="canonical" href="https://foliostead.app/">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Foliostead">
+<meta property="og:title" content="Foliostead — Pixel-perfect property brochures">
+<meta property="og:description" content="Print-ready brochures and flipbooks for tiny home builders and real estate agents. Locked templates, your brand kit, up to 10 pages.">
+<meta property="og:url" content="https://foliostead.app/">
+<meta property="og:image" content="https://foliostead.app/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Foliostead — Pixel-perfect property brochures">
+<meta name="twitter:description" content="Print-ready brochures and flipbooks for tiny home builders and real estate agents. Pay as you go from $10. About $2.81 a brochure.">
+<meta name="twitter:image" content="https://foliostead.app/assets/og.jpg">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Fraunces:opsz,wght@9..144,400;9..144,600&family=DM+Sans:wght@400;500;600&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"Fraunces";src:url("brochure-demo/assets/fonts/Fraunces.ttf");font-weight:100 900;font-style:normal}
+@font-face{font-family:"DM Sans";src:url("brochure-demo/assets/fonts/DMSans.ttf");font-weight:100 1000}
+@font-face{font-family:"Newsreader";src:url("brochure-demo/assets/fonts/Newsreader.ttf");font-weight:200 800;font-style:normal}
+@font-face{font-family:"Inter Tight";src:url("brochure-demo/assets/fonts/InterTight.ttf");font-weight:100 900}
+:root{--paper:#F6F5F1;--paper2:#EFEDE7;--ink:#0C0D0F;--muted:#6B6E73;--line:rgba(12,13,15,.10);--card:#FFFFFF;--accent:#FF5A1F;--accent-ink:#FFFFFF;--accent-soft:#FFE6DC}
+*{-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink);overflow-x:hidden}
+::selection{background:var(--accent-soft);color:var(--ink)}
+.serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:-.01em}
+.muted{color:var(--muted)}.line{border-color:var(--line)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px}
+.btn{height:46px;padding:0 20px;border-radius:999px;font-weight:600;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s,background .2s,opacity .2s;white-space:nowrap}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.btn-ink{background:var(--ink);color:var(--paper)}.btn-ink:hover{opacity:.88}
+.btn-accent{background:var(--accent);color:var(--accent-ink)}.btn-accent:hover{filter:brightness(1.05)}
+.btn-ghost{border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--accent)}
+.seg{display:inline-flex;padding:4px;border-radius:999px;background:var(--paper2);border:1px solid var(--line);max-width:100%;flex-wrap:wrap}
+.seg button{white-space:nowrap;height:36px;padding:0 16px;border-radius:999px;font-weight:600;font-size:14px;color:var(--muted);transition:all .25s}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08),0 4px 14px -6px rgba(0,0,0,.18)}
+input,select{outline:none}
+.field{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:15px;color:var(--ink);width:100%}
+.field:focus{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section[id]{scroll-margin-top:88px}
+.spread{perspective:2200px}
+.spread-inner{transform:rotateX(14deg) rotateZ(-1deg);transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.spread:hover .spread-inner{transform:rotateX(6deg) rotateZ(0)}
+.pg{border-radius:6px;box-shadow:0 30px 60px -30px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.05);background:#fff;display:block}
+.crop{display:none;position:absolute;width:18px;height:18px;border-color:var(--muted);opacity:.55}
+@media(min-width:768px){.crop{display:block}}
+.crop.tl{left:-26px;top:-26px;border-right:1px solid;border-bottom:1px solid}
+.crop.tr{right:-26px;top:-26px;border-left:1px solid;border-bottom:1px solid}
+.crop.bl{left:-26px;bottom:-26px;border-right:1px solid;border-top:1px solid}
+.crop.br{right:-26px;bottom:-26px;border-left:1px solid;border-top:1px solid}
+.step{display:flex;gap:12px;align-items:flex-start;opacity:.35;transition:opacity .4s}
+.step.on,.step.done{opacity:1}
+.dot{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);flex:0 0 22px;display:grid;place-items:center;font-size:12px;margin-top:1px}
+.step.on .dot{border-color:var(--accent);border-top-color:transparent;animation:spin .8s linear infinite}
+.step.done .dot{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);opacity:0;transform:translateY(6px);transition:all .35s}
+.chip.show{opacity:1;transform:none}
+.chip b{font-weight:600}
+.chip .ok{color:#178a52}.chip .warn{color:#b26a00}
+.tile{position:absolute;width:31%;aspect-ratio:8.5/11;border-radius:5px;overflow:hidden;box-shadow:0 18px 40px -22px rgba(0,0,0,.5);opacity:0;transition:all .7s cubic-bezier(.2,.8,.2,1)}
+.tile img{width:100%;height:100%;object-fit:cover}
+.scan{position:absolute;left:0;right:0;height:2px;background:var(--accent);box-shadow:0 0 18px var(--accent);opacity:0}
+.scan.go{animation:scan 1.2s ease-in-out 2}
+@keyframes scan{0%{top:0;opacity:1}100%{top:100%;opacity:.2}}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.reveal{opacity:1;transform:none}}
+details summary{list-style:none;cursor:pointer}details summary::-webkit-details-marker{display:none}
+details[open] .plus{transform:rotate(45deg)}
+.plus{transition:transform .25s}
+.mini-page{aspect-ratio:8.5/11;background:var(--kit-paper,#F7F6F2);border-radius:8px;overflow:hidden;position:relative;box-shadow:0 30px 70px -35px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.06)}
+.swatch{width:30px;height:30px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.swatch[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.tag{white-space:nowrap;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:999px}
+.t-live{background:#E3F4EA;color:#14653d}.t-plan{background:var(--paper2);color:var(--muted)}.t-mls{background:var(--accent-soft);color:#a33a10}
+.logo-strip{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:768px){.logo-strip{grid-template-columns:repeat(4,1fr)}}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.nav-panel{display:none}
+.nav-panel.open{display:flex;flex-direction:column;gap:4px;padding:8px 20px 16px;border-top:1px solid var(--line)}
+.list-card{text-align:left;border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--line);cursor:pointer;transition:box-shadow .2s,transform .2s}
+.list-card:hover{transform:translateY(-2px)}
+.list-card[aria-pressed=true]{box-shadow:0 0 0 2px var(--accent)}
+.list-card img,.list-card .ph-grad{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#d9d6ce}
+.scan-track{height:6px;border-radius:999px;background:var(--paper2);overflow:hidden}
+.scan-track i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px;animation:fill 1.8s ease-in-out forwards}
+@keyframes fill{to{width:100%}}
+#printStack{display:none}
+@media print{
+ @page{size:letter;margin:0}
+ html,body{background:#fff!important}
+ body.print-brochure>*:not(#printStack),
+ body:has(#printStack .bp)>*:not(#printStack){display:none!important}
+ body.print-brochure #printStack,
+ body:has(#printStack .bp) #printStack{display:block!important}
+ #printStack .bp{width:8.5in;height:11in;page-break-after:always;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #printStack .bp:last-child{page-break-after:auto;break-after:auto}
+}
+.bp-stage{width:100%}
+.bp-sw{width:100%;position:relative}
+.bp-sc{position:absolute;left:0;top:0;transform-origin:0 0}
+.bp{width:816px;height:1056px;position:relative;overflow:hidden;background:var(--bpaper);color:var(--bink);font-family:var(--bt);font-size:13px;line-height:1.5}
+.bp *{box-sizing:border-box}
+.bp .abs{position:absolute}
+.bp img{display:block;width:100%;height:100%;object-fit:cover}
+.bp .ph{position:absolute;overflow:hidden;border-radius:6px;background:#d9d6ce}
+.bp .ph figcaption,.bp .cap{position:absolute;left:0;right:0;bottom:0;padding:18px 12px 8px;font-size:10.5px;letter-spacing:.04em;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+.bp .eb{font:600 11px/1 var(--bt);letter-spacing:.17em;text-transform:uppercase;color:var(--baccent)}
+.bp .d{font-family:var(--bd);font-weight:400;letter-spacing:-.01em}
+.bp .hd{position:absolute;left:56px;right:56px;top:34px;display:flex;justify-content:space-between;font:600 10px/1 var(--bt);letter-spacing:.14em;text-transform:uppercase;color:var(--bmuted);padding-bottom:12px;border-bottom:1px solid var(--brule)}
+.bp .ft{position:absolute;left:56px;right:56px;bottom:30px;display:flex;align-items:center;gap:10px;font:500 10px/1.3 var(--bt);color:var(--bmuted);padding-top:10px;border-top:1px solid var(--brule)}
+.bp .ft b{color:var(--bink);font-weight:600}
+.bp .ft .lg{width:16px;height:16px;border-radius:4px;flex:0 0 16px}
+.bp .ft .pn{margin-left:auto;white-space:nowrap}
+.bp .ft .mid{flex:1;text-align:center;padding:0 8px}
+.bp .dark{background:var(--bpanel);color:#F5F3EE}
+.bp .dark .hd,.bp .dark .ft{color:rgba(245,243,238,.62);border-color:rgba(245,243,238,.18)}
+.bp .dark .ft b{color:#fff}
+.bp .rule{border-top:1px solid var(--bink)}
+.bp .fact{border-top:1px solid var(--bink);padding-top:10px}
+.bp .fact .v{font-family:var(--bd);font-size:28px;line-height:1.05}
+.bp .fact .l{font:600 10px/1.3 var(--bt);letter-spacing:.12em;text-transform:uppercase;color:var(--bmuted);margin-top:6px}
+.bp ul.ls{list-style:none;margin:0;padding:0}
+.bp ul.ls li{display:flex;gap:9px;padding:7px 0;border-bottom:1px solid var(--brule);font-size:13px;line-height:1.35}
+.bp ul.ls li:before{content:"";flex:0 0 5px;height:5px;margin-top:6px;border-radius:50%;background:var(--baccent)}
+.bp .chipS{position:absolute;font:700 10px/1 var(--bt);letter-spacing:.14em;text-transform:uppercase;padding:7px 11px;border-radius:999px;border:1px solid currentColor;opacity:.85}
+.bp .pill{display:inline-flex;align-items:center;height:36px;padding:0 20px;border-radius:999px;background:var(--baccent);color:var(--bpanel);font:600 13px/1 var(--bt)}
+.bp .tbl{display:grid;grid-template-columns:150px 1fr;font-size:13px}
+.bp .tbl div{padding:10px 0;border-bottom:1px solid var(--brule)}
+.bp .tbl .k{color:var(--bmuted);font-weight:500}
+/* flip book */
+.bk{position:relative;width:1632px;height:1056px;perspective:3400px;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.lf{position:absolute;left:816px;top:0;width:816px;height:1056px;transform-origin:left center;transform-style:preserve-3d;transition:transform .95s cubic-bezier(.45,.05,.25,1)}
+.lf.fl{transform:rotateY(-180deg)}
+.lf .fc{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.06)}
+.lf .fc.bk2{transform:rotateY(180deg)}
+.bk-empty{position:absolute;left:816px;top:0;width:816px;height:1056px;background:var(--paper2);border:1px dashed var(--line)}
+.bk-ends{position:absolute;left:0;top:0;width:816px;height:1056px;background:var(--paper2);border:1px dashed var(--line);opacity:.0}.spread-clip{position:absolute;inset:0;overflow:hidden;background:#0a0c0e}
+.spread-pane{position:absolute;top:0;left:0;height:100%;width:200%}
+.spread-pg.is-right .spread-pane{left:-100%}
+.spread-pane img{width:100%;height:100%;object-fit:cover;object-position:50% 58%;display:block;border:0}
+.bk-endpaper{position:absolute;top:0;width:816px;height:1056px;background:#1c1a17;z-index:0}
+.bk-endpaper.l{left:0}.bk-endpaper.r{left:816px}
+
+
+.layout-toggle{display:inline-flex;padding:3px;border-radius:999px;background:var(--paper2);border:1px solid var(--line);font-size:12.5px;font-weight:600}
+.layout-toggle a{padding:5px 12px;border-radius:999px;color:var(--muted);transition:all .2s}
+.layout-toggle a[aria-current=page]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.layout-toggle a:not([aria-current]):hover{color:var(--ink)}
+</style>
+<link rel="stylesheet" href="v2/v2.css">
+</head>
+<body>
+<div class="v2-banner"><b>New</b><span>Use Foliostead from your AI agent: Claude, ChatGPT, Cursor</span><a href="agents.html">Connect your agent →</a><span class="sep">·</span><a href="pricing.html">Prepaid credits</a><span class="sep">·</span><a href="whats-new.html">What’s new in v2</a></div>
+
+
+<header class="sticky top-0 z-40 backdrop-blur-xl" style="background:color-mix(in srgb,var(--paper) 82%,transparent);border-bottom:1px solid var(--line)">
+  <div class="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
+    <a href="#top" class="flex items-center gap-2.5 font-semibold tracking-tight text-[17px]" id="top">
+      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="18" height="24" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M23 3l4 4v20a2 2 0 01-2 2H9" fill="none" stroke="currentColor" stroke-width="2"/><rect x="9" y="8" width="10" height="7" rx="1" fill="var(--accent)"/><path d="M9 19h10M9 22.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      Foliostead
+    </a>
+    <nav class="hidden md:flex items-center gap-7 text-[14px] muted">
+      <a href="#demos" class="hover:opacity-70">Demos</a>
+      <a href="#how" class="hover:opacity-70">How it works</a>
+      <a href="#pricing" class="hover:opacity-70">Pricing</a>
+      <a href="#faq" class="hover:opacity-70">FAQ</a>
+    </nav>
+    <div class="flex items-center gap-2">
+      <div class="layout-toggle hidden sm:inline-flex" role="group" aria-label="Page layout"><a href="index.html" aria-current="page">Classic</a><a href="index-mosaic.html">Mosaic</a></div>
+      <a href="#waitlist" class="btn btn-ink" style="height:38px;font-size:14px;padding:0 16px">Start free</a>
+      <button type="button" id="navBtn" class="md:hidden btn btn-ghost" style="height:38px;width:38px;padding:0" aria-expanded="false" aria-controls="navPanel" aria-label="Open menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div id="navPanel" class="nav-panel md:hidden text-[15px] max-w-6xl mx-auto">
+    <a href="#demos" class="px-1 py-2">Demos</a>
+    <a href="#how" class="px-1 py-2">How it works</a>
+    <a href="#pricing" class="px-1 py-2">Pricing</a>
+    <a href="#faq" class="px-1 py-2">FAQ</a>
+    <a href="#waitlist" class="px-1 py-2 font-semibold">Start free</a>
+    <div class="px-1 py-2"><div class="layout-toggle" role="group" aria-label="Page layout"><a href="index.html" aria-current="page">Classic</a><a href="index-mosaic.html">Mosaic</a></div></div>
+  </div>
+</header>
+
+<main>
+<!-- HERO -->
+<section class="relative pt-14 md:pt-22 pb-12 md:pb-16">
+  <div class="max-w-6xl mx-auto px-5 text-center">
+    <div class="eyebrow">For tiny home builders and real estate agents</div>
+    <h1 class="serif mx-auto mt-5 text-[50px] leading-[1.02] md:text-[84px] md:leading-[.98] max-w-4xl">The brochure, <em style="color:var(--accent);white-space:nowrap">pixel&#8209;perfect</em><br class="hidden md:block"> every single time.</h1>
+    <p class="mx-auto mt-6 text-[18px] md:text-[20px] leading-relaxed muted max-w-2xl">Turn a model page or a listing into a print-ready brochure and a flipbook — in your brand, with a locked layout that can’t drift. Up to 10 pages, with every key detail included.</p>
+    <div class="flex flex-col sm:flex-row gap-3 justify-center mt-9">
+      <a href="#waitlist" class="btn btn-accent">Start free</a>
+      <a href="#demos" class="btn btn-ghost">See demos</a>
+    </div>
+    <p class="text-[13px] muted mt-4">Pay as you go from $10. About $2.81 a brochure. Your first brochure is on us.</p>
+  </div>
+  <div class="mt-14 md:mt-16 max-w-6xl mx-auto px-5">
+    <div class="spread max-w-4xl mx-auto">
+      <div class="spread-inner relative grid grid-cols-2 gap-[2px] mx-auto" style="max-width:820px">
+        <span class="crop tl"></span><span class="crop tr"></span><span class="crop bl"></span><span class="crop br"></span>
+        <img class="pg w-full" src="assets/pages/sf-p1.jpg" alt="Brochure cover: 16ft Studio by Simplify Further" style="border-radius:8px 2px 2px 8px">
+        <img class="pg w-full" src="assets/pages/sf-p2.jpg" alt="Brochure page 2 of the 16ft Studio" style="border-radius:2px 8px 8px 2px">
+      </div>
+      <p class="text-center text-[12px] muted mt-6">Example output: the 16ft Studio by Simplify Further, rendered from a facts file and brand kit. Not retouched.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PROOF / EXAMPLES -->
+<section class="pb-6 md:pb-8">
+  <div class="max-w-6xl mx-auto px-5">
+    <p class="text-center text-[12px] font-semibold tracking-[.14em] uppercase muted mb-5">Examples used in the demos</p>
+    <div class="logo-strip">
+      <div class="card px-4 py-4 flex items-center gap-3"><img src="assets/sf-logo.png" alt="" class="w-9 h-9 rounded-full object-cover"><div><div class="font-semibold text-[14px]">Simplify Further</div><div class="muted text-[12px]">Tiny home builder · 16ft Studio</div></div></div>
+      <div class="card px-4 py-4 flex items-center gap-3"><img src="assets/harbor-pine.svg" alt="" class="w-9 h-9 rounded-[10px]"><div><div class="font-semibold text-[14px]">Harbor &amp; Pine</div><div class="muted text-[12px]">Sample agent brand kit</div></div></div>
+      <div class="card px-4 py-4 flex items-center gap-3"><img src="assets/listing/01.jpg" alt="" class="w-9 h-9 rounded-lg object-cover"><div><div class="font-semibold text-[14px]">425 S Beach Rd #7R</div><div class="muted text-[12px]">Tequesta, FL · real listing demo</div></div></div>
+      <div class="card px-4 py-4 flex items-center gap-3"><div class="w-9 h-9 rounded-lg grid place-items-center font-semibold text-[11px]" style="background:var(--paper2)">SF</div><div><div class="font-semibold text-[14px]">Cliveden</div><div class="muted text-[12px]">Jupiter Island condominium</div></div></div>
+    </div>
+    <p class="text-center text-[12px] muted mt-4">Labeled examples, not testimonials or paying customers.</p>
+  </div>
+</section>
+
+<!-- WHO -->
+<section class="py-10">
+  <div class="max-w-6xl mx-auto px-5 grid grid-cols-2 md:grid-cols-4 gap-3 text-center text-[14px]">
+    <div class="card py-5 px-3"><div class="font-semibold">Tiny home builders</div><div class="muted text-[13px] mt-1">Every model, one catalog</div></div>
+    <div class="card py-5 px-3"><div class="font-semibold">Park model &amp; THOW dealers</div><div class="muted text-[13px] mt-1">Same home, your brand</div></div>
+    <div class="card py-5 px-3"><div class="font-semibold">Listing agents</div><div class="muted text-[13px] mt-1">Open house &amp; leave-behind</div></div>
+    <div class="card py-5 px-3"><div class="font-semibold">Brokerages <span class="tag t-plan ml-1">later</span></div><div class="muted text-[13px] mt-1">Locked brand, many agents</div></div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section id="how" class="py-20 md:py-28">
+  <div class="max-w-6xl mx-auto px-5">
+    <div class="text-center max-w-3xl mx-auto reveal">
+      <div class="eyebrow">How it works</div>
+      <h2 class="serif text-[42px] md:text-[60px] leading-[1.02] mt-4">AI fills in the facts.<br>The template does the design.</h2>
+      <p class="muted text-[18px] mt-5">Design tools let anyone break the layout. We don’t. Layouts are code-locked print templates. AI only reads facts, writes short copy inside hard character limits, and picks the photos. The brochure grows to fit the listing, up to 10 pages.</p>
+    </div>
+    <div class="flex justify-center mt-10"><div class="seg" role="group" aria-label="How it works for">
+      <button type="button" data-how="builders" aria-pressed="true">Tiny home builders</button>
+      <button type="button" data-how="agents" aria-pressed="false">Real estate agents</button>
+    </div></div>
+    <div id="howBuilders" class="mt-10">
+      <div class="grid md:grid-cols-4 gap-4">
+        <div class="card p-6 reveal"><div class="serif text-[34px]" style="color:var(--accent)">01</div><div class="font-semibold text-[17px] mt-3">Paste or upload</div><p class="muted text-[14px] mt-2 leading-relaxed">Paste a model page you own, upload a CSV of your catalog, or enter the specs. Photos come from your site or your camera roll.</p></div>
+        <div class="card p-6 reveal"><div class="serif text-[34px]" style="color:var(--accent)">02</div><div class="font-semibold text-[17px] mt-3">Confirm the facts</div><p class="muted text-[14px] mt-2 leading-relaxed">One structured facts file. Each field shows where it came from. You confirm anything missing. Zoning, lot rent, and financing are never guessed.</p></div>
+        <div class="card p-6 reveal"><div class="serif text-[34px]" style="color:var(--accent)">03</div><div class="font-semibold text-[17px] mt-3">Drop in your brand</div><p class="muted text-[14px] mt-2 leading-relaxed">Your brand kit sits in a print-engineered layout: fixed grid, embedded fonts, safe areas, and text that auto-fits or fails loudly.</p></div>
+        <div class="card p-6 reveal"><div class="serif text-[34px]" style="color:var(--accent)">04</div><div class="font-semibold text-[17px] mt-3">Print and share</div><p class="muted text-[14px] mt-2 leading-relaxed">The same pages become a home-print PDF, a print-shop PDF with bleed, and a flipbook link with a QR code. Up to 10 pages, every key detail included.</p></div>
+      </div>
+    </div>
+    <div id="howAgents" class="mt-10 hidden">
+      <div class="grid md:grid-cols-4 gap-4">
+        <div class="card p-6"><div class="serif text-[34px]" style="color:var(--accent)">01</div><div class="font-semibold text-[17px] mt-3">Enter your listings URL</div><p class="muted text-[14px] mt-2 leading-relaxed">Paste the website or listings page you own or have rights to — for example, your brokerage site or IDX page.</p></div>
+        <div class="card p-6"><div class="serif text-[34px]" style="color:var(--accent)">02</div><div class="font-semibold text-[17px] mt-3">We find the properties</div><p class="muted text-[14px] mt-2 leading-relaxed">Foliostead reads the listings and shows them as cards: photo, price, address, beds, baths, and square feet.</p></div>
+        <div class="card p-6"><div class="serif text-[34px]" style="color:var(--accent)">03</div><div class="font-semibold text-[17px] mt-3">Pick a listing</div><p class="muted text-[14px] mt-2 leading-relaxed">Select the property you want and click Make brochure. Confirm the facts — nothing is guessed.</p></div>
+        <div class="card p-6"><div class="serif text-[34px]" style="color:var(--accent)">04</div><div class="font-semibold text-[17px] mt-3">Get the brochure</div><p class="muted text-[14px] mt-2 leading-relaxed">Your brand kit, a print PDF, and a flipbook. The layout grows to fit the listing, up to 10 pages, including magazine-style photo spreads.</p></div>
+      </div>
+    </div>
+    <div class="grid md:grid-cols-2 gap-4 mt-4">
+      <div class="card p-7 reveal">
+        <div class="font-semibold">What AI does</div>
+        <ul class="mt-4 space-y-2.5 text-[15px]">
+          <li class="flex gap-3"><span style="color:var(--accent)">✓</span>Pulls facts from a page you own, a CSV, or your notes</li>
+          <li class="flex gap-3"><span style="color:var(--accent)">✓</span>Writes a headline, dek, and intro inside fixed limits (48 / 90 / 330 chars)</li>
+          <li class="flex gap-3"><span style="color:var(--accent)">✓</span>Ranks photos, picks the cover, and can span a photo across two facing pages</li>
+          <li class="flex gap-3"><span style="color:var(--accent)">✓</span>Flags what’s missing so a person confirms it</li>
+        </ul>
+      </div>
+      <div class="card p-7 reveal">
+        <div class="font-semibold">What AI never does</div>
+        <ul class="mt-4 space-y-2.5 text-[15px]">
+          <li class="flex gap-3 muted"><span>✕</span>Move, resize, or restyle anything on the page</li>
+          <li class="flex gap-3 muted"><span>✕</span>Invent zoning approvals, lot rent, HOA rules, or financing</li>
+          <li class="flex gap-3 muted"><span>✕</span>Fill a blank with a guess</li>
+          <li class="flex gap-3 muted"><span>✕</span>Scrape portals you don’t have rights to</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEMOS -->
+<section id="demos" class="py-20 md:py-28" style="background:var(--paper2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="max-w-6xl mx-auto px-5">
+    <div class="text-center max-w-3xl mx-auto">
+      <div class="eyebrow">Demos</div>
+      <h2 class="serif text-[42px] md:text-[60px] leading-[1.02] mt-4">See it on a real listing.</h2>
+      <p class="muted text-[18px] mt-5">Two working demos, in the browser. Nothing on this page fetches, scrapes, or stores data.</p>
+    </div>
+    <div class="flex justify-center mt-8"><div class="seg" role="group" aria-label="Choose a demo">
+      <button type="button" data-demo="builders" aria-pressed="true">Tiny home builder</button>
+      <button type="button" data-demo="agents" aria-pressed="false">Real estate agent</button>
+    </div></div>
+
+    <!-- BUILDER DEMO -->
+    <div id="demoBuilder" class="mt-10">
+      <div class="flex flex-wrap items-end justify-between gap-3 mb-6">
+        <div>
+          <div class="font-semibold text-[18px]">16ft Studio · Simplify Further</div>
+          <p class="muted text-[14px] mt-1">A real tiny home listing, rendered in two brand kits. Click Generate to watch the assembly, or browse the pages below.</p>
+        </div>
+        <button type="button" id="genBtn" class="btn btn-accent">Generate brochure</button>
+      </div>
+      <div id="idle" class="spread max-w-4xl mx-auto mb-8">
+        <div class="spread-inner relative grid grid-cols-2 gap-[2px] mx-auto" style="max-width:820px">
+          <img class="pg w-full" id="idleL" src="assets/pages/sf-p1.jpg" alt="Brochure cover: 16ft Studio" style="border-radius:8px 2px 2px 8px">
+          <img class="pg w-full" id="idleR" src="assets/pages/sf-p2.jpg" alt="Brochure page 2" style="border-radius:2px 8px 8px 2px">
+        </div>
+      </div>
+      <div id="demo" class="hidden max-w-5xl mx-auto card p-5 md:p-7 mb-8" style="border-radius:28px">
+        <div class="flex items-center justify-between mb-5 gap-3 flex-wrap">
+          <div class="flex items-center gap-2"><span class="tag t-mls">Demo</span><span class="text-[13px] muted" id="demoLabel">Pre-rendered from the real 16ft Studio listing · builder brand kit</span></div>
+          <button type="button" id="replay" class="text-[13px] font-semibold underline underline-offset-4">Replay</button>
+        </div>
+        <div class="grid md:grid-cols-[1fr_1.25fr] gap-7">
+          <ol class="space-y-5">
+            <li class="step" data-s="0"><span class="dot">1</span><div><div class="font-semibold">Read the page you own</div><div class="text-[13px] muted" id="s0">prefabricated.co › Simplify Further › 16ft Studio</div></div></li>
+            <li class="step" data-s="1"><span class="dot">2</span><div><div class="font-semibold">Structure the facts</div><div class="text-[13px] muted">Every field carries its source. Missing = ask, never guess.</div><div class="flex flex-wrap gap-1.5 mt-2.5" id="chips"></div></div></li>
+            <li class="step" data-s="2"><span class="dot">3</span><div><div class="font-semibold">Rank &amp; crop photos</div><div class="text-[13px] muted" id="s2">9 photos found → cover: exterior side. 7 are under 150 ppi at print size, so we’ll ask for originals.</div></div></li>
+            <li class="step" data-s="3"><span class="dot">4</span><div><div class="font-semibold">Lock the layout</div><div class="text-[13px] muted">Template + brand kit. No one can drag a box off the page.</div></div></li>
+            <li class="step" data-s="4"><span class="dot">5</span><div><div class="font-semibold">Proof and publish</div><div class="text-[13px] muted">Overflow, fonts, safe area, and photo ppi, then PDF + flipbook.</div></div></li>
+          </ol>
+          <div class="relative min-h-[280px] rounded-2xl overflow-hidden" style="background:var(--paper2)">
+            <div class="scan" id="scan"></div>
+            <div id="tiles" class="absolute inset-0"></div>
+            <div id="result" class="hidden absolute bottom-3 left-3 right-3 flex flex-wrap items-center gap-2 justify-between">
+              <div class="flex flex-wrap gap-1.5">
+                <span class="chip show"><b>6 pages</b> · 8.5×11</span><span class="chip show"><span class="ok">●</span> 0 overflow</span><span class="chip show"><span class="warn">●</span> 7 photos under 150 ppi</span>
+              </div>
+              <div class="flex gap-2">
+                <a class="btn btn-ghost" style="height:36px;font-size:13px" href="brochure-demo/out/share--simplify-further.html" target="_blank" rel="noopener">Open flipbook</a>
+                <a class="btn btn-ink" style="height:36px;font-size:13px" href="brochure-demo/out/16ft-studio--simplify-further.pdf" target="_blank" rel="noopener">View PDF</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-center mb-6"><div class="seg" role="group">
+        <button type="button" data-kit="sf" aria-pressed="true">Simplify Further kit</button>
+        <button type="button" data-kit="hp" aria-pressed="false">Harbor &amp; Pine sample kit</button>
+      </div></div>
+      <div class="grid grid-cols-2 md:grid-cols-6 gap-3 md:gap-4" id="pages"></div>
+      <p class="text-center text-[12px] muted mt-4">Actual pages from the demo render (6 × 8.5″×11″). Photos come from the builder’s public listing.</p>
+      <div class="flex flex-wrap justify-center gap-2 mt-5">
+        <a class="btn btn-ghost" style="height:40px;font-size:14px" id="openFlip" href="brochure-demo/out/share--simplify-further.html" target="_blank" rel="noopener">Open flipbook</a>
+        <a class="btn btn-ink" style="height:40px;font-size:14px" id="openPdf" href="brochure-demo/out/16ft-studio--simplify-further.pdf" target="_blank" rel="noopener">View PDF</a>
+        <a class="btn btn-ghost" style="height:40px;font-size:14px" id="pdfShop" href="brochure-demo/out/16ft-studio--simplify-further--print-shop-bleed.pdf" target="_blank" rel="noopener">Bleed PDF</a>
+      </div>
+    </div>
+
+    <!-- AGENT DEMO -->
+    <div id="demoAgent" class="mt-10 hidden">
+      <div class="mb-6">
+        <div class="font-semibold text-[18px]">Find a listing, then make the brochure</div>
+        <p class="muted text-[14px] mt-1 max-w-3xl">Simulated flow: enter a listings URL, see the properties we found, pick one, and generate. The finished brochure is the real 425 S Beach Rd #7R listing in a fictional agent brand. Nothing is fetched from the web.</p>
+      </div>
+
+      <div id="agStageUrl" class="card p-6 md:p-8" style="border-radius:28px">
+        <label class="text-[13px] font-semibold block mb-2" for="agUrl">Your website or listings URL</label>
+        <form id="agFind" class="flex flex-col sm:flex-row gap-2" action="#" method="get">
+          <input id="agUrl" class="field sm:flex-1" type="url" inputmode="url" placeholder="https://activelifeproperties.com" value="https://activelifeproperties.com" autocomplete="off" aria-describedby="agUrlNote">
+          <button type="submit" class="btn btn-accent">Find listings</button>
+        </form>
+        <p id="agUrlNote" class="text-[12px] muted mt-3">Demo only — any URL shows the same sample results. Nothing is sent or scraped.</p>
+      </div>
+
+      <div id="agStageScan" class="hidden card p-8 md:p-12 text-center" style="border-radius:28px">
+        <div class="eyebrow">Reading listings</div>
+        <div class="serif text-[32px] md:text-[40px] mt-3" id="agScanTitle">Looking for properties…</div>
+        <p class="muted mt-2" id="agScanSub">Checking the listings page.</p>
+        <div class="scan-track max-w-md mx-auto mt-8"><i></i></div>
+      </div>
+
+      <div id="agStageGrid" class="hidden">
+        <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
+          <div>
+            <div class="font-semibold text-[18px]" id="agFoundTitle">We found 4 properties</div>
+            <p class="muted text-[13px] mt-1">Select a listing, then make a brochure. One card is the ready demo; the others are sample neighbors.</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" class="btn btn-ghost" id="agRestart1" style="height:40px;font-size:14px">Start over</button>
+            <button type="button" class="btn btn-accent" id="agMake" style="height:40px;font-size:14px" disabled>Make brochure</button>
+          </div>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4" id="agGrid"></div>
+      </div>
+
+      <div id="demoBro" class="hidden">
+        <div id="agBroNote" class="hidden card p-4 mb-4 text-[13px]" style="border-radius:16px">Sample listing selected. This demo renders the finished brochure for <b>425 S Beach Rd #7R</b>.</div>
+        <div class="card p-4 md:p-5 mb-6" style="border-radius:24px">
+          <div class="flex flex-wrap gap-4 items-end">
+            <div><div class="text-[12px] font-semibold mb-2 muted">Brand kit (swappable)</div>
+              <div class="seg" role="group" aria-label="Brand kit"><button type="button" data-bk="hp" aria-pressed="true">Harbor &amp; Pine</button><button type="button" data-bk="cs" aria-pressed="false">Coastline</button></div></div>
+            <div><div class="text-[12px] font-semibold mb-2 muted">View</div>
+              <div class="seg" role="group" aria-label="View"><button type="button" data-bv="grid" aria-pressed="true">All pages</button><button type="button" data-bv="flip" aria-pressed="false">Flip pages</button></div></div>
+            <div class="flex-1 min-w-[260px] grid grid-cols-3 gap-2">
+              <div><label class="text-[12px] font-semibold block mb-2 muted" for="agName">Agent name</label><input id="agName" class="field" maxlength="26" value="Avery Lane"></div>
+              <div><label class="text-[12px] font-semibold block mb-2 muted" for="agBrand">Brand name</label><input id="agBrand" class="field" maxlength="26" value="Harbor &amp; Pine"></div>
+              <div><label class="text-[12px] font-semibold block mb-2 muted" for="agPhone">Phone</label><input id="agPhone" class="field" maxlength="18" value="(555) 010-0144"></div>
+            </div>
+            <div class="flex gap-2"><button type="button" id="agRestart2" class="btn btn-ghost">Start over</button><button id="agPrint" class="btn btn-ink" type="button">Print / save PDF</button></div>
+          </div>
+        </div>
+        <div id="bpGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+        <div id="bpFlip" class="hidden">
+          <div class="mx-auto" style="max-width:1100px"><div class="bp-sw" id="flipSw" data-nw="1632" data-nh="1056"><div class="bp-sc" id="flipSc"></div></div></div>
+          <div class="flex items-center justify-center gap-3 mt-6">
+            <button class="btn btn-ghost" id="flipPrev" type="button" style="height:40px" aria-label="Previous pages">← Back</button>
+            <span class="text-[13px] muted min-w-[160px] text-center" id="flipLbl">Cover</span>
+            <button class="btn btn-ink" id="flipNext" type="button" style="height:40px" aria-label="Next pages">Turn page →</button>
+          </div>
+        </div>
+        <p class="text-center text-[12px] muted mt-6">Sample mockup, 8 pages at 8.5″ × 11″ (letter), including two full-bleed photo spreads. Photos courtesy of the listing / BeachesMLS, Inc. Not an official document of any brokerage. Agent brand is fictional.</p>
+        <div class="flex flex-wrap justify-center gap-2 mt-4">
+          <a class="btn btn-ink" id="openBro" style="height:40px;font-size:14px" href="flipbook-7r.html" target="_blank" rel="noopener">Open brochure</a>
+          <a class="btn btn-ghost" id="openBro3d" style="height:40px;font-size:14px" href="flipbook-7r-interactive.html" target="_blank" rel="noopener">Open 3D brochure</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="py-20 md:py-28">
+  <div class="max-w-6xl mx-auto px-5">
+    <div class="text-center max-w-3xl mx-auto reveal">
+      <div class="eyebrow">Features</div>
+      <h2 class="serif text-[42px] md:text-[60px] leading-[1.02] mt-4">Proofed like a print shop would.</h2>
+      <p class="muted text-[18px] mt-5">One render gives you a home-printer PDF, a print-shop PDF with bleed, and a flipbook. They’re all the same pixels — up to 10 pages.</p>
+    </div>
+    <div class="grid md:grid-cols-3 gap-4 mt-12">
+      <div class="card p-6 reveal">
+        <div class="font-semibold">Automatic proof checks</div>
+        <ul class="mt-4 space-y-2 text-[14px]">
+          <li class="flex justify-between"><span>Text overflow &amp; auto-fit</span><span class="tag t-live">checked</span></li>
+          <li class="flex justify-between"><span>Safe area (0.25″ from trim)</span><span class="tag t-live">pass</span></li>
+          <li class="flex justify-between"><span>Fonts embedded</span><span class="tag t-live">pass</span></li>
+          <li class="flex justify-between"><span>Photo resolution at print size</span><span class="tag t-mls">flagged if low</span></li>
+        </ul>
+        <p class="text-[12px] muted mt-4">The 16ft Studio demo really did flag 7 photos under 150 ppi. That’s the point of a proof.</p>
+      </div>
+      <div class="card p-6 reveal">
+        <div class="font-semibold">Magazine photo spreads</div>
+        <p class="text-[14px] muted mt-3 leading-relaxed">A hero photo can span two facing pages, split cleanly across the gutter. The left half sits on one page, the right half on the next, lined up in the flipbook and in print. The Tequesta demo uses two of these spreads, still within the 10-page cap.</p>
+      </div>
+      <div class="card p-6 reveal">
+        <div class="font-semibold">Flipbook + QR</div>
+        <p class="text-[14px] muted mt-3 leading-relaxed">On desktop it’s a page-turn flipbook; on a phone it’s a stacked reader. The QR code on the back page points to your listing or virtual tour.</p>
+      </div>
+    </div>
+    <div class="grid md:grid-cols-3 gap-4 mt-4">
+      <div class="card p-6"><div class="flex justify-between"><div class="font-semibold">Photo upload</div><span class="tag t-live">at launch</span></div><p class="muted text-[14px] mt-2">Drag in originals. We check resolution at the printed size, and curate them to fit up to 10 pages.</p></div>
+      <div class="card p-6"><div class="flex justify-between"><div class="font-semibold">CSV / spreadsheet</div><span class="tag t-live">at launch</span></div><p class="muted text-[14px] mt-2">One row per model. Good for a whole catalog.</p></div>
+      <div class="card p-6"><div class="flex justify-between gap-3"><div class="font-semibold">MLS via a licensed feed</div><span class="tag t-mls">needs approval</span></div><p class="muted text-[14px] mt-2">Your listings, through your broker’s licensed feed or a site you have rights to. Not live today, and no MLS partnership exists yet.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- BRAND KIT -->
+<section id="brandkit" class="py-20 md:py-28" style="background:var(--paper2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="max-w-6xl mx-auto px-5">
+    <div class="text-center max-w-3xl mx-auto reveal">
+      <div class="eyebrow">Brand kit</div>
+      <h2 class="serif text-[42px] md:text-[60px] leading-[1.02] mt-4">Set it once. Every brochure is on brand.</h2>
+      <p class="muted text-[18px] mt-5">Logo, colors, fonts, the header and footer, your contact card, and where the QR code points. That’s the whole setup.</p>
+    </div>
+    <div class="grid md:grid-cols-[1fr_1.05fr] gap-8 mt-14 items-center">
+      <div class="card p-6 md:p-7 space-y-6 reveal">
+        <div><div class="text-[13px] font-semibold mb-2.5">Logo</div>
+          <div class="seg" role="group"><button type="button" data-logo="sf" aria-pressed="true">Simplify Further</button><button type="button" data-logo="hp" aria-pressed="false">Harbor &amp; Pine <span class="muted font-normal hidden sm:inline">(sample)</span></button></div></div>
+        <div><div class="text-[13px] font-semibold mb-2.5">Accent color</div>
+          <div class="flex gap-2.5" id="swatches"></div></div>
+        <div><div class="text-[13px] font-semibold mb-2.5">Type pairing</div>
+          <select id="fontSel" class="field"><option value="news">Newsreader + Inter Tight (editorial)</option><option value="fraun">Fraunces + DM Sans (warm modern)</option><option value="inst">Instrument Serif + Inter (gallery)</option></select></div>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div><label class="text-[13px] font-semibold block mb-2" for="hdr">Header</label><input id="hdr" class="field" maxlength="34" value="Simplify Further Tiny Homes"></div>
+          <div><label class="text-[13px] font-semibold block mb-2" for="ftr">Footer</label><input id="ftr" class="field" maxlength="52" value="Lake Butler, FL 32615 · (321) 747-3778"></div>
+        </div>
+        <p class="text-[12px] muted">Header 34 and footer 52 characters max. Limits are part of the template, so nothing can push a line off the page.</p>
+      </div>
+      <div class="reveal">
+        <div class="mini-page mx-auto" id="kitPage" style="max-width:420px">
+          <img src="assets/hero-photo.jpg" alt="" class="absolute left-0 top-0 w-full object-cover" style="height:65%">
+          <div class="absolute flex items-center gap-2 px-2 py-1.5 pr-3" style="left:7%;top:4.5%;background:var(--kit-paper,#F7F6F2);border-radius:999px">
+            <img id="kitLogo" src="assets/sf-logo.png" alt="" style="width:24px;height:24px;border-radius:50%;object-fit:cover"><span id="kitHdr" class="text-[9px] font-semibold tracking-[.12em] uppercase" style="color:#16191C"></span></div>
+          <div class="absolute" style="left:7%;right:7%;top:68%;color:#16191C">
+            <div class="text-[8px] tracking-[.16em] uppercase font-semibold" id="kitEyebrow" style="color:var(--kit-accent)">Lake Butler, Florida</div>
+            <div class="flex items-end justify-between mt-1.5"><div id="kitTitle" class="text-[42px] leading-[.95]" style="font-family:'Instrument Serif',serif">16ft Studio</div><div id="kitPrice" class="text-[22px] pb-1" style="color:var(--kit-accent);font-family:'Instrument Serif',serif">$23,000</div></div>
+            <div style="border-top:1px solid #16191C" class="mt-2 pt-2 text-[9px] text-[#3a3d41]">A finished studio on wheels. On the lot in Lake Butler now.</div>
+          </div>
+          <div class="absolute flex justify-between items-center text-[7.5px]" style="left:7%;right:7%;bottom:3.2%;border-top:1px solid #D9D6CE;padding-top:6px;color:#6A6F75">
+            <span class="flex items-center gap-1.5 font-semibold text-[#16191C]"><img id="kitLogo2" src="assets/sf-logo.png" style="width:12px;height:12px;border-radius:2px" alt=""><span id="kitBrand">Simplify Further</span></span><span id="kitFtr"></span><span>01 / 06</span></div>
+        </div>
+        <p class="text-center text-[12px] muted mt-5">Live preview (mock). The real render uses the same JSON brand kit.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing" class="py-20 md:py-28">
+  <div class="max-w-6xl mx-auto px-5">
+    <div class="text-center max-w-3xl mx-auto">
+      <div class="eyebrow">Credits pricing</div>
+      <h2 class="serif text-[42px] md:text-[60px] leading-[1.02] mt-4">Pay as you go <em style="color:var(--accent)">with credits</em>.</h2>
+      <p class="muted text-[18px] mt-5">No subscription. 1 credit = $0.01, top up from $10, and credits you buy never expire. Start free with 200 credits a month.</p>
+    </div>
+    <!-- v2.2: the three monthly plan cards ($79 / $250 / $500) are replaced by credits pricing, same card style -->
+    <div class="grid md:grid-cols-3 gap-4 mt-12" id="plans">
+      <div class="card p-7 flex flex-col">
+        <div class="font-semibold text-[17px]">Free</div>
+        <div class="mt-4"><span class="serif text-[52px] leading-none">$0</span></div>
+        <p class="muted text-[14px] mt-2">200 credits a month, on us.</p>
+        <ul class="mt-5 space-y-2 text-[14px] flex-1">
+          <li class="flex gap-2.5"><span style="color:var(--accent)">✓</span>200 free credits every month</li>
+          <li class="flex gap-2.5"><span style="color:var(--accent)">✓</span>Brochures up to 6 pages</li>
+          <li class="flex gap-2.5"><span style="color:var(--accent)">✓</span>2 live brochures, with a Foliostead badge</li>
+          <li class="flex gap-2.5"><span style="color:var(--accent)">✓</span>Hosted link, embed and QR code</li>
+          <li class="flex gap-2.5"><span style="color:var(--accent)">✓</span>300 views a month</li>
+        </ul>
+        <a href="#waitlist" class="btn btn-ghost mt-6 w-full">Start free</a>
+      </div>
+      <div class="card p-7 flex flex-col ring-2" style="--tw-ring-color:var(--accent)">
+        <div class="flex justify-between items-center"><div class="font-semibold text-[17px]">Pay as you go</div><span class="tag" style="background:var(--accent);color:#fff">Credits</span></div>
+        <div class="mt-4"><span class="muted text-[18px]">from </span><span class="serif text-[52px] leading-none">$10</span></div>
+        <p class="muted text-[14px] mt-2">Top up from $10. 1 credit = $0.01.</p>
+        <ul class="mt-5 space-y-2 text-[14px] flex-1">
+          <li class="flex gap-2.5"><span style="color:var(--accent)">✓</span>Standard brochure: about $2.81</li>
+          <li class="flex gap-2.5"><span style="color:var(--accent)">✓</span>Premium with 3D: about $4.01</li>
+          <li class="flex gap-2.5"><span style="color:var(--accent)">✓</span>Up to 10 pages, premium templates, 3D / 360</li>
+          <li class="flex gap-2.5"><span style="color:var(--accent)">✓</span>Every lead revealed, follow-up emails</li>
+          <li class="flex gap-2.5"><span style="color:var(--accent)">✓</span>Purchased credits never expire</li>
+        </ul>
+        <a href="pricing.html" class="btn btn-accent mt-6 w-full">See credits &amp; pricing</a>
+      </div>
+      <div class="card p-7 flex flex-col">
+        <div class="font-semibold text-[17px]">Bulk packs</div>
+        <div class="mt-4"><span class="serif text-[52px] leading-none">$100</span><span class="muted"> / </span><span class="serif text-[52px] leading-none">$250</span></div>
+        <p class="muted text-[14px] mt-2">Bigger top-ups come with bonus credits.</p>
+        <ul class="mt-5 space-y-2 text-[14px] flex-1">
+          <li class="flex gap-2.5"><span style="color:var(--accent)">✓</span>$100 top-up = 11,500 credits (+15% bonus)</li>
+          <li class="flex gap-2.5"><span style="color:var(--accent)">✓</span>$250 top-up = 30,000 credits (+20% bonus)</li>
+          <li class="flex gap-2.5"><span style="color:var(--accent)">✓</span>Also: $20 = 2,100 (+5%), $50 = 5,500 (+10%)</li>
+          <li class="flex gap-2.5"><span style="color:var(--accent)">✓</span>Purchased credits never expire</li>
+        </ul>
+        <a href="pricing.html#packs" class="btn btn-ghost mt-6 w-full">See top-up packs</a>
+      </div>
+    </div>
+    <p class="text-center text-[12px] muted mt-6">1 credit = $0.01. Credits you buy never expire; free monthly credits reset each month. Prices are launch pricing and may change. <a class="underline" href="pricing.html">See every credit price</a>.</p>
+  </div>
+</section>
+
+<!-- ADD-ONS -->
+<section id="addons" class="py-20 md:py-28" style="background:var(--paper2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="max-w-6xl mx-auto px-5">
+    <div class="text-center max-w-3xl mx-auto">
+      <div class="eyebrow">Add-ons</div>
+      <h2 class="serif text-[42px] md:text-[60px] leading-[1.02] mt-4">Add only what you need.</h2>
+      <p class="muted text-[18px] mt-5">Add these to any brochure, whether we make it for you or you build it with credits. Launch pricing.</p>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-12">
+      <div class="card p-6"><div class="font-semibold">Custom template</div><div class="serif text-[32px] mt-2">$199 <span class="muted text-[16px]">one-time</span></div><p class="muted text-[14px] mt-2">A layout built for your brand, still code-locked and proofed.</p></div>
+      <div class="card p-6"><div class="font-semibold">Extra brand kit / agent seat</div><div class="serif text-[32px] mt-2">$29 <span class="muted text-[16px]">/mo</span></div><p class="muted text-[14px] mt-2">Another logo, palette, and contact card, or another agent on the account.</p></div>
+      <div class="card p-6"><div class="font-semibold">Same-day rush</div><div class="serif text-[32px] mt-2">$25 <span class="muted text-[16px]">per brochure</span></div><p class="muted text-[14px] mt-2">Priority in the queue when you need a listing out today.</p></div>
+      <div class="card p-6"><div class="font-semibold">Print-ready bleed PDF</div><div class="serif text-[32px] mt-2">$10 <span class="muted text-[16px]">per brochure</span></div><p class="muted text-[14px] mt-2">0.125″ bleed and crop marks, ready for a print shop.</p></div>
+      <div class="card p-6"><div class="font-semibold">Social post + story versions</div><div class="serif text-[32px] mt-2">$15 <span class="muted text-[16px]">per brochure</span></div><p class="muted text-[14px] mt-2">Square and 9:16 crops from the same facts and photos.</p></div>
+      <div class="card p-6"><div class="font-semibold">Hosted flipbook with view tracking</div><div class="serif text-[32px] mt-2">$19 <span class="muted text-[16px]">/mo</span></div><p class="muted text-[14px] mt-2">A hosted link and view tracking, if you want it. With credits, hosting is about 1 credit a day while a brochure is live.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="py-20 md:py-28">
+  <div class="max-w-3xl mx-auto px-5">
+    <div class="text-center">
+      <div class="eyebrow">FAQ</div>
+      <h2 class="serif text-[42px] md:text-[60px] leading-[1.02] mt-4">Questions, answered.</h2>
+    </div>
+    <div class="mt-10 space-y-3" id="faqList"></div>
+  </div>
+</section>
+
+<!-- WAITLIST -->
+<section id="waitlist" class="pb-24">
+  <div class="max-w-4xl mx-auto px-5">
+    <div class="card p-8 md:p-12 text-center" style="border-radius:32px">
+      <h2 class="serif text-[40px] md:text-[56px] leading-[1.02]">Start free. Your first brochure is on us.</h2>
+      <p class="muted text-[17px] mt-4 max-w-xl mx-auto">We’re onboarding a small group of builders and agents. Leave your email and we’ll follow up when your account is ready.</p>
+      <form id="wl" class="mt-8 max-w-xl mx-auto grid sm:grid-cols-[1fr_auto] gap-2 text-left" novalidate>
+        <input class="field" type="email" id="wlEmail" placeholder="you@company.com" required aria-label="Email" autocomplete="email">
+        <select class="field sm:w-[200px]" id="wlRole" aria-label="I am a"><option>Tiny home builder</option><option>Dealer</option><option>Real estate agent</option><option>Brokerage</option></select>
+        <button class="btn btn-accent sm:col-span-2" type="submit">Join the waitlist</button>
+        <p class="text-[12px] muted sm:col-span-2">Placeholder form — nothing is sent or stored yet. We’ll hook this up when the waitlist goes live.</p>
+        <p id="wlErr" class="hidden text-[13px] sm:col-span-2" style="color:#c2410c">Enter a valid email.</p>
+      </form>
+      <div id="wlThanks" class="hidden mt-8" role="status" aria-live="polite">
+        <div class="mx-auto w-12 h-12 rounded-full grid place-items-center text-[22px]" style="background:var(--accent);color:#fff">✓</div>
+        <div class="font-semibold text-[18px] mt-4">You’re on the list.</div>
+        <p class="muted text-[14px] mt-1">This is a placeholder confirmation. Nothing was sent or stored.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="py-10 text-[13px] muted" style="border-top:1px solid var(--line)">
+  <div class="max-w-6xl mx-auto px-5 flex flex-col md:flex-row gap-3 justify-between">
+    <span>Foliostead · pixel-perfect property brochures · launch pricing, November 2026</span>
+    <span><a class="underline" href="#demos">Demos</a> · <a class="underline" href="#pricing">Pricing</a> · <a class="underline" href="#waitlist">Start free</a></span>
+  </div>
+</footer>
+
+
+<div id="printStack" aria-hidden="true"></div>
+
+<script>
+/* ===== Real estate agent tab ===== */
+(function(){
+const L='assets/listing/';
+const KITS={
+ hp:{name:'Harbor & Pine',logo:'assets/harbor-pine.svg',v:{'--bpaper':'#FBFAF7','--bink':'#0F1A17','--bmuted':'#5E6B66','--baccent':'#B08D4C','--brule':'#DCD8CC','--bpanel':'#0F1A17','--bd':'\'Fraunces\',Georgia,serif','--bt':'\'DM Sans\',system-ui,sans-serif'}},
+ cs:{name:'Coastline',logo:"data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="26" fill="#DCEAF0"/><path d="M22 74c12-14 22-14 34 0s22 14 42 0" fill="none" stroke="#0B2233" stroke-width="7" stroke-linecap="round"/><path d="M22 52c12-14 22-14 34 0s22 14 42 0" fill="none" stroke="#2E7D9A" stroke-width="7" stroke-linecap="round"/></svg>'),v:{'--bpaper':'#F8FAFB','--bink':'#0B2233','--bmuted':'#5B6F7C','--baccent':'#2E7D9A','--brule':'#D5E0E6','--bpanel':'#0B2233','--bd':'\'Newsreader\',Georgia,serif','--bt':'\'Inter Tight\',system-ui,sans-serif'}}
+};
+const S={kit:'hp',view:'grid',step:0,agent:'Avery Lane',brand:'Harbor & Pine',phone:'(555) 010-0144'};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ph=(f,style,cap,pos)=>`<figure class="ph" style="${style};margin:0"><img src="${L}${f}" alt="${esc(cap||'Listing photo')}" style="object-position:${pos||'50% 50%'}">${cap?`<figcaption>${esc(cap)}</figcaption>`:''}</figure>`;
+const hd=(sec)=>`<div class="hd"><span>${esc(S.brand)} · Sample brand</span><span>${sec}</span><span>Presented by ${esc(S.agent)} (sample)</span></div>`;
+const ft=(n,k)=>`<div class="ft"><img class="lg" src="${KITS[S.kit].logo}" alt="" style="width:16px;height:16px"><b>${esc(S.brand)}</b><span class="mid">Sample mockup · 425 S Beach Rd #7R · MLS B26093629 · Photos courtesy of the listing / BeachesMLS</span><span class="pn">${String(n).padStart(2,"0")} / 08</span></div>`;
+
+
+const PAGES=[
+// 1 cover
+()=>`<div class="abs dark" style="inset:0">
+ <div class="abs" style="left:56px;top:48px;display:flex;align-items:center;gap:12px;background:var(--bpaper);color:var(--bink);border-radius:999px;padding:7px 18px 7px 8px"><img src="${KITS[S.kit].logo}" alt="" style="width:30px;height:30px;border-radius:50%"><span style="font:600 10.5px/1.25 var(--bt);letter-spacing:.12em;text-transform:uppercase">${esc(S.brand)}<br><span style="font-weight:500;letter-spacing:.06em;color:var(--bmuted);text-transform:none">Presented by ${esc(S.agent)} (sample)</span></span></div>
+ <span class="chipS" style="right:56px;top:58px;color:#F5F3EE">Sample mockup</span>
+ <div class="abs eb" style="left:56px;top:160px">Tequesta, Florida · Cliveden on Jupiter Island</div>
+ <div class="abs d" style="left:56px;top:190px;font-size:92px;line-height:.98;width:700px">Residence 7R</div>
+ <div class="abs" style="left:56px;top:300px;font:500 17px/1.4 var(--bt);color:rgba(245,243,238,.8)">425 S Beach Road · Tequesta, FL 33469</div>
+ <div class="abs" style="left:56px;right:56px;top:350px;border-top:1px solid rgba(245,243,238,.28);padding-top:20px;display:flex;justify-content:space-between;align-items:flex-start;gap:30px">
+  <div style="width:440px;font-size:16px;line-height:1.55;color:rgba(245,243,238,.86)">The Atlantic and the Intracoastal, in one view. Seventh floor, completely redesigned, and offered for the first time in over 20 years.</div>
+  <div class="d" style="font-size:50px;line-height:1;color:var(--baccent);white-space:nowrap">$4,400,000</div></div>
+ <div class="abs" style="left:56px;right:56px;top:468px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;font-size:12px">
+  <div><b style="font-size:22px;font-weight:600">2</b><br><span style="opacity:.7;letter-spacing:.1em;text-transform:uppercase;font-size:10px">Bedrooms</span></div>
+  <div><b style="font-size:22px;font-weight:600">2 + ½</b><br><span style="opacity:.7;letter-spacing:.1em;text-transform:uppercase;font-size:10px">Full + half baths</span></div>
+  <div><b style="font-size:22px;font-weight:600">2,750</b><br><span style="opacity:.7;letter-spacing:.1em;text-transform:uppercase;font-size:10px">Square feet</span></div>
+  <div><b style="font-size:22px;font-weight:600">2-car</b><br><span style="opacity:.7;letter-spacing:.1em;text-transform:uppercase;font-size:10px">Private garage</span></div></div>
+ <div class="abs" style="left:0;right:0;top:560px;bottom:0"><img src="${L}01.jpg" alt="Living room at sunset with Atlantic and Intracoastal views" style="object-position:50% 60%"><div class="cap" style="left:56px;right:56px;padding-left:0;padding-bottom:20px;background:none;text-shadow:0 1px 6px rgba(0,0,0,.6)">Photo courtesy of the listing / BeachesMLS</div></div>
+</div>`,
+// 2–3 magazine photo spread (sunset living room). Left half / right half of one image, aligned across the gutter.
+()=>`<div class="abs spread-pg is-left" style="inset:0">
+  <div class="spread-clip"><div class="spread-pane"><img src="${L}05.jpg" alt=""></div></div>
+  <div class="abs" style="left:28px;bottom:28px;z-index:2;color:#fff;font:500 10px/1.4 var(--bt);letter-spacing:.08em;text-transform:uppercase;text-shadow:0 1px 8px rgba(0,0,0,.6);opacity:.9">02 / 08</div>
+</div>`,
+()=>`<div class="abs spread-pg is-right" style="inset:0">
+  <div class="spread-clip"><div class="spread-pane"><img src="${L}05.jpg" alt="Living room at sunset, looking toward the Intracoastal"></div></div>
+  <div class="abs" style="left:40px;right:40px;bottom:36px;z-index:2;color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.55)">
+    <div class="eb" style="color:#fff;opacity:.85">Cliveden · Seventh floor</div>
+    <div class="d" style="font-size:34px;line-height:1.1;margin-top:8px">Sunset across the Intracoastal.</div>
+    <div style="margin-top:10px;font:500 11px/1.4 var(--bt);opacity:.85">Photo courtesy of the listing / BeachesMLS · 03 / 08</div>
+  </div>
+</div>`,
+// 4 residence
+
+()=>`${hd('The residence')}
+ <div class="abs" style="left:56px;top:88px;width:290px"><div class="eb">The residence</div>
+  <div class="d" style="font-size:44px;line-height:1.02;margin-top:14px">Two waters, one living room.</div>
+  <p style="margin:18px 0 0;font-size:13.5px;line-height:1.6;color:var(--bmuted)">Walls of glass and a wraparound balcony frame the Atlantic Ocean on one side and the Intracoastal Waterway on the other. Sunrise over the ocean, sunset across the water, from the same sofa.</p>
+  <p style="margin:12px 0 0;font-size:13.5px;line-height:1.6;color:var(--bmuted)">Cliveden has only 20 residences, two per floor, and each has its own private elevator entrance.</p></div>
+ ${ph('12.jpg','left:378px;top:88px;width:382px;height:440px','Intracoastal views from the living room','50% 50%')}
+ ${ph('10.jpg','left:56px;top:552px;width:704px;height:270px','The living room','50% 50%')}
+ <div class="abs" style="left:56px;right:56px;top:846px;display:grid;grid-template-columns:repeat(5,1fr);gap:16px">
+  <div class="fact"><div class="v">2</div><div class="l">Bedrooms</div></div>
+  <div class="fact"><div class="v">2 + ½</div><div class="l">Full + half baths</div></div>
+  <div class="fact"><div class="v">2,750</div><div class="l">Square feet</div></div>
+  <div class="fact"><div class="v">7 of 10</div><div class="l">Floor</div></div>
+  <div class="fact"><div class="v">$1,600</div><div class="l">Per sq ft</div></div></div>
+ ${ft(4)}`,
+// 5 design + rooms
+()=>`${hd('Design')}
+ <div class="abs" style="left:56px;top:88px;width:704px"><div class="eb">Design &amp; features</div>
+  <div class="d" style="font-size:42px;line-height:1.02;margin-top:12px;max-width:620px">Renovated with no predetermined budget.</div>
+  <p style="margin:12px 0 0;max-width:640px;font-size:13.5px;line-height:1.55;color:var(--bmuted)">Joseph C. Fava of Fava Design Group transformed the residence using the finest products and finishes available, many imported from Italy, Germany, and Israel.</p></div>
+ <div class="abs" style="left:56px;right:56px;top:268px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px">
+  <div><div class="eb" style="color:var(--bink);padding-bottom:8px;border-bottom:1px solid var(--bink)">Interiors</div><ul class="ls"><li>Downsview cabinetry</li><li>Imported German interior doors</li><li>Custom countertops and fixtures</li></ul></div>
+  <div><div class="eb" style="color:var(--bink);padding-bottom:8px;border-bottom:1px solid var(--bink)">Technology</div><ul class="ls"><li>Hardwired motorized shades</li><li>Projection-screen theater</li><li>Phone control of light, climate, entertainment</li></ul></div>
+  <div><div class="eb" style="color:var(--bink);padding-bottom:8px;border-bottom:1px solid var(--bink)">Comfort</div><ul class="ls"><li>Custom architectural lighting</li><li>Fireplace</li><li>Private, climate-controlled 2-car garage</li></ul></div></div>
+ ${ph('06.jpg','left:56px;top:500px;width:224px;height:250px','Private elevator foyer','50% 50%')}
+ ${ph('07.jpg','left:296px;top:500px;width:224px;height:250px','Gallery hall','40% 50%')}
+ ${ph('15.jpg','left:536px;top:500px;width:224px;height:250px','Kitchen island','50% 50%')}
+ <div class="abs" style="left:56px;right:56px;top:770px;display:flex;gap:24px;align-items:center;padding:16px 20px;background:var(--bpanel);color:#F5F3EE;border-radius:10px"><div class="d" style="font-size:26px;line-height:1.1;color:var(--baccent);white-space:nowrap">Florida Design</div><div style="font-size:13px;line-height:1.5;opacity:.9">The interiors were featured in Florida Design magazine. The listing notes more than $40,000 invested in just three doors.</div></div>
+ <div class="abs" style="left:56px;right:56px;top:880px;font-family:var(--bd);font-size:17px;line-height:1.35;font-style:italic">“A lifelong appreciation for luxury, fine art, and exceptional craftsmanship is reflected in every detail.”</div>
+ ${ft(5)}`,
+// 6–7 second magazine photo spread (daytime living room / Intracoastal)
+()=>`<div class="abs spread-pg is-left" style="inset:0">
+  <div class="spread-clip"><div class="spread-pane"><img src="${L}12.jpg" alt=""></div></div>
+  <div class="abs" style="left:28px;bottom:28px;z-index:2;color:#fff;font:500 10px/1.4 var(--bt);letter-spacing:.08em;text-transform:uppercase;text-shadow:0 1px 8px rgba(0,0,0,.6);opacity:.9">06 / 08</div>
+</div>`,
+()=>`<div class="abs spread-pg is-right" style="inset:0">
+  <div class="spread-clip"><div class="spread-pane"><img src="${L}12.jpg" alt="Living room in daylight with Intracoastal views"></div></div>
+  <div class="abs" style="left:40px;right:40px;bottom:36px;z-index:2;color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.55)">
+    <div class="eb" style="color:#fff;opacity:.85">Atlantic Ocean + Intracoastal</div>
+    <div class="d" style="font-size:34px;line-height:1.1;margin-top:8px">Morning light, both waters.</div>
+    <div style="margin-top:10px;font:500 11px/1.4 var(--bt);opacity:.85">Photo courtesy of the listing / BeachesMLS · 07 / 08</div>
+  </div>
+</div>`,
+// 8 back
+
+()=>`<div class="abs dark" style="inset:0">
+ ${hd('Next step')}
+ <div class="abs eb" style="left:56px;top:100px">Next step</div>
+ <div class="abs d" style="left:56px;top:128px;font-size:56px;line-height:1.02;width:430px">See it in person.</div>
+ <p class="abs" style="left:56px;top:260px;width:400px;margin:0;font-size:14px;line-height:1.55;color:rgba(245,243,238,.8)">Take the virtual tour from anywhere, or schedule a private showing of Residence 7R at Cliveden.</p>
+ <div class="abs" style="left:56px;top:340px"><span class="pill">Schedule a private showing</span></div>
+ <div class="abs" style="right:56px;top:104px;width:190px;background:#fff;border-radius:14px;padding:12px"><img src="${L}qr-virtual-tour.svg" alt="QR code to the virtual tour" style="width:166px;height:166px;object-fit:contain"><div style="text-align:center;color:#555;font:600 9.5px/1.3 var(--bt);letter-spacing:.12em;text-transform:uppercase;margin-top:4px">Scan for the virtual tour</div></div>
+ <div class="abs" style="left:56px;right:56px;top:410px;display:grid;grid-template-columns:1.1fr 1fr;gap:28px;padding-top:18px;border-top:1px solid rgba(245,243,238,.22)">
+  <div>
+    <div style="font:600 10px/1 var(--bt);letter-spacing:.16em;text-transform:uppercase;opacity:.6;margin-bottom:10px">Cliveden amenities</div>
+    <ul class="ls" style="border:0"><li style="border-color:rgba(245,243,238,.15)">Waterfront pool, spa, fitness, social rooms</li><li style="border-color:rgba(245,243,238,.15)">Beach access · marina · no fixed bridges</li><li style="border-color:rgba(245,243,238,.15)">On-site manager · 20 residences only</li></ul>
+  </div>
+  <div class="tbl" style="color:#F5F3EE">
+    <div class="k" style="color:rgba(245,243,238,.62)">Price</div><div>$4,400,000</div>
+    <div class="k" style="color:rgba(245,243,238,.62)">Est. payment</div><div>$29,513/mo (portal est.)</div>
+    <div class="k" style="color:rgba(245,243,238,.62)">HOA / tax</div><div>$2,617/mo · $28,400 (2025)</div>
+    <div class="k" style="color:rgba(245,243,238,.62)">Schools / pets</div><div>Jupiter Elem/Middle/High · Pets not allowed</div>
+  </div>
+ </div>
+ <div class="abs" style="left:56px;right:56px;top:640px;display:grid;grid-template-columns:72px 1fr 1fr;gap:20px;padding-top:18px;border-top:1px solid rgba(245,243,238,.22)">
+  <img src="${KITS[S.kit].logo}" alt="" style="width:72px;height:72px;border-radius:16px">
+  <div><div style="font:600 10px/1 var(--bt);letter-spacing:.16em;text-transform:uppercase;opacity:.6">Presented by</div><div class="d" style="font-size:24px;line-height:1.15;margin-top:8px">${esc(S.agent)}</div><div style="font-size:12.5px;opacity:.8;margin-top:2px">Sample agent · ${esc(S.brand)}</div></div>
+  <div style="font-size:13px;line-height:1.7"><div style="font:600 10px/1 var(--bt);letter-spacing:.16em;text-transform:uppercase;opacity:.6;margin-bottom:6px">Contact</div>${esc(S.phone)}<br>agent@example.com<br>example.com</div></div>
+ ${ph('04.jpg','left:56px;right:56px;top:760px;width:704px;height:130px','Living room, fireplace and Intracoastal views','50% 50%')}
+ <p class="abs" style="left:56px;right:56px;top:900px;margin:0;font-size:9.5px;line-height:1.5;color:rgba(245,243,238,.62)">SAMPLE MOCKUP to show brand-kit customization; agent, brand, and contact details are fictional, and this is not an official document of any brokerage. Listing offered by Carla Ann Christenson, One Sotheby’s International Realty (MLS B26093629, BeachesMLS, Inc.). Foliostead is not affiliated with that brokerage. Photos courtesy of the listing / MLS. Information deemed reliable but not guaranteed; verify with the listing agent.</p>
+ ${ft(8)}
+</div>`
+];
+
+const style=()=>Object.entries(KITS[S.kit].v).map(([k,v])=>`${k}:${v}`).join(';');
+const page=i=>`<div class="bp" style="${style()}">${PAGES[i]()}</div>`;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const LBL=['Cover','Pages 2–3 · photo spread','Pages 4–5','Pages 6–7 · photo spread','Back page'];
+
+function fit(){$$('#demoAgent .bp-sw').forEach(sw=>{const nw=+sw.dataset.nw,nh=+sw.dataset.nh,w=sw.clientWidth;if(!w)return;const s=w/nw;sw.style.height=(nh*s)+'px';const sc=sw.firstElementChild;if(sc)sc.style.transform=`scale(${s})`})}
+function render(){
+ const caps=['Cover','Spread · sunset (left)','Spread · sunset (right)','The residence','Design & features','Spread · daylight (left)','Spread · daylight (right)','Back page'];
+ $('#bpGrid').innerHTML=PAGES.map((_,i)=>`<div><div class="bp-sw" data-nw="816" data-nh="1056" style="box-shadow:0 30px 60px -34px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.07);border-radius:6px;overflow:hidden"><div class="bp-sc" style="width:816px;height:1056px">${page(i)}</div></div><div class="text-center text-[12px] muted mt-2.5">${caps[i]}</div></div>`).join('');
+ const leaf=(a,b,z)=>`<div class="lf" data-z="${z}"><div class="fc">${page(a)}</div><div class="fc bk2">${page(b)}</div></div>`;
+ const bookHTML=`<div class="bk"><div class="bk-endpaper l"></div><div class="bk-endpaper r" style="opacity:0"></div>${leaf(0,1,0)}${leaf(2,3,1)}${leaf(4,5,2)}${leaf(6,7,3)}</div>`;
+ $('#flipSc').innerHTML=bookHTML;
+ $('#printStack').innerHTML=PAGES.map((_,i)=>page(i)).join('');
+ const keep=S.step||0;fit();flip(0,true);if(keep)flip(keep,true);
+}
+function flip(n,init){S.step=Math.max(0,Math.min(4,n));
+ $$('.bk').forEach(bk=>{
+  [...bk.querySelectorAll('.lf')].forEach((l,i)=>{const f=i<S.step;l.classList.toggle('fl',f);l.style.zIndex=f?30+i:10-i});
+  const epL=bk.querySelector('.bk-endpaper.l'),epR=bk.querySelector('.bk-endpaper.r');
+  if(epL)epL.style.display=S.step===0?'block':'none';if(epR)epR.style.display=S.step===4?'block':'none';
+ });
+ const atStart=S.step===0,atEnd=S.step===4,lbl=LBL[S.step];
+ ['flipLbl'].forEach(id=>{const el=$('#'+id);if(el)el.textContent=lbl});
+ ['flipPrev'].forEach(id=>{const el=$('#'+id);if(el){el.disabled=atStart;el.style.opacity=atStart?.4:1}});
+ ['flipNext'].forEach(id=>{const el=$('#'+id);if(el){el.disabled=atEnd;el.style.opacity=atEnd?.4:1}});
+}
+function setView(v){S.view=v;$$('[data-bv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bv===v));$('#bpGrid').classList.toggle('hidden',v!=='grid');$('#bpFlip').classList.toggle('hidden',v!=='flip');fit()}
+function setKit(k){S.kit=k;$$('[data-bk]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bk===k));S.brand=KITS[k].name;$('#agBrand').value=S.brand;const st=S.step;render();flip(st)}
+$$('[data-bk]').forEach(b=>b.addEventListener('click',()=>setKit(b.dataset.bk)));
+$$('[data-bv]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.bv)));
+[['agName','agent'],['agBrand','brand'],['agPhone','phone']].forEach(([id,k])=>$('#'+id).addEventListener('input',e=>{S[k]=e.target.value;const st=S.step;render();flip(st,true)}));
+$('#flipPrev').addEventListener('click',()=>flip(S.step-1));$('#flipNext').addEventListener('click',()=>flip(S.step+1));
+document.addEventListener('keydown',e=>{const flipping=S.view==='flip'&&$('#demoBro')&&!$('#demoBro').hidden;if(!flipping||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight')flip(S.step+1);if(e.key==='ArrowLeft')flip(S.step-1);});
+$('#agPrint').addEventListener('click',()=>{document.body.classList.add('print-brochure');window.print();});
+window.addEventListener('afterprint',()=>document.body.classList.remove('print-brochure'));
+window.addEventListener('resize',fit);
+
+window.__bro={flip,setView,setKit,render,fit,prev:()=>flip(S.step-1),next:()=>flip(S.step+1),get step(){return S.step}};
+})();
+
+</script>
+<script>
+const Q=new URLSearchParams(location.search);
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+
+/* mobile nav */
+$('#navBtn').addEventListener('click',()=>{
+  const p=$('#navPanel');const open=!p.classList.contains('open');
+  p.classList.toggle('open',open);$('#navBtn').setAttribute('aria-expanded',open);
+});
+$('#navPanel').addEventListener('click',e=>{if(e.target.closest('a')){$('#navPanel').classList.remove('open');$('#navBtn').setAttribute('aria-expanded','false')}});
+
+/* how-it-works audience */
+function setHow(a){
+  $$('[data-how]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.how===a));
+  $('#howBuilders').classList.toggle('hidden',a!=='builders');
+  $('#howAgents').classList.toggle('hidden',a!=='agents');
+}
+$$('[data-how]').forEach(b=>b.addEventListener('click',()=>setHow(b.dataset.how)));
+
+/* demos switch */
+function setDemo(a,push){
+  $$('[data-demo]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.demo===a));
+  $('#demoBuilder').classList.toggle('hidden',a!=='builders');
+  $('#demoAgent').classList.toggle('hidden',a!=='agents');
+  if(a==='agents'){setTimeout(()=>{if(window.__bro)window.__bro.fit()},50)}
+  if(push)history.replaceState(null,'',a==='agents'?'#demos-agent':'#demos');
+}
+$$('[data-demo]').forEach(b=>b.addEventListener('click',()=>setDemo(b.dataset.demo,true)));
+
+/* builder pages gallery */
+function drawPages(k){
+  $$('[data-kit]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kit===k));
+  const name=k==='sf'?'simplify-further':'harbor-pine';
+  $('#pages').innerHTML=[1,2,3,4,5,6].map(i=>`<a href="assets/pages/${k}-p${i}.jpg" target="_blank" rel="noopener" class="block group"><img class="pg w-full transition group-hover:-translate-y-1" src="assets/pages/${k}-p${i}.jpg" alt="Page ${i}" loading="lazy"></a>`).join('');
+  $('#openFlip').href=`brochure-demo/out/share--${name}.html`;
+  $('#openPdf').href=`brochure-demo/out/16ft-studio--${name}.pdf`;
+  $('#pdfShop').href=`brochure-demo/out/16ft-studio--${name}--print-shop-bleed.pdf`;
+  $('#idleL').src=`assets/pages/${k}-p1.jpg`;
+  $('#idleR').src=`assets/pages/${k}-p2.jpg`;
+}
+$$('#demoBuilder [data-kit]').forEach(b=>b.addEventListener('click',()=>drawPages(b.dataset.kit)));
+
+/* builder generate animation */
+let timers=[];
+function T(fn,ms){timers.push(setTimeout(fn,ms))}
+const CHIPS=[["Model","16ft Studio","ok"],["Price","$23,000","ok"],["Size","16 × 8 ft","ok"],["Weight","~7,000 lb","ok"],["Power","50-amp","ok"],["Delivery","$3/mile","ok"],["NOAH","not stated → omitted","warn"]];
+function runDemo(){
+  timers.forEach(clearTimeout);timers=[];
+  $('#idle').classList.add('hidden');$('#demo').classList.remove('hidden');
+  $('#result').classList.add('hidden');
+  $$('#demo .step').forEach(s=>{s.classList.remove('on','done');s.querySelector('.dot').textContent=+s.dataset.s+1});
+  $('#chips').innerHTML=CHIPS.map(c=>`<span class="chip"><span class="${c[2]}">●</span>${c[0]}: <b>${c[1]}</b></span>`).join('');
+  const tiles=$('#tiles');tiles.innerHTML='';
+  const pos=[[3,4],[34.5,4],[66,4],[3,52],[34.5,52],[66,52]];
+  for(let i=1;i<=6;i++){const t=document.createElement('div');t.className='tile';t.innerHTML=`<img src="assets/pages/sf-p${i}.jpg" alt="Page ${i}">`;
+    t.style.left='34.5%';t.style.top='28%';t.style.transform='scale(.6) rotate('+(i*7-24)+'deg)';t.style.width='31%';tiles.appendChild(t)}
+  const scan=$('#scan');scan.classList.remove('go');
+  const step=(i,ms)=>T(()=>$(`.step[data-s="${i}"]`).classList.add('on'),ms);
+  const done=(i,ms)=>T(()=>{const s=$(`.step[data-s="${i}"]`);s.classList.remove('on');s.classList.add('done');s.querySelector('.dot').textContent='✓'},ms);
+  step(0,100);T(()=>{void scan.offsetWidth;scan.classList.add('go')},150);done(0,1500);
+  step(1,1500);$$('#chips .chip').forEach((c,i)=>T(()=>c.classList.add('show'),1650+i*170));done(1,1700+CHIPS.length*170);
+  const t2=1900+CHIPS.length*170;step(2,t2);
+  [...tiles.children].forEach((t,i)=>T(()=>{t.style.opacity=1;t.style.transform='scale(.82) rotate('+(i*4-10)+'deg)'},t2+i*120));
+  done(2,t2+1100);step(3,t2+1100);
+  [...tiles.children].forEach((t,i)=>T(()=>{t.style.left=pos[i][0]+'%';t.style.top=pos[i][1]+'%';t.style.transform='none'},t2+1250+i*110));
+  done(3,t2+2200);step(4,t2+2200);done(4,t2+3300);
+  T(()=>$('#result').classList.remove('hidden'),t2+3300);
+}
+$('#genBtn').addEventListener('click',runDemo);
+$('#replay').addEventListener('click',runDemo);
+
+/* brand kit preview */
+const SW=['#2F5D50','#B08D4C','#FF5A1F','#1F4FD8','#16191C','#9C2F45'];
+let kit={logo:'sf',accent:SW[0],font:'news'};
+$('#swatches').innerHTML=SW.map((c,i)=>`<button type="button" class="swatch" style="background:${c}" aria-label="Accent ${c}" aria-pressed="${i===0}" data-c="${c}"></button>`).join('');
+const FONTS={news:["'Newsreader',Georgia,serif","Inter Tight"],fraun:["'Fraunces',Georgia,serif","DM Sans"],inst:["'Instrument Serif',Georgia,serif","Inter"]};
+function drawKit(){const p=$('#kitPage');p.style.setProperty('--kit-accent',kit.accent);
+  const logo=kit.logo==='sf'?'assets/sf-logo.png':'assets/harbor-pine.svg';$('#kitLogo').src=logo;$('#kitLogo2').src=logo;
+  $('#kitBrand').textContent=kit.logo==='sf'?'Simplify Further':'Harbor & Pine';
+  $('#kitHdr').textContent=$('#hdr').value;$('#kitFtr').textContent=$('#ftr').value;
+  $('#kitTitle').style.fontFamily=FONTS[kit.font][0];$('#kitPrice').style.fontFamily=FONTS[kit.font][0];
+  $('#kitEyebrow').style.color=kit.accent;$('#kitPrice').style.color=kit.accent;
+}
+$$('#swatches .swatch').forEach(b=>b.addEventListener('click',()=>{kit.accent=b.dataset.c;$$('#swatches .swatch').forEach(x=>x.setAttribute('aria-pressed',x===b));drawKit()}));
+$$('[data-logo]').forEach(b=>b.addEventListener('click',()=>{kit.logo=b.dataset.logo;$$('[data-logo]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawKit()}));
+$('#fontSel').addEventListener('change',e=>{kit.font=e.target.value;drawKit()});
+['hdr','ftr'].forEach(id=>$('#'+id).addEventListener('input',drawKit));
+
+/* FAQ */
+const FAQ=[
+ ["Is this live?","We're preparing to launch. The demos on this page work in your browser. The waitlist form is a placeholder — nothing is sent or stored yet."],
+ ["Is there a page limit?","Up to 10 pages, enough for every photo, feature and detail, laid out like a professional print piece. The brochure grows to fit the listing, and we curate photos to fit the cap. There is no add-on for extra pages."],
+ ["Do you scrape Zillow or Realtor.com?","No. Their terms prohibit automated collection. You paste a page you own or have rights to, or you enter the facts. MLS data would come later through your broker's licensed feed."],
+ ["How is it pixel-perfect if AI is involved?","AI never touches the layout. It fills a facts file and writes copy inside hard character limits. A code-locked print template does the design, and a proof checks overflow, fonts, and photo resolution."],
+ ["What counts as a brochure?","One model or one listing, up to 10 pages, with a print PDF and a flipbook link. Extra brochures on Starter are $5 each."],
+ ["What does fair use mean on Pro and Growth?","Ordinary production use for your own models or listings. It is not a license to resell brochures or to auto-generate them in bulk for other businesses."],
+ ["Can a print shop print it?","Yes. The bleed PDF add-on ($10 per brochure) includes 0.125″ bleed and crop marks. The proof flags any photo under 300 ppi at its printed size. Pro and Growth can also use this add-on when you need a shop file."],
+ ["I'm a builder with 20 models. Do I paste 20 links?","No. Upload a CSV or point us at your model pages. One template renders the catalog, and Pro includes a single catalog book."],
+ ["Who is the agent on the Tequesta brochure?","Avery Lane and Harbor & Pine are a fictional sample brand kit. The listing is real (425 S Beach Rd #7R, offered by Carla Ann Christenson, One Sotheby's International Realty). The brochure is a Foliostead sample mockup, not an official brokerage document."]
+];
+$('#faqList').innerHTML=FAQ.map(f=>`<details class="card px-6 py-5"><summary class="flex justify-between items-center gap-4 font-semibold text-[16px]">${f[0]}<span class="plus text-[22px] leading-none muted">+</span></summary><p class="muted text-[15px] mt-3 leading-relaxed">${f[1]}</p></details>`).join('');
+
+/* waitlist placeholder */
+$('#wl').addEventListener('submit',e=>{e.preventDefault();const v=$('#wlEmail').value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){$('#wlErr').classList.remove('hidden');$('#wlEmail').focus();return}
+  $('#wlErr').classList.add('hidden');$('#wl').classList.add('hidden');$('#wl').setAttribute('aria-hidden','true');$('#wlThanks').classList.remove('hidden');
+});
+
+/* agent find-listings demo (simulated, no network) */
+const LISTINGS=[
+  {id:'7r',ready:true,addr:'425 S Beach Rd #7R',city:'Tequesta, FL 33469',price:'$4,400,000',meta:'2 beds · 2 full + 1 half baths · 2,750 sq ft',img:'assets/listing/01.jpg',alt:'Living room of 425 S Beach Rd #7R at sunset'},
+  {id:'6050',ready:false,addr:'19750 S Beach Rd #6050',city:'Jupiter, FL 33469',price:'$3,450,000',meta:'3 beds · 4 baths · 2,905 sq ft',img:'assets/listing/sample-19750.jpg',alt:'Placeholder image for a sample listing, not a photo of the property'},
+  {id:'d314',ready:false,addr:'19670 Beach Rd #D314',city:'Jupiter, FL 33469',price:'$2,599,000',meta:'3 beds · 3 baths · 3,025 sq ft',img:'assets/listing/sample-19670.jpg',alt:'Placeholder image for a sample listing, not a photo of the property'},
+  {id:'403',ready:false,addr:'350 S Beach Rd #403',city:'Tequesta, FL 33469',price:'$3,550,000',meta:'2 beds · 2 baths · 1,404 sq ft',img:'assets/listing/sample-350.jpg',alt:'Placeholder image for a sample listing, not a photo of the property'}
+];
+let picked=null,scanTimer=null;
+function hostOf(u){try{return new URL(u.startsWith('http')?u:'https://'+u).hostname.replace(/^www\./,'')}catch{return 'activelifeproperties.com'}}
+function showStage(id){['agStageUrl','agStageScan','agStageGrid','demoBro'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id))}
+function renderGrid(){
+  $('#agGrid').innerHTML=LISTINGS.map(l=>`<button type="button" class="list-card" data-id="${l.id}" aria-pressed="false">
+    <img src="${l.img}" alt="${l.alt}">
+    <div class="p-4">
+      <div class="flex items-center justify-between gap-2"><div class="serif text-[26px] leading-none">${l.price}</div>${l.ready?'<span class="tag t-live">Ready demo</span>':'<span class="tag t-plan">Sample listing</span>'}</div>
+      <div class="font-semibold mt-2 text-[15px]">${l.addr}</div>
+      <div class="muted text-[13px]">${l.city}</div>
+      <div class="muted text-[13px] mt-1">${l.meta}</div>
+      ${l.ready?'':'<div class="text-[12px] mt-2 muted">Demo brochure uses 425 S Beach Rd #7R</div>'}
+    </div>
+  </button>`).join('');
+  $$('#agGrid .list-card').forEach(b=>b.addEventListener('click',()=>{
+    picked=LISTINGS.find(x=>x.id===b.dataset.id);
+    $$('#agGrid .list-card').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    $('#agMake').disabled=false;
+  }));
+}
+$('#agFind').addEventListener('submit',e=>{
+  e.preventDefault();
+  const raw=$('#agUrl').value.trim()||'https://activelifeproperties.com';
+  const host=hostOf(raw);
+  $('#agScanTitle').textContent='Reading '+host+'…';
+  $('#agScanSub').textContent='Looking for listings. Demo only — nothing is fetched.';
+  showStage('agStageScan');
+  clearTimeout(scanTimer);
+  scanTimer=setTimeout(()=>{
+    $('#agFoundTitle').textContent='We found 4 properties on '+host;
+    picked=null;$('#agMake').disabled=true;renderGrid();showStage('agStageGrid');
+  },1900);
+});
+function startOver(){picked=null;$('#agMake').disabled=true;showStage('agStageUrl')}
+
+$('#agRestart1').addEventListener('click',startOver);
+$('#agRestart2').addEventListener('click',startOver);
+$('#agMake').addEventListener('click',()=>{
+  if(!picked)return;
+  $('#agBroNote').classList.toggle('hidden',!!picked.ready);
+  showStage('demoBro');
+  if(window.__bro){window.__bro.render();setTimeout(window.__bro.fit,60);setTimeout(window.__bro.fit,300)}
+  $('#demoBro').scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+/* reveal */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+$$('.reveal').forEach(el=>io.observe(el));
+
+drawPages('sf');drawKit();
+if(Q.get('shot'))$$('.reveal').forEach(el=>el.classList.add('in'));
+
+if(Q.get('focus')){
+  const id=Q.get('focus');
+  $$('main > section').forEach(sec=>{if(sec.id!==id)sec.style.display='none'});
+  const who=document.querySelector('section.py-10');
+  // leave header; hide proof strip if focusing later sections — already covered if they have no id
+}
+
+
+const hash=location.hash;
+if(hash==='#agent'||hash==='#demos-agent'||Q.get('tab')==='agent'||Q.get('demo')==='agents'){
+  setDemo('agents');setHow('agents');
+  if(document.querySelector(hash==='#agent'?'#demos':'#demos')||true){/* stay */}
+}
+if(Q.get('agent')==='grid'){
+  setDemo('agents');renderGrid();showStage('agStageGrid');
+  const first=LISTINGS[0];picked=first;
+  setTimeout(()=>{const b=document.querySelector('.list-card[data-id="7r"]');if(b){b.setAttribute('aria-pressed','true');$('#agMake').disabled=false}},0);
+}
+if(Q.get('print')==='1'){
+  setDemo('agents');showStage('demoBro');document.body.classList.add('print-brochure');
+  if(window.__bro){window.__bro.render();if(Q.get('kit')==='cs')window.__bro.setKit('cs');}
+}
+if(Q.get('view')||Q.get('kit')){
+  setDemo('agents');
+  showStage('demoBro');
+  document.addEventListener('DOMContentLoaded',()=>{});
+  setTimeout(()=>{if(window.__bro){window.__bro.render();if(Q.get('view')==='flip')window.__bro.setView('flip');if(Q.get('kit')==='cs')window.__bro.setKit('cs');if(Q.get('step'))window.__bro.flip(+Q.get('step'));window.__bro.fit()}},0);
+}
+</script>
+
+</body>
+</html>
