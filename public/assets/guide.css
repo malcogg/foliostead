@@ -1,0 +1,27 @@
+/* Guided tour. Paper card, ink button, orange progress. Sits above the page. */
+.fs-guide{position:fixed;right:16px;bottom:16px;z-index:80;width:min(380px,calc(100vw - 24px));background:#fff;color:#0C0D0F;border:1px solid rgba(12,13,15,.10);border-radius:18px;box-shadow:0 24px 60px -28px rgba(12,13,15,.45);padding:16px 16px 14px;font:13.5px/1.45 Inter,system-ui,sans-serif}
+.fs-guide .fs-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fs-guide .fs-kicker{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#FF5A1F}
+.fs-guide .fs-x{width:28px;height:28px;border-radius:50%;border:1px solid rgba(12,13,15,.10);background:#F6F5F1;color:#0C0D0F;font-size:16px;line-height:1;cursor:pointer}
+.fs-guide .fs-x:hover{background:#EFEDE7}
+.fs-guide .fs-bar{height:3px;border-radius:99px;background:#EFEDE7;margin:12px 0 14px;overflow:hidden}
+.fs-guide .fs-bar i{display:block;height:100%;width:0;background:#FF5A1F;border-radius:99px;transition:width .35s ease}
+.fs-guide h2{font:400 26px/1.15 "Instrument Serif",Georgia,serif;margin:0 0 8px;color:#0C0D0F}
+.fs-guide p{margin:0;color:#6B6E73;font-size:13.5px;line-height:1.5}
+.fs-guide .fs-row{display:flex;align-items:center;gap:10px;margin-top:14px}
+.fs-guide .fs-count{margin-left:auto;color:#6B6E73;font-size:12px;font-variant-numeric:tabular-nums}
+.fs-guide .fs-back,.fs-guide .fs-next{height:36px;border-radius:999px;font-weight:600;font-size:13px;cursor:pointer}
+.fs-guide .fs-back{padding:0 12px;background:transparent;color:#0C0D0F;border:0}
+.fs-guide .fs-back:hover{text-decoration:underline;text-underline-offset:3px}
+.fs-guide .fs-back[hidden]{display:none}
+.fs-guide .fs-next{padding:0 16px;background:#0C0D0F;color:#F6F5F1;border:0}
+.fs-guide .fs-next:hover{background:#000}
+.fs-guide .fs-next:disabled{opacity:.55;cursor:progress}
+.fs-pill{position:fixed;right:16px;bottom:16px;z-index:80;height:40px;padding:0 16px;border-radius:999px;border:0;background:#0C0D0F;color:#F6F5F1;font:600 13px/1 Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 14px 36px -18px rgba(12,13,15,.6)}
+.fs-pill:hover{background:#000}
+.fs-spot{outline:3px solid #FF5A1F;outline-offset:4px;border-radius:16px}
+body.fs-on #panes{padding-bottom:220px}
+@media(max-width:760px){
+  .fs-guide{right:12px;left:12px;bottom:12px;width:auto}
+  .fs-guide h2{font-size:22px}
+}

@@ -253,7 +253,7 @@ function renderStrip(){
   s.innerHTML='<span class="v2-vlab">Viewing as</span><div class="v2-seg" role="radiogroup" aria-label="Plan level">'+
     ORDER.map(function(k){return '<button type="button" role="radio" aria-checked="'+(k===plan)+'" data-plan="'+k+'">'+PLANS[k].short+'</button>'}).join('')+
     '<button type="button" role="radio" aria-checked="false" aria-disabled="true" class="dis" data-lock="team" title="Agency plan: coming later">Agency <small>later</small></button></div>'+
-    '<span class="v2-sline">'+p.strip+'</span><button type="button" class="m-btn-s" data-modal="included">What’s included</button><a class="m-btn-s v2-demo-link" href="/guide">Guided tour ↗</a>';
+    '<span class="v2-sline">'+p.strip+'</span><button type="button" class="m-btn-s" data-modal="included">What’s included</button><a class="m-btn-s v2-demo-link" href="/?tour=1">Guided tour ↗</a>';
 }
 function setPlan(k){if(!PLANS[k])return;plan=k;ls('plan',k);refresh();if(window.toast)toast('Viewing as '+PLANS[k].label+' (sample data)')}
 
