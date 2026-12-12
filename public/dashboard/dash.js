@@ -102,6 +102,19 @@ function closeLinks(){
   if(b)b.setAttribute('aria-expanded','false');
 }
 $('#burger').addEventListener('click',()=>{closeLinks();const o=document.body.classList.toggle('nav-open');$('#burger').setAttribute('aria-expanded',String(o));$('#burger').setAttribute('aria-label',o?'Close menu':'Open menu')});
+const sideBtn=$('#sideCollapse');
+function setSide(collapsed){
+  document.body.classList.toggle('side-collapsed',collapsed);
+  if(!sideBtn)return;
+  sideBtn.setAttribute('aria-expanded',collapsed?'false':'true');
+  sideBtn.title=collapsed?'Expand sidebar':'Collapse sidebar';
+  sideBtn.setAttribute('aria-label',sideBtn.title);
+  try{sessionStorage.setItem('fs-side',collapsed?'1':'0')}catch(e){}
+}
+if(sideBtn){
+  try{if(sessionStorage.getItem('fs-side')==='1'&&matchMedia('(min-width:900px)').matches)setSide(true)}catch(e){}
+  sideBtn.addEventListener('click',()=>setSide(!document.body.classList.contains('side-collapsed')));
+}
 $('#scrim').addEventListener('click',()=>{closeNav();closeLinks()});
 addEventListener('keydown',e=>{if(e.key==='Escape'){closeNav();closeLinks()}});
 const openLinksBtn=$('#openLinks'),closeLinksBtn=$('#closeLinks');
