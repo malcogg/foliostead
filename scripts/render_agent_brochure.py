@@ -293,12 +293,8 @@ def build_flip(kind_file, title, price, place, pdf_name, folder, tours_js, n_pag
         src = src.replace(">Danny O'Connell<", f">{agent['name']}<")
         src = src.replace('aria-label="Danny O\'Connell"', f'aria-label="{agent["name"]}"')
     src = src.replace(
-        '<span class="who-addr">425 S Beach Rd #7R</span>',
-        f'<span class="who-addr">{title.split(" · ")[0]}</span>',
-    )
-    src = src.replace(
-        '<span class="who-sub">Active Life Properties · Tequesta, Florida · $4,400,000</span>',
-        f'<span class="who-sub">Active Life Properties · {place} · {price}</span>',
+        '<span class="who-addr">425 S Beach Rd #7R · $4,400,000</span>',
+        f'<span class="who-addr">{title.split(" · ")[0]} · {price}</span>',
     )
     src = src.replace(
         "brochure-demo/out/425-s-beach-rd-7r--harbor-pine--SAMPLE.pdf",
