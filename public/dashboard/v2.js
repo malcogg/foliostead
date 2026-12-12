@@ -92,6 +92,60 @@ function ledgerRows(){
 }
 function credCell(c){return c===0?'<td class="num2 zero">Free</td>':c>0?'<td class="num2 pos">+'+fmt(c)+'</td>':'<td class="num2 neg">−'+fmt(-c)+'</td>'}
 
+/* Brochure packs on the wallet. Same prices as the homepage. Does not add credits. */
+var broN=1;
+function broBuyHTML(){
+  if(!window.FolioPrice)return '<p class="w-fine">Brochure packs did not load.</p>';
+  var q=FolioPrice.quote(broN);
+  function opt(key,small,price,sub){
+    return '<button type="button" class="bro-opt" data-bro="'+key+'" aria-pressed="'+(q.key===key?'true':'false')+'"><small>'+small+'</small><b>'+price+'</b><span>'+sub+'</span></button>';
+  }
+  return '<div id="broBuy">'+
+    '<div class="bro-opts" role="group" aria-label="Brochure packs">'+
+      opt('1','1–3','$25','each')+
+      opt('7','7-pack','$100','about $14.29 each')+
+      opt('20','20-pack','$250','$12.50 each')+
+      opt('50','50-pack','$500','$10 each · best rate')+
+    '</div>'+
+    '<div class="bro-step">'+
+      '<button type="button" class="m-btn-s" data-bro="minus"'+(q.n<=1?' disabled':'')+'>Fewer</button>'+
+      '<div><b id="broQty">'+esc(q.qtyLabel)+'</b><span id="broCover">'+esc(q.cover)+'</span></div>'+
+      '<button type="button" class="m-btn-s" data-bro="plus"'+(q.atMax?' disabled':'')+'>Add more</button>'+
+    '</div>'+
+    '<div class="bro-sum" aria-live="polite">'+
+      '<div><small>You pay</small><b id="broPay">'+q.payLabel+'</b></div>'+
+      '<div><small>Each</small><b id="broEach">'+esc(q.eachLabel)+'</b></div>'+
+      '<div><small>You save</small><b id="broSave">'+(q.save>0?q.saveLabel:'—')+'</b></div>'+
+    '</div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="m-btn-s pri" data-bro="ask">Request this pack</button><button type="button" class="m-btn-s" data-modal="refund">Request a refund</button></div>'+
+    '<div class="bro-life"><div><b>Lifetime access · $799</b><span>One-time. Unlimited brochures, still made by hand. About the same as 80 brochures at $10. Not a pack size.</span></div><button type="button" class="m-btn-s" data-bro="life">Request lifetime access</button></div>'+
+    '<p class="w-fine">Made and delivered by hand at launch. A pack is a one-time purchase, and brochures you have not used stay available. Demo only: nothing is charged.</p>'+
+  '</div>';
+}
+function paintBroCard(){
+  var root=document.getElementById('broBuy');
+  if(!root||!window.FolioPrice)return false;
+  var q=FolioPrice.quote(broN);
+  root.querySelectorAll('.bro-opt').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.bro===q.key?'true':'false')});
+  var qty=document.getElementById('broQty');if(qty)qty.textContent=q.qtyLabel;
+  var cov=document.getElementById('broCover');if(cov)cov.textContent=q.cover;
+  var pay=document.getElementById('broPay');if(pay)pay.textContent=q.payLabel;
+  var each=document.getElementById('broEach');if(each)each.textContent=q.eachLabel;
+  var save=document.getElementById('broSave');if(save)save.textContent=q.save>0?q.saveLabel:'—';
+  var minus=root.querySelector('[data-bro="minus"]');if(minus)minus.disabled=q.n<=1;
+  var plus=root.querySelector('[data-bro="plus"]');if(plus)plus.disabled=!!q.atMax;
+  return true;
+}
+function onBro(k){
+  if(!window.FolioPrice)return;
+  if(k==='ask')return M.brochures('confirm');
+  if(k==='life')return M.brochures(true);
+  if(k==='plus')broN=FolioPrice.step(broN,1);
+  else if(k==='minus')broN=FolioPrice.step(broN,-1);
+  else broN=+k;
+  if(!paintBroCard())renderWallet();
+}
+
 /* ---------------- views ---------------- */
 function lockBtn(f,label){return '<button type="button" class="v2-lock" data-lock="'+f+'">'+LOCK_ICON+'<span>'+(label||FEATURES[f].name)+'</span></button>'}
 function renderWallet(){
@@ -101,7 +155,6 @@ function renderWallet(){
   var promo=0, bonus=0;
   /* spend order for demo actions: promo first, then purchased */
   var s=-spentExtra; var usePromo=Math.min(promo,s); promo-=usePromo; s-=usePromo; purchased-=s;
-  var pk=PACKS.map(function(x){return '<button type="button" class="wpack'+(x.usd===100?' best':'')+'" data-add="'+x.usd+'"><small>$'+x.usd+'</small><b>'+fmt(x.cr)+'</b><span>credits</span><em>'+(x.bonus?'+'+x.bonus+'% bonus':(x.usd===10?'minimum':''))+'</em></button>'}).join('');
   var autoRow=locked('autotopup')
     ? '<div class="sw-row"><div><b>Top up automatically</b><small>Unlocks after your first top-up (needs a saved card).</small></div>'+lockBtn('autotopup','Locked')+'</div>'
     : '<div class="sw-row"><div><b>Top up automatically</b><small>'+(w.auto?'On':'Off')+' · under '+fmt(w.autoCfg.under)+' credits add $'+w.autoCfg.usd+' · cap $'+w.autoCfg.cap+'/mo</small></div><button type="button" class="switch" role="switch" aria-checked="'+w.auto+'" data-modal="auto" aria-label="Auto top-up settings"><i></i></button></div>';
@@ -116,9 +169,7 @@ function renderWallet(){
      '<div class="w-big"><b id="v2Bal">'+fmt(b)+'</b><span>credits</span></div><div class="w-sub">about '+money(b)+' · 1 credit = $0.01</div>'+
      '<div class="w-split"><div><small>Purchased</small><b>'+fmt(Math.max(purchased,0))+'</b><em>never expire</em></div><div><small>Bonus</small><b>'+fmt(bonus)+'</b><em>expires in 12 months</em></div><div><small>Free monthly</small><b>'+fmt(promo)+'</b><em>'+p.promoNote+'</em></div></div>'+
      low+'<div class="m-banner" style="margin-top:12px">If your balance hits zero, your brochures stay live and new leads queue until you top up. Nothing is lost.</div></div>'+
-    '<div class="m-card" style="padding:18px"><div class="m-lab">Add money <span>$10 minimum</span></div><div class="wpacks">'+pk+'</div>'+
-     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="m-btn-s pri" data-add="custom">Add money</button><button type="button" class="m-btn-s" data-modal="refund">Request a refund</button></div>'+
-     '<p class="w-fine">Purchased credits never expire. Demo only: nothing is charged.</p></div>'+
+    '<div class="m-card" style="padding:18px"><div class="m-lab">Brochure packs <span>one-time</span></div>'+broBuyHTML()+'</div>'+
    '</div>'+
    '<div class="w-grid" style="margin-top:12px">'+
     '<div class="m-card" style="padding:18px"><div class="m-lab">Auto top-up <span class="m-sample">optional</span></div>'+autoRow+
@@ -267,6 +318,57 @@ function crumb(v){return v==='wallet'?fmt(balance())+' credits':v==='usage'?'Thi
 /* ---------------- modals ---------------- */
 function demoTag(){return '<span class="fm-demo">Demo · sample data</span>'}
 var M={};
+M.brochures=function(lifetime){
+  if(!window.FolioPrice){if(window.toast)toast('Brochure packs did not load.');return}
+  function noted(isLife){
+    var q=FolioPrice.quote(broN);
+    var body=isLife
+      ? '<p>Lifetime access is <b>$799</b>, once. Brochures are still made and delivered by hand. This is separate from a pack. '+demoTag()+'</p><p>This is a demo confirmation. Nothing was charged or saved.</p>'
+      : '<p>We would make <b>'+esc(q.qtyLabel)+'</b> for <b>'+q.payLabel+'</b> ('+esc(q.eachLabel)+' each).'+(q.save>0?' You save <b>'+q.saveLabel+'</b> versus $25 each.':'')+' Made and delivered by hand at launch. Brochures you have not used stay available. '+demoTag()+'</p><p>This is a demo confirmation. Nothing was charged or saved.</p>';
+    return {title:isLife?'Lifetime access':'Request noted',body:body,actions:[{label:'OK',kind:'pri',close:true}]};
+  }
+  if(lifetime===true||lifetime==='life'){FModal.open(noted(true));return}
+  if(lifetime==='confirm'){FModal.open(noted(false));return}
+  var m=FModal.open({title:'Buy brochures',wide:true,body:'',actions:[]});
+  function fill(b){
+    var q=FolioPrice.quote(broN);
+    b.querySelectorAll('.fm-pack').forEach(function(btn){btn.setAttribute('aria-pressed',btn.dataset.pick===q.key?'true':'false')});
+    b.querySelector('#fmQty').textContent=q.qtyLabel;
+    b.querySelector('#fmCover').textContent=q.cover;
+    b.querySelector('#fmPay').textContent=q.payLabel;
+    b.querySelector('#fmEach').textContent=q.eachLabel;
+    b.querySelector('#fmSave').textContent=q.save>0?q.saveLabel:'—';
+    b.querySelector('[data-pick="minus"]').disabled=q.n<=1;
+    b.querySelector('[data-pick="plus"]').disabled=!!q.atMax;
+  }
+  m.set({title:'Buy brochures',body:function(b){
+    b.innerHTML='<p>Pick a pack. Add more past 50 at $10 each. Lifetime access is separate. Made and delivered by hand at launch. '+demoTag()+'</p>'+
+      '<div class="fm-packs four">'+
+        '<button type="button" class="fm-pack" data-pick="1"><small>1–3</small><b>$25</b><em>each</em></button>'+
+        '<button type="button" class="fm-pack" data-pick="7"><small>7-pack</small><b>$100</b><em>about $14.29</em></button>'+
+        '<button type="button" class="fm-pack" data-pick="20"><small>20-pack</small><b>$250</b><em>$12.50 each</em></button>'+
+        '<button type="button" class="fm-pack" data-pick="50"><small>50-pack</small><b>$500</b><em>$10 · best rate</em></button>'+
+      '</div>'+
+      '<div class="fm-bro"><button type="button" class="fm-btn" data-pick="minus">Fewer</button><div><b id="fmQty"></b><span id="fmCover"></span></div><button type="button" class="fm-btn" data-pick="plus">Add more</button></div>'+
+      '<div class="fm-sum"><div><span>You pay</span><b id="fmPay"></b></div><div><span>Each</span><b id="fmEach"></b></div><div><span>You save</span><b id="fmSave"></b></div><div class="tot"><span>Lifetime access</span><span>$799, separate</span></div></div>'+
+      '<p class="w-fine">Unused brochures stay available. This does not charge a card or add credits.</p>';
+    fill(b);
+    b.querySelectorAll('[data-pick]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var k=btn.dataset.pick;
+        if(k==='plus')broN=FolioPrice.step(broN,1);
+        else if(k==='minus')broN=FolioPrice.step(broN,-1);
+        else broN=+k;
+        fill(b);
+        paintBroCard();
+      });
+    });
+  },actions:[
+    {label:'Close',close:true},
+    {label:'Request lifetime access',onClick:function(){m.set(noted(true))}},
+    {label:'Request this pack',kind:'pri',onClick:function(){m.set(noted(false))}}
+  ]});
+};
 M.add=function(pre){
   var sel=pre&&pre!=='custom'?+pre:20, custom='';
   var m=FModal.open({title:'Add money',body:'',actions:[]});
@@ -447,6 +549,8 @@ document.addEventListener('click',function(e){
     menu.setAttribute('hidden','');
     var pb=document.querySelector('.v2-plan-btn');if(pb)pb.setAttribute('aria-expanded','false');
   }
+  var bro=e.target.closest('[data-bro]');
+  if(bro&&!bro.closest('.fm-box')){e.preventDefault();onBro(bro.dataset.bro);return}
   var t=e.target.closest('[data-plan],[data-lock],[data-modal],[data-add],[data-revoke],[data-reveal]');if(!t)return;
   if(t.closest('.fm-box'))return;
   e.preventDefault();
@@ -467,9 +571,9 @@ document.addEventListener('keydown',function(e){
 /* ---------------- top-bar buttons + crumbs ---------------- */
 try{
   Object.assign(B1,{wallet:function(){M.auto()},usage:function(){M.export()},keys:function(){M.connect()},leads:function(){M.export()},auto:function(){locked('followups')?M.lock('followups'):toast('Automations are coming soon.')},tour3d:function(){locked('d3')?M.lock('d3'):toast('Pasting a Matterport link is coming soon.')}});
-  Object.assign(B2,{wallet:function(){M.add(20)},usage:function(){M.add(20)},keys:function(){M.newkey()},brochures:function(){state.brochure?M.share():M.newbro()},tour3d:function(){locked('d3')?M.lock('d3'):(state.brochure?toast('Published (demo).'):location.hash='#listings')},auto:function(){locked('followups')?M.lock('followups'):toast('Automations are coming soon.')}});
+  Object.assign(B2,{wallet:function(){M.brochures(false)},usage:function(){M.add(20)},keys:function(){M.newkey()},brochures:function(){state.brochure?M.share():M.newbro()},tour3d:function(){locked('d3')?M.lock('d3'):(state.brochure?toast('Published (demo).'):location.hash='#listings')},auto:function(){locked('followups')?M.lock('followups'):toast('Automations are coming soon.')}});
   var _meta=meta;meta=function(){var r=_meta.apply(this,arguments);
-    if(view==='wallet')r=Object.assign({},r,{b:crumb('wallet'),b1:locked('autotopup')?'Auto top-up 🔒':'Auto top-up',b2:'Add money'});
+    if(view==='wallet')r=Object.assign({},r,{b:crumb('wallet'),b1:locked('autotopup')?'Auto top-up 🔒':'Auto top-up',b2:'Buy a pack'});
     if(view==='usage')r=Object.assign({},r,{b:crumb('usage'),b1:'Export CSV',b2:'Add money'});
     if(view==='keys')r=Object.assign({},r,{b:crumb('keys'),b1:'Connect agent',b2:'Create key'});
     if(view==='leads'&&state.leads)r=Object.assign({},r,{b1:'Export CSV'});

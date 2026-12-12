@@ -401,7 +401,7 @@ const B2={
   showings:()=>state.leads?$('#schOk').click():loadLeads(),
   auto:()=>toast('Automations are coming soon.'),
   brand:()=>{$('#kitNameIn').focus()},
-  wallet:()=>$('.wpacks').scrollIntoView({behavior:'smooth',block:'center'}),
+  wallet:()=>{const el=document.getElementById('broBuy');if(el)el.scrollIntoView({behavior:'smooth',block:'center'})},
   usage:()=>{location.hash='#wallet'},
   keys:()=>toast('New key created (demo). Real keys are shown once.')
 };

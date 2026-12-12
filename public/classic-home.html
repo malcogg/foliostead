@@ -369,71 +369,27 @@ details[open] .plus{transform:rotate(45deg)}
 
     <!-- AGENT DEMO -->
     <div id="demoAgent" class="mt-10 hidden">
-      <div class="mb-6">
-        <div class="font-semibold text-[18px]">Find a listing, then make the brochure</div>
-        <p class="muted text-[14px] mt-1 max-w-3xl">Simulated flow: enter a listings URL, see the properties we found, pick one, and generate. The finished brochures are Matthew Pfohl’s: 1660 S Highway A1A #122 and 220 Lake Shore DR #1008. Nothing is fetched from the web.</p>
-      </div>
-
-      <div id="agStageUrl" class="card p-6 md:p-8" style="border-radius:28px">
-        <label class="text-[13px] font-semibold block mb-2" for="agUrl">Your website or listings URL</label>
-        <form id="agFind" class="flex flex-col sm:flex-row gap-2" action="#" method="get">
-          <input id="agUrl" class="field sm:flex-1" type="url" inputmode="url" placeholder="https://activelifeproperties.com" value="https://activelifeproperties.com" autocomplete="off" aria-describedby="agUrlNote">
-          <button type="submit" class="btn btn-accent">Find listings</button>
-        </form>
-        <p id="agUrlNote" class="text-[12px] muted mt-3">Demo only — any URL shows the same sample results. Nothing is sent or scraped.</p>
-      </div>
-
-      <div id="agStageScan" class="hidden card p-8 md:p-12 text-center" style="border-radius:28px">
-        <div class="eyebrow">Reading listings</div>
-        <div class="serif text-[32px] md:text-[40px] mt-3" id="agScanTitle">Looking for properties…</div>
-        <p class="muted mt-2" id="agScanSub">Checking the listings page.</p>
-        <div class="scan-track max-w-md mx-auto mt-8"><i></i></div>
-      </div>
-
-      <div id="agStageGrid" class="hidden">
-        <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
-          <div>
-            <div class="font-semibold text-[18px]" id="agFoundTitle">We found 1 property</div>
-            <p class="muted text-[13px] mt-1">Select the listing, then make a brochure. This demo is 1660 S Highway A1A #122. 220 Lake Shore DR #1008 is the other finished brochure.</p>
-          </div>
-          <div class="flex gap-2">
-            <button type="button" class="btn btn-ghost" id="agRestart1" style="height:40px;font-size:14px">Start over</button>
-            <button type="button" class="btn btn-accent" id="agMake" style="height:40px;font-size:14px" disabled>Make brochure</button>
-          </div>
+      <div class="flex flex-wrap items-end justify-between gap-3 mb-6">
+        <div>
+          <div class="font-semibold text-[18px]" id="agTitle">1660 S Highway A1A #122 · Matthew Pfohl</div>
+          <p class="muted text-[14px] mt-1">The finished brochure. Browse the pages below, or open the book.</p>
         </div>
-        <div class="grid sm:grid-cols-2 gap-4" id="agGrid"></div>
       </div>
-
-      <div id="demoBro" class="hidden">
-        <div id="agBroNote" class="hidden card p-4 mb-4 text-[13px]" style="border-radius:16px">Sample listing selected. This demo renders the finished brochure for <b>1660 S Highway A1A #122</b>.</div>
-        <div class="card p-4 md:p-5 mb-6" style="border-radius:24px">
-          <div class="flex flex-wrap gap-4 items-end">
-            <div><div class="text-[12px] font-semibold mb-2 muted">Brand kit (swappable)</div>
-              <div class="seg" role="group" aria-label="Brand kit"><button type="button" data-bk="hp" aria-pressed="true">Active Life Properties</button><button type="button" data-bk="cs" aria-pressed="false">Coastline</button></div></div>
-            <div><div class="text-[12px] font-semibold mb-2 muted">View</div>
-              <div class="seg" role="group" aria-label="View"><button type="button" data-bv="grid" aria-pressed="true">All pages</button><button type="button" data-bv="flip" aria-pressed="false">Flip pages</button></div></div>
-            <div class="flex-1 min-w-[260px] grid grid-cols-3 gap-2">
-              <div><label class="text-[12px] font-semibold block mb-2 muted" for="agName">Agent name</label><input id="agName" class="field" maxlength="26" value="Matthew Pfohl"></div>
-              <div><label class="text-[12px] font-semibold block mb-2 muted" for="agBrand">Brand name</label><input id="agBrand" class="field" maxlength="26" value="Active Life Properties"></div>
-              <div><label class="text-[12px] font-semibold block mb-2 muted" for="agPhone">Phone</label><input id="agPhone" class="field" maxlength="18" value="561.529.0054"></div>
-            </div>
-            <div class="flex gap-2"><button type="button" id="agRestart2" class="btn btn-ghost">Start over</button><button id="agPrint" class="btn btn-ink" type="button">Print / save PDF</button></div>
-          </div>
+      <div class="spread max-w-4xl mx-auto mb-8">
+        <div class="spread-inner relative grid grid-cols-2 gap-[2px] mx-auto" style="max-width:820px">
+          <img class="pg w-full" id="agIdleL" src="brochure-demo/out/web/a1a-122/p1.jpg" alt="Brochure cover: 1660 S Highway A1A #122" style="border-radius:8px 2px 2px 8px">
+          <img class="pg w-full" id="agIdleR" src="brochure-demo/out/web/a1a-122/p2.jpg" alt="Brochure page 2" style="border-radius:2px 8px 8px 2px">
         </div>
-        <div id="bpGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
-        <div id="bpFlip" class="hidden">
-          <div class="mx-auto" style="max-width:1100px"><div class="bp-sw" id="flipSw" data-nw="1632" data-nh="1056"><div class="bp-sc" id="flipSc"></div></div></div>
-          <div class="flex items-center justify-center gap-3 mt-6">
-            <button class="btn btn-ghost" id="flipPrev" type="button" style="height:40px" aria-label="Previous pages">← Back</button>
-            <span class="text-[13px] muted min-w-[160px] text-center" id="flipLbl">Cover</span>
-            <button class="btn btn-ink" id="flipNext" type="button" style="height:40px" aria-label="Next pages">Turn page →</button>
-          </div>
-        </div>
-        <p class="text-center text-[12px] muted mt-6">Sample mockup of 1660 S Highway A1A #122. The finished book is 14 pages. Photos supplied for this sample. A Foliostead sample, not an official Active Life Properties document.</p>
-        <div class="flex flex-wrap justify-center gap-2 mt-4">
-          <a class="btn btn-ink" id="openBro" style="height:40px;font-size:14px" data-flip="a1a3d" href="#" target="_blank" rel="noopener">Open the A1A brochure</a>
-          <a class="btn btn-ghost" id="openBro3d" style="height:40px;font-size:14px" data-flip="ls3d" href="#" target="_blank" rel="noopener">Open the Lake Shore brochure</a>
-        </div>
+      </div>
+      <div class="flex justify-center mb-6"><div class="seg" role="group" aria-label="Choose a brochure">
+        <button type="button" data-book="a1a" aria-pressed="true">1660 S Highway A1A #122</button>
+        <button type="button" data-book="lake" aria-pressed="false">220 Lake Shore DR #1008</button>
+      </div></div>
+      <div class="grid grid-cols-2 md:grid-cols-6 gap-3 md:gap-4" id="agPages"></div>
+      <p class="text-center text-[12px] muted mt-4" id="agNote">Actual pages from the finished brochure (14 × 8.5″×11″). Listed by Matthew Pfohl, Active Life Properties, LLC. Photos supplied for this sample.</p>
+      <div class="flex flex-wrap justify-center gap-2 mt-5">
+        <a class="btn btn-ghost" style="height:40px;font-size:14px" id="agOpen" data-flip="a1a3d" href="#" target="_blank" rel="noopener">Open brochure</a>
+        <a class="btn btn-ink" style="height:40px;font-size:14px" id="agPdf" href="brochure-demo/out/a1a-122.pdf" target="_blank" rel="noopener">View PDF</a>
       </div>
     </div>
   </div>
@@ -633,128 +589,6 @@ details[open] .plus{transform:rotate(45deg)}
 <div id="printStack" aria-hidden="true"></div>
 
 <script>
-/* ===== Real estate agent tab ===== */
-(function(){
-const L='assets/listing/';
-const KITS={
- hp:{name:'Active Life Properties',logo:'assets/harbor-pine.svg',v:{'--bpaper':'#FBFAF7','--bink':'#0F1A17','--bmuted':'#5E6B66','--baccent':'#B08D4C','--brule':'#DCD8CC','--bpanel':'#0F1A17','--bd':'\'Fraunces\',Georgia,serif','--bt':'\'DM Sans\',system-ui,sans-serif'}},
- cs:{name:'Coastline',logo:"data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="26" fill="#DCEAF0"/><path d="M22 74c12-14 22-14 34 0s22 14 42 0" fill="none" stroke="#0B2233" stroke-width="7" stroke-linecap="round"/><path d="M22 52c12-14 22-14 34 0s22 14 42 0" fill="none" stroke="#2E7D9A" stroke-width="7" stroke-linecap="round"/></svg>'),v:{'--bpaper':'#F8FAFB','--bink':'#0B2233','--bmuted':'#5B6F7C','--baccent':'#2E7D9A','--brule':'#D5E0E6','--bpanel':'#0B2233','--bd':'\'Newsreader\',Georgia,serif','--bt':'\'Inter Tight\',system-ui,sans-serif'}}
-};
-const S={kit:'hp',view:'grid',step:0,agent:'Matthew Pfohl',brand:'Active Life Properties',phone:'561.529.0054',email:'mpfohl@activelifeproperties.com',addr:'Jupiter, Florida',photo:'assets/agents/matthew.webp'};
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const ph=(f,style,cap,pos)=>`<figure class="ph" style="${style};margin:0"><img src="${L}${f}" alt="${esc(cap||'Listing photo')}" style="object-position:${pos||'50% 50%'}">${cap?`<figcaption>${esc(cap)}</figcaption>`:''}</figure>`;
-const hd=(sec)=>`<div class="hd"><span>${esc(S.brand)}</span><span>${sec}</span><span>${esc(S.agent)}</span></div>`;
-const agentCard=()=>`<div class="abs" style="left:40px;top:32px;z-index:3;display:flex;align-items:center;gap:12px;background:var(--bpaper);color:var(--bink);border-radius:16px;padding:8px 16px 8px 8px;max-width:520px"><img src="${S.photo}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:center 18%;flex:0 0 auto"><div style="font:500 11.5px/1.35 var(--bt);min-width:0"><div style="font-weight:700;font-size:13px;letter-spacing:.01em">${esc(S.agent)}</div><div style="color:var(--bmuted)">${esc(S.brand)}</div><div>${esc(S.phone)}</div><div>${esc(S.email)}</div><div>${esc(S.addr)}</div></div></div>`;
-const ft=(n,k)=>`<div class="ft"><img class="lg" src="${KITS[S.kit].logo}" alt="" style="width:16px;height:16px"><b>${esc(S.brand)}</b><span class="mid">Sample mockup · 1660 S Highway A1A #122 · MLS R11132447 · Photos supplied for this sample</span><span class="pn">${String(n).padStart(2,"0")} / 08</span></div>`;
-
-
-const PAGES=[
-()=>`<div class="abs dark" style="inset:0">
- ${agentCard()}
- <span class="chipS" style="right:56px;top:58px;color:#F5F3EE">Sample mockup</span>
- <div class="abs eb" style="left:56px;top:160px">Jupiter, Florida</div>
- <div class="abs d" style="left:56px;top:190px;font-size:56px;line-height:1.02;width:700px">1660 S Highway A1A #122</div>
- <div class="abs" style="left:56px;top:320px;font:500 17px/1.4 var(--bt);color:rgba(245,243,238,.8)">Jupiter by the Sea</div>
- <div class="abs" style="left:56px;right:56px;top:370px;border-top:1px solid rgba(245,243,238,.28);padding-top:20px;display:flex;justify-content:space-between;align-items:flex-start;gap:30px">
-  <div style="width:460px;font-size:16px;line-height:1.55;color:rgba(245,243,238,.86)">Designed as 3 bedrooms, set up now as 2 bedrooms and a den. 2 baths. 2,200 square feet. Built in 1996.</div>
-  <div class="d" style="font-size:40px;line-height:1;color:var(--baccent);white-space:nowrap">$1,435,000</div></div>
- <div class="abs" style="left:56px;right:56px;top:490px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;font-size:12px">
-  <div><b style="font-size:22px;font-weight:600">2 + den</b><br><span style="opacity:.7;letter-spacing:.1em;text-transform:uppercase;font-size:10px">Bedrooms</span></div>
-  <div><b style="font-size:22px;font-weight:600">2</b><br><span style="opacity:.7;letter-spacing:.1em;text-transform:uppercase;font-size:10px">Baths</span></div>
-  <div><b style="font-size:22px;font-weight:600">2,200</b><br><span style="opacity:.7;letter-spacing:.1em;text-transform:uppercase;font-size:10px">Square feet</span></div>
-  <div><b style="font-size:22px;font-weight:600">1996</b><br><span style="opacity:.7;letter-spacing:.1em;text-transform:uppercase;font-size:10px">Year built</span></div></div>
- <div class="abs" style="left:0;right:0;top:590px;bottom:0"><img src="assets/listings/a1a-122/living.webp" alt="Living room at 1660 S Highway A1A #122" style="object-position:50% 50%"></div>
-</div>`,
-()=>`<div class="abs spread-pg is-left" style="inset:0"><div class="spread-clip"><div class="spread-pane"><img src="assets/listings/a1a-122/living.webp" alt=""></div></div><div class="abs" style="left:28px;bottom:28px;z-index:2;color:#fff;font:500 10px/1.4 var(--bt);letter-spacing:.08em;text-transform:uppercase;text-shadow:0 1px 8px rgba(0,0,0,.6);opacity:.9">02 / 08</div></div>`,
-()=>`<div class="abs spread-pg is-right" style="inset:0"><div class="spread-clip"><div class="spread-pane"><img src="assets/listings/a1a-122/living.webp" alt="Living room at 1660 S Highway A1A #122"></div></div><div class="abs" style="left:40px;right:40px;bottom:36px;z-index:2;color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.55)"><div class="eb" style="color:#fff;opacity:.85">1660 S Highway A1A #122</div><div class="d" style="font-size:34px;line-height:1.1;margin-top:8px">Jupiter by the Sea.</div><div style="margin-top:10px;font:500 11px/1.4 var(--bt);opacity:.85">03 / 08</div></div></div>`,
-()=>`${hd('The residence')}
- <div class="abs" style="left:56px;top:88px;width:300px"><div class="eb">The residence</div>
-  <div class="d" style="font-size:36px;line-height:1.02;margin-top:14px">1660 S Highway A1A #122</div>
-  <p style="margin:18px 0 0;font-size:13.5px;line-height:1.6;color:var(--bmuted)">Designed as 3 bedrooms, set up now as 2 bedrooms and a den. 2 baths. 2,200 square feet. Built in 1996. MLS R11132447.</p>
-  <p style="margin:12px 0 0;font-size:13.5px;line-height:1.6;color:var(--bmuted)">Listed by Matthew Pfohl, Active Life Properties, LLC.</p></div>
- <figure class="ph" style="left:378px;top:88px;width:382px;height:440px;margin:0"><img src="assets/listings/a1a-122/pool.webp" alt="Pool at 1660 S Highway A1A #122"></figure>
- <figure class="ph" style="left:56px;top:552px;width:704px;height:270px;margin:0"><img src="assets/listings/a1a-122/coast.jpg" alt="Coast at 1660 S Highway A1A #122"></figure>
- <div class="abs" style="left:56px;right:56px;top:846px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px">
-  <div class="fact"><div class="v">2 + den</div><div class="l">Bedrooms</div></div>
-  <div class="fact"><div class="v">2</div><div class="l">Baths</div></div>
-  <div class="fact"><div class="v">2,200</div><div class="l">Square feet</div></div>
-  <div class="fact"><div class="v">1996</div><div class="l">Year built</div></div></div>
- ${ft(4)}`,
-()=>`${hd('The home')}
- <div class="abs" style="left:56px;top:88px;right:56px"><div class="eb">The home</div>
-  <div class="d" style="font-size:42px;line-height:1.02;margin-top:12px">Jupiter by the Sea.</div>
-  <p style="margin:12px 0 0;max-width:640px;font-size:13.5px;line-height:1.55;color:var(--bmuted)">Listed at $1,435,000. Designed as 3 bedrooms, set up now as 2 bedrooms and a den, with 2 baths and 2,200 square feet.</p></div>
- <figure class="ph" style="left:56px;top:280px;width:340px;height:460px;margin:0"><img src="assets/listings/a1a-122/living.webp" alt="Living room at 1660 S Highway A1A #122"></figure>
- <figure class="ph" style="left:420px;top:280px;width:340px;height:460px;margin:0"><img src="assets/listings/a1a-122/pool.webp" alt="Pool at 1660 S Highway A1A #122"></figure>
- ${ft(5)}`,
-()=>`<div class="abs spread-pg is-left" style="inset:0"><div class="spread-clip"><div class="spread-pane"><img src="assets/listings/a1a-122/pool.webp" alt=""></div></div><div class="abs" style="left:28px;bottom:28px;z-index:2;color:#fff;font:500 10px/1.4 var(--bt);letter-spacing:.08em;text-transform:uppercase;text-shadow:0 1px 8px rgba(0,0,0,.6);opacity:.9">06 / 08</div></div>`,
-()=>`<div class="abs spread-pg is-right" style="inset:0"><div class="spread-clip"><div class="spread-pane"><img src="assets/listings/a1a-122/pool.webp" alt="Pool at 1660 S Highway A1A #122"></div></div><div class="abs" style="left:40px;right:40px;bottom:36px;z-index:2;color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.55)"><div class="eb" style="color:#fff;opacity:.85">1660 S Highway A1A #122</div><div class="d" style="font-size:34px;line-height:1.1;margin-top:8px">The pool.</div><div style="margin-top:10px;font:500 11px/1.4 var(--bt);opacity:.85">07 / 08</div></div></div>`,
-()=>`<div class="abs dark" style="inset:0">
- ${hd('Next step')}
- <div class="abs eb" style="left:56px;top:100px">Next step</div>
- <div class="abs d" style="left:56px;top:128px;font-size:52px;line-height:1.02;width:460px">See it in person.</div>
- <p class="abs" style="left:56px;top:260px;width:440px;margin:0;font-size:14px;line-height:1.55;color:rgba(245,243,238,.8)">1660 S Highway A1A #122, Jupiter. Listed by Matthew Pfohl, Active Life Properties, LLC. MLS R11132447.</p>
- <div class="abs" style="left:56px;right:56px;top:380px;display:grid;grid-template-columns:1fr 1fr;gap:28px;padding-top:18px;border-top:1px solid rgba(245,243,238,.22)">
-  <div class="tbl" style="color:#F5F3EE">
-    <div class="k" style="color:rgba(245,243,238,.62)">Price</div><div>$1,435,000</div>
-    <div class="k" style="color:rgba(245,243,238,.62)">Beds</div><div>2 bedrooms and a den</div>
-    <div class="k" style="color:rgba(245,243,238,.62)">Baths</div><div>2</div>
-    <div class="k" style="color:rgba(245,243,238,.62)">Size</div><div>2,200 sq ft · built 1996</div>
-  </div>
-  <div>
-    <div style="font:600 10px/1 var(--bt);letter-spacing:.16em;text-transform:uppercase;opacity:.6;margin-bottom:10px">Listed by</div>
-    <div class="d" style="font-size:24px;line-height:1.15">${esc(S.agent)}</div>
-    <div style="font-size:13px;line-height:1.7;margin-top:8px">${esc(S.brand)}<br>${esc(S.phone)}<br>${esc(S.email)}</div>
-  </div>
- </div>
- <figure class="ph" style="left:56px;right:56px;top:620px;width:704px;height:240px;margin:0"><img src="assets/listings/a1a-122/coast.jpg" alt="Coast at 1660 S Highway A1A #122"></figure>
- <p class="abs" style="left:56px;right:56px;top:900px;margin:0;font-size:9.5px;line-height:1.5;color:rgba(245,243,238,.62)">SAMPLE MOCKUP by Foliostead, not an official document of Active Life Properties. Listed by Matthew Pfohl, Active Life Properties, LLC (MLS R11132447). Photos supplied for this sample. Information deemed reliable but not guaranteed; verify with the listing agent.</p>
- ${ft(8)}
-</div>`
-];
-
-const style=()=>Object.entries(KITS[S.kit].v).map(([k,v])=>`${k}:${v}`).join(';');
-const page=i=>`<div class="bp" style="${style()}">${PAGES[i]()}</div>`;
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const LBL=['Cover','Pages 2–3 · photo spread','Pages 4–5','Pages 6–7 · photo spread','Back page'];
-
-function fit(){$$('#demoAgent .bp-sw').forEach(sw=>{const nw=+sw.dataset.nw,nh=+sw.dataset.nh,w=sw.clientWidth;if(!w)return;const s=w/nw;sw.style.height=(nh*s)+'px';const sc=sw.firstElementChild;if(sc)sc.style.transform=`scale(${s})`})}
-function render(){
- const caps=['Cover','Living room','Living room','The residence','The home','Pool','Pool','Back page'];
- $('#bpGrid').innerHTML=PAGES.map((_,i)=>`<div><div class="bp-sw" data-nw="816" data-nh="1056" style="box-shadow:0 30px 60px -34px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.07);border-radius:6px;overflow:hidden"><div class="bp-sc" style="width:816px;height:1056px">${page(i)}</div></div><div class="text-center text-[12px] muted mt-2.5">${caps[i]}</div></div>`).join('');
- const leaf=(a,b,z)=>`<div class="lf" data-z="${z}"><div class="fc">${page(a)}</div><div class="fc bk2">${page(b)}</div></div>`;
- const bookHTML=`<div class="bk"><div class="bk-endpaper l"></div><div class="bk-endpaper r" style="opacity:0"></div>${leaf(0,1,0)}${leaf(2,3,1)}${leaf(4,5,2)}${leaf(6,7,3)}</div>`;
- $('#flipSc').innerHTML=bookHTML;
- $('#printStack').innerHTML=PAGES.map((_,i)=>page(i)).join('');
- const keep=S.step||0;fit();flip(0,true);if(keep)flip(keep,true);
-}
-function flip(n,init){S.step=Math.max(0,Math.min(4,n));
- $$('.bk').forEach(bk=>{
-  [...bk.querySelectorAll('.lf')].forEach((l,i)=>{const f=i<S.step;l.classList.toggle('fl',f);l.style.zIndex=f?30+i:10-i});
-  const epL=bk.querySelector('.bk-endpaper.l'),epR=bk.querySelector('.bk-endpaper.r');
-  if(epL)epL.style.display=S.step===0?'block':'none';if(epR)epR.style.display=S.step===4?'block':'none';
- });
- const atStart=S.step===0,atEnd=S.step===4,lbl=LBL[S.step];
- ['flipLbl'].forEach(id=>{const el=$('#'+id);if(el)el.textContent=lbl});
- ['flipPrev'].forEach(id=>{const el=$('#'+id);if(el){el.disabled=atStart;el.style.opacity=atStart?.4:1}});
- ['flipNext'].forEach(id=>{const el=$('#'+id);if(el){el.disabled=atEnd;el.style.opacity=atEnd?.4:1}});
-}
-function setView(v){S.view=v;$$('[data-bv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bv===v));$('#bpGrid').classList.toggle('hidden',v!=='grid');$('#bpFlip').classList.toggle('hidden',v!=='flip');fit()}
-function setKit(k){S.kit=k;$$('[data-bk]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bk===k));S.brand=KITS[k].name;$('#agBrand').value=S.brand;const st=S.step;render();flip(st)}
-$$('[data-bk]').forEach(b=>b.addEventListener('click',()=>setKit(b.dataset.bk)));
-$$('[data-bv]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.bv)));
-[['agName','agent'],['agBrand','brand'],['agPhone','phone']].forEach(([id,k])=>$('#'+id).addEventListener('input',e=>{S[k]=e.target.value;const st=S.step;render();flip(st,true)}));
-$('#flipPrev').addEventListener('click',()=>flip(S.step-1));$('#flipNext').addEventListener('click',()=>flip(S.step+1));
-document.addEventListener('keydown',e=>{const flipping=S.view==='flip'&&$('#demoBro')&&!$('#demoBro').hidden;if(!flipping||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight')flip(S.step+1);if(e.key==='ArrowLeft')flip(S.step-1);});
-$('#agPrint').addEventListener('click',()=>{document.body.classList.add('print-brochure');window.print();});
-window.addEventListener('afterprint',()=>document.body.classList.remove('print-brochure'));
-window.addEventListener('resize',fit);
-
-window.__bro={flip,setView,setKit,render,fit,prev:()=>flip(S.step-1),next:()=>flip(S.step+1),get step(){return S.step}};
-})();
-
-</script>
-<script>
 const Q=new URLSearchParams(location.search);
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 
@@ -778,7 +612,6 @@ function setDemo(a,push){
   $$('[data-demo]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.demo===a));
   $('#demoBuilder').classList.toggle('hidden',a!=='builders');
   $('#demoAgent').classList.toggle('hidden',a!=='agents');
-  if(a==='agents'){setTimeout(()=>{if(window.__bro)window.__bro.fit()},50)}
   if(push)history.replaceState(null,'',a==='agents'?'#demos-agent':'#demos');
 }
 $$('[data-demo]').forEach(b=>b.addEventListener('click',()=>setDemo(b.dataset.demo,true)));
@@ -865,55 +698,26 @@ $('#wl').addEventListener('submit',e=>{e.preventDefault();const v=$('#wlEmail').
   $('#wlErr').classList.add('hidden');$('#wl').classList.add('hidden');$('#wl').setAttribute('aria-hidden','true');$('#wlThanks').classList.remove('hidden');
 });
 
-/* agent find-listings demo (simulated, no network) */
-const LISTINGS=[
-  {id:'a1a',ready:true,addr:'1660 S Highway A1A #122',city:'Jupiter, FL 33477',price:'$1,435,000',meta:'2 bd + den · 2 ba · 2,200 sq ft',img:'assets/listings/a1a-122/living.webp',alt:'Living room at 1660 S Highway A1A #122'},
-  {id:'lake',ready:true,addr:'220 Lake Shore DR #1008',city:'Lake Park, FL 33403',price:'$1,895,000',meta:'3 bd + den · 3 full + 1 half · 2,232 sq ft',img:'assets/listings/lake-shore-1008/living.webp',alt:'Living room at 220 Lake Shore DR #1008'}
-];
-let picked=null,scanTimer=null;
-function hostOf(u){try{return new URL(u.startsWith('http')?u:'https://'+u).hostname.replace(/^www\./,'')}catch{return 'activelifeproperties.com'}}
-function showStage(id){['agStageUrl','agStageScan','agStageGrid','demoBro'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id))}
-function renderGrid(){
-  $('#agGrid').innerHTML=LISTINGS.map(l=>`<button type="button" class="list-card" data-id="${l.id}" aria-pressed="false">
-    <img src="${l.img}" alt="${l.alt}">
-    <div class="p-4">
-      <div class="flex items-center justify-between gap-2"><div class="serif text-[26px] leading-none">${l.price}</div>${l.ready?'<span class="tag t-live">Ready demo</span>':'<span class="tag t-plan">Sample listing</span>'}</div>
-      <div class="font-semibold mt-2 text-[15px]">${l.addr}</div>
-      <div class="muted text-[13px]">${l.city}</div>
-      <div class="muted text-[13px] mt-1">${l.meta}</div>
-      ${l.ready?'':'<div class="text-[12px] mt-2 muted">Demo brochure uses 1660 S Highway A1A #122</div>'}
-    </div>
-  </button>`).join('');
-  $$('#agGrid .list-card').forEach(b=>b.addEventListener('click',()=>{
-    picked=LISTINGS.find(x=>x.id===b.dataset.id);
-    $$('#agGrid .list-card').forEach(x=>x.setAttribute('aria-pressed',x===b));
-    $('#agMake').disabled=false;
-  }));
+const BOOKS={
+  a1a:{title:'1660 S Highway A1A #122 · Matthew Pfohl',pages:14,dir:'brochure-demo/out/web/a1a-122/',pdf:'brochure-demo/out/a1a-122.pdf',kind:'a1a3d',note:'Actual pages from the finished brochure (14 × 8.5″×11″). Listed by Matthew Pfohl, Active Life Properties, LLC. Photos supplied for this sample.'},
+  lake:{title:'220 Lake Shore DR #1008 · Matthew Pfohl',pages:15,dir:'brochure-demo/out/web/lake-shore-1008/',pdf:'brochure-demo/out/lake-shore-1008.pdf',kind:'ls3d',note:'Actual pages from the finished brochure (15 × 8.5″×11″). Listed by Matthew Pfohl, Active Life Properties, LLC. Photos supplied for this sample.'}
+};
+function drawAgent(id){
+  const b=BOOKS[id]||BOOKS.a1a;
+  $$('#demoAgent [data-book]').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.book===id?'true':'false'));
+  $('#agTitle').textContent=b.title;
+  $('#agPages').innerHTML=Array.from({length:b.pages},(_,i)=>i+1).map(n=>`<a href="${b.dir}p${n}.jpg" target="_blank" rel="noopener" class="block group"><img class="pg w-full transition group-hover:-translate-y-1" src="${b.dir}p${n}.jpg" alt="Page ${n}" loading="lazy"></a>`).join('');
+  $('#agIdleL').src=b.dir+'p1.jpg';
+  $('#agIdleL').alt='Brochure cover: '+b.title.split(' · ')[0];
+  $('#agIdleR').src=b.dir+'p2.jpg';
+  $('#agNote').textContent=b.note;
+  const open=$('#agOpen');
+  open.dataset.flip=b.kind;open.href='#';delete open.dataset.armed;open._flip=null;
+  $('#agPdf').href=b.pdf;
 }
-$('#agFind').addEventListener('submit',e=>{
-  e.preventDefault();
-  const raw=$('#agUrl').value.trim()||'https://activelifeproperties.com';
-  const host=hostOf(raw);
-  $('#agScanTitle').textContent='Reading '+host+'…';
-  $('#agScanSub').textContent='Looking for listings. Demo only — nothing is fetched.';
-  showStage('agStageScan');
-  clearTimeout(scanTimer);
-  scanTimer=setTimeout(()=>{
-    const n=LISTINGS.length;$('#agFoundTitle').textContent='We found '+n+' '+(n===1?'property':'properties')+' on '+host;
-    picked=null;$('#agMake').disabled=true;renderGrid();showStage('agStageGrid');
-  },1900);
-});
-function startOver(){picked=null;$('#agMake').disabled=true;showStage('agStageUrl')}
+$$('#demoAgent [data-book]').forEach(btn=>btn.addEventListener('click',()=>drawAgent(btn.dataset.book)));
+drawAgent('a1a');
 
-$('#agRestart1').addEventListener('click',startOver);
-$('#agRestart2').addEventListener('click',startOver);
-$('#agMake').addEventListener('click',()=>{
-  if(!picked)return;
-  $('#agBroNote').classList.toggle('hidden',!!picked.ready);
-  showStage('demoBro');
-  if(window.__bro){window.__bro.render();setTimeout(window.__bro.fit,60);setTimeout(window.__bro.fit,300)}
-  $('#demoBro').scrollIntoView({behavior:'smooth',block:'start'});
-});
 
 /* reveal */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
@@ -934,21 +738,6 @@ const hash=location.hash;
 if(hash==='#agent'||hash==='#demos-agent'||Q.get('tab')==='agent'||Q.get('demo')==='agents'){
   setDemo('agents');setHow('agents');
   if(document.querySelector(hash==='#agent'?'#demos':'#demos')||true){/* stay */}
-}
-if(Q.get('agent')==='grid'){
-  setDemo('agents');renderGrid();showStage('agStageGrid');
-  const first=LISTINGS[0];picked=first;
-  setTimeout(()=>{const b=document.querySelector('.list-card[data-id="a1a"]');if(b){b.setAttribute('aria-pressed','true');$('#agMake').disabled=false}},0);
-}
-if(Q.get('print')==='1'){
-  setDemo('agents');showStage('demoBro');document.body.classList.add('print-brochure');
-  if(window.__bro){window.__bro.render();if(Q.get('kit')==='cs')window.__bro.setKit('cs');}
-}
-if(Q.get('view')||Q.get('kit')){
-  setDemo('agents');
-  showStage('demoBro');
-  document.addEventListener('DOMContentLoaded',()=>{});
-  setTimeout(()=>{if(window.__bro){window.__bro.render();if(Q.get('view')==='flip')window.__bro.setView('flip');if(Q.get('kit')==='cs')window.__bro.setKit('cs');if(Q.get('step'))window.__bro.flip(+Q.get('step'));window.__bro.fit()}},0);
 }
 </script>
 <script src="assets/flip-links.js"></script>

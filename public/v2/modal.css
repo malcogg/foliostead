@@ -29,6 +29,10 @@ html.fm-lock,html.fm-lock body{overflow:hidden}
 .fm-in:focus{outline:2px solid #FF5A1F;outline-offset:1px}
 .fm-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .fm-packs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
+.fm-packs.four{grid-template-columns:1fr 1fr}
+.fm-bro{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.fm-bro b{display:block;color:var(--fm-ink);font-size:14px}
+.fm-bro span{display:block;color:var(--fm-mut);font-size:12px}
 .fm-pack{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:11px;border-radius:12px;border:1px solid var(--fm-line);background:var(--fm-card);color:var(--fm-ink);cursor:pointer;text-align:left;font:inherit}
 .fm-pack small{font-weight:700;font-size:14px}.fm-pack b{font:400 20px/1.1 "Instrument Serif",serif}.fm-pack em{font-style:normal;font-size:10.5px;font-weight:700;color:#3fbf7f;min-height:14px}
 .fm-pack[aria-pressed=true]{border-color:#FF5A1F;box-shadow:0 0 0 1px #FF5A1F inset}
