@@ -18,18 +18,23 @@
 <div class="m-app">
   <aside class="m-side" id="side" aria-label="Workspace">
     <a class="m-brand" href="/" title="Back to Foliostead"><svg width="18" height="18" viewBox="0 0 32 32"><rect x="5" y="3" width="18" height="24" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M23 3l4 4v20a2 2 0 01-2 2H9" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="9" y="8" width="10" height="7" rx="1" fill="#FF5A1F"/></svg>Foliostead</a>
-    <nav style="display:flex;flex-direction:column;gap:2px" aria-label="Dashboard">
-      <a class="m-nav-i on" href="#overview" data-n="overview"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>Overview</a>
-      <a class="m-nav-i" href="#listings" data-n="listings"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg>Listings</a>
-      <a class="m-nav-i" href="#brochures" data-n="brochures"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5.5C6.5 4 9.5 4 12 5.5c2.5-1.5 5.5-1.5 8 0v13c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z"/></svg>Brochures</a>
-      <a class="m-nav-i" href="#leads" data-n="leads"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.5-3.6 3-5.5 6-5.5s5.5 1.9 6 5.5"/></svg>Leads</a>
-      <a class="m-nav-i" href="#showings" data-n="showings"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>Showings</a>
-      <a class="m-nav-i" href="#auto" data-n="auto"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6.5" cy="7" r="2.5"/><circle cx="17.5" cy="17" r="2.5"/><path d="M9 7h5a3 3 0 013 3v4.5"/></svg>Automations</a>
-      <a class="m-nav-i" href="#brand" data-n="brand"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="8.5" cy="10" r="1.2"/><circle cx="12" cy="7.8" r="1.2"/><circle cx="15.5" cy="10" r="1.2"/></svg>Brand kit</a>
-      <div class="m-navgrp">Agents &amp; billing <span class="m-new">New in v2</span></div>
-      <a class="m-nav-i" href="#wallet" data-n="wallet"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1" fill="currentColor"/></svg>Wallet</a>
-      <a class="m-nav-i" href="#usage" data-n="usage"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Usage</a>
-      <a class="m-nav-i" href="#keys" data-n="keys"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg>API keys / MCP</a>
+    <nav class="m-nav" aria-label="Dashboard">
+      <div class="m-col">
+        <div class="m-navgrp m-navgrp-main">Workspace</div>
+        <a class="m-nav-i on" href="#overview" data-n="overview"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>Overview</a>
+        <a class="m-nav-i" href="#listings" data-n="listings"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg>Listings</a>
+        <a class="m-nav-i" href="#brochures" data-n="brochures"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5.5C6.5 4 9.5 4 12 5.5c2.5-1.5 5.5-1.5 8 0v13c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z"/></svg>Brochures</a>
+        <a class="m-nav-i" href="#leads" data-n="leads"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.5-3.6 3-5.5 6-5.5s5.5 1.9 6 5.5"/></svg>Leads</a>
+        <a class="m-nav-i" href="#showings" data-n="showings"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>Showings</a>
+        <a class="m-nav-i" href="#auto" data-n="auto"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6.5" cy="7" r="2.5"/><circle cx="17.5" cy="17" r="2.5"/><path d="M9 7h5a3 3 0 013 3v4.5"/></svg>Automations</a>
+        <a class="m-nav-i" href="#brand" data-n="brand"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="8.5" cy="10" r="1.2"/><circle cx="12" cy="7.8" r="1.2"/><circle cx="15.5" cy="10" r="1.2"/></svg>Brand kit</a>
+      </div>
+      <div class="m-col">
+        <div class="m-navgrp">Agents &amp; billing <span class="m-new">New in v2</span></div>
+        <a class="m-nav-i" href="#wallet" data-n="wallet"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1" fill="currentColor"/></svg>Wallet</a>
+        <a class="m-nav-i" href="#usage" data-n="usage"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Usage</a>
+        <a class="m-nav-i" href="#keys" data-n="keys"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg>API keys / MCP</a>
+      </div>
     </nav>
     <div class="m-foot">
       <a class="m-walletpill" href="#wallet" title="Wallet"><span>Wallet</span><b>0 cr</b></a>
@@ -40,7 +45,7 @@
   <div class="scrim" id="scrim"></div>
   <div class="m-main">
     <div class="m-top">
-      <button type="button" class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <button type="button" class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="side"><svg class="ico-open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="ico-close" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <div class="m-crumb"><span id="crumbA">Overview</span><span>›</span><b id="crumbB">Welcome</b></div>
       <span class="m-chip soon" id="chip"><i></i><span>New workspace</span></span>
       <div class="sp"><button type="button" class="m-btn-s hide-s" id="b1">Preview</button><button type="button" class="m-btn-s pri" id="b2">Get started</button></div>
@@ -86,11 +91,11 @@
               <input id="url" value="" placeholder="https://your-listings-page.com" aria-label="Your listings page URL" spellcheck="false">
               <button type="button" class="m-btn-s" id="find" style="flex:0 0 auto">Find listings</button>
             </div>
-            <p class="tryline st" style="--k:1"><button type="button" class="text-link" id="trySample">Try with sample</button> — loads four placeholder listings, including 425 S Beach Rd #7R. Nothing is fetched.</p>
+            <p class="tryline st" style="--k:1"><button type="button" class="text-link" id="trySample">Try with sample</button> — loads the finished 425 S Beach Rd #7R brochure. Nothing is fetched.</p>
             <div id="foundRow" hidden>
-              <div class="m-lab" style="margin-top:18px"><span id="found">4 properties found</span> <span class="m-sample">sample</span></div>
+              <div class="m-lab" style="margin-top:18px"><span id="found">1 property found</span> <span class="m-sample">sample</span></div>
               <div class="m-list" id="list"></div>
-              <p class="pnote">Sample listings and prices are placeholders. The demo has a finished brochure for 425 S Beach Rd #7R only.</p>
+              <p class="pnote">The demo has a finished brochure for 425 S Beach Rd #7R only.</p>
             </div>
             <div class="empty-block" id="listEmpty">
               <p>No listings yet. Paste a URL and click Find listings, or try the sample.</p>

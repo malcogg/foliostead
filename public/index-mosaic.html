@@ -721,15 +721,13 @@ body.lw-nofab-mobile .lw-fab{--m:1}
                 <div>
                   <div class="m-lab st" style="--k:0">Your listings page</div>
                   <div class="m-input st" style="--k:1"><span>https://activelifeproperties.com</span><span class="m-btn-s" style="flex:0 0 auto">Find listings</span></div>
-                  <div class="m-lab st" style="--k:2;margin-top:18px">4 properties found <span class="m-sample">sample</span></div>
+                  <div class="m-lab st" style="--k:2;margin-top:18px">1 property found <span class="m-sample">sample</span></div>
                   <div class="m-list">
                     <div class="m-li sel st" style="--k:3"><img src="assets/mosaic/l01.jpg" alt=""><div><b>425 S Beach Rd #7R</b><small>Tequesta, FL · 2 bd · 2,750 sq ft</small></div><span class="px">$4.4M</span></div>
-                    <div class="m-li st" style="--k:4"><img src="assets/listing/sample-19750.jpg" alt=""><div><b>19750 S Beach Rd #6050</b><small>Jupiter, FL · 3 bd · 2,905 sq ft</small></div><span class="px">$3.45M</span></div>
-                    <div class="m-li st" style="--k:5"><img src="assets/listing/sample-350.jpg" alt=""><div><b>350 S Beach Rd #403</b><small>Tequesta, FL · 2 bd · 1,404 sq ft</small></div><span class="px">$3.55M</span></div>
                   </div>
                 </div>
                 <div class="flex flex-col">
-                  <div class="m-lab st" style="--k:2">Brochure pages <span>8 of 10 max</span></div>
+                  <div class="m-lab st" style="--k:2">Brochure pages <span>8 of 20 max</span></div>
                   <div class="m-thumbs st" style="--k:3" id="thumbs"></div>
                   <div class="flex flex-wrap gap-2 justify-between items-center mt-auto pt-5 st" style="--k:6">
                     <span class="m-btn-s">Brand kit: Active Life Properties</span>
@@ -1035,8 +1033,8 @@ body.lw-nofab-mobile .lw-fab{--m:1}
       <div id="agStageGrid" class="hidden">
         <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
           <div>
-            <div class="font-semibold text-[18px]" id="agFoundTitle">We found 4 properties</div>
-            <p class="muted text-[13px] mt-1">Select a listing, then make a brochure. One card is the ready demo; the others are sample neighbors.</p>
+            <div class="font-semibold text-[18px]" id="agFoundTitle">We found 1 property</div>
+            <p class="muted text-[13px] mt-1">Select the listing, then make a brochure. This demo is 425 S Beach Rd #7R.</p>
           </div>
           <div class="flex gap-2">
             <button type="button" class="btn btn-ghost" id="agRestart1" style="height:40px;font-size:14px">Start over</button>
@@ -1396,10 +1394,7 @@ $('#replay').addEventListener('click',runDemo);
 drawPages('sf');
 /* agent find-listings demo (simulated, no network) */
 const LISTINGS=[
-  {id:'7r',ready:true,addr:'425 S Beach Rd #7R',city:'Tequesta, FL 33469',price:'$4,400,000',meta:'2 beds · 2 full + 1 half baths · 2,750 sq ft',img:'assets/listing/01.jpg',alt:'Living room of 425 S Beach Rd #7R at sunset'},
-  {id:'6050',ready:false,addr:'19750 S Beach Rd #6050',city:'Jupiter, FL 33469',price:'$3,450,000',meta:'3 beds · 4 baths · 2,905 sq ft',img:'assets/listing/sample-19750.jpg',alt:'Placeholder image for a sample listing, not a photo of the property'},
-  {id:'d314',ready:false,addr:'19670 Beach Rd #D314',city:'Jupiter, FL 33469',price:'$2,599,000',meta:'3 beds · 3 baths · 3,025 sq ft',img:'assets/listing/sample-19670.jpg',alt:'Placeholder image for a sample listing, not a photo of the property'},
-  {id:'403',ready:false,addr:'350 S Beach Rd #403',city:'Tequesta, FL 33469',price:'$3,550,000',meta:'2 beds · 2 baths · 1,404 sq ft',img:'assets/listing/sample-350.jpg',alt:'Placeholder image for a sample listing, not a photo of the property'}
+  {id:'7r',ready:true,addr:'425 S Beach Rd #7R',city:'Tequesta, FL 33469',price:'$4,400,000',meta:'2 beds · 2 full + 1 half baths · 2,750 sq ft',img:'assets/listing/01.jpg',alt:'Living room of 425 S Beach Rd #7R at sunset'}
 ];
 let picked=null,scanTimer=null;
 function hostOf(u){try{return new URL(u.startsWith('http')?u:'https://'+u).hostname.replace(/^www\./,'')}catch{return 'activelifeproperties.com'}}
@@ -1430,7 +1425,7 @@ $('#agFind').addEventListener('submit',e=>{
   showStage('agStageScan');
   clearTimeout(scanTimer);
   scanTimer=setTimeout(()=>{
-    $('#agFoundTitle').textContent='We found 4 properties on '+host;
+    const n=LISTINGS.length;$('#agFoundTitle').textContent='We found '+n+' '+(n===1?'property':'properties')+' on '+host;
     picked=null;$('#agMake').disabled=true;renderGrid();showStage('agStageGrid');
   },1900);
 });
