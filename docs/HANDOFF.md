@@ -85,7 +85,7 @@ Real:
 Demo, and it must stay honest:
 
 - Sign-up and sign-in. A valid form opens `/dashboard`. Nothing is stored. The placeholders are Michael and `michael@example.com`. The only close control is the X.
-- The dashboard. A visit starts empty. The wallet starts at 0 credits. Generate still quotes credits. Add credits opens a demo money sheet and charges nothing. Brand kit is a company name plus paper, ink, and accent. Those colors are applied to the cover for this visit and are not stored. The photo pages and the PDF stay the finished sample.
+- The dashboard. A visit starts empty. The wallet starts at 0 credits. Generate still quotes credits. Add credits opens a demo money sheet and charges nothing. Brand kit is a company name plus paper, ink, and accent. A visit starts on Foliostead's colors: paper `#F6F5F1`, ink `#0C0D0F`, accent `#FF5A1F`. The customer changes them. Those colors are applied to the cover for this visit and are not stored. There is no Active Life brand kit in the dashboard. The photo pages and the PDF stay the finished sample.
 - The request-info form on a brochure. The confirmation says nothing was sent or stored.
 - Send on a brochure. The live control is a `mailto:` link. Do not show "Email sent". The intended pipeline is `.cursor/skills/brochure-send/SKILL.md`: save a share, then send, and show success only after both. That pipeline is not connected.
 - MCP. `public/agents.html` describes `https://foliostead.app/mcp`. The URL does not answer. Keys are not issued. A future demo may quote a price and then stop. It must not mint a link.
@@ -132,7 +132,7 @@ Work in this order. Do not skip ahead.
 1. Keep the book, the PDF, and the look-around correct. New work goes in the files that already do that job.
 2. Follow this document and the skills. Do not invent a new folder structure.
 3. New server behavior is a route in `src/app` and a function in `src/lib`.
-4. Add a database only when a brochure has to survive a refresh. The tables are company, agent, brochure, share, and lead. Auth stays a demo until those rows exist. Uploads and page-reading wait on the same decision, because the files need a home.
+4. Add a database only when a brochure has to survive a refresh. The tables are company, agent, brochure, share, and lead. Fields an automation may name: `brochure.street_address`, `brochure.price`, `brochure.url`, `agent.name`, `lead.email`. Auth stays a demo until those rows exist. Uploads and page-reading wait on the same decision, because the files need a home.
 5. Lint and build before a push. Do not add a test framework, an error tracker, or a docs generator until something has broken twice.
 
 The Listings screen is the future intake: one card, filled from a page they own or from files they upload. MLS is a later row on that same card for a brokerage. A floor plan is an optional slot on the card and a page in the book only when a file is there.

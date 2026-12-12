@@ -250,9 +250,10 @@ function renderStrip(){
   var s=document.getElementById('v2Strip');
   if(!s){s=document.createElement('div');s.id='v2Strip';s.className='v2-strip';var panes=document.getElementById('panes');panes.parentNode.insertBefore(s,panes)}
   var p=P_();
-  s.innerHTML='<span class="v2-vlab">Viewing as</span><div class="v2-seg" role="radiogroup" aria-label="Plan level">'+
-    ORDER.map(function(k){return '<button type="button" role="radio" aria-checked="'+(k===plan)+'" data-plan="'+k+'">'+PLANS[k].short+'</button>'}).join('')+
-    '<button type="button" role="radio" aria-checked="false" aria-disabled="true" class="dis" data-lock="team" title="Agency plan: coming later">Agency <small>later</small></button></div>'+
+  var items=ORDER.map(function(k){
+    return '<button type="button" role="menuitemradio" aria-checked="'+(k===plan)+'" data-plan="'+k+'"><b>'+PLANS[k].short+'</b><span>'+PLANS[k].sub+'</span></button>';
+  }).join('')+'<button type="button" role="menuitem" class="dis" aria-disabled="true" data-lock="team"><b>Agency <small>later</small></b><span>Team seats are planned for later.</span></button>';
+  s.innerHTML='<div class="v2-plan" id="v2Plan"><button type="button" class="v2-plan-btn" aria-expanded="false" aria-haspopup="true" aria-controls="v2PlanMenu">Viewing as: <b>'+p.short+'</b><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="v2-mega" id="v2PlanMenu" hidden role="menu" aria-label="Plan level">'+items+'</div></div>'+
     '<span class="v2-sline">'+p.strip+'</span><button type="button" class="m-btn-s" data-modal="included">What’s included</button><a class="m-btn-s v2-demo-link" href="/?tour=1">Guided tour ↗</a>';
 }
 function setPlan(k){if(!PLANS[k])return;plan=k;ls('plan',k);refresh();if(window.toast)toast('Viewing as '+PLANS[k].label+' (sample data)')}
@@ -440,15 +441,33 @@ function hookGenerate(){var g=document.getElementById('goGen');if(!g)return;
 
 /* ---------------- event delegation ---------------- */
 document.addEventListener('click',function(e){
+  var planBtn=e.target.closest('.v2-plan-btn');
+  var menu=document.getElementById('v2PlanMenu');
+  if(planBtn&&menu){
+    var open=menu.hasAttribute('hidden');
+    if(open)menu.removeAttribute('hidden');else menu.setAttribute('hidden','');
+    planBtn.setAttribute('aria-expanded',open?'true':'false');
+    return;
+  }
+  if(menu&&!menu.hasAttribute('hidden')&&!e.target.closest('#v2PlanMenu')){
+    menu.setAttribute('hidden','');
+    var pb=document.querySelector('.v2-plan-btn');if(pb)pb.setAttribute('aria-expanded','false');
+  }
   var t=e.target.closest('[data-plan],[data-lock],[data-modal],[data-add],[data-revoke],[data-reveal]');if(!t)return;
   if(t.closest('.fm-box'))return;
   e.preventDefault();
-  if(t.dataset.plan)return setPlan(t.dataset.plan);
-  if(t.dataset.lock)return M.lock(t.dataset.lock);
+  if(t.dataset.plan){if(menu)menu.setAttribute('hidden','');return setPlan(t.dataset.plan)}
+  if(t.dataset.lock){if(t.closest('#v2PlanMenu')&&menu)menu.setAttribute('hidden','');return M.lock(t.dataset.lock)}
   if(t.dataset.add)return M.add(t.dataset.add);
   if(t.dataset.revoke!=null)return M.revoke(+t.dataset.revoke);
   if(t.dataset.reveal!=null)return M.reveal(t.dataset.reveal);
   var k=t.dataset.modal;if(M[k])M[k]();
+});
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Escape')return;
+  var menu=document.getElementById('v2PlanMenu');if(!menu||menu.hasAttribute('hidden'))return;
+  menu.setAttribute('hidden','');
+  var pb=document.querySelector('.v2-plan-btn');if(pb){pb.setAttribute('aria-expanded','false');pb.focus()}
 });
 
 /* ---------------- top-bar buttons + crumbs ---------------- */

@@ -13,12 +13,11 @@ const L=[
  {addr:'19670 Beach Rd #D314',meta:'Jupiter, FL · 3 bd · 3,025 sq ft',px:'$2.6M',img:'assets/listing/sample-19670.jpg'}
 ];
 
-const defaultKit=()=>({name:'',paper:'#F6F5F1',ink:'#0C0D0F',accent:'#101B3A',sample:false});
-const SAMPLE_KIT={name:'Active Life Properties',paper:'#F3F0E8',ink:'#101B3A',accent:'#B08D4C',sample:true};
+const defaultKit=()=>({name:'',paper:'#F6F5F1',ink:'#0C0D0F',accent:'#FF5A1F'});
 const blank=()=>({listings:false,brochure:false,leads:false,url:'',i:0,flip:'',d3:'',flip16:'',kit:defaultKit()});
 function loadState(){
   try{localStorage.removeItem(KEY)}catch(e){}
-  if(Q.get('demo')==='full'){return {listings:true,brochure:true,leads:true,url:'https://activelifeproperties.com',i:0,flip:'',d3:'',flip16:'',kit:Object.assign({},SAMPLE_KIT)}}
+  if(Q.get('demo')==='full'){return {listings:true,brochure:true,leads:true,url:'https://activelifeproperties.com',i:0,flip:'',d3:'',flip16:'',kit:defaultKit()}}
   return blank();
 }
 let state=loadState();
@@ -345,7 +344,6 @@ function applyKit(){
   $('#kitName').textContent=k.name.trim()||'Not set yet';
   $('#kitPrevTitle').textContent=k.name.trim()||'Your brochure';
   $('#kitPrevBrand').textContent=k.name.trim()||'Your brand';
-  $('#kitSample').hidden=!k.sample;
   $('#kitChip').textContent='Brand kit: '+(k.name.trim()||'Not set');
   paintCover();
   if(state.brochure)showFrame();
@@ -353,17 +351,15 @@ function applyKit(){
 function setKitColor(key,value){
   if(!hexOk(value))return;
   const next=value.toUpperCase();
-  if(state.kit[key]===next&&!state.kit.sample)return;
+  if(state.kit[key]===next)return;
   state.kit[key]=next;
-  state.kit.sample=false;
   writeKitForm();applyKit();
 }
-$('#kitNameIn').addEventListener('input',()=>{state.kit.name=$('#kitNameIn').value.slice(0,60);state.kit.sample=false;applyKit()});
+$('#kitNameIn').addEventListener('input',()=>{state.kit.name=$('#kitNameIn').value.slice(0,60);applyKit()});
 [['kitPaper','kitPaperHex','paper'],['kitInk','kitInkHex','ink'],['kitAccent','kitAccentHex','accent']].forEach(([pick,hex,key])=>{
   $('#'+pick).addEventListener('input',()=>setKitColor(key,$('#'+pick).value));
   $('#'+hex).addEventListener('input',()=>{const v=$('#'+hex).value.trim();if(hexOk(v))setKitColor(key,v)});
 });
-$('#kitSampleFill').addEventListener('click',()=>{state.kit=Object.assign({},SAMPLE_KIT);writeKitForm();applyKit()});
 
 /* ---- reset ---- */
 $('#resetDemo').addEventListener('click',()=>{

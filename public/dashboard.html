@@ -110,7 +110,7 @@
 
       <!-- BROCHURES (Brochure tab) -->
       <section class="m-pane" data-v="brochures" aria-label="Brochures" hidden>
-        <div class="empty-block tall" id="broEmpty">
+        <div class="empty-block" id="broEmpty">
           <h2>No brochures yet</h2>
           <p>Generate your first brochure from a listing. When it is ready, you can preview the spread, share a link, and download a PDF — the same layout as the tour on the homepage.</p>
           <a class="m-btn-s pri" href="#listings">Go to listings</a>
@@ -142,7 +142,7 @@
 
       <!-- 3D (3D tab; sidebar stays on Brochures) -->
       <section class="m-pane" data-v="tour3d" aria-label="3D brochure" hidden>
-        <div class="empty-block tall" id="d3Empty">
+        <div class="empty-block" id="d3Empty">
           <h2>No 3D view yet</h2>
           <p>Generate the 7R brochure first. The 360° look-around lives on that brochure, the same way it does in the homepage tour.</p>
           <a class="m-btn-s pri" href="#listings">Go to listings</a>
@@ -161,7 +161,7 @@
 
       <!-- LEADS -->
       <section class="m-pane" data-v="leads" aria-label="Leads" hidden>
-        <div class="empty-block tall" id="leadsEmpty">
+        <div class="empty-block" id="leadsEmpty">
           <h2>No leads yet</h2>
           <p>When buyers open a brochure and request info or a showing, they will appear here. You can load the sample inbox from the homepage tour to see how it looks.</p>
           <button type="button" class="m-btn-s pri" data-load-leads>Load sample leads</button>
@@ -231,11 +231,11 @@
       <section class="m-pane" data-v="auto" aria-label="Automations" hidden>
         <div class="m-two" style="grid-template-columns:1.25fr 1fr;align-items:start">
           <div class="m-tl" id="autoTl">
-            <div class="m-card m-tn"><small>Instant · day 0</small><b>“Your brochure for 425 S Beach Rd #7R is here”</b></div>
-            <div class="m-card m-tn"><small>Day 1</small><b>“Want to see it in person? Pick a time.”</b></div>
-            <div class="m-card m-tn"><small>Day 3</small><b>“Three things buyers ask about 7R”</b></div>
-            <div class="m-card m-tn"><small>Day 7</small><b>“Still thinking it over? Here’s the 360° tour.”</b></div>
-            <div class="m-card m-tn"><small>Day 14</small><b>“Last note from you about 7R”</b></div>
+            <div class="m-card m-tn"><small>Instant · day 0</small><b>“Your brochure for <code class="tok">brochure.street_address</code> is here”</b></div>
+            <div class="m-card m-tn"><small>Day 1</small><b>“<code class="tok">lead.email</code>, want to see it in person? Pick a time.”</b></div>
+            <div class="m-card m-tn"><small>Day 3</small><b>Three things buyers ask</b><span class="toks"><code class="tok">brochure.street_address</code><code class="tok">brochure.price</code><code class="tok">agent.name</code></span></div>
+            <div class="m-card m-tn"><small>Day 7</small><b>“Still thinking it over? Here’s <code class="tok">brochure.url</code>”</b></div>
+            <div class="m-card m-tn"><small>Day 14</small><b>“Last note from <code class="tok">agent.name</code> about <code class="tok">brochure.street_address</code>”</b></div>
           </div>
           <div class="grid gap3">
             <div class="m-banner"><span class="m-tag">Coming soon</span>Automated emails ship with the full platform.</div>
@@ -264,9 +264,9 @@
       <section class="m-pane" data-v="brand" aria-label="Brand kit" hidden>
         <div class="kit">
           <div class="m-card card-in">
-            <div class="m-lab">Brand kit <span class="m-sample" id="kitSample" hidden>sample</span></div>
+            <div class="m-lab">Brand kit</div>
             <h3 id="kitName">Not set yet</h3>
-            <p id="kitWho">Name and three colors. The next brochure uses them on the cover. Kept for this visit only. Nothing is stored.</p>
+            <p id="kitWho">Colors start as Foliostead: paper, ink, and orange. Change the name and the colors for your cover. Kept for this visit only. Nothing is stored.</p>
             <label class="kit-field" for="kitNameIn">Company name
               <input id="kitNameIn" type="text" maxlength="60" placeholder="Your company" autocomplete="off" spellcheck="false">
             </label>
@@ -280,11 +280,10 @@
                 <input id="kitInkHex" type="text" value="#0C0D0F" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Ink hex">
               </label>
               <label class="kit-color"><span>Accent</span>
-                <input id="kitAccent" type="color" value="#101B3A" aria-label="Accent color">
-                <input id="kitAccentHex" type="text" value="#101B3A" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Accent hex">
+                <input id="kitAccent" type="color" value="#FF5A1F" aria-label="Accent color">
+                <input id="kitAccentHex" type="text" value="#FF5A1F" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Accent hex">
               </label>
             </div>
-            <button type="button" class="m-btn-s" id="kitSampleFill">Use the Active Life sample</button>
           </div>
           <div class="kitprev" id="kitprev">
             <div class="kitpage" id="kitpage">
