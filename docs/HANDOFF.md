@@ -44,6 +44,7 @@ The public site is static HTML in `public/`. Next.js rewrites the clean URLs in 
 | `public/dashboard.html`, `public/dashboard/` | Workspace demo. `/dashboard` and `/guide` rewrite here. |
 | `public/pricing.html`, `public/agents.html`, `public/whats-new.html` | Public pages. |
 | `public/alp/` | Active Life company page and the two agent pages. |
+| `public/sf/` | Simplify Further company page. Models only. No agent page. |
 | `public/assets/auth-sheet.js` | Sign-up and sign-in demo. |
 | `public/assets/viewer-chrome.css`, `viewer-chrome.js` | Shared brochure chrome. |
 | `content/flipbooks/` | Brochure HTML served at `/b/:slug`. |

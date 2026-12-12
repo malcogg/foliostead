@@ -17,7 +17,7 @@ Kinds, in order, live in `FLIP_KINDS`. Append a new kind. Do not insert one in t
 | --- | --- | --- |
 | `7r` | `content/flipbooks/7r.html` | Page-turn only |
 | `7r3d` | `content/flipbooks/7r-3d.html` | Page-turn plus 3D |
-| `16ft` | `content/flipbooks/16ft.html` | Harbor & Pine sample kit |
+| `16ft` | `content/flipbooks/16ft.html` | Simplify Further 16ft Studio model |
 | `hp` | `content/flipbooks/hp.html` | Harbor & Pine sample kit |
 | `a1a3d` | `content/flipbooks/a1a-3d.html` | Page-turn and 3D in one book |
 | `ls3d` | `content/flipbooks/lake-3d.html` | Page-turn and 3D in one book |

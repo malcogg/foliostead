@@ -14,6 +14,7 @@ const nextConfig: NextConfig = {
         { source: "/alp", destination: "/alp/index.html" },
         { source: "/alp/matthew-pfohl", destination: "/alp/matthew-pfohl.html" },
         { source: "/alp/danny-oconnell", destination: "/alp/danny-oconnell.html" },
+        { source: "/sf", destination: "/sf/index.html" },
       ],
     };
   },

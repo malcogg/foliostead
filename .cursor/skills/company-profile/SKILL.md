@@ -5,7 +5,7 @@ description: Layout and URL for a Foliostead company profile. Use when building 
 
 # Company profile
 
-The shipped sample is Active Life Properties at `/alp` (`public/alp/index.html`, `public/alp/profile.css`). A later brokerage uses the same page with its own facts. Do not invent a second layout.
+The shipped sample is Active Life Properties at `/alp` (`public/alp/index.html`, `public/alp/profile.css`). A later brokerage uses the same page with its own facts. Do not invent a second layout. A builder that only publishes models uses the builder-profile skill and does not get an agent page.
 
 ## URL
 

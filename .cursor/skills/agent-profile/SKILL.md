@@ -5,7 +5,7 @@ description: Layout, URL, and what an agent can change on a Foliostead agent pro
 
 # Agent profile
 
-The shipped samples are `/alp/danny-oconnell` and `/alp/matthew-pfohl`. Same stylesheet as the company page, `public/alp/profile.css`.
+The shipped samples are `/alp/danny-oconnell` and `/alp/matthew-pfohl`. Same stylesheet as the company page, `public/alp/profile.css`. A builder that only publishes models does not get this page. Use the builder-profile skill.
 
 ## URL
 
