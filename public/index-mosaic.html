@@ -284,7 +284,7 @@ a.m-url{text-decoration:none;transition:background .2s,color .2s}a.m-url:hover{b
 .m-sample{display:inline-block;font-size:10px;letter-spacing:.06em;padding:2px 7px;border-radius:999px;border:1px dashed rgba(255,255,255,.25);color:#b9bbbf;text-transform:uppercase;margin-left:6px;font-weight:600}
 .m-two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 .m-follow{grid-template-columns:1.25fr 1fr}
-@media(max-width:900px){.m-two{grid-template-columns:1fr}}
+@media(max-width:900px){.m-two,.m-show{grid-template-columns:1fr}.m-show>.m-card{height:auto}}
 .m-input{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:11px;background:#1a1b1d;border:1px solid rgba(255,255,255,.1);color:#d5d6d9;font-size:13px}
 .m-input span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .m-list{display:grid;gap:8px}
@@ -338,7 +338,15 @@ a.m-url{text-decoration:none;transition:background .2s,color .2s}a.m-url:hover{b
 .m-pill-s{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;background:#232527;color:#c9cacd}
 .m-pill-s.hot{background:rgba(255,90,31,.18);color:#ff9a72}.m-pill-s.ok{background:rgba(40,200,120,.16);color:#6fe0a6}
 @media(max-width:700px){.m-tbl .hide-s{display:none}.m-stats{grid-template-columns:1fr 1fr 1fr}.m-stat b{font-size:26px}}
-.m-sched{max-width:392px;margin:0 auto;padding:22px}
+.m-sched{padding:18px 18px 16px;width:100%;min-width:0}
+.m-show{grid-template-columns:minmax(0,1.15fr) minmax(280px,.9fr);align-items:start;min-width:0}
+.m-show>.m-card{min-width:0}
+.m-show .m-tbl{width:100%}
+.m-show .m-tbl th,.m-show .m-tbl td{padding-left:8px;padding-right:8px;white-space:normal}
+.m-show .m-tbl th:nth-child(3),.m-show .m-tbl td:nth-child(3),.m-show .m-tbl th:last-child,.m-show .m-tbl td:last-child{white-space:nowrap}
+.show-list{padding:16px 16px 14px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.show-list .m-lab{margin-bottom:12px}
+.show-list .pnote{margin-top:16px;color:#8d9096;font-size:11.5px}
 .m-sched h4{font:600 17px/1.2 Inter,sans-serif;color:#fff;margin:0}
 .m-sched p{color:#8d9096;font-size:12px;margin:5px 0 0}
 .m-best{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 0 18px;padding:14px;border-radius:12px;background:#222325;border:1px solid rgba(255,255,255,.05)}
@@ -366,7 +374,7 @@ a.m-url{text-decoration:none;transition:background .2s,color .2s}a.m-url:hover{b
 .m-tn::before{content:"";position:absolute;left:-30px;top:16px;width:12px;height:12px;border-radius:50%;background:#131415;border:2px solid var(--accent)}
 .m-tn small{color:#8d9096;font-size:11px;letter-spacing:.07em;text-transform:uppercase;font-weight:600}.m-tn b{display:block;font-size:13px;font-weight:600;color:#fff;margin-top:3px}
 .m-banner{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.2);color:#cfd0d3;font-size:12.5px}
-@media(max-width:899px){.m-app{grid-template-columns:minmax(0,1fr);min-width:0}.m-main{min-width:0}.m-side{display:none}.m-top .m-btn-s{display:none}.m-panes{padding:16px}.m-chrome{grid-template-columns:auto minmax(0,1fr)}.m-chrome>:last-child{display:none}.m-follow{grid-template-columns:1fr}}
+@media(max-width:899px){.m-app{grid-template-columns:minmax(0,1fr);min-width:0}.m-main{min-width:0}.m-side{display:none}.m-top .m-btn-s{display:none}.m-panes{position:relative;padding:16px}.m-pane:not(.on){position:absolute;left:0;top:0;width:100%;pointer-events:none}.m-chrome{grid-template-columns:auto minmax(0,1fr)}.m-chrome>:last-child{display:none}.m-follow,.m-show{grid-template-columns:1fr}.m-show>.m-card{height:auto}.m-days button{font-size:11px;padding:0 2px}}
 @media(min-width:900px) and (max-width:1050px){.m-app{grid-template-columns:150px minmax(0,1fr)}}
 /* mosaic grid */
 .m-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:132px;gap:16px;margin-top:56px}
@@ -809,19 +817,38 @@ body.lw-nofab-mobile .lw-fab{--m:1}
 
             <!-- 5 SHOWINGS -->
             <div class="m-pane" data-pane="showings" role="tabpanel">
-              <div class="m-card m-sched st" style="--k:0">
-                <h4>Book a showing</h4>
-                <p>Request from Jordan M. <span class="m-sample" style="margin-left:2px">sample</span> · 1660 S Highway A1A #122</p>
-                <div class="m-best">
-                  <div><small><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/></svg>Best time <span class="m-sample" style="margin-left:2px">sample insight</span></small><b>This buyer opens the brochure most on Saturday around 10 AM</b></div>
-                  <div class="m-heat" id="heat" aria-hidden="true"></div>
+              <div class="m-stats">
+                <div class="m-card m-stat st" style="--k:0"><b>3</b><small>Showing requests</small></div>
+                <div class="m-card m-stat st" style="--k:1"><b>1</b><small>Confirmed</small></div>
+                <div class="m-card m-stat st" style="--k:2"><b>1</b><small>This weekend</small></div>
+              </div>
+              <div class="m-two m-show">
+                <div class="m-card show-list st" style="--k:3">
+                  <div class="m-lab">Requests <span class="m-sample">sample</span></div>
+                  <table class="m-tbl">
+                    <thead><tr><th>Buyer</th><th class="hide-s">Listing</th><th>Asked for</th><th>Status</th></tr></thead>
+                    <tbody>
+                      <tr><td><b>Jordan M.</b></td><td class="hide-s addr">1660 S Highway A1A #122</td><td>Sat 10:00 AM</td><td><span class="m-pill-s hot">To confirm</span></td></tr>
+                      <tr><td><b>Elena R.</b></td><td class="hide-s addr">1660 S Highway A1A #122</td><td>Sun 1:00 PM</td><td><span class="m-pill-s ok">Showing set</span></td></tr>
+                      <tr><td><b>Chris L.</b></td><td class="hide-s addr">1660 S Highway A1A #122</td><td>Mon 5:00 PM</td><td><span class="m-pill-s">Requested</span></td></tr>
+                    </tbody>
+                  </table>
+                  <p class="pnote">Sample names. Nothing is saved or sent.</p>
                 </div>
-                <div class="m-lab" style="margin-bottom:8px">Day</div>
-                <div class="m-days" id="days"></div>
-                <div class="m-lab" style="margin-bottom:8px">Time</div>
-                <div class="m-times" id="times"></div>
-                <div class="m-sum" id="sum">Sat, 10:00 AM</div>
-                <div class="m-acts"><button type="button" class="m-btn-s" id="schCancel" style="height:34px;padding:0 16px">Cancel</button><button type="button" class="m-btn-s pri" id="schOk" style="height:34px;padding:0 16px">Confirm</button></div>
+                <div class="m-card m-sched st" style="--k:4">
+                  <h4>Book a showing</h4>
+                  <p>Request from Jordan M. <span class="m-sample" style="margin-left:2px">sample</span> · 1660 S Highway A1A #122</p>
+                  <div class="m-best">
+                    <div><small><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/></svg>Best time <span class="m-sample" style="margin-left:2px">sample insight</span></small><b>This buyer opens the brochure most on Saturday around 10 AM</b></div>
+                    <div class="m-heat" id="heat" aria-hidden="true"></div>
+                  </div>
+                  <div class="m-lab" style="margin-bottom:8px">Day</div>
+                  <div class="m-days" id="days"></div>
+                  <div class="m-lab" style="margin-bottom:8px">Time</div>
+                  <div class="m-times" id="times"></div>
+                  <div class="m-sum" id="sum">Sat, 10:00 AM</div>
+                  <div class="m-acts"><button type="button" class="m-btn-s" id="schCancel" style="height:34px;padding:0 16px">Cancel</button><button type="button" class="m-btn-s pri" id="schOk" style="height:34px;padding:0 16px">Confirm</button></div>
+                </div>
               </div>
             </div>
 
