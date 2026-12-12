@@ -65,6 +65,19 @@ h1,h2,h3,h4,p{margin:0}
 .rv-got{color:var(--ink)}
 .rv-ask{color:#c2410c}
 .rv-miss{color:var(--muted)}
+.rv-wrote{color:#c2410c}
+.selall{display:inline-flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer}
+.selall input{margin:0}
+.m-li-row{display:flex;align-items:center;gap:8px}
+.m-li-row .pick{flex:0 0 auto;accent-color:var(--ink)}
+.m-li-row .m-li{flex:1}
+.m-li .trade{display:block;margin-top:2px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.job{padding:10px 0;border-top:1px solid var(--line)}
+.job:first-child{border-top:0}
+.job b{display:block;font-size:13px}
+.job small{color:var(--muted);font-size:12px}
+.job .bar{margin-top:8px;height:3px;border-radius:99px;background:var(--paper2);overflow:hidden}
+.job .bar i{display:block;height:100%;background:var(--ink);width:0}
 .m-sample{display:inline-block;font-size:10px;letter-spacing:.06em;padding:2px 7px;border-radius:999px;border:1px dashed var(--line);color:var(--muted);text-transform:uppercase;margin-left:6px;font-weight:600}
 .m-two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 .m-input{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:11px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:13px}
@@ -203,7 +216,7 @@ h1,h2,h3,h4,p{margin:0}
   .m-pane[data-v=listings] #foundRow,.m-pane[data-v=listings] #manualRow{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
   .m-pane[data-v=listings] .m-list{flex:0 0 auto;min-height:0;align-content:start;grid-auto-rows:auto}
   .m-pane[data-v=listings] .m-li{min-height:62px;max-height:none;height:auto;padding:10px}
-  .m-pane[data-v=listings] .m-li img{width:auto;height:100%;max-height:156px;aspect-ratio:64/46;object-fit:cover}
+  .m-pane[data-v=listings] .m-li img{width:64px;height:46px;max-height:46px;flex:0 0 64px;aspect-ratio:auto;object-fit:cover;border-radius:8px}
   .m-pane[data-v=listings] .pnote{margin-top:auto;padding-top:16px;flex:0 0 auto}
   .thumbs-slot{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;scrollbar-gutter:stable;overscroll-behavior:contain}
   .thumbs-slot .m-thumbs{width:100%;gap:10px}

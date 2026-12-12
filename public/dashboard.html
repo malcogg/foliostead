@@ -98,10 +98,9 @@
               <p class="tryline"><button type="button" class="text-link" id="trySample">See a sample brochure</button></p>
             </div>
             <div id="foundRow" hidden>
-              <div class="m-lab" style="margin-top:18px"><span id="found">1 property found</span> <span class="m-sample">sample</span></div>
+              <div class="m-lab" style="margin-top:18px"><span><span id="found">1 property found</span> <span class="m-sample">sample</span></span><label class="selall"><input type="checkbox" id="selAll"> Select all</label></div>
               <div class="m-list" id="list"></div>
-              <div id="review"></div>
-              <p class="pnote" id="importNote">Demo. This URL was not read. These facts are the finished 7R sample. Nothing is saved.</p>
+              <p class="pnote" id="importNote">Demo. This URL was not read. These are the finished samples. Nothing is saved.</p>
             </div>
             <div id="manualRow" hidden>
               <div class="m-lab" style="margin-top:18px">Enter it yourself <span class="m-sample">demo</span></div>
@@ -111,6 +110,11 @@
             <div id="listEmpty" hidden></div>
           </div>
           <div class="flex flex-col">
+            <div id="jobCol" hidden>
+              <div class="m-lab">Jobs <span id="jobTime"></span></div>
+              <div id="jobs"></div>
+              <p class="pnote">Demo. The time is an estimate for this visit. Nothing is saved.</p>
+            </div>
             <div class="m-lab st" style="--k:2">Brochure pages <span id="pgcount">0 of 20 max</span></div>
             <div class="thumbs-slot st" style="--k:3"><div class="m-thumbs" id="thumbs"></div></div>
             <div id="result"></div>

@@ -7,7 +7,27 @@ const toast=(t)=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clea
 const DEMO='Demo only. Nothing is saved or sent.';
 
 const L=[
- {addr:'425 S Beach Rd #7R',meta:'Tequesta, FL · 2 bd · 2,750 sq ft',px:'$4.4M',img:'assets/mosaic/l01.jpg',real:1}
+ {id:'7r',addr:'425 S Beach Rd #7R',meta:'Tequesta, FL · 2 bd · 2,750 sq ft',px:'$4.4M',img:'assets/mosaic/l01.jpg',real:1,trade:'Agent',pages:8,eta:8,fields:[
+  ['got','Retrieved','Address','425 S Beach Rd #7R, Tequesta'],
+  ['got','Retrieved','Price','$4,400,000'],
+  ['got','Retrieved','Beds, baths, size','2 bd · 2 full + 1 half · 2,750 sq ft'],
+  ['got','Retrieved','Photos','The finished 7R set'],
+  ['got','Retrieved','Description','The Atlantic and the Intracoastal, in one view.'],
+  ['ask','Confirm','Name on the brochure','Danny O’Connell is the sample agent. Carla Ann Christenson is the listing broker of record.'],
+  ['miss','Missing','Floor plan','No file. That page is left out of the book.']
+ ]},
+ {id:'16ft',addr:'16ft Studio',meta:'Simplify Further · 16 × 8 ft',px:'$23,000',img:'assets/mosaic/sf-p1.jpg',real:0,trade:'Builder',pages:6,eta:6,fields:[
+  ['got','Retrieved','Model','16ft Studio'],
+  ['got','Retrieved','Maker','Simplify Further'],
+  ['got','Retrieved','Price','$23,000'],
+  ['got','Retrieved','Size','16 × 8 ft'],
+  ['got','Retrieved','Weight','~7,000 lb'],
+  ['got','Retrieved','Power','50-amp'],
+  ['got','Retrieved','Delivery','$3/mile'],
+  ['got','Retrieved','Photos','The finished 16ft Studio set'],
+  ['wrote','Written for the brochure','Description','A 16 ft studio on wheels, from the Simplify Further listing. This line was not on the page. It does not add a price, a size, or a photo.'],
+  ['miss','Missing','NOAH','Not stated. Left out of the book.']
+ ]}
 ];
 
 const defaultKit=()=>({name:'',paper:'#F6F5F1',ink:'#0C0D0F',accent:'#FF5A1F'});
@@ -98,10 +118,11 @@ function paint(){
   const showSample=!!state.listings && !state.manual;
   $('#foundRow').hidden=!showSample;
   const manual=$('#manualRow');if(manual)manual.hidden=!state.manual;
-  const found=$('#found');if(found)found.textContent=L.length+' '+(L.length===1?'property':'properties')+' found';
+  const found=$('#found');if(found)found.textContent=L.length+' '+(L.length===1?'listing':'listings');
   $('#listEmpty').hidden=showSample||!!state.manual;
-  if(showSample){drawList();const review=$('#review');if(review)review.innerHTML=reviewBlock(SAMPLE_REVIEW)}
+  if(showSample)drawList();
   if(state.manual){const box=$('#manualReview');if(box)box.innerHTML=reviewBlock(MANUAL_REVIEW)}
+  paintJobs();
   drawPages();
   $('#broEmpty').hidden=state.brochure;$('#broFull').hidden=!state.brochure;
   $('#d3Empty').hidden=state.brochure;$('#d3Full').hidden=!state.brochure;
@@ -178,14 +199,6 @@ function ensureLinks(){
 window.ensureLinks=ensureLinks;
 
 /* ---- listings ---- */
-const SAMPLE_REVIEW=[
-  ['got','Retrieved','Address','425 S Beach Rd #7R, Tequesta'],
-  ['got','Retrieved','Price','$4,400,000'],
-  ['got','Retrieved','Beds, baths, size','2 bd · 2 full + 1 half · 2,750 sq ft'],
-  ['got','Retrieved','Photos','The finished 7R set'],
-  ['ask','Confirm','Name on the brochure','Danny O’Connell is the sample agent. Carla Ann Christenson is the listing broker of record.'],
-  ['miss','Missing','Floor plan','No file. That page is left out of the book.']
-];
 const MANUAL_REVIEW=[
   ['miss','Missing','Address','Not entered'],
   ['miss','Missing','Price','Not entered'],
@@ -195,30 +208,63 @@ const MANUAL_REVIEW=[
 ];
 function reviewBlock(rows){
   return '<div class="review"><div class="m-lab">What we have</div>'+rows.map(function(r){
-    return '<div class="rv-row"><span class="rv rv-'+r[0]+'">'+r[1]+'</span><div><b>'+r[2]+'</b><div class="val">'+r[3]+'</div></div></div>';
+    return '<div class="rv-row"><span class="rv rv-'+r[0]+'">'+esc(r[1])+'</span><div><b>'+esc(r[2])+'</b><div class="val">'+esc(r[3])+'</div></div></div>';
   }).join('')+'</div>';
 }
 const BLOCKED=/(^|\.)((zillow|realtor|redfin|homes)\.com)$/i;
 function hostOf(u){try{return new URL(u.startsWith('http')?u:'https://'+u).hostname}catch(e){return ''}}
 function drawList(){
-  $('#list').innerHTML=L.map((l,i)=>`<button type="button" class="m-li${i===state.i?' sel':''}" data-i="${i}" aria-pressed="${i===state.i}"><img src="${l.img}" alt="" width="64" height="46"><div><b>${l.addr}</b><small>${l.meta}</small></div><span class="px">${l.px}</span></button>`).join('');
+  const picked=state.picked||{};
+  $('#list').innerHTML=L.map((l,i)=>`<div class="m-li-row"><input type="checkbox" class="pick" data-i="${i}" ${picked[i]?'checked':''} aria-label="Select ${esc(l.addr)}"><button type="button" class="m-li${i===state.i?' sel':''}" data-i="${i}"><img src="${l.img}" alt="" width="64" height="46"><div><b>${esc(l.addr)}</b><small>${esc(l.meta)}</small><span class="trade">${esc(l.trade)}</span></div><span class="px">${esc(l.px)}</span></button></div>`).join('');
+  const all=$('#selAll');
+  if(all){all.checked=!!L.length&&L.every((_,i)=>picked[i]);all.indeterminate=!all.checked&&L.some((_,i)=>picked[i])}
 }
 function drawPages(){
   const empty=!state.listings;
   const l=empty?null:sel();
   if(empty){$('#thumbs').innerHTML='<div class="ph"></div>'.repeat(8);$('#pgcount').textContent='0 of 10 max';return}
-  $('#thumbs').innerHTML=l.real?[1,2,3,4,5,6,7,8].map(n=>`<img src="assets/tour/p${n}.jpg" alt="Brochure page ${n}" loading="lazy">`).join(''):'<div class="ph"></div>'.repeat(8);
-  $('#pgcount').textContent=l.real?'8 of 10 max':'0 of 10 max';
+  $('#thumbs').innerHTML=l.real?[1,2,3,4,5,6,7,8].map(n=>`<img src="assets/tour/p${n}.jpg" alt="Brochure page ${n}" loading="lazy">`).join(''):'<div class="ph"></div>'.repeat(l.pages||6);
+  $('#pgcount').textContent=l.real?'8 of 10 max':(l.pages||0)+' of 10 max';
 }
-function pick(i){
-  state.i=i;save();
-  $$('#list .m-li').forEach((b,k)=>{b.classList.toggle('sel',k===i);b.setAttribute('aria-pressed',k===i)});
-  if(view==='listings'){$('#crumbB').textContent=sel().addr;setChip(state.brochure&&sel().real?'Ready':'Draft',state.brochure&&sel().real?'ok':'')}
-  $('#result').innerHTML='';
+function openItem(i){
+  const item=L[i];
+  if(!item)return;
+  state.i=i;
+  drawList();
   drawPages();
+  if(view==='listings'){$('#crumbB').textContent=item.addr;setChip(state.brochure&&item.real?'Ready':'Draft',state.brochure&&item.real?'ok':'')}
+  FModal.open({
+    title:item.addr,
+    light:true,
+    wide:true,
+    body:'<p>'+esc(item.trade)+' · '+esc(item.meta)+'</p>'+reviewBlock(item.fields)+'<p>Retrieved facts stay as they were pulled. A line marked written was not on the page. A missing price, size, or photo stays missing.</p>',
+    actions:[{label:'Generate brochure',kind:'pri',close:true,onClick:()=>queueJobs([i])}]
+  });
 }
-$('#list').addEventListener('click',e=>{const b=e.target.closest('.m-li');if(b)pick(+b.dataset.i)});
+$('#list').addEventListener('click',e=>{
+  if(e.target.closest('.pick'))return;
+  const b=e.target.closest('.m-li');
+  if(b)openItem(+b.dataset.i);
+});
+$('#list').addEventListener('change',e=>{
+  const box=e.target.closest('.pick');
+  if(!box)return;
+  state.picked=state.picked||{};
+  if(box.checked)state.picked[+box.dataset.i]=true;else delete state.picked[+box.dataset.i];
+  const all=$('#selAll');
+  if(all){all.checked=L.every((_,i)=>state.picked[i]);all.indeterminate=!all.checked&&L.some((_,i)=>state.picked[i])}
+});
+const selAll=$('#selAll');
+if(selAll)selAll.addEventListener('change',()=>{
+  state.picked={};
+  if(selAll.checked)L.forEach((_,i)=>{state.picked[i]=true});
+  drawList();
+});
 
+function clearJobs(){
+  state.jobs=[];
+  if(jobTimer){clearInterval(jobTimer);jobTimer=null}
+}
 function findListings(fromSample){
   const b=$('#find');
   if(b.dataset.busy)return Promise.resolve();
@@ -230,7 +276,8 @@ function findListings(fromSample){
   if(fromSample)$('#url').value='https://activelifeproperties.com';
   return new Promise(function(resolve){
     const go=()=>{delete b.dataset.busy;b.textContent='Find & Import';
-      state.manual=false;state.listings=true;state.url=$('#url').value.trim()||'https://activelifeproperties.com';state.i=0;save();
+      state.manual=false;state.listings=true;state.url=$('#url').value.trim()||'https://activelifeproperties.com';state.i=0;state.picked={};
+      clearJobs();save();
       $('#result').innerHTML='';paint();resolve();};
     if(RM) go(); else setTimeout(go,900);
   });
@@ -238,33 +285,80 @@ function findListings(fromSample){
 $('#find').addEventListener('click',()=>findListings(false));
 $('#url').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findListings(false)}});
 $('#trySample').addEventListener('click',()=>findListings(true));
-$('#enterSelf').addEventListener('click',()=>{state.url=($('#url').value||'').trim();state.manual=true;state.listings=false;save();$('#result').innerHTML='';paint()});
+$('#enterSelf').addEventListener('click',()=>{state.url=($('#url').value||'').trim();state.manual=true;state.listings=false;state.picked={};clearJobs();save();$('#result').innerHTML='';paint()});
 
 /* ---- generate ---- */
-const STEPS=['Reading listing…','Applying your brand kit…','Proofing layout…'];
-let busy=false;
+let jobTimer=null;
+function paintJobs(){
+  const col=$('#jobCol'),box=$('#jobs'),time=$('#jobTime');
+  const jobs=state.jobs||[];
+  if(col)col.hidden=!jobs.length;
+  if(!box)return;
+  box.innerHTML=jobs.map(j=>{
+    const left=j.state==='done'?0:Math.max(1,Math.ceil((j.eta||8)*(1-j.pct/100)));
+    const label=j.state==='done'?'Ready':(j.pct<45?'Reading the page':'Laying out the brochure');
+    return `<div class="job"><b>${esc(j.name)}</b><small>${label}${j.state==='done'?'':' · About '+left+' second'+(left===1?'':'s')}</small><div class="bar"><i style="width:${Math.round(j.pct)}%"></i></div></div>`;
+  }).join('');
+  if(!time)return;
+  const working=jobs.filter(j=>j.state==='working');
+  if(!jobs.length)time.textContent='';
+  else if(!working.length)time.textContent='Done';
+  else{
+    const left=Math.max.apply(null,working.map(j=>Math.max(1,Math.ceil((j.eta||8)*(1-j.pct/100)))));
+    time.textContent='About '+left+' second'+(left===1?'':'s');
+  }
+}
+function showJobResult(){
+  const done=(state.jobs||[]).filter(j=>j.state==='done');
+  if(!done.length)return;
+  const bits=done.map(j=>{
+    const item=L[j.i];
+    if(item&&item.real&&state.flip)return `<a class="m-btn-s pri" href="#brochures">Open brochure</a><a class="m-btn-s" href="${state.flip}" target="_blank" rel="noopener">Open flipbook ↗</a>`;
+    return `<span class="m-btn-s">${esc(item?item.addr:'Brochure')} · ${item&&item.pages?item.pages:6}-page sample</span>`;
+  }).join('');
+  $('#result').innerHTML=`<div class="m-card m-result"><div><b>Brochure job finished <span class="m-sample">sample</span></b><small>Demo. Nothing was saved.</small></div><div class="acts">${bits}</div></div>`;
+}
+function finishJob(j){
+  const item=L[j.i];
+  if(!item||!item.real){showJobResult();return}
+  ensureLinks().then(()=>{state.brochure=true;save();paint();showJobResult()}).catch(()=>toast('Could not create a share link. Try again.'));
+}
+function queueJobs(indexes){
+  state.jobs=state.jobs||[];
+  let added=0;
+  indexes.forEach(i=>{
+    if(state.jobs.some(j=>j.i===i&&(j.state==='working'||j.state==='done')))return;
+    const item=L[i];
+    if(!item)return;
+    state.jobs.push({i,name:item.addr,pct:0,eta:item.eta||8,state:'working'});
+    added++;
+  });
+  if(!added){toast('That brochure is already in the queue.');return}
+  paintJobs();
+  if(!jobTimer)jobTimer=setInterval(tickJobs,RM?40:250);
+}
+function tickJobs(){
+  let live=false;
+  (state.jobs||[]).forEach(j=>{
+    if(j.state!=='working')return;
+    live=true;
+    const step=RM?50:100/(((j.eta||8)*1000)/250);
+    j.pct=Math.min(100,j.pct+step);
+    if(j.pct>=100){j.state='done';j.pct=100;finishJob(j)}
+  });
+  paintJobs();
+  if(!live&&jobTimer){clearInterval(jobTimer);jobTimer=null}
+}
+function chosenIndexes(){
+  const picked=state.picked||{};
+  const ix=L.map((_,i)=>i).filter(i=>picked[i]);
+  return ix.length?ix:(state.listings?[state.i]:[]);
+}
 function generate(){
   if(view!=='listings'){location.hash='#listings';return}
   if(state.manual){toast('Nothing is imported yet. Try the sample to generate the 7R brochure.');return}
   if(!state.listings){toast('Find & Import first, or try the sample.');return}
-  if(busy)return;
-  if(state.brochure&&sel().real){location.hash='#brochures';return}
-  busy=true;const b=$('#goGen'),s=b.querySelector('span');b.classList.add('busy');
-  let k=0;const step=()=>{s.textContent=STEPS[k];b.style.setProperty('--p',(k+1)/(STEPS.length+1));k++;if(k<STEPS.length)setTimeout(step,RM?30:650);else setTimeout(done,RM?30:650)};
-  const done=()=>{b.style.setProperty('--p',1);setTimeout(async()=>{
-    try{
-      if(sel().real){
-        await ensureLinks();
-        state.brochure=true;save();paint();
-        $('#result').innerHTML=`<div class="m-card m-result"><div><b>Brochure ready <span class="m-sample">sample</span></b><small>8 pages · ${esc(state.kit.name.trim()||'Your brand')}</small></div><div class="acts"><a class="m-btn-s pri" href="#brochures">Open brochure</a><a class="m-btn-s" href="${state.flip}" target="_blank" rel="noopener">Open flipbook ↗</a></div></div>`;
-      }else{
-        $('#result').innerHTML=`<div class="m-card m-result"><div><b>Sample only</b><small>The demo has a finished brochure for 425 S Beach Rd #7R.</small></div><div class="acts"><button type="button" class="m-btn-s pri" id="use7r">Use the 7R listing</button></div></div>`;
-        $('#use7r').addEventListener('click',()=>{pick(0);$('#result').innerHTML=''});
-      }
-    }catch(e){toast('Could not create a share link. Try again.')}
-    finally{b.classList.remove('busy');b.style.setProperty('--p',0);busy=false;s.textContent='Generate brochure'}
-  },RM?0:350)};
-  step();
+  queueJobs(chosenIndexes());
 }
 $('#goGen').addEventListener('click',generate);
 

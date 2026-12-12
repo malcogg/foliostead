@@ -430,15 +430,8 @@ M.newbro=function(opts){
     },RMx()?40:1000)}
   s1();return m;
 };
-/* "Generate brochure" in Listings now quotes first */
-function hookGenerate(){var g=document.getElementById('goGen');if(!g)return;
-  g.addEventListener('click',function(e){if(g.dataset.v2ok==='1'){g.dataset.v2ok='';return}
-    if(!state.listings)return; /* let the original show its hint */
-    e.stopImmediatePropagation();e.preventDefault();
-    var p=P_(),pages=sel().real?Math.min(8,p.maxPages):p.maxPages,c=P.discover+P.import+pages*P.page+P.nearby+P.hostMonth;
-    FModal.open({title:'Price quote',body:'<p>Before anything is charged, here is the exact price for <b>'+esc(sel().addr)+'</b>. The cover uses '+(state.kit.name.trim()?esc(state.kit.name.trim()):'your brand kit')+'. '+demoTag()+'</p><div class="fm-sum v2-quote"><div><span>Discover + import</span><b>'+(P.discover+P.import)+'</b></div><div><span>'+pages+' pages × '+P.page+'</span><b>'+pages*P.page+'</b></div><div><span>Nearby places</span><b>'+P.nearby+'</b></div><div><span>Copy (your agent)</span><b>0</b></div><div><span>Hosting, first month</span><b>'+P.hostMonth+'</b></div><div class="tot"><span>Total</span><span>'+c+' credits ('+money(c)+')</span></div><div><span>Balance after</span><b>'+fmt(balance()-c)+'</b></div></div>'+(p.maxPages<20?'<p class="w-fine">'+LOCK_ICON+' Free plan: capped at '+p.maxPages+' pages.</p>':''),
-      actions:balance()<c?[{label:'Cancel',close:true},{label:'Add money',kind:'pri',onClick:function(m){m.close();M.add(10)}}]:[{label:'Cancel',close:true},{label:'Confirm · '+c+' credits',kind:'pri',id:'fmGenOk',onClick:function(m){m.close();addRow('Generate brochure · '+pages+' pages + nearby','Dashboard',-c);g.dataset.v2ok='1';g.click()}}]});
-  },true)}
+/* Listings generate runs the job queue in dash.js. It does not spend credits. */
+function hookGenerate(){}
 
 /* ---------------- event delegation ---------------- */
 document.addEventListener('click',function(e){
