@@ -15,18 +15,6 @@ const L=[
   ['got','Retrieved','Description','The Atlantic and the Intracoastal, in one view.'],
   ['ask','Confirm','Name on the brochure','Danny O’Connell is the sample agent. Carla Ann Christenson is the listing broker of record.'],
   ['miss','Missing','Floor plan','No file. That page is left out of the book.']
- ]},
- {id:'16ft',addr:'16ft Studio',meta:'Simplify Further · 16 × 8 ft',px:'$23,000',img:'assets/mosaic/sf-p1.jpg',real:0,trade:'Builder',pages:6,eta:6,fields:[
-  ['got','Retrieved','Model','16ft Studio'],
-  ['got','Retrieved','Maker','Simplify Further'],
-  ['got','Retrieved','Price','$23,000'],
-  ['got','Retrieved','Size','16 × 8 ft'],
-  ['got','Retrieved','Weight','~7,000 lb'],
-  ['got','Retrieved','Power','50-amp'],
-  ['got','Retrieved','Delivery','$3/mile'],
-  ['got','Retrieved','Photos','The finished 16ft Studio set'],
-  ['wrote','Written for the brochure','Description','A 16 ft studio on wheels, from the Simplify Further listing. This line was not on the page. It does not add a price, a size, or a photo.'],
-  ['miss','Missing','NOAH','Not stated. Left out of the book.']
  ]}
 ];
 
