@@ -19,3 +19,190 @@
     if (e.key === "Escape") setOpen(false);
   });
 })();
+
+(function () {
+  var COPY =
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+  var QR =
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3h8v8H3zm2 2v4h4V5zM13 3h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zM13 13h4v4h-4zm6 0h2v2h-2zm-6 6h2v2h-2zm4-2h4v4h-4z"/></svg>';
+  var PLANE =
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9L2 9 22 2z"/></svg>';
+
+  function address() {
+    var el = document.querySelector(".who-addr");
+    if (!el) return "";
+    return (el.textContent || "").replace(/\s*·\s*\$[\d,]+.*$/, "").trim();
+  }
+  function pageCount() {
+    var n = 0;
+    document.querySelectorAll(".reader img").forEach(function (img) {
+      if (!img.closest(".i360")) n++;
+    });
+    return n;
+  }
+  var shareUrl = location.origin + location.pathname;
+  function shortUrl(url) {
+    try {
+      var u = new URL(url);
+      var host = u.host.replace(/^www\./, "");
+      var bits = u.pathname.split("/");
+      var slug = bits.pop() || "";
+      var shown = slug.length > 10 ? slug.slice(0, 10) + "…" : slug;
+      return host + bits.join("/") + "/" + shown;
+    } catch (e) {
+      return url;
+    }
+  }
+  var fileName = address();
+  if (fileName) {
+    var safe = fileName.replace(/[\\/:*?"<>|]/g, "-") + ".pdf";
+    document.querySelectorAll("a[download]").forEach(function (a) {
+      a.setAttribute("download", safe);
+      a.title = fileName;
+    });
+  }
+
+  var pop = document.createElement("div");
+  pop.className = "vqr-pop";
+  pop.hidden = true;
+  pop.setAttribute("role", "dialog");
+  pop.setAttribute("aria-label", "QR code");
+  var qrBox = document.createElement("div");
+  qrBox.className = "vqr";
+  if (window.folioQr) qrBox.innerHTML = window.folioQr.svg(shareUrl);
+  var cap = document.createElement("b");
+  cap.className = "vshort";
+  cap.textContent = shortUrl(shareUrl);
+  pop.appendChild(qrBox);
+  pop.appendChild(cap);
+  document.body.appendChild(pop);
+
+  function closeQr() {
+    pop.hidden = true;
+    document.querySelectorAll(".vqr-btn").forEach(function (b) {
+      b.setAttribute("aria-expanded", "false");
+    });
+  }
+  function placePop(btn) {
+    pop.hidden = false;
+    pop.style.left = "0px";
+    pop.style.top = "0px";
+    var r = btn.getBoundingClientRect();
+    var w = pop.offsetWidth;
+    var h = pop.offsetHeight;
+    var left = Math.max(12, Math.min(window.innerWidth - w - 12, r.left + r.width / 2 - w / 2));
+    var top = r.top - h - 10;
+    if (top < 8) top = Math.min(window.innerHeight - h - 8, r.bottom + 10);
+    pop.style.left = left + "px";
+    pop.style.top = top + "px";
+  }
+
+  function copyLink(button) {
+    var done = function () {
+      button.classList.add("is-on");
+      button.setAttribute("aria-label", "Link copied");
+      setTimeout(function () {
+        button.classList.remove("is-on");
+        button.setAttribute("aria-label", "Copy link");
+      }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareUrl).then(done, done);
+    } else done();
+  }
+
+  function sendTo(input) {
+    var email = (input.value || "").trim();
+    var ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    input.setAttribute("aria-invalid", ok ? "false" : "true");
+    if (!ok) {
+      input.focus();
+      return;
+    }
+    var where = address() || "this brochure";
+    var subject = where;
+    var body = "Take a look at " + where + ":\n" + shareUrl;
+    location.href =
+      "mailto:" +
+      encodeURIComponent(email) +
+      "?subject=" +
+      encodeURIComponent(subject) +
+      "&body=" +
+      encodeURIComponent(body);
+  }
+
+  function tools() {
+    var wrap = document.createElement("div");
+    wrap.className = "vtools";
+    var copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "vcopy";
+    copy.setAttribute("aria-label", "Copy link");
+    copy.innerHTML = COPY;
+    copy.addEventListener("click", function () {
+      copyLink(copy);
+    });
+    var qr = document.createElement("button");
+    qr.type = "button";
+    qr.className = "vqr-btn";
+    qr.setAttribute("aria-label", "QR code");
+    qr.setAttribute("aria-expanded", "false");
+    qr.setAttribute("aria-haspopup", "dialog");
+    qr.innerHTML = QR;
+    qr.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var open = pop.hidden || qr.getAttribute("aria-expanded") !== "true";
+      closeQr();
+      if (open) {
+        qr.setAttribute("aria-expanded", "true");
+        placePop(qr);
+      }
+    });
+    var form = document.createElement("form");
+    form.className = "vsend";
+    form.noValidate = true;
+    form.setAttribute("aria-label", "Send it to someone");
+    var input = document.createElement("input");
+    input.type = "email";
+    input.inputMode = "email";
+    input.autocomplete = "email";
+    input.placeholder = "Send it to someone";
+    input.setAttribute("aria-label", "Send it to someone");
+    var go = document.createElement("button");
+    go.type = "submit";
+    go.setAttribute("aria-label", "Send");
+    go.innerHTML = PLANE;
+    form.appendChild(input);
+    form.appendChild(go);
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      sendTo(input);
+    });
+    wrap.appendChild(copy);
+    wrap.appendChild(qr);
+    wrap.appendChild(form);
+    return wrap;
+  }
+
+  document.querySelectorAll(".ctrl").forEach(function (bar) {
+    if (!bar.querySelector(".vtools")) bar.appendChild(tools());
+  });
+
+  var pages = pageCount();
+  if (pages && fileName) {
+    document.querySelectorAll("a[download]").forEach(function (a) {
+      if (!a.getAttribute("aria-label")) a.setAttribute("aria-label", "Download PDF, " + fileName + ", " + pages + " pages");
+    });
+  }
+
+  document.addEventListener("click", function (e) {
+    if (pop.hidden) return;
+    if (pop.contains(e.target)) return;
+    if (e.target.closest && e.target.closest(".vqr-btn")) return;
+    closeQr();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeQr();
+  });
+  window.addEventListener("resize", closeQr);
+})();
