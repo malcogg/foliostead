@@ -91,8 +91,8 @@ h1,h2,h3,h4,p{margin:0}
 .filters{margin:0 0 12px}
 
 /* showings */
-.m-sched{max-width:392px;padding:22px;width:100%}
-.m-sched h4{font:600 17px/1.2 Inter,sans-serif;color:var(--ink)}
+.m-sched{padding:18px 18px 16px;width:100%}
+.m-sched h4{font:600 17px/1.2 Inter,sans-serif;color:var(--ink);margin:0}
 .m-sched p{color:var(--muted);font-size:12px;margin:5px 0 0}
 .m-best{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 0 18px;padding:14px;border-radius:12px;background:var(--paper2);border:1px solid var(--line)}
 .m-best small{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11px}.m-best div b{display:block;font-size:13px;font-weight:600;color:var(--ink);margin-top:7px;line-height:1.35}
@@ -191,9 +191,11 @@ h1,h2,h3,h4,p{margin:0}
   .m-pane[data-v=leads] .m-card:not(.m-stat){flex:1 1 auto;min-height:0}
   .m-pane[data-v=leads] .pnote{margin-top:auto;padding-top:16px;flex:0 0 auto}
 
-  /* Showings: keep the tour's centered scheduler card, don't stretch it */
-  .m-pane[data-v=showings]{justify-content:center}
-  .m-pane[data-v=showings] .m-sched{margin:0 auto}
+  /* Showings: same pane fill as Leads — stats, then two columns */
+  .m-pane[data-v=showings] #showFull:not([hidden]){flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+  .m-pane[data-v=showings] .show-split{flex:1 1 auto;min-height:0;align-items:stretch;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr)}
+  .m-pane[data-v=showings] .show-list,.m-pane[data-v=showings] .m-sched{display:flex;flex-direction:column;min-height:0;height:100%}
+  .m-pane[data-v=showings] .show-list .pnote{margin-top:auto}
 
   /* Automations: tour layout, content-sized, not stretched */
   .m-pane[data-v=auto] .m-two{align-items:start;flex:0 0 auto}
@@ -280,8 +282,9 @@ a.m-row:hover{border-color:rgba(12,13,15,.22)}
 .m-3d .hud{position:absolute;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:999px;background:rgba(20,20,22,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.18);color:#fff;font-weight:600;font-size:12px}
 .d3-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;color:var(--muted);font-size:12.5px}
 
-/* showings: tour-sized card, centered */
-.m-sched{max-width:392px;margin:0 auto;padding:22px}
+.show-list{padding:16px 16px 14px;overflow:auto}
+.show-list .m-tbl{margin-top:4px}
+.show-list .m-lab{margin-bottom:12px}
 .m-tl::before{transform-origin:0 0;transform:scaleY(0)}
 .m-pane.on .m-tl::before{animation:grow 1.2s cubic-bezier(.2,.8,.2,1) .25s forwards}
 @keyframes grow{to{transform:scaleY(1)}}

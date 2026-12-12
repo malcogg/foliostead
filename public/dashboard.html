@@ -174,24 +174,45 @@
 
       <!-- SHOWINGS -->
       <section class="m-pane" data-v="showings" aria-label="Showings" hidden>
-        <div class="empty-block tall" id="showEmpty">
+        <div class="empty-block" id="showEmpty">
           <h2>No showings yet</h2>
-          <p>Showing requests from the brochure form will land here. Load the sample from the tour to book a day and time for Jordan M.</p>
+          <p>Showing requests from the brochure form will land here. Load the sample to book a day and time the same way the leads inbox fills in.</p>
           <button type="button" class="m-btn-s pri" data-load-leads>Load sample leads</button>
         </div>
-        <div class="m-card m-sched" id="showFull" hidden>
-          <h4>Book a showing</h4>
-          <p>Request from Jordan M. <span class="m-sample" style="margin-left:2px">sample</span> · 425 S Beach Rd #7R</p>
-          <div class="m-best">
-            <div><small><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/></svg>Best time <span class="m-sample" style="margin-left:2px">sample insight</span></small><b>This buyer opens the brochure most on Saturday around 10 AM</b></div>
-            <div class="m-heat" id="heat" aria-hidden="true"></div>
+        <div id="showFull" hidden>
+          <div class="m-stats">
+            <div class="m-card m-stat"><b>3</b><small>Showing requests</small></div>
+            <div class="m-card m-stat"><b>1</b><small>Confirmed</small></div>
+            <div class="m-card m-stat"><b>1</b><small>This weekend</small></div>
           </div>
-          <div class="m-lab" style="margin-bottom:8px">Day</div>
-          <div class="m-days" id="days"></div>
-          <div class="m-lab" style="margin-bottom:8px">Time</div>
-          <div class="m-times" id="times"></div>
-          <div class="m-sum" id="sum">Sat, 10:00 AM</div>
-          <div class="m-acts"><button type="button" class="m-btn-s" id="schCancel" style="height:34px;padding:0 16px">Cancel</button><button type="button" class="m-btn-s pri" id="schOk" style="height:34px;padding:0 16px">Confirm</button></div>
+          <div class="m-two show-split">
+            <div class="m-card show-list">
+              <div class="m-lab">Requests <span class="m-sample">sample</span></div>
+              <table class="m-tbl">
+                <thead><tr><th>Buyer</th><th>Listing</th><th>Asked for</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td><b>Jordan M.</b></td><td>425 S Beach Rd #7R</td><td>Sat 10:00 AM</td><td><span class="m-pill-s hot">To confirm</span></td></tr>
+                  <tr><td><b>Elena R.</b></td><td>425 S Beach Rd #7R</td><td>Sun 1:00 PM</td><td><span class="m-pill-s ok">Showing set</span></td></tr>
+                  <tr><td><b>Chris L.</b></td><td>425 S Beach Rd #7R</td><td>Mon 5:00 PM</td><td><span class="m-pill-s">Requested</span></td></tr>
+                </tbody>
+              </table>
+              <p class="pnote">Sample names. Nothing is saved or sent.</p>
+            </div>
+            <div class="m-card m-sched">
+              <h4>Book a showing</h4>
+              <p>Request from Jordan M. <span class="m-sample" style="margin-left:2px">sample</span> · 425 S Beach Rd #7R</p>
+              <div class="m-best">
+                <div><small><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/></svg>Best time <span class="m-sample" style="margin-left:2px">sample insight</span></small><b>This buyer opens the brochure most on Saturday around 10 AM</b></div>
+                <div class="m-heat" id="heat" aria-hidden="true"></div>
+              </div>
+              <div class="m-lab" style="margin-bottom:8px">Day</div>
+              <div class="m-days" id="days"></div>
+              <div class="m-lab" style="margin-bottom:8px">Time</div>
+              <div class="m-times" id="times"></div>
+              <div class="m-sum" id="sum">Sat, 10:00 AM</div>
+              <div class="m-acts"><button type="button" class="m-btn-s" id="schCancel" style="height:34px;padding:0 16px">Cancel</button><button type="button" class="m-btn-s pri" id="schOk" style="height:34px;padding:0 16px">Confirm</button></div>
+            </div>
+          </div>
         </div>
       </section>
 
