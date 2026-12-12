@@ -11,6 +11,9 @@ const nextConfig: NextConfig = {
         { source: "/a/active-life", destination: "/a/active-life.html" },
         { source: "/a/active-life-properties", destination: "/a/active-life-properties.html" },
         { source: "/a/matthew-pfohl", destination: "/a/matthew-pfohl.html" },
+        { source: "/alp", destination: "/alp/index.html" },
+        { source: "/alp/matthew-pfohl", destination: "/alp/matthew-pfohl.html" },
+        { source: "/alp/danny-oconnell", destination: "/alp/danny-oconnell.html" },
       ],
     };
   },
