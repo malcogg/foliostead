@@ -9,7 +9,7 @@ The PDF is the print of the magazine pages. It is not a screenshot of the viewer
 
 ## Cap
 
-A brochure is 1 to 20 pages. Do not add a 21st page. Do not tell anyone the cap is 10.
+A brochure is 1 to 20 pages on pay as you go. Free is capped at 10. Do not add a 21st page.
 
 Finished books already in the project: 7R is 8 pages, A1A is 14, Lake Shore is 15. A new book can be any count inside the cap. Do not pad a short book to 20.
 

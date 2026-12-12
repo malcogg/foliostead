@@ -32,5 +32,5 @@ The template, the flipbook, and the 360 layer are the ones already in the projec
 ## Rules
 - Never spend without a quote the user has approved when the total is above the key's confirm threshold.
 - If a response includes `low_balance`, tell the user their wallet is low and how to add money.
-- Prices: 15 credits per page, 1 credit = $0.01. Discover 9, import 16 per property, nearby places 66. A standard 10-page brochure is about 205 credits when you write the copy, about 281 with AI copy and nearby places.
+- Prices: 15 credits per page, 1 credit = $0.01. Discover 9, import 16 per property, nearby places 66. A standard 10-page brochure is about 205 credits when you write the copy, about 281 with AI copy and nearby places. Free is capped at 10 pages. Pay as you go goes to 20.
 - Never invent listing facts. Use only imported data and what the user tells you.

@@ -19,7 +19,7 @@ function creditsFor(usd){var b=0;PACKS.forEach(function(p){if(usd>=p.usd)b=p.bon
 /* ---------------- plan levels ---------------- */
 var LOCK_ICON='<svg class="v2-lk" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
 var FEATURES={
-  pages10:{name:'Up to 10 pages',hint:'Free brochures are capped at 6 pages.'},
+  pages20:{name:'Up to 20 pages',hint:'Free brochures are capped at 10 pages.'},
   premiumTpl:{name:'Premium templates',hint:'Premium designs add 5 credits a page.'},
   d3:{name:'3D / 360 view',hint:'Add a drag-to-look-around view for 40 credits.'},
   followups:{name:'Follow-up emails',hint:'Day 1, 3, 7 and 14 follow-ups, 1 credit each.'},
@@ -34,9 +34,9 @@ var FEATURES={
 };
 var PLANS={
  free:{label:'Free',short:'Free',sub:'200 free credits a month',
-   strip:'200 free credits a month · up to 6 pages · 2 live brochures with badge · 5 leads revealed · 30 agent calls a day',
-   locked:['pages10','premiumTpl','d3','followups','domain','badge','printpdf','insights','leads','autotopup','live','team'],
-   maxPages:6,liveMax:2,live:1,callsDay:30,callsToday:12,
+   strip:'200 free credits a month · up to 10 pages · 2 live brochures with badge · 5 leads revealed · 30 agent calls a day',
+   locked:['pages20','premiumTpl','d3','followups','domain','badge','printpdf','insights','leads','autotopup','live','team'],
+   maxPages:10,liveMax:2,live:1,callsDay:30,callsToday:12,
    split:{purchased:0,bonus:0,promo:81},promoNote:'of 200, resets Jan 1',
    ledger:[['Dec 1','Free monthly credits','—',200],['Dec 3','Discover listings on a URL','Claude',-P.discover],['Dec 3','Import 1 property · 16ft Studio','Claude',-P.import],['Dec 3','Generate brochure, 6 pages','Claude',-6*P.page],['Dec 7','Hosting (4 days)','Automatic',-4]],
    stats:[['119','Credits spent this month'],['1 of 2','Live brochures'],['8','Leads captured (5 shown)'],['12 / 30','Agent calls today']],
@@ -46,8 +46,8 @@ var PLANS={
    keys:[{name:'Claude',k:'3f9a',scope:'generate',day:200,month:200,call:200,used:'115 this month · 12 / 30 calls today'}],
    autoTopup:false,alerts:[true,true,true],leadsShown:5,leadsTotal:8},
  payg:{label:'Pay as you go',short:'Pay as you go',sub:'Prepaid credits, from $10',
-   strip:'Prepaid credits · up to 10 pages · premium, 3D, nearby · every lead · follow-ups · purchased credits never expire',
-   locked:['team'],maxPages:10,liveMax:null,live:1,callsDay:null,
+   strip:'Prepaid credits · up to 20 pages · premium, 3D, nearby · every lead · follow-ups · purchased credits never expire',
+   locked:['team'],maxPages:20,liveMax:null,live:1,callsDay:null,
    split:{purchased:1855,bonus:100,promo:0},promoNote:'of 200 used, resets Jan 1',
    ledger:[['Dec 1','Free monthly credits','—',200],['Dec 2','Top-up $20 (+5% bonus)','Wallet',2100],['Dec 3','Discover listings on a URL','Claude',-P.discover],['Dec 3','Import 1 property · 425 S Beach Rd #7R','Claude',-P.import],['Dec 3','Generate brochure, 10 pages + nearby places','Claude',-(10*P.page+P.nearby)],['Dec 4','Hosting (4 days) · 7R','Automatic',-4],['Dec 5','Lead captured × 2 · 7R','Automatic',-2*P.lead],['Dec 5','Auto-reply emails × 2','Automatic',-2],['Dec 6','Re-render after edit (1 of 3 free)','Cursor',0],['Dec 6','3D / 360 view · 7R','Cursor',-P.d3],['Dec 7','Hosting (3 days) · 7R','Automatic',-3],['Dec 7','Lead captured × 1 · 7R','Automatic',-P.lead],['Dec 8','Print-ready PDF with bleed','Dashboard',-P.pdf]],
    stats:[['345','Credits spent this month'],['1','Live brochure'],['3','Leads captured'],['41','Agent calls']],
@@ -58,7 +58,7 @@ var PLANS={
    autoTopup:false,alerts:[true,true,true],leadsShown:8,leadsTotal:8},
  power:{label:'Power user',short:'Power user',sub:'High-balance credits user',
    strip:'Same prices as pay as you go, at volume · 23 live brochures · custom domain · auto top-up on · 5 API keys with caps',
-   locked:['team'],maxPages:10,liveMax:null,live:23,callsDay:null,
+   locked:['team'],maxPages:20,liveMax:null,live:23,callsDay:null,
    split:{purchased:24960,bonus:3500,promo:0},promoNote:'of 200 used, resets Jan 1',
    ledger:[['Dec 1','Auto top-up $100 (+15% bonus)','Wallet',11500],['Dec 1','Free monthly credits','—',200],['Dec 2','Generate 6 standard brochures','Claude',-6*281],['Dec 3','Custom domain · homes.harborpine.com','Dashboard',-P.domain],['Dec 4','Hosting (23 brochures, 4 days)','Automatic',-92],['Dec 5','Leads captured × 18','Automatic',-18*P.lead],['Dec 5','Follow-up emails × 64','Automatic',-64],['Dec 6','Generate 4 premium brochures (3D)','Cursor',-4*401],['Dec 6','Insights × 10 brochures','Dashboard',-10*P.insights],['Dec 7','Open alerts × 22','Automatic',-22],['Dec 7','Discover + import 14 properties','Listings sync',-(P.discover+14*P.import)],['Dec 8','Hosting (23 brochures, 3 days)','Automatic',-69]],
    stats:[['4,350','Credits spent this month'],['23','Live brochures'],['61','Leads captured'],['1,284','Agent calls']],
@@ -226,7 +226,7 @@ function decorate(){
   var th=document.querySelectorAll('#thumbs img, #thumbs .ph');
   th.forEach(function(t,i){t.classList.toggle('v2-overcap',i>=p.maxPages)});
   var pc=document.getElementById('pgcount');
-  if(pc&&p.maxPages<10){pc.innerHTML=(state&&state.listings&&state.i===0?p.maxPages:0)+' of '+p.maxPages+' max '+'<button type="button" class="v2-lock" data-lock="pages10" style="margin-left:6px">'+LOCK_ICON+'<span>10 pages</span></button>'}
+  if(pc){var shown=(state&&state.listings&&state.i===0?p.maxPages:0);pc.innerHTML=shown+' of '+p.maxPages+' max'+(p.maxPages<20?' <button type="button" class="v2-lock" data-lock="pages20" style="margin-left:6px">'+LOCK_ICON+'<span>20 pages</span></button>':'')}
   // wallet pill
   var pill=document.querySelector('.m-walletpill b');if(pill)pill.textContent=fmt(balance())+' cr';
   var who=document.querySelector('.m-me');if(who)who.innerHTML='<i>'+(plan==='power'?'P':'N')+'</i>'+(plan==='free'?'Free agent':plan==='power'?'Power agent':'New agent')+' <span class="v2-planbadge '+plan+'">'+p.short+'</span>';
@@ -347,15 +347,15 @@ M.testcall=function(){var m=FModal.open({title:'Test call',body:'<div class="fm-
   setTimeout(function(){m.set({title:'Test call OK',body:'<p>Simulated <b>get_balance</b> call. Free, nothing charged. '+demoTag()+'</p><pre class="fm-code">→ get_balance()\n← { "balance_credits": '+balance()+', "low_balance": '+(balance()<500)+' }</pre>',actions:[{label:'Close',kind:'pri',close:true}]})},RMx()?30:700)};
 M.lock=function(f){var F=FEATURES[f]||{name:'This feature',hint:''};
   if(f==='team')return FModal.open({title:'Agency plan · coming later',body:'<p>Team seats, a bundled custom domain and more API keys are planned for an Agency plan once agencies ask for it. At launch Foliostead is credits only.</p><ul class="fm-list"><li class="no">Team seats</li><li class="no">Shared wallet for a brokerage</li><li>Everything else works today with credits</li></ul>',actions:[{label:'See pricing',onClick:function(){location.href='pricing.html'}},{label:'OK',kind:'pri',close:true}]});
-  FModal.open({title:'Unlock '+F.name.toLowerCase(),body:'<p>'+LOCK_ICON+' <b>'+F.name+'</b> unlocks with pay as you go. '+F.hint+'</p><p>Add $10 or more and everything below opens up. Purchased credits never expire.</p><ul class="fm-list"><li>Up to 10 pages, premium templates</li><li>3D / 360 and nearby places</li><li>Every lead revealed, follow-up emails</li><li>Custom domain, no badge, print-ready PDF</li><li>Auto top-up and no daily agent-call limit</li></ul>',
+  FModal.open({title:'Unlock '+F.name.toLowerCase(),body:'<p>'+LOCK_ICON+' <b>'+F.name+'</b> unlocks with pay as you go. '+F.hint+'</p><p>Add $10 or more and everything below opens up. Purchased credits never expire.</p><ul class="fm-list"><li>Up to 20 pages, premium templates</li><li>3D / 360 and nearby places</li><li>Every lead revealed, follow-up emails</li><li>Custom domain, no badge, print-ready PDF</li><li>Auto top-up and no daily agent-call limit</li></ul>',
     actions:[{label:'See pricing',onClick:function(){location.href='pricing.html'}},{label:'Preview pay as you go',onClick:function(m){m.close();setPlan('payg')}},{label:'Add money',kind:'pri',onClick:function(m){m.close();M.add(10)}}]});
 };
 M.reveal=function(which){var p=P_(),w=W(),shown=Math.min(LEADS.length,p.leadsShown+w.revealed),n=which==='all'?LEADS.length-shown:1;if(n<=0)return;var cost=n*P.lead;
   FModal.open({title:n>1?'Unlock '+n+' leads':'Unlock this lead',body:'<p>'+(n>1?n+' leads are':'This lead is')+' saved and waiting. Unlocking costs <b>'+cost+' credits</b> ('+money(cost)+'), including the instant alert and first auto-reply. '+demoTag()+'</p><div class="fm-sum"><div><span>Balance now</span><b>'+fmt(balance())+'</b></div><div><span>Unlock</span><b>−'+cost+'</b></div><div class="tot"><span>After</span><span>'+fmt(balance()-cost)+'</span></div></div>'+(balance()<cost?'<p class="fm-err">Not enough credits. Add money first.</p>':''),
     actions:balance()<cost?[{label:'Cancel',close:true},{label:'Add money',kind:'pri',onClick:function(m){m.close();M.add(10)}}]:[{label:'Cancel',close:true},{label:'Unlock for '+cost+' credits',kind:'pri',onClick:function(m){w.revealed+=n;saveW(w);addRow('Unlock lead'+(n>1?'s × '+n:''),'Dashboard',-cost);m.close();toast('Lead'+(n>1?'s':'')+' unlocked (demo)')}}]})};
 M.included=function(){var p=P_();
-  var inc={free:['200 free credits every month (expire at month end)','Brochures up to 6 pages, 2 standard templates','2 live brochures with a Foliostead badge, archived after 30 days','Hosted link, embed and QR code · 300 views a month','5 leads a month revealed, with one auto-reply','30 agent (MCP) calls a day per key'],
-    payg:['Prepaid credits from $10 · purchased credits never expire','Up to 10 pages, premium templates, full-bleed spreads','3D / 360, nearby places, print-ready PDF','Every lead revealed and auto-replied, follow-up emails','Custom domain, badge removal, Insights, open alerts','Auto top-up, low-balance alerts, per-key spend caps'],
+  var inc={free:['200 free credits every month (expire at month end)','Brochures up to 10 pages, 2 standard templates','2 live brochures with a Foliostead badge, archived after 30 days','Hosted link, embed and QR code · 300 views a month','5 leads a month revealed, with one auto-reply','30 agent (MCP) calls a day per key'],
+    payg:['Prepaid credits from $10 · purchased credits never expire','Up to 20 pages, premium templates, full-bleed spreads','3D / 360, nearby places, print-ready PDF','Every lead revealed and auto-replied, follow-up emails','Custom domain, badge removal, Insights, open alerts','Auto top-up, low-balance alerts, per-key spend caps'],
     power:['Everything in pay as you go, same prices at volume','Bigger top-ups get up to +20% bonus credits','Auto top-up on, with a monthly cap','Many live brochures on a custom domain','Several API keys with their own caps and scopes','Insights and open alerts across the portfolio']}[plan];
   var no=p.locked.map(function(f){return FEATURES[f].name+(f==='team'?' (Agency plan, coming later)':'')});
   FModal.open({title:'What’s included · '+p.label,body:'<p>'+p.sub+'. Switch levels in the “Viewing as” control to compare. Sample data.</p><ul class="fm-list">'+inc.map(function(x){return '<li>'+x+'</li>'}).join('')+no.map(function(x){return '<li class="no">'+x+'</li>'}).join('')+'</ul>',
@@ -390,6 +390,7 @@ M.refund=function(){FModal.open({title:'Request a refund',body:'<p>Unused purcha
 M.newbro=function(opts){
   opts=opts||{};var p=P_();
   var o={url:opts.url||'',i:0,pages:Math.min(10,p.maxPages),tpl:'standard',nearby:true,d3:false,copy:'agent'};
+  var pageOpts='';for(var n=4;n<=20;n++)pageOpts+='<option value="'+n+'"'+(n>p.maxPages?' disabled':'')+(n===o.pages?' selected':'')+'>'+n+' pages'+(n>p.maxPages?' 🔒':'')+'</option>';
   var m=FModal.open({title:'New brochure',body:'',actions:[]});
   function q(){var c={discover:P.discover,import:P.import,pages:o.pages*P.page,premium:o.tpl==='premium'?o.pages*P.premium:0,nearby:o.nearby?P.nearby:0,d3:o.d3?P.d3:0,copy:o.copy==='basic'?P.copyBasic:o.copy==='premium'?P.copyPrem:0,host:P.hostMonth};c.total=0;for(var k in c)if(k!=='total')c.total+=c[k];return c}
   function s1(){m.set({title:'New brochure',body:'<div class="fm-steps"><i class="on"></i><i></i><i></i></div><p>Paste a listings page you own or have rights to. '+demoTag()+'</p><label class="fm-lab" for="fmUrl">Listings URL</label><input class="fm-in" id="fmUrl" placeholder="https://your-listings-page.com" value="'+esc(o.url)+'" autofocus><p class="w-fine"><button type="button" class="text-link" id="fmSample">Use the sample page</button> · nothing is fetched</p><div class="fm-err" id="fmUE"></div>',
@@ -403,11 +404,11 @@ M.newbro=function(opts){
   function opt(){var lk=function(f){return locked(f)?' disabled':''};
     m.set({title:'Options and price',wide:true,body:function(b){
       b.innerHTML='<div class="fm-steps"><i class="on"></i><i class="on"></i><i class="on"></i></div>'+
-       '<div class="fm-row2"><div><label class="fm-lab" for="fmPg">Pages</label><select class="fm-in" id="fmPg">'+[4,5,6,7,8,9,10].map(function(n){return '<option value="'+n+'"'+(n>p.maxPages?' disabled':'')+(n===o.pages?' selected':'')+'>'+n+' pages'+(n>p.maxPages?' 🔒':'')+'</option>'}).join('')+'</select></div>'+
+       '<div class="fm-row2"><div><label class="fm-lab" for="fmPg">Pages</label><select class="fm-in" id="fmPg">'+pageOpts+'</select></div>'+
        '<div><label class="fm-lab" for="fmTpl">Template</label><select class="fm-in" id="fmTpl"><option value="standard">Standard</option><option value="premium"'+lk('premiumTpl')+'>Premium (+5 / page)'+(locked('premiumTpl')?' 🔒':'')+'</option></select></div></div>'+
        '<div class="fm-row2"><div><label class="fm-lab" for="fmCopy">Copy</label><select class="fm-in" id="fmCopy"><option value="agent">My agent writes it (free)</option><option value="basic">AI copy, basic (+10)</option><option value="premium">AI copy, premium (+40)</option></select></div>'+
        '<div><label class="fm-lab">Extras</label><label style="display:flex;gap:8px;align-items:center;margin-top:4px"><input type="checkbox" id="fmNb" checked> Nearby places (+'+P.nearby+')</label><label style="display:flex;gap:8px;align-items:center;margin-top:4px"><input type="checkbox" id="fmD3"'+lk('d3')+'> 3D / 360 (+'+P.d3+')'+(locked('d3')?' 🔒':'')+'</label></div></div>'+
-       (p.maxPages<10?'<p class="w-fine">'+LOCK_ICON+' Free: up to 6 pages, no premium or 3D. <button type="button" class="text-link" id="fmUp">See what unlocks</button></p>':'')+
+       (p.maxPages<20?'<p class="w-fine">'+LOCK_ICON+' Free: up to 10 pages, no premium or 3D. <button type="button" class="text-link" id="fmUp">See what unlocks</button></p>':'')+
        '<div class="fm-sum v2-quote" id="fmQ"></div>';
       function draw(){var c=q(),after=balance()-c.total;b.querySelector('#fmQ').innerHTML='<div><span style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700">Price quote · no charge yet</span><span></span></div><div><span>Discover + import</span><b>'+(c.discover+c.import)+'</b></div><div><span>'+o.pages+' pages × '+P.page+(c.premium?' + premium':'')+'</span><b>'+(c.pages+c.premium)+'</b></div>'+(c.nearby?'<div><span>Nearby places</span><b>'+c.nearby+'</b></div>':'')+(c.d3?'<div><span>3D / 360</span><b>'+c.d3+'</b></div>':'')+'<div><span>Copy</span><b>'+(c.copy||'0 (your agent)')+'</b></div><div><span>Hosting, first month</span><b>'+c.host+'</b></div><div class="tot"><span>Total</span><span>'+c.total+' credits ('+money(c.total)+')</span></div><div><span>Balance after</span><b style="color:'+(after<0?'#b42318':'inherit')+'">'+fmt(after)+'</b></div>'}
       b.querySelector('#fmPg').addEventListener('change',function(e){o.pages=+e.target.value;draw()});
@@ -415,7 +416,7 @@ M.newbro=function(opts){
       b.querySelector('#fmCopy').addEventListener('change',function(e){o.copy=e.target.value;draw()});
       b.querySelector('#fmNb').addEventListener('change',function(e){o.nearby=e.target.checked;draw()});
       b.querySelector('#fmD3').addEventListener('change',function(e){o.d3=e.target.checked;draw()});
-      var up=b.querySelector('#fmUp');if(up)up.addEventListener('click',function(){m.close();M.lock('pages10')});
+      var up=b.querySelector('#fmUp');if(up)up.addEventListener('click',function(){m.close();M.lock('pages20')});
       draw();
     },actions:[{label:'Back',onClick:pick},{label:'Confirm & build',kind:'pri',id:'fmBuild',onClick:confirm}]})}
   function confirm(){var c=q();if(balance()<c.total){m.set({title:'Not enough credits',body:'<p>This brochure needs <b>'+c.total+' credits</b> and your balance is <b>'+fmt(balance())+'</b>. Nothing was charged.</p>',actions:[{label:'Back',onClick:opt},{label:'Add money',kind:'pri',onClick:function(){m.close();M.add(10)}}]});return}
@@ -435,7 +436,7 @@ function hookGenerate(){var g=document.getElementById('goGen');if(!g)return;
     if(!state.listings)return; /* let the original show its hint */
     e.stopImmediatePropagation();e.preventDefault();
     var p=P_(),pages=sel().real?Math.min(8,p.maxPages):p.maxPages,c=P.discover+P.import+pages*P.page+P.nearby+P.hostMonth;
-    FModal.open({title:'Price quote',body:'<p>Before anything is charged, here is the exact price for <b>'+esc(sel().addr)+'</b>. The cover uses '+(state.kit.name.trim()?esc(state.kit.name.trim()):'your brand kit')+'. '+demoTag()+'</p><div class="fm-sum v2-quote"><div><span>Discover + import</span><b>'+(P.discover+P.import)+'</b></div><div><span>'+pages+' pages × '+P.page+'</span><b>'+pages*P.page+'</b></div><div><span>Nearby places</span><b>'+P.nearby+'</b></div><div><span>Copy (your agent)</span><b>0</b></div><div><span>Hosting, first month</span><b>'+P.hostMonth+'</b></div><div class="tot"><span>Total</span><span>'+c+' credits ('+money(c)+')</span></div><div><span>Balance after</span><b>'+fmt(balance()-c)+'</b></div></div>'+(p.maxPages<8?'<p class="w-fine">'+LOCK_ICON+' Free plan: capped at '+p.maxPages+' pages.</p>':''),
+    FModal.open({title:'Price quote',body:'<p>Before anything is charged, here is the exact price for <b>'+esc(sel().addr)+'</b>. The cover uses '+(state.kit.name.trim()?esc(state.kit.name.trim()):'your brand kit')+'. '+demoTag()+'</p><div class="fm-sum v2-quote"><div><span>Discover + import</span><b>'+(P.discover+P.import)+'</b></div><div><span>'+pages+' pages × '+P.page+'</span><b>'+pages*P.page+'</b></div><div><span>Nearby places</span><b>'+P.nearby+'</b></div><div><span>Copy (your agent)</span><b>0</b></div><div><span>Hosting, first month</span><b>'+P.hostMonth+'</b></div><div class="tot"><span>Total</span><span>'+c+' credits ('+money(c)+')</span></div><div><span>Balance after</span><b>'+fmt(balance()-c)+'</b></div></div>'+(p.maxPages<20?'<p class="w-fine">'+LOCK_ICON+' Free plan: capped at '+p.maxPages+' pages.</p>':''),
       actions:balance()<c?[{label:'Cancel',close:true},{label:'Add money',kind:'pri',onClick:function(m){m.close();M.add(10)}}]:[{label:'Cancel',close:true},{label:'Confirm · '+c+' credits',kind:'pri',id:'fmGenOk',onClick:function(m){m.close();addRow('Generate brochure · '+pages+' pages + nearby','Dashboard',-c);g.dataset.v2ok='1';g.click()}}]});
   },true)}
 

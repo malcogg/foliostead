@@ -99,7 +99,7 @@ Demo, and it must stay honest:
 - The 7R listing broker of record stays Carla Ann Christenson, One Sotheby's International Realty.
 - Do not put a border or a radius on the Active Life logo image. The navy plate behind it is the background.
 - `/alp/a1a-v2` was removed. Do not bring that walk-through back.
-- Prices live in `public/pricing.html` and in `P` and `PACKS` inside `public/dashboard/v2.js`. One credit is one cent. Do not change them as a cleanup. Some labels still say 10 pages. The book cap is 20. Leave the price table alone until a pricing change is asked for.
+- Prices live in `public/pricing.html` and in `P` and `PACKS` inside `public/dashboard/v2.js`. One credit is one cent. Do not change them as a cleanup. A brochure is 1 to 20 pages on pay as you go. Free is capped at 10. The $2.05, $2.81, and $4.01 cards are a 10-page example, not the cap.
 - There is no Classic/Mosaic toggle. The mosaic homepage is the homepage.
 - Do not add Clerk, a database, Resend, Stripe, or Firecrawl until that step is explicitly in scope. Firecrawl is the later reader for one page the customer owns. It is a paid call.
 
