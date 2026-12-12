@@ -119,17 +119,20 @@ h2{font:400 40px/1 "Instrument Serif",Georgia,serif;margin:0}
 .foot a{font-weight:600;color:var(--ink);text-decoration:none}
 .profile-hero{position:relative;height:min(440px,48vh);min-height:280px;background:#111 center/cover no-repeat}
 .profile-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top, rgba(16,27,58,.55), rgba(16,27,58,.05) 55%)}
-.profile{margin-top:-72px;position:relative;z-index:1}
-.profile-head{display:grid;grid-template-columns:148px 1fr;gap:28px;align-items:center}
+.profile{margin-top:-68px;position:relative;z-index:1}
+.identity{display:flex;align-items:flex-end;gap:28px}
 .avatar{
-  width:148px;height:148px;border-radius:28px;object-fit:cover;object-position:center 18%;
+  flex:none;width:168px;height:168px;
+  border-radius:32px;object-fit:cover;object-position:center 18%;
   border:4px solid var(--paper);box-shadow:var(--shadow);background:#ddd;
 }
-.profile h1{font-size:56px;color:var(--navy);letter-spacing:0.015em;line-height:1.12;margin-top:8px}
+.nameblock{min-width:0}
+.profile-head .role{margin-top:10px}
+.profile h1{font-size:56px;color:var(--navy);letter-spacing:0;line-height:1.08;margin-top:12px}
 .role{margin-top:8px;font-size:16px;color:var(--muted)}
 .role a{font-weight:600;text-decoration:none}
 .role a:hover{color:var(--gold)}
-.bio{margin:14px 0 0;max-width:58ch;font-size:17px;line-height:1.5}
+.bio{margin:18px 0 0;max-width:none;font-size:17px;line-height:1.55}
 .reach{
   display:flex;flex-wrap:wrap;align-items:center;gap:10px;
   width:100%;margin-top:22px;
@@ -171,6 +174,9 @@ a.pill{padding:0 16px;text-decoration:none}
   h1{font-size:46px}
   .profile h1{font-size:42px}
   .team,.grid,.two,.feature,.trust,.profile-head{grid-template-columns:1fr}
+  .profile{margin-top:-56px}
+  .identity{flex-direction:column;align-items:flex-start;gap:14px}
+  .avatar{width:128px;height:128px}
   .feature .shot{min-height:280px;aspect-ratio:4/3}
   .facts{grid-template-columns:1fr 1fr}
   .agent{grid-template-columns:112px 1fr}
