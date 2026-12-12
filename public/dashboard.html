@@ -61,7 +61,7 @@
           <ol class="steps" id="steps">
             <li class="step" data-step="listings">
               <span class="num">1</span>
-              <div><b>Paste your listings page</b><small>Add the URL of a page you own or have rights to, or try it with a sample.</small></div>
+              <div><b>Import a listing or product</b><small>Paste a URL you own, enter the details yourself, or try the sample.</small></div>
               <a class="m-btn-s pri" href="#listings">Start</a>
             </li>
             <li class="step" data-step="brochure">
@@ -86,20 +86,29 @@
       <section class="m-pane" data-v="listings" aria-label="Listings" hidden>
         <div class="m-two">
           <div>
-            <div class="m-lab st" style="--k:0">Your listings page</div>
+            <h2 class="import-h st" style="--k:0">Import your listings or products</h2>
+            <p class="import-lede st" style="--k:0">Paste a link to your listings page, property, or product. We’ll retrieve the available information and organize it for you.</p>
+            <label class="import-label st" style="--k:1" for="url">Enter a URL to import your listings or product details.</label>
             <div class="m-input st" style="--k:1">
-              <input id="url" value="" placeholder="https://your-listings-page.com" aria-label="Your listings page URL" spellcheck="false">
-              <button type="button" class="m-btn-s" id="find" style="flex:0 0 auto">Find listings</button>
+              <input id="url" value="" placeholder="https://your-site.com/listings" aria-label="Enter a URL to import your listings or product details." spellcheck="false">
+              <button type="button" class="m-btn-s" id="find" style="flex:0 0 auto">Find &amp; Import</button>
             </div>
-            <p class="tryline st" style="--k:1"><button type="button" class="text-link" id="trySample">Try with sample</button> — loads the finished 425 S Beach Rd #7R brochure. Nothing is fetched.</p>
+            <div class="import-row st" style="--k:1">
+              <button type="button" class="m-btn-s" id="enterSelf">Enter it yourself</button>
+              <p class="tryline"><button type="button" class="text-link" id="trySample">Try with sample</button> — loads the finished 425 S Beach Rd #7R brochure. Nothing is fetched.</p>
+            </div>
             <div id="foundRow" hidden>
               <div class="m-lab" style="margin-top:18px"><span id="found">1 property found</span> <span class="m-sample">sample</span></div>
               <div class="m-list" id="list"></div>
-              <p class="pnote">The demo has a finished brochure for 425 S Beach Rd #7R only.</p>
+              <div id="review"></div>
+              <p class="pnote" id="importNote">Demo. This URL was not read. These facts are the finished 7R sample. Nothing is saved.</p>
             </div>
-            <div class="empty-block" id="listEmpty">
-              <p>No listings yet. Paste a URL and click Find listings, or try the sample.</p>
+            <div id="manualRow" hidden>
+              <div class="m-lab" style="margin-top:18px">Enter it yourself <span class="m-sample">demo</span></div>
+              <div id="manualReview"></div>
+              <p class="pnote">Demo. Nothing is saved. Try the sample to generate the finished 7R brochure.</p>
             </div>
+            <div id="listEmpty" hidden></div>
           </div>
           <div class="flex flex-col">
             <div class="m-lab st" style="--k:2">Brochure pages <span id="pgcount">0 of 20 max</span></div>

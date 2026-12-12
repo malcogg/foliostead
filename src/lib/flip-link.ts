@@ -45,8 +45,13 @@ export function readFlipLink(slug: string): FlipKind | null {
   return FLIP_KINDS[payload[1]] ?? null;
 }
 
+const FAVICON = `<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">`;
+
 export function withBase(html: string, base: string) {
   const tag = `<base href="${base}">`;
-  if (html.includes("<base ")) return html.replace(/<base href="[^"]*">/, tag);
-  return html.replace("<head>", `<head>${tag}`);
+  let out = html.includes("<base ")
+    ? html.replace(/<base href="[^"]*">/, tag)
+    : html.replace("<head>", `<head>${tag}`);
+  if (!out.includes('rel="icon"')) out = out.replace("<head>", `<head>${FAVICON}`);
+  return out;
 }

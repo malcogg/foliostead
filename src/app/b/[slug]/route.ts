@@ -2,7 +2,7 @@ import { readFile } from "fs/promises";
 import path from "path";
 import { FLIP_FILES, readFlipLink, withBase } from "@/lib/flip-link";
 
-const MISSING = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Link not found</title></head><body style="font-family:Inter,sans-serif;background:#F7F6F2;color:#16191C;padding:64px 24px"><h1 style="font-weight:500">This brochure link is not valid.</h1><p><a href="/">Foliostead</a></p></body></html>`;
+const MISSING = `<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><title>Link not found</title></head><body style="font-family:Inter,sans-serif;background:#F7F6F2;color:#16191C;padding:64px 24px"><h1 style="font-weight:500">This brochure link is not valid.</h1><p><a href="/">Foliostead</a></p></body></html>`;
 
 export async function GET(
   _request: Request,

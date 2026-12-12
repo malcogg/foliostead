@@ -26,7 +26,7 @@ const NAV_FOR={tour3d:'brochures'};
 function meta(){
   const v=view;
   if(v==='overview') return {a:'Overview',b:'Welcome',chip:state.listings||state.brochure?'In progress':'New workspace',soon:!state.brochure,b1:'Preview',b2:state.brochure?'Open brochure':'Get started'};
-  if(v==='listings') return {a:'Listings',b:state.listings?sel().addr:'Get started',chip:state.brochure&&sel().real?'Ready':state.listings?'Draft':'New',ok:state.brochure&&sel().real,b1:'Preview',b2:state.brochure&&sel().real?'Open brochure':'Generate'};
+  if(v==='listings') return {a:'Listings',b:state.manual?'Enter details':state.listings?sel().addr:'Get started',chip:state.brochure&&sel().real?'Ready':state.listings?'Draft':'New',ok:state.brochure&&sel().real,b1:'Preview',b2:state.brochure&&sel().real?'Open brochure':'Generate'};
   if(v==='brochures') return state.brochure
     ? {a:'Brochures',b:sel().addr+(state.kit.name.trim()?' · '+state.kit.name.trim():''),chip:'Published',ok:1,b1:'Download PDF',b2:'Share'}
     : {a:'Brochures',b:'None yet',chip:'New',soon:1,b1:'Preview',b2:'New brochure'};
@@ -95,10 +95,13 @@ function paint(){
   document.body.classList.toggle('has-brochure',state.brochure);
   document.body.classList.toggle('has-leads',state.leads);
   $('#url').value=state.url||'';
-  $('#foundRow').hidden=!state.listings;
+  const showSample=!!state.listings && !state.manual;
+  $('#foundRow').hidden=!showSample;
+  const manual=$('#manualRow');if(manual)manual.hidden=!state.manual;
   const found=$('#found');if(found)found.textContent=L.length+' '+(L.length===1?'property':'properties')+' found';
-  $('#listEmpty').hidden=state.listings;
-  if(state.listings) drawList();
+  $('#listEmpty').hidden=showSample||!!state.manual;
+  if(showSample){drawList();const review=$('#review');if(review)review.innerHTML=reviewBlock(SAMPLE_REVIEW)}
+  if(state.manual){const box=$('#manualReview');if(box)box.innerHTML=reviewBlock(MANUAL_REVIEW)}
   drawPages();
   $('#broEmpty').hidden=state.brochure;$('#broFull').hidden=!state.brochure;
   $('#d3Empty').hidden=state.brochure;$('#d3Full').hidden=!state.brochure;
@@ -175,6 +178,28 @@ function ensureLinks(){
 window.ensureLinks=ensureLinks;
 
 /* ---- listings ---- */
+const SAMPLE_REVIEW=[
+  ['got','Retrieved','Address','425 S Beach Rd #7R, Tequesta'],
+  ['got','Retrieved','Price','$4,400,000'],
+  ['got','Retrieved','Beds, baths, size','2 bd · 2 full + 1 half · 2,750 sq ft'],
+  ['got','Retrieved','Photos','The finished 7R set'],
+  ['ask','Confirm','Name on the brochure','Danny O’Connell is the sample agent. Carla Ann Christenson is the listing broker of record.'],
+  ['miss','Missing','Floor plan','No file. That page is left out of the book.']
+];
+const MANUAL_REVIEW=[
+  ['miss','Missing','Address','Not entered'],
+  ['miss','Missing','Price','Not entered'],
+  ['miss','Missing','Photos','None uploaded'],
+  ['miss','Missing','Floor plan','No file'],
+  ['miss','Missing','Description','Not entered']
+];
+function reviewBlock(rows){
+  return '<div class="review"><div class="m-lab">What we have</div>'+rows.map(function(r){
+    return '<div class="rv-row"><span class="rv rv-'+r[0]+'">'+r[1]+'</span><div><b>'+r[2]+'</b><div class="val">'+r[3]+'</div></div></div>';
+  }).join('')+'</div>';
+}
+const BLOCKED=/(^|\.)((zillow|realtor|redfin|homes)\.com)$/i;
+function hostOf(u){try{return new URL(u.startsWith('http')?u:'https://'+u).hostname}catch(e){return ''}}
 function drawList(){
   $('#list').innerHTML=L.map((l,i)=>`<button type="button" class="m-li${i===state.i?' sel':''}" data-i="${i}" aria-pressed="${i===state.i}"><img src="${l.img}" alt="" width="64" height="46"><div><b>${l.addr}</b><small>${l.meta}</small></div><span class="px">${l.px}</span></button>`).join('');
 }
@@ -197,13 +222,15 @@ $('#list').addEventListener('click',e=>{const b=e.target.closest('.m-li');if(b)p
 function findListings(fromSample){
   const b=$('#find');
   if(b.dataset.busy)return Promise.resolve();
-  if(fromSample&&state.listings)return Promise.resolve();
-  if(!fromSample && !($('#url').value||'').trim()){toast('Paste a listings URL, or try the sample.');return Promise.resolve()}
+  if(fromSample&&state.listings&&!state.manual)return Promise.resolve();
+  const typed=($('#url').value||'').trim();
+  if(!fromSample && !typed){toast('Paste a URL, enter it yourself, or try the sample.');return Promise.resolve()}
+  if(!fromSample && BLOCKED.test(hostOf(typed))){toast('Paste a page you own, or try the sample. We don’t import Zillow, Realtor, Redfin, or Homes.com.');return Promise.resolve()}
   b.dataset.busy=1;b.textContent='Scanning…';
   if(fromSample)$('#url').value='https://activelifeproperties.com';
   return new Promise(function(resolve){
-    const go=()=>{delete b.dataset.busy;b.textContent='Find listings';
-      state.listings=true;state.url=$('#url').value.trim()||'https://activelifeproperties.com';state.i=0;save();
+    const go=()=>{delete b.dataset.busy;b.textContent='Find & Import';
+      state.manual=false;state.listings=true;state.url=$('#url').value.trim()||'https://activelifeproperties.com';state.i=0;save();
       $('#result').innerHTML='';paint();resolve();};
     if(RM) go(); else setTimeout(go,900);
   });
@@ -211,13 +238,15 @@ function findListings(fromSample){
 $('#find').addEventListener('click',()=>findListings(false));
 $('#url').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findListings(false)}});
 $('#trySample').addEventListener('click',()=>findListings(true));
+$('#enterSelf').addEventListener('click',()=>{state.url=($('#url').value||'').trim();state.manual=true;state.listings=false;save();$('#result').innerHTML='';paint()});
 
 /* ---- generate ---- */
 const STEPS=['Reading listing…','Applying your brand kit…','Proofing layout…'];
 let busy=false;
 function generate(){
   if(view!=='listings'){location.hash='#listings';return}
-  if(!state.listings){toast('Find listings first, or try the sample.');return}
+  if(state.manual){toast('Nothing is imported yet. Try the sample to generate the 7R brochure.');return}
+  if(!state.listings){toast('Find & Import first, or try the sample.');return}
   if(busy)return;
   if(state.brochure&&sel().real){location.hash='#brochures';return}
   busy=true;const b=$('#goGen'),s=b.querySelector('span');b.classList.add('busy');
