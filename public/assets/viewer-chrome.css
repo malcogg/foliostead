@@ -84,13 +84,13 @@ body::before{
     width:min(1100px,92cqw,calc(100cqh * 17 / 11));
     height:auto;max-height:100%;
   }
-  .ctrl.desk,body.lw-dock .ctrl.desk{
+  .ctrl.desk,body.lw-dock .ctrl.desk,
+  body.lw-dock.lead-open .ctrl.desk{
     flex:0 0 auto;
     justify-content:center;
     flex-wrap:nowrap;
     padding:10px 88px 16px 24px;
   }
-  body.lw-dock.lead-open .ctrl.desk{padding-right:var(--lw-reserve)}
   .lw-fab,body.lw-dock .lw-fab{
     width:52px;height:52px;padding:0;border-radius:50%;
     justify-content:center;gap:0;
@@ -147,7 +147,7 @@ body::before{
 }
 .ctrl .vsend button:hover{filter:brightness(1.06)}
 .vqr-pop{
-  position:fixed;z-index:60;width:196px;padding:14px 14px 12px;
+  position:fixed;z-index:60;width:196px;padding:14px;
   border-radius:22px;background:rgba(255,255,255,.96);
   border:1px solid rgba(255,255,255,.85);
   box-shadow:0 28px 60px -18px rgba(12,13,15,.42), 0 10px 24px -14px rgba(12,13,15,.22);
@@ -155,9 +155,76 @@ body::before{
 .vqr-pop[hidden]{display:none}
 .vqr-pop .vqr{background:#fff;border-radius:12px;overflow:hidden}
 .vqr-pop svg{display:block;width:100%;height:auto}
-.vqr-pop .vshort{
-  display:block;margin-top:8px;text-align:center;
-  font:600 12px/1.3 Inter,system-ui,sans-serif;color:#0c0d0f;
+.vcopied{
+  position:fixed;z-index:70;padding:7px 10px;border-radius:999px;
+  background:#0c0d0f;color:#fff;pointer-events:none;
+  font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:.01em;
+  box-shadow:0 10px 24px -12px rgba(12,13,15,.5);
+}
+.vcopied[hidden]{display:none}
+.ctrl .vpdf{white-space:nowrap;flex:0 0 auto}
+.made{display:none}
+@media (min-width:761px){
+  .made{
+    position:fixed;top:19px;right:22px;z-index:24;
+    display:inline-flex;align-items:center;gap:8px;
+    height:40px;padding:0 14px 0 9px;border-radius:999px;
+    background:rgba(255,255,255,.74);
+    border:1px solid rgba(255,255,255,.92);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.95), 0 10px 24px -16px rgba(12,13,15,.4);
+    backdrop-filter:blur(18px) saturate(1.4);
+    -webkit-backdrop-filter:blur(18px) saturate(1.4);
+    color:var(--ink,#0c0d0f);text-decoration:none;
+    font:500 13px/1 Inter,system-ui,sans-serif;letter-spacing:-.01em;
+  }
+  .made svg{display:block;flex:0 0 auto}
+  .made b{font-weight:600}
+  .made:hover{background:rgba(255,255,255,.92)}
+  .made:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+}
+@media (min-width:761px){
+  body.lw-dock .lw-scrim{
+    display:block;position:fixed;inset:0;z-index:44;
+    background:rgba(12,13,15,.34);
+    opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .3s,visibility 0s .3s;
+  }
+  body.lw-dock.lead-open .lw-scrim{
+    opacity:1;visibility:visible;pointer-events:auto;
+    transition:opacity .3s;
+  }
+  body.lw-dock .lead-panel{
+    top:auto;right:20px;bottom:20px;left:auto;
+    width:min(372px,calc(100vw - 40px));
+    height:auto;max-height:calc(100dvh - 96px);
+    border-radius:28px;
+    border:1px solid rgba(12,13,15,.08);
+    background:#fff;
+    box-shadow:0 40px 90px -28px rgba(12,13,15,.55), 0 18px 40px -24px rgba(12,13,15,.35);
+    padding:24px 22px 20px;
+    transform:translateY(16px) scale(.96);
+    transform-origin:100% 100%;
+    opacity:0;visibility:hidden;pointer-events:none;
+    z-index:46;
+  }
+  body.lw-dock .lead-panel.open{
+    transform:none;opacity:1;visibility:visible;pointer-events:auto;
+  }
+  body.lw-dock.lead-open .top{padding-right:22px}
+  body.lw-dock.lead-open .stage{padding-right:28px}
+  body.lw-dock .lead-panel .lw-days,
+  body.lw-dock .lead-panel .lw-chips{
+    display:flex;flex-wrap:nowrap;gap:8px;
+    overflow-x:auto;overscroll-behavior-x:contain;
+    scrollbar-width:none;
+    margin-left:-22px;margin-right:-22px;
+    padding:2px 22px 10px;
+  }
+  body.lw-dock .lead-panel .lw-days::-webkit-scrollbar,
+  body.lw-dock .lead-panel .lw-chips::-webkit-scrollbar{display:none}
+  body.lw-dock .lead-panel .lw-day,
+  body.lw-dock .lead-panel .lw-chip{flex:0 0 auto}
+  body.lw-dock .lead-panel .lw-day span{width:56px;height:52px}
 }
 @media (prefers-reduced-motion:reduce){
   .who-card:not([hidden]){animation:none}

@@ -41,18 +41,6 @@
     return n;
   }
   var shareUrl = location.origin + location.pathname;
-  function shortUrl(url) {
-    try {
-      var u = new URL(url);
-      var host = u.host.replace(/^www\./, "");
-      var bits = u.pathname.split("/");
-      var slug = bits.pop() || "";
-      var shown = slug.length > 10 ? slug.slice(0, 10) + "…" : slug;
-      return host + bits.join("/") + "/" + shown;
-    } catch (e) {
-      return url;
-    }
-  }
   var fileName = address();
   if (fileName) {
     var safe = fileName.replace(/[\\/:*?"<>|]/g, "-") + ".pdf";
@@ -61,6 +49,10 @@
       a.title = fileName;
     });
   }
+  document.querySelectorAll("a[download]").forEach(function (a) {
+    a.classList.add("vpdf");
+    a.textContent = "Download PDF";
+  });
 
   var pop = document.createElement("div");
   pop.className = "vqr-pop";
@@ -70,12 +62,17 @@
   var qrBox = document.createElement("div");
   qrBox.className = "vqr";
   if (window.folioQr) qrBox.innerHTML = window.folioQr.svg(shareUrl);
-  var cap = document.createElement("b");
-  cap.className = "vshort";
-  cap.textContent = shortUrl(shareUrl);
   pop.appendChild(qrBox);
-  pop.appendChild(cap);
   document.body.appendChild(pop);
+
+  var tip = document.createElement("div");
+  tip.className = "vcopied";
+  tip.setAttribute("role", "status");
+  tip.textContent = "Copied";
+  tip.hidden = true;
+  document.body.appendChild(tip);
+  var tipTimer = 0;
+  var tipBtn = null;
 
   function closeQr() {
     pop.hidden = true;
@@ -99,11 +96,27 @@
 
   function copyLink(button) {
     var done = function () {
+      if (tipBtn) tipBtn.classList.remove("is-on");
+      tipBtn = button;
       button.classList.add("is-on");
-      button.setAttribute("aria-label", "Link copied");
-      setTimeout(function () {
+      button.setAttribute("aria-label", "Copied");
+      tip.hidden = false;
+      tip.style.left = "0px";
+      tip.style.top = "0px";
+      var r = button.getBoundingClientRect();
+      var w = tip.offsetWidth;
+      var h = tip.offsetHeight;
+      var left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+      var top = r.top - h - 8;
+      if (top < 8) top = r.bottom + 8;
+      tip.style.left = left + "px";
+      tip.style.top = top + "px";
+      clearTimeout(tipTimer);
+      tipTimer = setTimeout(function () {
+        tip.hidden = true;
         button.classList.remove("is-on");
         button.setAttribute("aria-label", "Copy link");
+        if (tipBtn === button) tipBtn = null;
       }, 1400);
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -187,6 +200,19 @@
   document.querySelectorAll(".ctrl").forEach(function (bar) {
     if (!bar.querySelector(".vtools")) bar.appendChild(tools());
   });
+
+  if (!document.querySelector(".made")) {
+    var made = document.createElement("a");
+    made.className = "made";
+    made.href = "https://www.foliostead.app";
+    made.target = "_blank";
+    made.rel = "noopener";
+    made.setAttribute("aria-label", "Made with foliostead.app");
+    made.innerHTML =
+      '<svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="18" height="24" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M23 3l4 4v20a2 2 0 01-2 2H9" fill="none" stroke="currentColor" stroke-width="2"/><rect x="9" y="8" width="10" height="7" rx="1" fill="#FF5A1F"/><path d="M9 19h10M9 22.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
+      "<span>Made with <b>foliostead.app</b></span>";
+    document.body.appendChild(made);
+  }
 
   var pages = pageCount();
   if (pages && fileName) {
