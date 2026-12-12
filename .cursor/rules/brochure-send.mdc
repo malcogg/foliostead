@@ -1,0 +1,13 @@
+---
+description: A brochure share is saved, then emailed. The viewer says "Email sent" only after both succeed.
+alwaysApply: true
+---
+
+# Brochure send
+
+When someone sends a brochure to an email address, follow `.cursor/skills/brochure-send/SKILL.md`.
+
+1. Save the share, then send the locked email. Do not send a brochure that was not saved, and do not save a share that was not meant to be emailed.
+2. Close the address field and show "Email sent" only after the save and the send both succeed.
+3. That confirmation opens again. Each person is a new save and a new email.
+4. Do not show "Email sent" if the message was not saved and sent. Do not open the visitor's mail app and call that a send.

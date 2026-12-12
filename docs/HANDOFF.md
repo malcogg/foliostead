@@ -1,0 +1,138 @@
+# Handoff
+
+Read this before changing the product. The skills in `.cursor/skills/` are the detailed rules for each surface. This file is the map.
+
+## The product
+
+Foliostead makes one thing. A brochure is:
+
+1. Magazine pages from a locked template, 1 to 20 pages.
+2. A PDF of those pages.
+3. A browser flipbook of those pages.
+4. A 3D look-around on the photo spreads.
+
+A full-bleed photo uses one photo across two facing pages. Do not pad a short book to 20. Do not add a 21st page.
+
+Agents, builders, and later trades share one workspace. They differ only in how a property card gets filled: a page they own, files they upload, or later a brokerage MLS feed. Do not build a separate dashboard per trade.
+
+## Run and ship
+
+```bash
+npm install
+npm run dev
+```
+
+App: [http://localhost:3000](http://localhost:3000).
+
+```bash
+npm run lint
+npm run build
+```
+
+Run both before a push. Pushing `main` deploys [https://www.foliostead.app](https://www.foliostead.app). Do not run `vercel --prod` here. `.vercel/project.json` points at an unused project named `foliostead`. The live project deploys from GitHub.
+
+Package manager is npm. Do not add a second lockfile.
+
+## Where files live
+
+The public site is static HTML in `public/`. Next.js rewrites the clean URLs in `next.config.ts`. Changing `src/app/layout.tsx` does not change the homepage. Titles, descriptions, and the share image live in each HTML file. The homepage share image is `public/assets/og.jpg?v=3`.
+
+| Path | What it is |
+| --- | --- |
+| `public/index-mosaic.html` | Homepage. `/` rewrites here. |
+| `public/classic-home.html` | Old homepage. `/index.html` rewrites here. It stays unlinked. |
+| `public/dashboard.html`, `public/dashboard/` | Workspace demo. `/dashboard` and `/guide` rewrite here. |
+| `public/pricing.html`, `public/agents.html`, `public/whats-new.html` | Public pages. |
+| `public/alp/` | Active Life company page and the two agent pages. |
+| `public/assets/auth-sheet.js` | Sign-up and sign-in demo. |
+| `public/assets/viewer-chrome.css`, `viewer-chrome.js` | Shared brochure chrome. |
+| `content/flipbooks/` | Brochure HTML served at `/b/:slug`. |
+| `public/brochure-demo/out/` | Rendered PDFs and page images. |
+| `src/lib/flip-link.ts` | Mints and checks brochure slugs. |
+| `src/app/api/flipbook/route.ts` | `POST` to mint a slug. |
+| `src/app/b/[slug]/route.ts` | Serves the book, or 404. |
+| `scripts/render_agent_brochure.py` | Builds a PDF from the page HTML. Do not run it unless someone asks. It rewrites the A1A and Lake Shore books from the 7R book. |
+| `.cursor/skills/` | Rules for the PDF, the 3D page, profiles, and email. |
+
+Server code has one pattern. The route lives in `src/app`. The work lives in `src/lib`. `flip-link.ts` is the example. Do not put a new library, a database client, or a query inside an HTML page.
+
+`cacheComponents` is on. Dynamic route params are a Promise. Do not add `export const dynamic` while that flag is on.
+
+## Environment
+
+`.env.example` lists the names. Copy it to `.env.local`.
+
+`FOLIOSTEAD_LINK_SECRET` must be at least 32 characters. Without it, minting a `/b/` link returns 500. Never print the value, and never commit `.env.local`.
+
+`DATABASE_URL` and `RESEND_API_KEY` are not in use. Leave them unset.
+
+## Brochure links
+
+Every flipbook URL is `/b/` plus a random slug from `mintFlipLink`. Kinds are `FLIP_KINDS` in `src/lib/flip-link.ts`. Append a new kind. Do not insert one in the middle.
+
+The browser asks `POST /api/flipbook` for a slug. Do not mint a slug in client code. An unknown slug is a 404. Do not publish one fixed slug as "the" brochure link.
+
+`7r` and `7r3d` are two links to the same house. `a1a3d` and `ls3d` are one link each: page-turn and 3D together. One open button when they are the same book.
+
+## What is real, and what is a demo
+
+Real:
+
+- The sample books, the `/alp` pages, and the homepage.
+- `/b/` links, when the secret is set.
+- The PDF files already in `public/brochure-demo/out/`.
+
+Demo, and it must stay honest:
+
+- Sign-up and sign-in. A valid form opens `/dashboard`. Nothing is stored. The placeholders are Michael and `michael@example.com`. The only close control is the X.
+- The dashboard. A visit starts empty. The wallet starts at 0 credits. Generate still quotes credits. Add credits opens a demo money sheet and charges nothing. Brand kit is a company name plus paper, ink, and accent. Those colors are applied to the cover for this visit and are not stored. The photo pages and the PDF stay the finished sample.
+- The request-info form on a brochure. The confirmation says nothing was sent or stored.
+- Send on a brochure. The live control is a `mailto:` link. Do not show "Email sent". The intended pipeline is `.cursor/skills/brochure-send/SKILL.md`: save a share, then send, and show success only after both. That pipeline is not connected.
+- MCP. `public/agents.html` describes `https://foliostead.app/mcp`. The URL does not answer. Keys are not issued. A future demo may quote a price and then stop. It must not mint a link.
+
+## Rules that are easy to break
+
+- Use facts already on the page. Do not invent a phone, an email, a price, a room, a nearby place, or a sales stat.
+- Do not scrape Zillow, Realtor, Redfin, or Homes.com. A page the customer owns is the import source. An MLS feed comes later, through the brokerage, into the same property card.
+- Do not draw a floor plan from photos. A plan page exists only when someone supplies the file, or a feed already labels one. If the slot is empty, leave the page out.
+- Harbor & Pine (`hp.html`, `16ft.html`) is a separate sample kit. Do not rename it to Active Life. Do not rename an Active Life listing to Harbor & Pine.
+- The 7R listing broker of record stays Carla Ann Christenson, One Sotheby's International Realty.
+- Do not put a border or a radius on the Active Life logo image. The navy plate behind it is the background.
+- `/alp/a1a-v2` was removed. Do not bring that walk-through back.
+- Prices live in `public/pricing.html` and in `P` and `PACKS` inside `public/dashboard/v2.js`. One credit is one cent. Do not change them as a cleanup. Some labels still say 10 pages. The book cap is 20. Leave the price table alone until a pricing change is asked for.
+- There is no Classic/Mosaic toggle. The mosaic homepage is the homepage.
+- Do not add Clerk, a database, Resend, Stripe, or Firecrawl until that step is explicitly in scope. Firecrawl is the later reader for one page the customer owns. It is a paid call.
+
+## Skills
+
+| Skill | When it applies |
+| --- | --- |
+| `.cursor/skills/brochure-pdf/SKILL.md` | PDF, page count, the screenshot pipeline. |
+| `.cursor/skills/brochure-3d/SKILL.md` | Flipbook, 3D page, pills, viewer chrome, `/b/` links. |
+| `.cursor/skills/company-profile/SKILL.md` | `/alp` and a later brokerage page. |
+| `.cursor/skills/agent-profile/SKILL.md` | An agent page. Later edits are the banner, the photo, and the bio. |
+| `.cursor/skills/brochure-send/SKILL.md` | The email a visitor sends. Not connected yet. |
+
+`public/downloads/foliostead-skill/SKILL.md` is a draft for outside agents. It is not the engineering source of truth.
+
+## Samples
+
+| Book | Kind | Pages |
+| --- | --- | --- |
+| 425 S Beach Rd #7R, Tequesta | `7r`, `7r3d` | 8 |
+| 1660 S Highway A1A #122, Jupiter | `a1a3d` | 14 |
+| 220 Lake Shore DR #1008, Lake Park | `ls3d` | 15 |
+
+Company page: `/alp`. Agents: `/alp/danny-oconnell`, `/alp/matthew-pfohl`. Facts for those pages live in the HTML and in the profile skills. Do not copy them into a second source.
+
+## What to do next
+
+Work in this order. Do not skip ahead.
+
+1. Keep the book, the PDF, and the look-around correct. New work goes in the files that already do that job.
+2. Follow this document and the skills. Do not invent a new folder structure.
+3. New server behavior is a route in `src/app` and a function in `src/lib`.
+4. Add a database only when a brochure has to survive a refresh. The tables are company, agent, brochure, share, and lead. Auth stays a demo until those rows exist. Uploads and page-reading wait on the same decision, because the files need a home.
+5. Lint and build before a push. Do not add a test framework, an error tracker, or a docs generator until something has broken twice.
+
+The Listings screen is the future intake: one card, filled from a page they own or from files they upload. MLS is a later row on that same card for a brokerage. A floor plan is an optional slot on the card and a page in the book only when a file is there.

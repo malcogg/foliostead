@@ -1,0 +1,41 @@
+---
+name: brochure-3d
+description: How a Foliostead 3D interactive brochure page is built and what is on it. Use when creating or changing a flipbook, a 3D look-around, a /b/ brochure link, viewer chrome, or the pills on a photo spread.
+---
+
+# 3D interactive brochure
+
+One brochure page in the browser. The PDF is a separate file of the same pages. The page-turn and the 3D look-around are this page.
+
+## The link
+
+Every brochure URL is `/b/` plus an unguessable slug from `src/lib/flip-link.ts`. Unknown slugs 404. Do not publish a fixed slug as the link. Do not mint a slug in the client except through `POST /api/flipbook`.
+
+Kinds, in order, live in `FLIP_KINDS`. Append a new kind. Do not insert one in the middle.
+
+| Kind | File | What opens |
+| --- | --- | --- |
+| `7r` | `content/flipbooks/7r.html` | Page-turn only |
+| `7r3d` | `content/flipbooks/7r-3d.html` | Page-turn plus 3D |
+| `16ft` | `content/flipbooks/16ft.html` | Harbor & Pine sample kit |
+| `hp` | `content/flipbooks/hp.html` | Harbor & Pine sample kit |
+| `a1a3d` | `content/flipbooks/a1a-3d.html` | Page-turn and 3D in one book |
+| `ls3d` | `content/flipbooks/lake-3d.html` | Page-turn and 3D in one book |
+
+`a1a3d` and `ls3d` are one URL each. Do not draw two buttons that pretend to be a separate flipbook and a separate 3D tour. `7r` and `7r3d` are two real links to the same house.
+
+## What is on the page
+
+Shared chrome is `public/assets/viewer-chrome.css` and `public/assets/viewer-chrome.js`, after `public/assets/qr.js`.
+
+- Agent photo and name, and the street address with the price.
+- Page-turn on desktop. One traveling shadow under the sheet. No curl, bounce, or sound.
+- On a phone the pages stack. Do not squeeze a spread onto the phone.
+- Copy link, with a "Copied" tooltip. QR code with no URL written under it. Send-to-someone. Download PDF, named with the street address.
+- Desktop tag: "Made with foliostead.app".
+- Floating request form. It is a demo until a lead row is really saved. The confirmation says nothing was sent or stored.
+- On a 3D spread, drag inside the photo. Glass pills use only facts already on the listing. Do not invent nearby places.
+
+## Facts
+
+Use only facts already on the brochure. Do not rename the Harbor & Pine sample kit to Active Life, and do not rename an Active Life listing to Harbor & Pine.

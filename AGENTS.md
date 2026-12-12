@@ -15,3 +15,24 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+# Foliostead
+
+Read `docs/HANDOFF.md` before changing the product. The skills in `.cursor/skills/` are the rules for a brochure, a profile, and email.
+
+## Where code belongs
+
+Public pages are HTML in `public/`. Clean URLs are rewrites in `next.config.ts`. A route belongs in `src/app`. The work behind it belongs in `src/lib`. `src/lib/flip-link.ts` is the pattern.
+
+Do not split the site into feature folders, a second component library, or a second design system. Do not add a database, an auth provider, or a paid API until `docs/HANDOFF.md` says that step is in scope.
+
+## Do not change these without being asked
+
+- Brochure facts, prices, or the credit table in `public/dashboard/v2.js`.
+- `/b/` link minting. Slugs stay random. Unknown slugs 404.
+- The Active Life pages and the Harbor & Pine sample kit. They are different books.
+- A demo so that it claims something was saved, sent, or charged.
+
+## Before a push
+
+`npm run lint` and `npm run build`. Pushing `main` deploys production. Do not deploy with the Vercel CLI from this folder.

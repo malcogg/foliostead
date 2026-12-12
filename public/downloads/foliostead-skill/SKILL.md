@@ -10,7 +10,7 @@ description: Turn a property listing into a hosted, lead-capturing brochure with
 ## The product
 This is the only thing Foliostead makes. Every brochure, including every `generate_brochure` call once MCP is live, is this same set. Do not design a different viewer.
 
-1. Magazine pages from the locked template, up to 10. Two of them are full-bleed photo spreads: one photo across two facing pages.
+1. Magazine pages from the locked template, up to 20. Full-bleed photo spreads use one photo across two facing pages.
 2. A PDF of those pages.
 3. A browser flipbook of those pages: page-turn on a desktop, stacked pages on a phone, and the request-info form.
 4. A 3D look-around on the photo spreads. It opens inside the spread. Drag to look around. Pills use only facts from the listing.

@@ -13,10 +13,12 @@ const L=[
  {addr:'19670 Beach Rd #D314',meta:'Jupiter, FL · 3 bd · 3,025 sq ft',px:'$2.6M',img:'assets/listing/sample-19670.jpg'}
 ];
 
-const blank=()=>({listings:false,brochure:false,leads:false,url:'',i:0,flip:'',d3:'',flip16:''});
+const defaultKit=()=>({name:'',paper:'#F6F5F1',ink:'#0C0D0F',accent:'#101B3A',sample:false});
+const SAMPLE_KIT={name:'Active Life Properties',paper:'#F3F0E8',ink:'#101B3A',accent:'#B08D4C',sample:true};
+const blank=()=>({listings:false,brochure:false,leads:false,url:'',i:0,flip:'',d3:'',flip16:'',kit:defaultKit()});
 function loadState(){
   try{localStorage.removeItem(KEY)}catch(e){}
-  if(Q.get('demo')==='full'){return {listings:true,brochure:true,leads:true,url:'https://activelifeproperties.com',i:0,flip:'',d3:'',flip16:''}}
+  if(Q.get('demo')==='full'){return {listings:true,brochure:true,leads:true,url:'https://activelifeproperties.com',i:0,flip:'',d3:'',flip16:'',kit:Object.assign({},SAMPLE_KIT)}}
   return blank();
 }
 let state=loadState();
@@ -30,7 +32,7 @@ function meta(){
   if(v==='overview') return {a:'Overview',b:'Welcome',chip:state.listings||state.brochure?'In progress':'New workspace',soon:!state.brochure,b1:'Preview',b2:state.brochure?'Open brochure':'Get started'};
   if(v==='listings') return {a:'Listings',b:state.listings?sel().addr:'Get started',chip:state.brochure&&sel().real?'Ready':state.listings?'Draft':'New',ok:state.brochure&&sel().real,b1:'Preview',b2:state.brochure&&sel().real?'Open brochure':'Generate'};
   if(v==='brochures') return state.brochure
-    ? {a:'Brochures',b:'Residence 7R · Active Life Properties',chip:'Published',ok:1,b1:'Download PDF',b2:'Share'}
+    ? {a:'Brochures',b:sel().addr+(state.kit.name.trim()?' · '+state.kit.name.trim():''),chip:'Published',ok:1,b1:'Download PDF',b2:'Share'}
     : {a:'Brochures',b:'None yet',chip:'New',soon:1,b1:'Preview',b2:'New brochure'};
   if(v==='tour3d') return state.brochure
     ? {a:'Brochures',b:'Residence 7R · 360° view',chip:'360° live',ok:1,b1:'Add Matterport',b2:'Publish'}
@@ -42,7 +44,7 @@ function meta(){
     ? {a:'Showings',b:'New showing',chip:'Scheduling',b1:'Calendar',b2:'Confirm'}
     : {a:'Showings',b:'None yet',chip:'New',soon:1,b1:'Calendar',b2:'Confirm'};
   if(v==='auto') return {a:'Automations',b:state.brochure?'7R follow-up series':'Follow-up series',chip:'Coming soon',soon:1,b1:'Preview',b2:'Turn on'};
-  if(v==='brand') return {a:'Brand kit',b:state.brochure||state.listings?'Active Life Properties':'Not set',chip:'Coming soon',soon:1,b1:'Preview',b2:'Edit'};
+  if(v==='brand') return {a:'Brand kit',b:state.kit.name.trim()||'Not set',chip:'This visit',b1:'Preview',b2:'Edit'};
   if(v==='wallet') return {a:'Wallet',b:'0 credits',chip:'New account',soon:1,b1:'Export CSV',b2:'Add money'};
   if(v==='usage') return {a:'Usage',b:'This month',chip:'Sample data',soon:1,b1:'Export CSV',b2:'Add money'};
   if(v==='keys') return {a:'API keys / MCP',b:'3 keys',chip:'Sample data',soon:1,b1:'Test call',b2:'Create key'};
@@ -105,13 +107,8 @@ function paint(){
   $('#d3Empty').hidden=state.brochure;$('#d3Full').hidden=!state.brochure;
   $('#leadsEmpty').hidden=state.leads;$('#leadsFull').hidden=!state.leads;
   $('#showEmpty').hidden=state.leads;$('#showFull').hidden=!state.leads;
-  // brand kit
-  const kitOn=state.listings||state.brochure;
-  $('#kitSample').hidden=!kitOn;$('#kitMeta').hidden=!kitOn;$('#kitLogo').hidden=!kitOn;
-  $('#kitName').textContent=kitOn?'Active Life Properties':'Not set yet';
-  $('#kitWho').textContent=kitOn?'Danny O\u2019Connell, Active Life Properties, on the 7R brochure.':'Add your logo, colours and fonts when this ships. A sample kit is used in the 7R brochure.';
-  $('#kitPrevTitle').textContent=kitOn?'Residence 7R':'Your brochure';
-  $('#kitChip').textContent=kitOn?'Brand kit: Active Life Properties':'Brand kit: Not set';
+  writeKitForm();
+  applyKit();
   // checklist
   $$('#steps .step').forEach(s=>{
     const done=s.dataset.step==='listings'?state.listings:s.dataset.step==='brochure'?state.brochure:state.leads||state.brochure;
@@ -219,7 +216,7 @@ $('#url').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();
 $('#trySample').addEventListener('click',()=>findListings(true));
 
 /* ---- generate ---- */
-const STEPS=['Reading listing…','Filling template…','Proofing layout…'];
+const STEPS=['Reading listing…','Applying your brand kit…','Proofing layout…'];
 let busy=false;
 function generate(){
   if(view!=='listings'){location.hash='#listings';return}
@@ -233,7 +230,7 @@ function generate(){
       if(sel().real){
         await ensureLinks();
         state.brochure=true;save();paint();
-        $('#result').innerHTML=`<div class="m-card m-result"><div><b>Brochure ready <span class="m-sample">sample</span></b><small>8 pages · Active Life Properties</small></div><div class="acts"><a class="m-btn-s pri" href="#brochures">Open brochure</a><a class="m-btn-s" href="${state.flip}" target="_blank" rel="noopener">Open flipbook ↗</a></div></div>`;
+        $('#result').innerHTML=`<div class="m-card m-result"><div><b>Brochure ready <span class="m-sample">sample</span></b><small>8 pages · ${esc(state.kit.name.trim()||'Your brand')}</small></div><div class="acts"><a class="m-btn-s pri" href="#brochures">Open brochure</a><a class="m-btn-s" href="${state.flip}" target="_blank" rel="noopener">Open flipbook ↗</a></div></div>`;
       }else{
         $('#result').innerHTML=`<div class="m-card m-result"><div><b>Sample only</b><small>The demo has a finished brochure for 425 S Beach Rd #7R.</small></div><div class="acts"><button type="button" class="m-btn-s pri" id="use7r">Use the 7R listing</button></div></div>`;
         $('#use7r').addEventListener('click',()=>{pick(0);$('#result').innerHTML=''});
@@ -255,7 +252,7 @@ const B1={
   leads:()=>toast(state.leads?DEMO:'No leads to export yet.'),
   showings:()=>toast(DEMO),
   auto:()=>toast('Automations are coming soon.'),
-  brand:()=>toast('Brand kit editing is coming soon.'),
+  brand:()=>{if(!state.brochure){toast('Generate a brochure to see this kit on the cover.');return}location.hash='#brochures';spI=0;showFrame()},
   wallet:()=>toast(DEMO),
   usage:()=>toast(DEMO),
   keys:()=>toast('Test call OK (demo). Nothing was sent or charged.')
@@ -268,7 +265,7 @@ const B2={
   leads:()=>state.leads?toast(DEMO):loadLeads(),
   showings:()=>state.leads?$('#schOk').click():loadLeads(),
   auto:()=>toast('Automations are coming soon.'),
-  brand:()=>toast('Brand kit editing is coming soon.'),
+  brand:()=>{$('#kitNameIn').focus()},
   wallet:()=>$('.wpacks').scrollIntoView({behavior:'smooth',block:'center'}),
   usage:()=>{location.hash='#wallet'},
   keys:()=>toast('New key created (demo). Real keys are shown once.')
@@ -290,9 +287,24 @@ $$('[data-load-leads]').forEach(b=>b.addEventListener('click',loadLeads));
 const SP=[[2,3],[4,5],[6,7]];let spI=0;
 /* v2.1: v2.js can swap the sample brochure per plan (Free shows the 6-page 16ft Studio) */
 function spCfg(){return window.V2_SPREAD||{list:SP,dir:'assets/tour/',total:8}}
-function spread(d){const C=spCfg(),L=C.list;spI=((spI+d)%L.length+L.length)%L.length;const sp=$('#spread');
-  const set=()=>{const C=spCfg(),S=C.list[spI%C.list.length];$('#spL').src=`${C.dir}p${S[0]}.jpg`;$('#spR').src=`${C.dir}p${S[1]}.jpg`;$('#spL').alt='Brochure page '+S[0];$('#spR').alt='Brochure page '+S[1];$('#spLbl').textContent=`${S[0]}–${S[1]} / ${C.total}`};
-  if(RM){set();return}sp.classList.remove('flip');void sp.offsetWidth;sp.classList.add('flip');setTimeout(set,330)}
+function frames(){const C=spCfg();return [{cover:1}].concat(C.list.map(pair=>({pair})))}
+function showFrame(){
+  const L=frames();if(!L.length)return;
+  spI=(spI%L.length+L.length)%L.length;
+  const frame=L[spI],cover=$('#broCover'),sp=$('#spread');
+  if(frame.cover){cover.hidden=false;sp.hidden=true;$('#spLbl').textContent='Cover';paintCover();return}
+  cover.hidden=true;sp.hidden=false;
+  const C=spCfg(),S=frame.pair;
+  $('#spL').src=`${C.dir}p${S[0]}.jpg`;$('#spR').src=`${C.dir}p${S[1]}.jpg`;
+  $('#spL').alt='Brochure page '+S[0];$('#spR').alt='Brochure page '+S[1];
+  $('#spLbl').textContent=`${S[0]}–${S[1]} / ${C.total}`;
+}
+function spread(d){
+  const prev=frames()[spI];
+  const L=frames();spI=((spI+d)%L.length+L.length)%L.length;const sp=$('#spread');
+  if(RM||frames()[spI].cover||(prev&&prev.cover)){showFrame();return}
+  sp.classList.remove('flip');void sp.offsetWidth;sp.classList.add('flip');setTimeout(showFrame,330);
+}
 [['spPrev',-1],['spNext',1]].forEach(([id,d])=>{const b=$('#'+id);b.addEventListener('click',()=>spread(d));b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();spread(d)}})});
 
 /* ---- showings scheduler (same as the tour) ---- */
@@ -309,11 +321,49 @@ $('#times').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('#schCancel').addEventListener('click',()=>{sd='Sat';st='10:00 AM';schDraw()});
 $('#schOk').addEventListener('click',()=>{const s=$('#sum');s.classList.add('ok');s.textContent=`Confirmed · ${sd}, ${st} (demo)`;$('#schOk').textContent='Confirmed ✓'});
 
-/* ---- brand swatches ---- */
-const SWS=['#FF5A1F','#0C0D0F','#B08D4C','#1F4FD8','#9C2F45'];
-$('#sw').innerHTML=SWS.map((c,i)=>`<button type="button" style="background:${c}" aria-label="Accent ${c}" aria-pressed="${i===0}" data-c="${c}"></button>`).join('');
-$('#kitprev').style.setProperty('--kc',SWS[0]);
-$('#sw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#sw button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#kitprev').style.setProperty('--kc',b.dataset.c)});
+/* ---- brand kit (this visit only) ---- */
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function hexOk(v){return /^#[0-9A-Fa-f]{6}$/.test(v||'')}
+function writeKitForm(){
+  const k=state.kit,a=document.activeElement;
+  if(a!==$('#kitNameIn'))$('#kitNameIn').value=k.name;
+  [['kitPaper','kitPaperHex',k.paper],['kitInk','kitInkHex',k.ink],['kitAccent','kitAccentHex',k.accent]].forEach(([pick,hex,val])=>{
+    $('#'+pick).value=val;
+    if(a!==$('#'+hex))$('#'+hex).value=val;
+  });
+}
+function paintCover(){
+  const k=state.kit,el=$('#broCover');if(!el)return;
+  el.style.setProperty('--kpaper',k.paper);el.style.setProperty('--kink',k.ink);el.style.setProperty('--kaccent',k.accent);
+  $('#coverBrand').textContent=k.name.trim()||'Your brand';
+  $('#coverAddr').textContent=sel().addr;
+  $('#coverPx').textContent=sel().px;
+}
+function applyKit(){
+  const k=state.kit,page=$('#kitpage');
+  page.style.setProperty('--kpaper',k.paper);page.style.setProperty('--kink',k.ink);page.style.setProperty('--kaccent',k.accent);
+  $('#kitName').textContent=k.name.trim()||'Not set yet';
+  $('#kitPrevTitle').textContent=k.name.trim()||'Your brochure';
+  $('#kitPrevBrand').textContent=k.name.trim()||'Your brand';
+  $('#kitSample').hidden=!k.sample;
+  $('#kitChip').textContent='Brand kit: '+(k.name.trim()||'Not set');
+  paintCover();
+  if(state.brochure)showFrame();
+}
+function setKitColor(key,value){
+  if(!hexOk(value))return;
+  const next=value.toUpperCase();
+  if(state.kit[key]===next&&!state.kit.sample)return;
+  state.kit[key]=next;
+  state.kit.sample=false;
+  writeKitForm();applyKit();
+}
+$('#kitNameIn').addEventListener('input',()=>{state.kit.name=$('#kitNameIn').value.slice(0,60);state.kit.sample=false;applyKit()});
+[['kitPaper','kitPaperHex','paper'],['kitInk','kitInkHex','ink'],['kitAccent','kitAccentHex','accent']].forEach(([pick,hex,key])=>{
+  $('#'+pick).addEventListener('input',()=>setKitColor(key,$('#'+pick).value));
+  $('#'+hex).addEventListener('input',()=>{const v=$('#'+hex).value.trim();if(hexOk(v))setKitColor(key,v)});
+});
+$('#kitSampleFill').addEventListener('click',()=>{state.kit=Object.assign({},SAMPLE_KIT);writeKitForm();applyKit()});
 
 /* ---- reset ---- */
 $('#resetDemo').addEventListener('click',()=>{

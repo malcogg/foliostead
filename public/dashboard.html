@@ -116,9 +116,16 @@
           <a class="m-btn-s pri" href="#listings">Go to listings</a>
         </div>
         <div class="m-book" id="broFull" hidden>
-          <div class="m-stage">
+            <div class="m-stage">
+            <div class="m-cover" id="broCover" hidden>
+              <p class="cov-brand" id="coverBrand">Your brand</p>
+              <h3 id="coverAddr">425 S Beach Rd #7R</h3>
+              <p class="cov-px" id="coverPx">$4.4M</p>
+              <i class="cov-rule" id="coverRule"></i>
+            </div>
             <div class="m-spread" id="spread"><img class="pgL" id="spL" src="assets/tour/p2.jpg" alt="Brochure page 2"><img class="pgR" id="spR" src="assets/tour/p3.jpg" alt="Brochure page 3"></div>
-            <div class="m-ctl"><span class="m-btn-s" id="spPrev" role="button" tabindex="0" aria-label="Previous spread">←</span><span id="spLbl" style="min-width:64px;text-align:center">2–3 / 8</span><span class="m-btn-s" id="spNext" role="button" tabindex="0" aria-label="Next spread">→</span><button type="button" class="m-btn-s" id="openLinks" aria-expanded="false" aria-controls="linkSheet"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 007.07 0l2.12-2.12a5 5 0 00-7.07-7.07L10.5 5.4"/><path d="M14 11a5 5 0 00-7.07 0L4.8 13.12a5 5 0 007.07 7.07L13.5 18.6"/></svg>Links</button></div>
+            <div class="m-ctl"><span class="m-btn-s" id="spPrev" role="button" tabindex="0" aria-label="Previous spread">←</span><span id="spLbl" style="min-width:64px;text-align:center">Cover</span><span class="m-btn-s" id="spNext" role="button" tabindex="0" aria-label="Next spread">→</span><button type="button" class="m-btn-s" id="openLinks" aria-expanded="false" aria-controls="linkSheet"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 007.07 0l2.12-2.12a5 5 0 00-7.07-7.07L10.5 5.4"/><path d="M14 11a5 5 0 00-7.07 0L4.8 13.12a5 5 0 007.07 7.07L13.5 18.6"/></svg>Links</button></div>
+            <p class="bro-note" id="broKitNote">The cover uses your brand kit for this visit. The photo pages and the PDF are the finished 7R sample.</p>
           </div>
           <aside class="m-sheet" id="linkSheet" aria-label="Brochure links" aria-hidden="true" inert>
             <div class="m-sheet-h"><div><b>Links</b><span>Share, download, and manage this brochure</span></div><button type="button" class="m-sheet-x" id="closeLinks" aria-label="Close links">×</button></div>
@@ -257,14 +264,37 @@
       <section class="m-pane" data-v="brand" aria-label="Brand kit" hidden>
         <div class="kit">
           <div class="m-card card-in">
-            <div class="m-lab">Active brand kit <span class="m-sample" id="kitSample" hidden>sample</span></div>
+            <div class="m-lab">Brand kit <span class="m-sample" id="kitSample" hidden>sample</span></div>
             <h3 id="kitName">Not set yet</h3>
-            <p id="kitWho" style="color:#6B6E73;margin-top:4px">Add your logo, colours and fonts when this ships. A sample kit is used in the 7R brochure.</p>
-            <div class="sw" id="sw" role="group" aria-label="Accent colour"></div>
-            <div class="kvl" id="kitMeta" hidden><div><span>Headline font</span><span>Instrument Serif</span></div><div><span>Body font</span><span>Inter</span></div><div><span>Agent card</span><span>On the back page</span></div></div>
-            <div class="m-banner" style="margin-top:16px"><span class="m-tag">Coming soon</span>Uploading your own logo, colours and fonts.</div>
+            <p id="kitWho">Name and three colors. The next brochure uses them on the cover. Kept for this visit only. Nothing is stored.</p>
+            <label class="kit-field" for="kitNameIn">Company name
+              <input id="kitNameIn" type="text" maxlength="60" placeholder="Your company" autocomplete="off" spellcheck="false">
+            </label>
+            <div class="kit-colors">
+              <label class="kit-color"><span>Paper</span>
+                <input id="kitPaper" type="color" value="#F6F5F1" aria-label="Paper color">
+                <input id="kitPaperHex" type="text" value="#F6F5F1" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Paper hex">
+              </label>
+              <label class="kit-color"><span>Ink</span>
+                <input id="kitInk" type="color" value="#0C0D0F" aria-label="Ink color">
+                <input id="kitInkHex" type="text" value="#0C0D0F" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Ink hex">
+              </label>
+              <label class="kit-color"><span>Accent</span>
+                <input id="kitAccent" type="color" value="#101B3A" aria-label="Accent color">
+                <input id="kitAccentHex" type="text" value="#101B3A" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Accent hex">
+              </label>
+            </div>
+            <button type="button" class="m-btn-s" id="kitSampleFill">Use the Active Life sample</button>
           </div>
-          <div class="kitprev" id="kitprev"><span class="logo"><img src="assets/harbor-pine.svg" alt="" id="kitLogo" hidden></span><h4 id="kitPrevTitle">Your brochure</h4><p>Preview of how an accent colour sits on a brochure.</p></div>
+          <div class="kitprev" id="kitprev">
+            <div class="kitpage" id="kitpage">
+              <i class="bar"></i>
+              <h4 id="kitPrevTitle">Your brochure</h4>
+              <p class="sub">Cover preview</p>
+              <i class="rule"></i>
+              <p class="foot" id="kitPrevBrand">Your brand</p>
+            </div>
+          </div>
         </div>
       </section>
 
