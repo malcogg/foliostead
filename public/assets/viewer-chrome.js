@@ -232,3 +232,42 @@
   });
   window.addEventListener("resize", closeQr);
 })();
+
+(function () {
+  var next = document.getElementById("next");
+  var prev = document.getElementById("prev");
+  var leaves = Array.prototype.slice.call(document.querySelectorAll("#book .leaf"));
+  if (!next || !prev || !leaves.length) return;
+  var last = document.querySelectorAll("#book .leaf.flipped").length;
+  var timer = 0;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function restack() {
+    var n = document.querySelectorAll("#book .leaf.flipped").length;
+    leaves.forEach(function (leaf, i) {
+      leaf.classList.remove("turning", "under");
+      leaf.style.zIndex = i < n ? String(i + 1) : String(leaves.length - i);
+    });
+  }
+  function play(index, underIndex) {
+    if (reduce) return;
+    leaves.forEach(function (leaf) {
+      leaf.classList.remove("turning", "under");
+    });
+    var leaf = leaves[index];
+    if (!leaf) return;
+    leaf.classList.add("turning");
+    leaf.style.zIndex = "80";
+    if (leaves[underIndex]) leaves[underIndex].classList.add("under");
+    clearTimeout(timer);
+    timer = setTimeout(restack, 1080);
+  }
+  function after() {
+    var n = document.querySelectorAll("#book .leaf.flipped").length;
+    if (n === last) return;
+    if (n > last) play(n - 1, n);
+    else play(n, n + 1);
+    last = n;
+  }
+  next.addEventListener("click", after);
+  prev.addEventListener("click", after);
+})();

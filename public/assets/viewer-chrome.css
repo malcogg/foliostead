@@ -54,7 +54,28 @@ body::before{
 .who-addr{font-size:12px;color:#6b6f75}
 .who-sub{display:none}
 
+.leaf{transition:transform 1.05s cubic-bezier(.45,.02,.2,1)}
 .face{box-shadow:0 14px 28px -22px rgba(12,13,15,.2)}
+.leaf.turning .face{box-shadow:0 22px 36px -16px rgba(12,13,15,.38)}
+.leaf.under .face.front::before,
+.leaf.turning .face::before{
+  content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
+  animation:folioCast 1.05s cubic-bezier(.45,.02,.2,1) both;
+}
+.leaf.under .face.front::before{
+  background:linear-gradient(90deg, rgba(22,16,12,.42), rgba(22,16,12,.08) 38%, rgba(22,16,12,0) 72%);
+}
+.leaf.turning .face.front::before{
+  background:linear-gradient(90deg, rgba(22,16,12,.26), rgba(22,16,12,0) 36%);
+}
+.leaf.turning .face.back::before{
+  background:linear-gradient(270deg, rgba(22,16,12,.3), rgba(22,16,12,0) 42%);
+}
+@keyframes folioCast{
+  0%{opacity:0}
+  28%{opacity:1}
+  100%{opacity:0}
+}
 .face.front::after,.face.back::after{
   content:"";position:absolute;top:0;bottom:0;width:28px;pointer-events:none;z-index:3;
 }
@@ -228,4 +249,7 @@ body::before{
 }
 @media (prefers-reduced-motion:reduce){
   .who-card:not([hidden]){animation:none}
+  .leaf{transition:none}
+  .leaf.under .face.front::before,
+  .leaf.turning .face::before{animation:none}
 }
