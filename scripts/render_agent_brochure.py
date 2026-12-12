@@ -278,15 +278,27 @@ def qr(url, dest):
     return dest.as_uri()
 
 
-def build_flip(kind_file, title, price, place, pdf_name, folder, tours_js, n_pages):
+def build_flip(kind_file, title, price, place, pdf_name, folder, tours_js, n_pages, agent=None):
     src = (ROOT / "content/flipbooks/7r-3d.html").read_text()
     src = src.replace(
         "425 S Beach Rd #7R · Active Life Properties",
         title,
     )
+    # The viewer chip is cloned from the 7R book. Swap the person when this listing is someone else's.
+    if agent:
+        src = src.replace(
+            'src="/assets/agents/danny.jpg" alt="Danny O\'Connell"',
+            f'src="{agent["photo"]}" alt="{agent["name"]}"',
+        )
+        src = src.replace(">Danny O'Connell<", f">{agent['name']}<")
+        src = src.replace('aria-label="Danny O\'Connell"', f'aria-label="{agent["name"]}"')
     src = src.replace(
-        "<b>425 S Beach Rd #7R · $4,400,000</b><br><span>Active Life Properties · Tequesta, Florida</span>",
-        f"<b>{title.split(' · ')[0]} · {price}</b><br><span>Active Life Properties · {place}</span>",
+        '<span class="who-addr">425 S Beach Rd #7R</span>',
+        f'<span class="who-addr">{title.split(" · ")[0]}</span>',
+    )
+    src = src.replace(
+        '<span class="who-sub">Active Life Properties · Tequesta, Florida · $4,400,000</span>',
+        f'<span class="who-sub">Active Life Properties · {place} · {price}</span>',
     )
     src = src.replace(
         "brochure-demo/out/425-s-beach-rd-7r--harbor-pine--SAMPLE.pdf",
@@ -474,6 +486,7 @@ def main():
         "a1a-122",
         tours("assets/listings/a1a-122/living.webp", a_pills, "assets/listings/a1a-122/pool.webp", a_pills2, "assets/listings/a1a-122/coast.jpg", a_pills3, aspect, aspect),
         14,
+        agent={"photo": "/assets/agents/matthew.webp", "name": "Matthew Pfohl"},
     )
     build_flip(
         "lake-3d.html",
@@ -484,6 +497,7 @@ def main():
         "lake-shore-1008",
         tours("assets/listings/lake-shore-1008/living.webp", l_pills, "assets/listings/lake-shore-1008/water.webp", l_pills2, "assets/listings/lake-shore-1008/marina.webp", l_pills3, "1024/682", "1024/576"),
         15,
+        agent={"photo": "/assets/agents/matthew.webp", "name": "Matthew Pfohl"},
     )
     print("flipbooks written")
 

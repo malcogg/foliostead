@@ -219,12 +219,12 @@ body.lw-nofab-mobile .lw-fab{--m:1}
  .i360 .pill{transform:none}
 }
 .i360.matterport .hint{display:none}
-</style></head><body>
-<div class="top"><div><b>425 S Beach Rd #7R · $4,400,000</b><br><span>Active Life Properties · Tequesta, Florida</span></div></div>
+</style><link rel="stylesheet" href="/assets/viewer-chrome.css"></head><body>
+<div class="top"><div class="who" id="who"><button type="button" class="who-btn" aria-expanded="false" aria-controls="whoCard" aria-label="Danny O'Connell"><img src="/assets/agents/danny.jpg" alt="Danny O'Connell"></button><div class="who-card" id="whoCard" hidden><span class="who-plate"><img src="/assets/brand/active-life.webp" alt="United Country Active Life Properties"></span><div class="who-copy"><b>Danny O'Connell</b><span class="who-addr">425 S Beach Rd #7R</span><span class="who-sub">Active Life Properties · Tequesta, Florida · $4,400,000</span></div></div></div></div>
 <div class="stage"><div class="book" id="book"></div></div>
-<div class="ctrl desk"><button class="arrow" id="prev" aria-label="Previous">←</button><span class="count" id="count"></span><button class="arrow" id="next" aria-label="Next">→</button><a href="brochure-demo/out/425-s-beach-rd-7r--harbor-pine--SAMPLE.pdf" download>Download PDF</a><a href="#lead">Schedule a showing</a><button type="button" class="cta" id="leadOpen">Request info</button></div>
+<div class="ctrl desk"><button class="arrow" id="prev" aria-label="Previous">←</button><span class="count" id="count"></span><button class="arrow" id="next" aria-label="Next">→</button><a href="brochure-demo/out/425-s-beach-rd-7r--harbor-pine--SAMPLE.pdf" download>Download PDF</a></div>
 <div class="reader"><img src="brochure-demo/out/web/tequesta-7r/p1.jpg" alt="Page 1" loading="lazy"><img src="brochure-demo/out/web/tequesta-7r/p2.jpg" alt="Page 2" loading="lazy"><img src="brochure-demo/out/web/tequesta-7r/p3.jpg" alt="Page 3" loading="lazy"><img src="brochure-demo/out/web/tequesta-7r/p4.jpg" alt="Page 4" loading="lazy"><img src="brochure-demo/out/web/tequesta-7r/p5.jpg" alt="Page 5" loading="lazy"><img src="brochure-demo/out/web/tequesta-7r/p6.jpg" alt="Page 6" loading="lazy"><img src="brochure-demo/out/web/tequesta-7r/p7.jpg" alt="Page 7" loading="lazy"><img src="brochure-demo/out/web/tequesta-7r/p8.jpg" alt="Page 8" loading="lazy"></div>
-<div class="ctrl mob"><a href="brochure-demo/out/425-s-beach-rd-7r--harbor-pine--SAMPLE.pdf" download>PDF</a><button type="button" class="cta" id="leadOpenMob">Request info</button></div>
+<div class="ctrl mob"><a href="brochure-demo/out/425-s-beach-rd-7r--harbor-pine--SAMPLE.pdf" download>PDF</a></div>
 <script>
 const P=["brochure-demo/out/web/tequesta-7r/p1.jpg", "brochure-demo/out/web/tequesta-7r/p2.jpg", "brochure-demo/out/web/tequesta-7r/p3.jpg", "brochure-demo/out/web/tequesta-7r/p4.jpg", "brochure-demo/out/web/tequesta-7r/p5.jpg", "brochure-demo/out/web/tequesta-7r/p6.jpg", "brochure-demo/out/web/tequesta-7r/p7.jpg", "brochure-demo/out/web/tequesta-7r/p8.jpg"];const book=document.getElementById('book');
 // leaf 0: front=cover; then pairs (back=even page, front=odd page)
@@ -242,7 +242,7 @@ addEventListener('keydown',e=>{if(e.key==='ArrowRight')document.getElementById('
 draw();
 
 /* lead widget (widget/lead-widget.js) */
-window.LEADW=window.LEADW||{fabOnMobile:false,dock:true}; /* phone: the bottom bar already has Request info */
+window.LEADW=window.LEADW||{fabOnMobile:true,dock:true};
 /* ===== Foliostead floating lead widget — demo only, nothing is sent or stored ===== */
 (function(){
   var C=Object.assign({
@@ -589,4 +589,4 @@ sync(true);
 addEventListener('keydown', e => { if (e.key === 'Escape') [...Object.values(desk), ...Object.values(mob)].forEach(p => p.close()); });
 window.__i360 = { desk, mob };
 })();
-</script></body></html>
+</script><script src="/assets/viewer-chrome.js"></script></body></html>

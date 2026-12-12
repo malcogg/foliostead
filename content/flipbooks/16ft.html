@@ -115,12 +115,12 @@ body.lw-nofab-mobile .lw-fab{--m:1}
 @media (min-width:761px) and (prefers-reduced-motion:reduce){
   body.lw-dock .lead-panel,body.lw-dock .lead-panel.open,body.lw-dock .top,body.lw-dock .stage,body.lw-dock .ctrl.desk,body.lw-dock .book{transition:none!important}
 }
-</style></head><body>
-<div class="top"><div><b>16ft Studio · $23,000</b><br><span>Simplify Further · Lake Butler, Florida</span></div></div>
+</style><link rel="stylesheet" href="/assets/viewer-chrome.css"></head><body>
+<div class="top"><div class="who" id="who"><button type="button" class="who-btn who-mark" aria-expanded="false" aria-controls="whoCard" aria-label="Simplify Further">SF</button><div class="who-card" id="whoCard" hidden><div class="who-copy"><b>Simplify Further</b><span class="who-addr">16ft Studio</span><span class="who-sub">Lake Butler, Florida · $23,000</span></div></div></div></div>
 <div class="stage"><div class="book" id="book"></div></div>
-<div class="ctrl desk"><button class="arrow" id="prev" aria-label="Previous">←</button><span class="count" id="count"></span><button class="arrow" id="next" aria-label="Next">→</button><a href="16ft-studio--simplify-further.pdf" download>Download PDF</a><a href="https://cal.com/tinyhomes">Book a call</a><button type="button" class="cta" id="leadOpen">Request info</button></div>
+<div class="ctrl desk"><button class="arrow" id="prev" aria-label="Previous">←</button><span class="count" id="count"></span><button class="arrow" id="next" aria-label="Next">→</button><a href="16ft-studio--simplify-further.pdf" download>Download PDF</a></div>
 <div class="reader"><img src="web/simplify-further/p1.jpg" alt="Page 1" loading="lazy"><img src="web/simplify-further/p2.jpg" alt="Page 2" loading="lazy"><img src="web/simplify-further/p3.jpg" alt="Page 3" loading="lazy"><img src="web/simplify-further/p4.jpg" alt="Page 4" loading="lazy"><img src="web/simplify-further/p5.jpg" alt="Page 5" loading="lazy"><img src="web/simplify-further/p6.jpg" alt="Page 6" loading="lazy"></div>
-<div class="ctrl mob"><a href="16ft-studio--simplify-further.pdf" download>PDF</a><button type="button" class="cta" id="leadOpenMob">Request info</button></div>
+<div class="ctrl mob"><a href="16ft-studio--simplify-further.pdf" download>PDF</a></div>
 <script>
 const P=["web/simplify-further/p1.jpg", "web/simplify-further/p2.jpg", "web/simplify-further/p3.jpg", "web/simplify-further/p4.jpg", "web/simplify-further/p5.jpg", "web/simplify-further/p6.jpg"];const book=document.getElementById('book');
 // leaf 0: front=cover; then pairs (back=even page, front=odd page)
@@ -138,7 +138,7 @@ addEventListener('keydown',e=>{if(e.key==='ArrowRight')document.getElementById('
 draw();
 
 /* lead widget (widget/lead-widget.js) */
-window.LEADW=window.LEADW||{fabOnMobile:false,dock:true}; /* phone: the bottom bar already has Request info */
+window.LEADW=window.LEADW||{fabOnMobile:true,dock:true};
 /* ===== Foliostead floating lead widget — demo only, nothing is sent or stored ===== */
 (function(){
   var C=Object.assign({
@@ -248,4 +248,4 @@ window.LEADW=window.LEADW||{fabOnMobile:false,dock:true}; /* phone: the bottom b
 
 const q=new URLSearchParams(location.search);
 if(q.get('page')==='spread'||q.get('at')){const n=+(q.get('at')||1);at=Math.max(0,Math.min(leaves.length-1,n));draw()}
-</script></body></html>
+</script><script src="/assets/viewer-chrome.js"></script></body></html>
