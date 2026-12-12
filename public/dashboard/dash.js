@@ -7,13 +7,24 @@ const toast=(t)=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clea
 const DEMO='Demo only. Nothing is saved or sent.';
 
 const L=[
- {id:'7r',addr:'425 S Beach Rd #7R',meta:'Tequesta, FL · 2 bd · 2,750 sq ft',px:'$4.4M',img:'assets/mosaic/l01.jpg',real:1,trade:'Agent',pages:8,eta:8,fields:[
-  ['got','Retrieved','Address','425 S Beach Rd #7R, Tequesta'],
-  ['got','Retrieved','Price','$4,400,000'],
-  ['got','Retrieved','Beds, baths, size','2 bd · 2 full + 1 half · 2,750 sq ft'],
-  ['got','Retrieved','Photos','The finished 7R set'],
-  ['got','Retrieved','Description','The Atlantic and the Intracoastal, in one view.'],
-  ['ask','Confirm','Name on the brochure','Danny O’Connell is the sample agent. Carla Ann Christenson is the listing broker of record.'],
+ {id:'a1a',kind:'a1a3d',addr:'1660 S Highway A1A #122',meta:'Jupiter, FL · 2 bd + den · 2 ba · 2,200 sq ft',px:'$1.435M',img:'assets/listings/a1a-122/living.webp',shot:'assets/listings/a1a-122/pool.webp',pagesDir:'brochure-demo/out/web/a1a-122',pdf:'brochure-demo/out/a1a-122.pdf',real:1,trade:'Agent',pages:14,eta:8,fields:[
+  ['got','Retrieved','Address','1660 S Highway A1A #122, Jupiter'],
+  ['got','Retrieved','Price','$1,435,000'],
+  ['got','Retrieved','Beds, baths, size','Designed as 3 bedrooms, set up as 2 bedrooms and a den · 2 baths · 2,200 sq ft'],
+  ['got','Retrieved','Built','1996'],
+  ['got','Retrieved','MLS','R11132447'],
+  ['got','Retrieved','Listed by','Matthew Pfohl, Active Life Properties, LLC'],
+  ['got','Retrieved','Photos','The finished A1A set'],
+  ['miss','Missing','Floor plan','No file. That page is left out of the book.']
+ ]},
+ {id:'lake',kind:'ls3d',addr:'220 Lake Shore DR #1008',meta:'Lake Park, FL · 3 bd + den · 3 full + 1 half · 2,232 sq ft',px:'$1.895M',img:'assets/listings/lake-shore-1008/living.webp',shot:'assets/listings/lake-shore-1008/water.webp',pagesDir:'brochure-demo/out/web/lake-shore-1008',pdf:'brochure-demo/out/lake-shore-1008.pdf',real:1,trade:'Agent',pages:15,eta:8,fields:[
+  ['got','Retrieved','Address','220 Lake Shore DR #1008, Lake Park'],
+  ['got','Retrieved','Price','$1,895,000'],
+  ['got','Retrieved','Beds, baths, size','3 bedrooms plus a den · 3 full baths and 1 half bath · 2,232 sq ft'],
+  ['got','Retrieved','Built','2025'],
+  ['got','Retrieved','MLS','B26102093'],
+  ['got','Retrieved','Listed by','Matthew Pfohl, Active Life Properties, LLC'],
+  ['got','Retrieved','Photos','The finished Lake Shore set'],
   ['miss','Missing','Floor plan','No file. That page is left out of the book.']
  ]}
 ];
@@ -39,15 +50,15 @@ function meta(){
     ? {a:'Brochures',b:sel().addr+(state.kit.name.trim()?' · '+state.kit.name.trim():''),chip:'Published',ok:1,b1:'Download PDF',b2:'Share'}
     : {a:'Brochures',b:'None yet',chip:'New',soon:1,b1:'Preview',b2:'New brochure'};
   if(v==='tour3d') return state.brochure
-    ? {a:'Brochures',b:'Residence 7R · 360° view',chip:'360° live',ok:1,b1:'Add Matterport',b2:'Publish'}
+    ? {a:'Brochures',b:sel().addr+' · 360° view',chip:'360° live',ok:1,b1:'Add Matterport',b2:'Publish'}
     : {a:'Brochures',b:'360° view',chip:'New',soon:1,b1:'Add Matterport',b2:'Publish'};
   if(v==='leads') return state.leads
-    ? {a:'Leads',b:'425 S Beach Rd #7R',chip:'3 new',b1:'Export CSV',b2:'Add lead'}
+    ? {a:'Leads',b:sel().addr,chip:'3 new',b1:'Export CSV',b2:'Add lead'}
     : {a:'Leads',b:'All listings',chip:'None yet',soon:1,b1:'Export CSV',b2:'Add lead'};
   if(v==='showings') return state.leads
     ? {a:'Showings',b:'New showing',chip:'Scheduling',b1:'Calendar',b2:'Confirm'}
     : {a:'Showings',b:'None yet',chip:'New',soon:1,b1:'Calendar',b2:'Confirm'};
-  if(v==='auto') return {a:'Automations',b:state.brochure?'7R follow-up series':'Follow-up series',chip:'Coming soon',soon:1,b1:'Preview',b2:'Turn on'};
+  if(v==='auto') return {a:'Automations',b:state.brochure?sel().addr+' follow-up series':'Follow-up series',chip:'Coming soon',soon:1,b1:'Preview',b2:'Turn on'};
   if(v==='brand') return {a:'Brand kit',b:state.kit.name.trim()||'Not set',chip:'This visit',b1:'Preview',b2:'Edit'};
   if(v==='wallet') return {a:'Wallet',b:'0 credits',chip:'New account',soon:1,b1:'Export CSV',b2:'Add money'};
   if(v==='usage') return {a:'Usage',b:'This month',chip:'Sample data',soon:1,b1:'Export CSV',b2:'Add money'};
@@ -158,8 +169,14 @@ function wireShare(card,label,path){
 }
 window.wireShare=wireShare;
 function applyLinks(){
-  const path=state.flip||'';
+  const item=sel();
+  const path=(item&&item.path)||'';
+  state.flip=path;state.d3=path;
   const card=$('#shareCard'),label=$('#shareUrl'),flip=$('#openFlipbook'),d3=$('#open3d');
+  const pdf=$('#pdfCard');
+  if(pdf&&item&&item.pdf){pdf.href=item.pdf;const small=pdf.querySelector('small');if(small)small.textContent='PDF · '+item.pages+' pages'}
+  const shot=$('#d3shot');
+  if(shot&&item&&(item.shot||item.img)){shot.src=item.shot||item.img;shot.alt=item.addr}
   const hold=(el)=>{if(!el)return;el.onclick=(e)=>e.preventDefault()};
   wireShare(card,label,path);
   if(flip){if(path){flip.href=path;flip.onclick=null}else hold(flip)}
@@ -175,14 +192,20 @@ async function mintKind(kind){
   return j.path;
 }
 window.mintKind=mintKind;
-let linkJob=null;
-function ensureLinks(){
-  if(state.flip&&state.d3)return Promise.resolve();
-  if(linkJob)return linkJob;
-  linkJob=Promise.all([mintKind('7r'),mintKind('7r3d')]).then(([flip,d3])=>{
-    state.flip=flip;state.d3=d3;linkJob=null;
-  }).catch(e=>{linkJob=null;throw e});
-  return linkJob;
+const mints=new Map();
+function ensureLinks(item){
+  item=item||sel();
+  const kind=item&&item.kind;
+  if(!kind)return Promise.resolve();
+  if(item.path){state.flip=item.path;state.d3=item.path;return Promise.resolve(item.path)}
+  if(mints.has(kind))return mints.get(kind);
+  const job=mintKind(kind).then(path=>{
+    item.path=path;
+    if(!state.flip||sel()===item){state.flip=path;state.d3=path}
+    return path;
+  }).catch(e=>{mints.delete(kind);throw e});
+  mints.set(kind,job);
+  return job;
 }
 window.ensureLinks=ensureLinks;
 
@@ -211,8 +234,9 @@ function drawPages(){
   const empty=!state.listings;
   const l=empty?null:sel();
   if(empty){$('#thumbs').innerHTML='<div class="ph"></div>'.repeat(8);$('#pgcount').textContent='0 of 10 max';return}
-  $('#thumbs').innerHTML=l.real?[1,2,3,4,5,6,7,8].map(n=>`<img src="assets/tour/p${n}.jpg" alt="Brochure page ${n}" loading="lazy">`).join(''):'<div class="ph"></div>'.repeat(l.pages||6);
-  $('#pgcount').textContent=l.real?'8 of 10 max':(l.pages||0)+' of 10 max';
+  const nShow=Math.min(8,l.pages||8);
+  $('#thumbs').innerHTML=l.pagesDir?Array.from({length:nShow},(_,k)=>k+1).map(n=>`<img src="${l.pagesDir}/p${n}.jpg" alt="Brochure page ${n}" loading="lazy">`).join(''):'<div class="ph"></div>'.repeat(l.pages||6);
+  $('#pgcount').textContent=(l.pages||0)+' of 10 max';
 }
 function openItem(i){
   const item=L[i];
@@ -220,7 +244,9 @@ function openItem(i){
   state.i=i;
   drawList();
   drawPages();
+  if(item.path){state.flip=item.path;state.d3=item.path}
   if(view==='listings'){$('#crumbB').textContent=item.addr;setChip(state.brochure&&item.real?'Ready':'Draft',state.brochure&&item.real?'ok':'')}
+  applyLinks();
   FModal.open({
     title:item.addr,
     light:true,
@@ -301,7 +327,8 @@ function showJobResult(){
   if(!done.length)return;
   const bits=done.map(j=>{
     const item=L[j.i];
-    if(item&&item.real&&state.flip)return `<a class="m-btn-s pri" href="#brochures">Open brochure</a><a class="m-btn-s" href="${state.flip}" target="_blank" rel="noopener">Open flipbook ↗</a>`;
+    const path=j.path||(item&&item.path);
+    if(item&&item.real&&path)return `<a class="m-btn-s pri" href="#brochures">Open brochure</a><a class="m-btn-s" href="${path}" target="_blank" rel="noopener">Open brochure ↗</a>`;
     return `<span class="m-btn-s">${esc(item?item.addr:'Brochure')} · ${item&&item.pages?item.pages:6}-page sample</span>`;
   }).join('');
   $('#result').innerHTML=`<div class="m-card m-result"><div><b>Brochure job finished <span class="m-sample">sample</span></b><small>Demo. Nothing was saved.</small></div><div class="acts">${bits}</div></div>`;
@@ -309,7 +336,8 @@ function showJobResult(){
 function finishJob(j){
   const item=L[j.i];
   if(!item||!item.real){showJobResult();return}
-  ensureLinks().then(()=>{state.brochure=true;save();paint();showJobResult()}).catch(()=>toast('Could not create a share link. Try again.'));
+  state.i=j.i;
+  ensureLinks(item).then(path=>{j.path=path||item.path;state.brochure=true;save();paint();showJobResult()}).catch(()=>toast('Could not create a share link. Try again.'));
 }
 function queueJobs(indexes){
   state.jobs=state.jobs||[];
@@ -344,18 +372,17 @@ function chosenIndexes(){
 }
 function generate(){
   if(view!=='listings'){location.hash='#listings';return}
-  if(state.manual){toast('Nothing is imported yet. Try the sample to generate the 7R brochure.');return}
+  if(state.manual){toast('Nothing is imported yet. Try the sample to generate a brochure.');return}
   if(!state.listings){toast('Find & Import first, or try the sample.');return}
   queueJobs(chosenIndexes());
 }
 $('#goGen').addEventListener('click',generate);
 
 /* ---- top buttons ---- */
-const PDF='brochure-demo/out/425-s-beach-rd-7r--harbor-pine--SAMPLE.pdf';
 const B1={
   overview:()=>location.hash='#listings',
-  listings:()=>state.brochure&&sel().real&&state.flip?window.open(state.flip,'_blank','noopener'):toast('Preview is available after you generate the 7R sample brochure.'),
-  brochures:()=>state.brochure?window.open(PDF,'_blank'):location.hash='#listings',
+  listings:()=>state.brochure&&sel().real&&(sel().path||state.flip)?window.open(sel().path||state.flip,'_blank','noopener'):toast('Preview is available after you generate the sample brochure.'),
+  brochures:()=>state.brochure&&sel().pdf?window.open(sel().pdf,'_blank'):location.hash='#listings',
   tour3d:()=>toast('Pasting a Matterport link is coming soon.'),
   leads:()=>toast(state.leads?DEMO:'No leads to export yet.'),
   showings:()=>toast(DEMO),
@@ -394,7 +421,14 @@ $$('[data-load-leads]').forEach(b=>b.addEventListener('click',loadLeads));
 /* ---- brochure spread (same spreads as the tour) ---- */
 const SP=[[2,3],[4,5],[6,7]];let spI=0;
 /* v2.1: v2.js can swap the sample brochure per plan (Free shows the 6-page 16ft Studio) */
-function spCfg(){return window.V2_SPREAD||{list:SP,dir:'assets/tour/',total:8}}
+function spCfg(){
+  if(window.V2_SPREAD)return window.V2_SPREAD;
+  const item=sel();
+  const pairs=[];
+  const total=(item&&item.pages)||14;
+  for(let n=2;n+1<=total;n+=2)pairs.push([n,n+1]);
+  return {list:pairs.length?pairs:SP,dir:(item&&item.pagesDir?item.pagesDir+'/':'brochure-demo/out/web/a1a-122/'),total};
+}
 function frames(){const C=spCfg();return [{cover:1}].concat(C.list.map(pair=>({pair})))}
 function showFrame(){
   const L=frames();if(!L.length)return;

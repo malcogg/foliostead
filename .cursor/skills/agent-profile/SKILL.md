@@ -20,7 +20,7 @@ The shipped samples are `/alp/danny-oconnell` and `/alp/matthew-pfohl`. Same sty
 5. Bio. It spans the content column, the same left and right edges as the contact pills. One bio per person, from facts already known. Do not share one bio across agents.
 6. Contact pills, separate. Phone is a `tel:` link. Email is visible, a `mailto:` link, and a copy icon. The profile URL is its own pill with a copy icon.
 7. That agent's brochures, with the real open actions from the brochure-3d skill.
-8. Legal footer. For 7R, the listing broker of record stays Carla Ann Christenson, One Sotheby's International Realty.
+8. Legal footer. Do not put 425 S Beach Rd #7R on an agent page. That home’s listing broker of record is Carla Ann Christenson, One Sotheby's International Realty. Public samples are Matthew Pfohl’s two homes. Do not invent a listing for Danny O’Connell.
 
 ## What the agent can change later
 

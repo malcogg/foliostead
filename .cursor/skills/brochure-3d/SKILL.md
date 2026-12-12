@@ -22,7 +22,7 @@ Kinds, in order, live in `FLIP_KINDS`. Append a new kind. Do not insert one in t
 | `a1a3d` | `content/flipbooks/a1a-3d.html` | Page-turn and 3D in one book |
 | `ls3d` | `content/flipbooks/lake-3d.html` | Page-turn and 3D in one book |
 
-`a1a3d` and `ls3d` are one URL each. Do not draw two buttons that pretend to be a separate flipbook and a separate 3D tour. `7r` and `7r3d` are two real links to the same house.
+`a1a3d` and `ls3d` are one URL each. Do not draw two buttons that pretend to be a separate flipbook and a separate 3D tour. Those two books are the public samples. `7r` and `7r3d` stay in the kind list so an old link still opens. Do not link them from a page.
 
 ## What is on the page
 

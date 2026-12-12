@@ -96,7 +96,7 @@ Demo, and it must stay honest:
 - Do not scrape Zillow, Realtor, Redfin, or Homes.com. A page the customer owns is the import source. An MLS feed comes later, through the brokerage, into the same property card.
 - Do not draw a floor plan from photos. A plan page exists only when someone supplies the file, or a feed already labels one. If the slot is empty, leave the page out.
 - Harbor & Pine (`hp.html`, `16ft.html`) is a separate sample kit. Do not rename it to Active Life. Do not rename an Active Life listing to Harbor & Pine.
-- The 7R listing broker of record stays Carla Ann Christenson, One Sotheby's International Realty.
+- 7R is archived. Do not put 425 S Beach Rd #7R on the homepage, the dashboard, `/alp`, or an agent page. Its listing broker of record is Carla Ann Christenson, One Sotheby's International Realty, not Matthew Pfohl. The kinds `7r` and `7r3d` stay in `FLIP_KINDS` so an old link still opens. Public samples are 1660 S Highway A1A #122 and 220 Lake Shore DR #1008, both listed by Matthew Pfohl, Active Life Properties, LLC. Danny O’Connell has no brochure on his page until one of his own listings is finished. Do not invent one.
 - Do not put a border or a radius on the Active Life logo image. The navy plate behind it is the background.
 - `/alp/a1a-v2` was removed. Do not bring that walk-through back.
 - Prices live in `public/pricing.html` and in `P` and `PACKS` inside `public/dashboard/v2.js`. One credit is one cent. Do not change them as a cleanup. A brochure is 1 to 20 pages on pay as you go. Free is capped at 10. The $2.05, $2.81, and $4.01 cards are a 10-page example, not the cap.
@@ -117,11 +117,11 @@ Demo, and it must stay honest:
 
 ## Samples
 
-| Book | Kind | Pages |
-| --- | --- | --- |
-| 425 S Beach Rd #7R, Tequesta | `7r`, `7r3d` | 8 |
-| 1660 S Highway A1A #122, Jupiter | `a1a3d` | 14 |
-| 220 Lake Shore DR #1008, Lake Park | `ls3d` | 15 |
+| Book | Kind | Pages | Where it appears |
+| --- | --- | --- | --- |
+| 1660 S Highway A1A #122, Jupiter | `a1a3d` | 14 | Public sample. Matthew Pfohl. |
+| 220 Lake Shore DR #1008, Lake Park | `ls3d` | 15 | Public sample. Matthew Pfohl. |
+| 425 S Beach Rd #7R, Tequesta | `7r`, `7r3d` | 8 | Archived. Not linked. Carla Ann Christenson, One Sotheby's. |
 
 Company page: `/alp`. Agents: `/alp/danny-oconnell`, `/alp/matthew-pfohl`. Facts for those pages live in the HTML and in the profile skills. Do not copy them into a second source.
 

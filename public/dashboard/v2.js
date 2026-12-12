@@ -49,11 +49,11 @@ var PLANS={
    strip:'Prepaid credits · up to 20 pages · premium, 3D, nearby · every lead · follow-ups · purchased credits never expire',
    locked:['team'],maxPages:20,liveMax:null,live:1,callsDay:null,
    split:{purchased:1855,bonus:100,promo:0},promoNote:'of 200 used, resets Jan 1',
-   ledger:[['Dec 1','Free monthly credits','—',200],['Dec 2','Top-up $20 (+5% bonus)','Wallet',2100],['Dec 3','Discover listings on a URL','Claude',-P.discover],['Dec 3','Import 1 property · 425 S Beach Rd #7R','Claude',-P.import],['Dec 3','Generate brochure, 10 pages + nearby places','Claude',-(10*P.page+P.nearby)],['Dec 4','Hosting (4 days) · 7R','Automatic',-4],['Dec 5','Lead captured × 2 · 7R','Automatic',-2*P.lead],['Dec 5','Auto-reply emails × 2','Automatic',-2],['Dec 6','Re-render after edit (1 of 3 free)','Cursor',0],['Dec 6','3D / 360 view · 7R','Cursor',-P.d3],['Dec 7','Hosting (3 days) · 7R','Automatic',-3],['Dec 7','Lead captured × 1 · 7R','Automatic',-P.lead],['Dec 8','Print-ready PDF with bleed','Dashboard',-P.pdf]],
+   ledger:[['Dec 1','Free monthly credits','—',200],['Dec 2','Top-up $20 (+5% bonus)','Wallet',2100],['Dec 3','Discover listings on a URL','Claude',-P.discover],['Dec 3','Import 1 property · 1660 S Highway A1A #122','Claude',-P.import],['Dec 3','Generate brochure, 10 pages + nearby places','Claude',-(10*P.page+P.nearby)],['Dec 4','Hosting (4 days) · A1A #122','Automatic',-4],['Dec 5','Lead captured × 2 · A1A #122','Automatic',-2*P.lead],['Dec 5','Auto-reply emails × 2','Automatic',-2],['Dec 6','Re-render after edit (1 of 3 free)','Cursor',0],['Dec 6','3D / 360 view · A1A #122','Cursor',-P.d3],['Dec 7','Hosting (3 days) · A1A #122','Automatic',-3],['Dec 7','Lead captured × 1 · A1A #122','Automatic',-P.lead],['Dec 8','Print-ready PDF with bleed','Dashboard',-P.pdf]],
    stats:[['345','Credits spent this month'],['1','Live brochure'],['3','Leads captured'],['41','Agent calls']],
    byAction:[['Build (pages, 3D, nearby)',256],['Import',25],['Print-ready PDF',25],['Leads & emails',32],['Hosting',7]],
    byKey:[['Claude',241],['Cursor',40],['Dashboard',25],['Automatic (hosting, leads)',39]],
-   brochure:['425 S Beach Rd #7R · Active Life Properties',345,[['Build and extras',281],['Hosting, leads and emails',39],['Import',25]]],
+   brochure:['1660 S Highway A1A #122 · Active Life Properties',345,[['Build and extras',281],['Hosting, leads and emails',39],['Import',25]]],
    keys:[{name:'Claude',k:'3f9a',scope:'generate',day:500,month:2000,call:300,used:'241 this month'},{name:'Cursor',k:'b71c',scope:'generate',day:300,month:1000,call:200,used:'40 this month'},{name:'Website team',k:'09de',scope:'read-only',day:0,month:0,call:0,used:'leads and embed only'}],
    autoTopup:false,alerts:[true,true,true],leadsShown:8,leadsTotal:8},
  power:{label:'Power user',short:'Power user',sub:'High-balance credits user',
@@ -64,7 +64,7 @@ var PLANS={
    stats:[['4,350','Credits spent this month'],['23','Live brochures'],['61','Leads captured'],['1,284','Agent calls']],
    byAction:[['Build (pages, premium, 3D, nearby)',3290],['Custom domain',300],['Leads & emails',266],['Import',233],['Hosting',161],['Insights',100]],
    byKey:[['Claude',1686],['Cursor',1604],['Dashboard',400],['Listings sync',233],['Automatic',427]],
-   brochure:['425 S Beach Rd #7R · Active Life Properties (premium)',511,[['Build and extras',401],['Hosting, leads, emails, Insights, alerts',110]]],
+   brochure:['1660 S Highway A1A #122 · Active Life Properties (premium)',511,[['Build and extras',401],['Hosting, leads, emails, Insights, alerts',110]]],
    keys:[{name:'Claude',k:'3f9a',scope:'publish',day:3000,month:20000,call:600,used:'1,686 this month'},{name:'Cursor',k:'b71c',scope:'generate',day:2000,month:10000,call:600,used:'1,604 this month'},{name:'Listings sync',k:'7d20',scope:'generate',day:500,month:3000,call:300,used:'233 this month'},{name:'Website team',k:'09de',scope:'read-only',day:0,month:0,call:0,used:'leads and embed only'},{name:'Zapier',k:'e113',scope:'send',day:100,month:1000,call:10,used:'64 emails this month'}],
    autoTopup:true,alerts:[true,true,true],leadsShown:8,leadsTotal:61}
 };
@@ -188,7 +188,7 @@ function decorate(){
   // 3D pane
   var d3=document.querySelector('#d3Full');
   if(d3){var c=d3.querySelector('.v2-panelock');if(c)c.remove();d3.classList.toggle('v2-dim',locked('d3'));if(locked('d3'))d3.insertAdjacentHTML('afterbegin','<div class="m-banner v2-panelock v2-warn" style="margin-bottom:12px">'+LOCK_ICON+' <span>3D / 360 views unlock with pay as you go (40 credits).</span><button type="button" class="m-btn-s pri" data-lock="d3" style="margin-left:auto">Unlock</button></div>')}
-  // v2.1: Free shows the 6-page 16ft Studio sample brochure (same as its Usage tab); other plans keep the 8-page 7R
+  // Free shows the 6-page 16ft Studio sample brochure. Other plans keep the finished A1A or Lake Shore book.
   var freeB=plan==='free',BF=document.getElementById('broFull');
   if(BF){
     if(!BF.dataset.orig){BF.dataset.orig=BF.querySelector('.m-mini').innerHTML;var sl=document.getElementById('spL'),sr=document.getElementById('spR'),sb=document.getElementById('spLbl');BF.dataset.sp=[sl.getAttribute('src'),sr.getAttribute('src'),sb.textContent].join('|')}
@@ -202,7 +202,7 @@ function decorate(){
         '<a class="m-card m-row" href="#tour3d"><div><small>360° view</small><b>Open the 3D brochure</b></div></a>';
       BF.dataset.bro='sf';spShow();fill16();
     }else if(!freeB&&BF.dataset.bro==='sf'){
-      window.V2_SPREAD=null;miniB.innerHTML=BF.dataset.orig;BF.dataset.bro='7r';var o=(BF.dataset.sp||'').split('|');if(o.length===3){document.getElementById('spL').src=o[0];document.getElementById('spR').src=o[1];document.getElementById('spLbl').textContent=o[2]}
+      window.V2_SPREAD=null;miniB.innerHTML=BF.dataset.orig;BF.dataset.bro='a1a';var o=(BF.dataset.sp||'').split('|');if(o.length===3){document.getElementById('spL').src=o[0];document.getElementById('spR').src=o[1];document.getElementById('spLbl').textContent=o[2]}
     }
   }
   // brochures mini list: extra small actions
@@ -397,7 +397,7 @@ M.newbro=function(opts){
     actions:[{label:'Cancel',close:true},{label:'Find listings',kind:'pri',id:'fmFind',onClick:function(){var v=m.body.querySelector('#fmUrl').value.trim();if(!/^https?:\/\/\S+\.\S+/.test(v)){m.body.querySelector('#fmUE').textContent='Enter a full URL (https://…), or use the sample page.';return}o.url=v;find()}}]});
     m.body.querySelector('#fmSample').addEventListener('click',function(){m.body.querySelector('#fmUrl').value='https://activelifeproperties.com';m.body.querySelector('#fmUE').textContent=''})}
   function find(){m.set({title:'Finding listings…',body:'<div class="fm-spin" role="status" aria-label="Searching"></div><p style="text-align:center">Discover: '+P.discover+' credits</p>',actions:[]});setTimeout(pick,RMx()?30:800)}
-  function pick(){var LL=(typeof L!=='undefined'?L:[{addr:'425 S Beach Rd #7R',meta:'Tequesta, FL',px:'$4.4M'}]);
+  function pick(){var LL=(typeof L!=='undefined'?L:[{addr:'1660 S Highway A1A #122',meta:'Jupiter, FL',px:'$1.435M'}]);
     m.set({title:'Pick a property',body:'<div class="fm-steps"><i class="on"></i><i class="on"></i><i></i></div><p>'+LL.length+' '+(LL.length===1?'property':'properties')+' found on '+esc(o.url.replace(/^https?:\/\//,''))+' <span class="fm-demo">sample</span></p>'+LL.map(function(l,i){return '<button type="button" class="fm-pack v2-prop" style="width:100%;flex-direction:row;align-items:center;gap:10px;margin-top:6px" aria-pressed="'+(i===o.i)+'" data-i="'+i+'"><span style="flex:1"><b style="font:600 13.5px Inter">'+l.addr+'</b><br><span style="font-size:11.5px;color:var(--fm-mut)">'+l.meta+'</span></span><span>'+l.px+'</span></button>'}).join(''),
       actions:[{label:'Back',onClick:s1},{label:'Next: options',kind:'pri',onClick:opt}]});
     m.body.querySelectorAll('.v2-prop').forEach(function(b){b.addEventListener('click',function(){o.i=+b.dataset.i;m.body.querySelectorAll('.v2-prop').forEach(function(x){x.setAttribute('aria-pressed',x===b)})})})}
@@ -424,7 +424,7 @@ M.newbro=function(opts){
     setTimeout(function(){addRow('New brochure · '+o.pages+' pages'+(o.tpl==='premium'?' premium':'')+(o.nearby?' + nearby':'')+(o.d3?' + 3D':''),'Dashboard',-c.total);
       var finish=function(){
         try{state.listings=true;state.brochure=true;state.i=0;if(!state.url)state.url=o.url;save();paint()}catch(e){}
-        m.set({title:'Brochure ready',body:'<div class="fm-ok"><i>✓</i><b style="font-size:16px">−'+c.total+' credits</b><p>New balance: <b>'+fmt(balance())+'</b>. The demo shows the 425 S Beach Rd #7R sample brochure.</p></div>',actions:[{label:'Share & embed',onClick:function(){m.close();M.share()}},{label:'Open brochure',kind:'pri',onClick:function(){m.close();location.hash='#brochures'}}]});
+        m.set({title:'Brochure ready',body:'<div class="fm-ok"><i>✓</i><b style="font-size:16px">−'+c.total+' credits</b><p>New balance: <b>'+fmt(balance())+'</b>. The demo shows the 1660 S Highway A1A #122 sample brochure.</p></div>',actions:[{label:'Share & embed',onClick:function(){m.close();M.share()}},{label:'Open brochure',kind:'pri',onClick:function(){m.close();location.hash='#brochures'}}]});
       };
       (window.ensureLinks?ensureLinks():Promise.resolve()).then(finish).catch(function(){m.set({title:'Could not create the link',body:'<p>The brochure was not published. Try again.</p>',actions:[{label:'Close',kind:'pri',close:true}]})});
     },RMx()?40:1000)}
@@ -475,7 +475,7 @@ try{
     if(view==='leads'&&state.leads)r=Object.assign({},r,{b1:'Export CSV'});
     if(view==='brochures'&&state.brochure)r=Object.assign({},r,{b2:'Share & embed'});
     // v2.2: Free's Brochures tab shows the 16ft Studio sample (same as the spread below), so the top bar matches
-    if(view==='brochures'&&state.brochure&&plan==='free'&&r.b==='Residence 7R \u00b7 Active Life Properties')r=Object.assign({},r,{b:'16ft Studio \u00b7 Simplify Further'});
+    if(view==='brochures'&&state.brochure&&plan==='free'&&(r.b.indexOf('1660 S Highway A1A')===0||r.b.indexOf('220 Lake Shore')===0))r=Object.assign({},r,{b:'16ft Studio \u00b7 Simplify Further'});
     if(view==='auto'&&locked('followups'))r=Object.assign({},r,{chip:'Locked on Free',b2:'Unlock'});
     if(view==='tour3d'&&locked('d3'))r=Object.assign({},r,{chip:'Locked on Free',b2:'Unlock'});
     return r};
