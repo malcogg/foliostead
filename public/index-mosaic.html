@@ -474,31 +474,24 @@ html.js .m-tile.rv.in{transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shad
 /* pricing */
 .m-buy{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(240px,.75fr);gap:12px;margin-top:44px;align-items:stretch}
 @media(max-width:860px){.m-buy{grid-template-columns:1fr}}
-.m-buy-main,.m-life{border-radius:24px;padding:22px;background:var(--card);border:1px solid var(--line)}
-.m-life{background:var(--ink);color:#fff;border-color:var(--ink);display:flex;flex-direction:column}
-.m-life small{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.62)}
-.m-life .pr{font:400 64px/1 "Instrument Serif",serif;margin-top:10px;letter-spacing:-.02em}
-.m-life p{color:rgba(255,255,255,.72);font-size:14.5px;line-height:1.45;margin-top:10px}
-.m-opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-@media(max-width:700px){.m-opts{grid-template-columns:1fr 1fr}}
-.m-opt{border-radius:16px;border:1px solid var(--line);background:var(--paper);padding:12px 12px 14px;text-align:left;cursor:pointer}
-.m-opt small{display:block;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
-.m-opt b{display:block;font:400 32px/1 "Instrument Serif",serif;margin-top:8px}
-.m-opt span{display:block;color:var(--muted);font-size:12px;margin-top:4px;line-height:1.3}
-.m-opt[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
-.m-opt[aria-pressed=true] small,.m-opt[aria-pressed=true] span{color:rgba(255,255,255,.68)}
-.m-step{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}
-.m-step button{height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;flex:0 0 auto}
-.m-step button:disabled{opacity:.35}
-.m-step .m-step-mid{text-align:center;min-width:0}
-.m-step b{display:block;font-size:15px}
-.m-step span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
-.m-quote{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
-.m-quote div{background:var(--paper2);border-radius:14px;padding:12px}
-.m-quote small{display:block;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
-.m-quote b{display:block;font:400 28px/1 "Instrument Serif",serif;margin-top:4px}
-.m-hand{color:var(--muted);font-size:13px;line-height:1.5;margin-top:14px}
-.m-buy-main .btn{margin-top:14px}
+.m-buy-main,.m-life{border-radius:18px;background:#fff;border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column}
+.m-inv-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.m-inv-top small{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.m-qty{display:inline-flex;align-items:center;height:36px;border:1px solid var(--line);border-radius:999px;background:var(--paper)}
+.m-qty button{width:32px;height:34px;border:0;background:transparent;font:600 18px/1 Inter,system-ui,sans-serif;cursor:pointer;color:var(--ink)}
+.m-qty button:disabled{opacity:.35;cursor:default}
+.m-qty input{width:2.6rem;border:0;background:transparent;text-align:center;font:600 15px/1 Inter,system-ui,sans-serif;color:var(--ink);padding:0}
+.m-qty input:focus{outline:none}
+.m-lines{width:100%;border-collapse:collapse}
+.m-lines td{padding:11px 18px;font-size:14.5px;border-bottom:1px solid var(--line);vertical-align:baseline}
+.m-lines td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.m-lines tr.note td{color:var(--muted);font-size:13px;line-height:1.4}
+.m-lines tr.save td{color:var(--accent)}
+.m-lines tr.total td{border-bottom:0;font-weight:600;padding-top:14px;padding-bottom:16px}
+.m-lines tr.total td:last-child{font:400 36px/1 "Instrument Serif",serif;font-weight:400}
+.m-inv-foot{padding:0 18px 14px;color:var(--muted);font-size:12.5px;line-height:1.45}
+.m-inv-act{padding:0 18px 18px;margin-top:auto}
+.m-inv-act .btn{width:100%}
 .m-incl{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin-top:26px;font-size:14px}
 .m-incl span:before{content:"✓";color:var(--accent);margin-right:7px;font-weight:700}
 .m-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
@@ -1092,37 +1085,38 @@ body.lw-nofab-mobile .lw-fab{--m:1}
     <div class="text-center max-w-3xl mx-auto">
       <div class="eyebrow rv">Launch pricing</div>
       <h2 class="m-h2 mt-4 rv" style="--d:60ms">Pay per brochure. <mark class="hl">No subscription</mark>.</h2>
-      <p class="m-lede rv" style="--d:120ms">Buy a pack and use it when listings come. The more you buy, the less each one costs. Digital brochures are delivered by hand at launch.</p>
     </div>
     <div class="m-buy rv">
       <div class="m-buy-main">
-        <div class="m-opts" role="group" aria-label="Brochure packs">
-          <button type="button" class="m-opt" data-pack="1" aria-pressed="true"><small>1–3</small><b>$25</b><span>each</span></button>
-          <button type="button" class="m-opt" data-pack="7" aria-pressed="false"><small>7-pack</small><b>$100</b><span>about $14.29 each</span></button>
-          <button type="button" class="m-opt" data-pack="20" aria-pressed="false"><small>20-pack</small><b>$250</b><span>$12.50 each</span></button>
-          <button type="button" class="m-opt" data-pack="50" aria-pressed="false"><small>50-pack</small><b>$500</b><span>$10 each · best rate</span></button>
-        </div>
-        <div class="m-step">
-          <button type="button" id="pqMinus" aria-label="Fewer brochures">Fewer</button>
-          <div class="m-step-mid">
-            <b id="pqQty">1 brochure</b>
-            <span id="pqCover">1 brochure at $25.</span>
+        <div class="m-inv-top">
+          <small>Brochure order</small>
+          <div class="m-qty" role="group" aria-label="Number of brochures">
+            <button type="button" id="pqMinus" aria-label="Fewer brochures">−</button>
+            <input id="pqQty" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Brochures" value="1">
+            <button type="button" id="pqPlus" aria-label="More brochures">+</button>
           </div>
-          <button type="button" id="pqPlus">Add more</button>
         </div>
-        <div class="m-quote" aria-live="polite">
-          <div><small>You pay</small><b id="pqPay">$25</b></div>
-          <div><small>Each</small><b id="pqEach">$25</b></div>
-          <div><small>You save</small><b id="pqSave">—</b></div>
-        </div>
-        <p class="m-hand">Made and delivered by hand at launch. A pack is a one-time purchase, and brochures you have not used stay available for the next listing. This page does not take a payment.</p>
-        <button type="button" class="btn btn-accent" data-lead-open>Book a demo</button>
+        <table class="m-lines" aria-live="polite">
+          <tbody>
+            <tr><td id="pqDesc">1 brochure · $25 each</td><td id="pqPay">$25</td></tr>
+            <tr class="note" id="pqCoverRow" hidden><td colspan="2" id="pqCover"></td></tr>
+            <tr class="save" id="pqSaveRow" hidden><td>You save</td><td id="pqSave"></td></tr>
+            <tr class="total"><td>Total</td><td id="pqTotal">$25</td></tr>
+          </tbody>
+        </table>
+        <p class="m-inv-foot">Made by hand. A pack is a one-time purchase. This page does not take a payment.</p>
+        <div class="m-inv-act"><button type="button" class="btn btn-accent" data-lead-open>Book a demo</button></div>
       </div>
       <aside class="m-life">
-        <small>Lifetime access</small>
-        <div class="pr">$799</div>
-        <p>One-time payment. Unlimited brochures, still made and delivered by hand. About the same as 80 brochures at the $10 rate.</p>
-        <button type="button" class="btn btn-ghost" data-lead-open style="margin-top:auto;height:44px;background:transparent;color:#fff;border-color:rgba(255,255,255,.35)">Book a demo</button>
+        <div class="m-inv-top"><small>Lifetime access</small></div>
+        <table class="m-lines">
+          <tbody>
+            <tr><td>One account · unlimited</td><td>$799</td></tr>
+            <tr class="total"><td>Total</td><td>$799</td></tr>
+          </tbody>
+        </table>
+        <p class="m-inv-foot">One-time. About 80 brochures at the $10 rate. Still made by hand.</p>
+        <div class="m-inv-act"><button type="button" class="btn btn-ghost" data-lead-open>Book a demo</button></div>
       </aside>
     </div>
     <div class="m-incl rv"><span>Print-ready PDF, up to 20 pages</span><span>Flipbook link</span><span>QR code</span><span>Your brand kit</span></div>
@@ -1279,22 +1273,44 @@ $$('#demoAgent [data-book]').forEach(btn=>btn.addEventListener('click',()=>drawA
 drawAgent('a1a');
 
 /* brochure pack calculator */
-let pqN=1;
+let pqN=1,pqEditing=false;
 function paintPrice(){
   if(!window.FolioPrice)return;
+  const input=$('#pqQty');
   const q=FolioPrice.quote(pqN);
-  $$('#pricing [data-pack]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pack===q.key?'true':'false'));
-  $('#pqQty').textContent=q.qtyLabel;
-  $('#pqCover').textContent=q.cover;
+  const typed=parseInt(String(input.value).replace(/\D/g,''),10);
+  const snapped=pqEditing&&Number.isFinite(typed)&&typed!==q.n;
+  if(!pqEditing)input.value=String(q.n);
+  $('#pqDesc').textContent=q.qtyLabel+' · '+q.eachLabel+' each';
   $('#pqPay').textContent=q.payLabel;
-  $('#pqEach').textContent=q.eachLabel;
-  $('#pqSave').textContent=q.save>0?q.saveLabel:'—';
+  $('#pqTotal').textContent=q.payLabel;
+  $('#pqCoverRow').hidden=!snapped;
+  if(snapped)$('#pqCover').textContent=q.cover;
+  $('#pqSaveRow').hidden=!(q.save>0);
+  if(q.save>0)$('#pqSave').textContent=q.saveLabel;
   $('#pqMinus').disabled=q.n<=1;
   $('#pqPlus').disabled=!!q.atMax;
 }
-$$('#pricing [data-pack]').forEach(b=>b.addEventListener('click',()=>{pqN=+b.dataset.pack;paintPrice()}));
-$('#pqMinus').addEventListener('click',()=>{pqN=FolioPrice.step(pqN,-1);paintPrice()});
-$('#pqPlus').addEventListener('click',()=>{pqN=FolioPrice.step(pqN,1);paintPrice()});
+function readQty(){
+  const raw=String($('#pqQty').value).replace(/\D/g,'');
+  return raw===''?pqN:parseInt(raw,10);
+}
+$('#pqMinus').addEventListener('click',()=>{pqN=FolioPrice.step(readQty(),-1);paintPrice()});
+$('#pqPlus').addEventListener('click',()=>{pqN=FolioPrice.step(readQty(),1);paintPrice()});
+$('#pqQty').addEventListener('focus',()=>{pqEditing=true});
+$('#pqQty').addEventListener('input',()=>{
+  const raw=String($('#pqQty').value).replace(/\D/g,'');
+  $('#pqQty').value=raw;
+  if(raw==='')return;
+  pqN=parseInt(raw,10);
+  paintPrice();
+});
+$('#pqQty').addEventListener('blur',()=>{
+  pqEditing=false;
+  pqN=FolioPrice.quote(readQty()).n;
+  paintPrice();
+});
+$('#pqQty').addEventListener('keydown',e=>{if(e.key==='Enter'){$('#pqQty').blur()}});
 paintPrice();
 
 
