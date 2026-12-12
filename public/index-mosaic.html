@@ -475,8 +475,19 @@ html.js .m-tile.rv.in{transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shad
 .m-buy{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(240px,.75fr);gap:12px;margin-top:44px;align-items:stretch}
 @media(max-width:860px){.m-buy{grid-template-columns:1fr}}
 .m-buy-main,.m-life{border-radius:18px;background:#fff;border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column}
+.m-life{background:var(--accent);color:#fff;border-color:transparent}
+.m-life .m-inv-top{border-bottom-color:rgba(255,255,255,.28)}
+.m-life-brand{display:inline-flex;align-items:center;gap:10px;color:#fff}
+.m-life-brand img{width:28px;height:28px;border-radius:7px;background:#F6F5F1}
+.m-life-brand small{display:block;color:#fff}
+.m-life-brand b{display:block;margin-top:2px;font:600 14px/1.1 Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none}
+.m-life .m-lines td{border-bottom-color:rgba(255,255,255,.28);color:#fff}
+.m-life .m-inv-foot{color:rgba(255,255,255,.88)}
+.m-life .m-inv-act .btn{background:#fff;color:var(--accent);border-color:#fff}
+.m-life .m-inv-act .btn:hover{filter:brightness(1.05)}
 .m-inv-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
 .m-inv-top small{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.m-life .m-inv-top small{color:#fff}
 .m-qty{display:inline-flex;align-items:center;height:36px;border:1px solid var(--line);border-radius:999px;background:var(--paper)}
 .m-qty button{width:32px;height:34px;border:0;background:transparent;font:600 18px/1 Inter,system-ui,sans-serif;cursor:pointer;color:var(--ink)}
 .m-qty button:disabled{opacity:.35;cursor:default}
@@ -1108,7 +1119,12 @@ body.lw-nofab-mobile .lw-fab{--m:1}
         <div class="m-inv-act"><button type="button" class="btn btn-accent" data-lead-open>Book a demo</button></div>
       </div>
       <aside class="m-life">
-        <div class="m-inv-top"><small>Lifetime access</small></div>
+        <div class="m-inv-top">
+          <span class="m-life-brand">
+            <img src="assets/favicon.svg" alt="">
+            <span><small>Foliostead</small><b>Lifetime access</b></span>
+          </span>
+        </div>
         <table class="m-lines">
           <tbody>
             <tr><td>One account · unlimited</td><td>$799</td></tr>
