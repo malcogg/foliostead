@@ -5,9 +5,10 @@ from playwright.sync_api import sync_playwright
 from common import SCREENS, ROOT
 OUT = ROOT / "shots"; OUT.mkdir(exist_ok=True)
 B = "http://localhost:4195/"
-only = sys.argv[1:]
+mobile_all = "--mobile" in sys.argv
+only = [a for a in sys.argv[1:] if not a.startswith("--")]
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+    b = p.chromium.launch(args=["--no-sandbox"])
     D = b.new_page(viewport=dict(width=1440, height=900))
     M = b.new_page(viewport=dict(width=390, height=844), device_scale_factor=2)
     def snap(pg, url, path, full=True):
@@ -19,6 +20,6 @@ with sync_playwright() as p:
         stem = s[1][:-5]
         if only and s[0] not in only: continue
         snap(D, B + "screens/" + s[1], OUT / f"{stem}-desktop.png")
-        if s[5]: snap(M, B + "screens/" + s[1], OUT / f"{stem}-mobile.png")
+        if s[5] or mobile_all: snap(M, B + "screens/" + s[1], OUT / f"{stem}-mobile.png")
         print("shot", stem)
     b.close()

@@ -1,0 +1,203 @@
+"use client";
+
+import type { LucideIcon } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { cn } from "@/lib/cn";
+import { IconButton } from "./icon-button";
+import { Tooltip } from "./tooltip";
+import { useToast } from "./toast";
+
+export type SideItem = {
+  id: string;
+  label: string;
+  href: string;
+  icon: LucideIcon;
+  count?: number;
+};
+
+export type SideGroup = {
+  label: string;
+  items: SideItem[];
+};
+
+type SidebarProps = {
+  groups: SideGroup[];
+  footer?: SideItem[];
+  currentId: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+};
+
+const STORAGE_KEY = "fs-side";
+
+export function Sidebar({ groups, footer = [], currentId, open, onOpenChange }: SidebarProps) {
+  const toast = useToast();
+  const router = useRouter();
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobile, setMobile] = useState(false);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    const query = window.matchMedia("(max-width: 760px)");
+    const apply = () => setMobile(query.matches);
+    // Server HTML stays expanded. Storage and the viewport are applied after paint.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- must not read localStorage during render
+    if (stored === "collapsed") setCollapsed(true);
+    apply();
+    query.addEventListener("change", apply);
+    setReady(true);
+    return () => query.removeEventListener("change", apply);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") onOpenChange(false);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onOpenChange]);
+
+  function toggleCollapsed() {
+    const next = !collapsed;
+    setCollapsed(next);
+    localStorage.setItem(STORAGE_KEY, next ? "collapsed" : "expanded");
+  }
+
+  function onItemClick(event: React.MouseEvent<HTMLAnchorElement>, item: SideItem) {
+    event.preventDefault();
+    if (item.id === currentId) toast("You're on this page");
+    else router.push(item.href);
+    if (mobile) onOpenChange(false);
+  }
+
+  const hidden = mobile && !open;
+
+  return (
+    <aside
+      data-ready={ready ? "true" : "false"}
+      data-collapsed={collapsed ? "true" : "false"}
+      data-open={open ? "true" : "false"}
+      hidden={hidden ? true : undefined}
+      className={cn(
+        "fs-side flex w-[216px] flex-col gap-0.5 border-r border-line bg-panel px-2.5 py-3 motion-reduce:transition-none",
+        "min-[761px]:sticky min-[761px]:top-0 min-[761px]:h-screen",
+        "max-[760px]:fixed max-[760px]:inset-y-0 max-[760px]:left-0 max-[760px]:z-30 max-[760px]:shadow-float",
+        collapsed && "min-[761px]:w-[62px]",
+      )}
+    >
+      <div className={cn("mb-3 flex min-h-[34px] items-center justify-between", collapsed && "min-[761px]:flex-col min-[761px]:gap-2")}>
+        <button
+          type="button"
+          className="px-1.5 text-[16px] font-bold"
+          aria-label="Foliostead"
+          onClick={() => toast("You're on this page")}
+        >
+          {collapsed && !mobile ? "F" : "Foliostead"}
+        </button>
+        <div className="flex items-center gap-1">
+          {mobile && open ? (
+            <IconButton label="Close menu" side="right" onClick={() => onOpenChange(false)}>
+              <X aria-hidden size={16} strokeWidth={1.8} />
+            </IconButton>
+          ) : null}
+          <IconButton
+            label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            side={collapsed ? "right" : "bottom"}
+            pressed={collapsed}
+            onClick={toggleCollapsed}
+          >
+            {collapsed ? (
+              <PanelLeftOpen aria-hidden size={16} strokeWidth={1.8} />
+            ) : (
+              <PanelLeftClose aria-hidden size={16} strokeWidth={1.8} />
+            )}
+          </IconButton>
+        </div>
+      </div>
+      <nav className="flex flex-1 flex-col gap-0.5">
+        {groups.map((group) => (
+          <div key={group.label}>
+            <div
+              className={cn(
+                "px-2.5 pb-1.5 pt-3.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted",
+                collapsed && "min-[761px]:mx-2 min-[761px]:my-2.5 min-[761px]:h-px min-[761px]:bg-line min-[761px]:p-0",
+              )}
+            >
+              <span className={cn(collapsed && "min-[761px]:sr-only")}>{group.label}</span>
+            </div>
+            {group.items.map((item) => (
+              <SideLink
+                key={item.id}
+                item={item}
+                current={item.id === currentId}
+                collapsed={collapsed && !mobile}
+                onClick={onItemClick}
+              />
+            ))}
+          </div>
+        ))}
+      </nav>
+      {footer.length > 0 ? (
+        <div className="mt-auto flex flex-col gap-0.5 border-t border-line pt-2">
+          {footer.map((item) => (
+            <SideLink
+              key={item.id}
+              item={item}
+              current={item.id === currentId}
+              collapsed={collapsed && !mobile}
+              onClick={onItemClick}
+            />
+          ))}
+        </div>
+      ) : null}
+    </aside>
+  );
+}
+
+function SideLink({
+  item,
+  current,
+  collapsed,
+  onClick,
+}: {
+  item: SideItem;
+  current: boolean;
+  collapsed: boolean;
+  onClick: (event: React.MouseEvent<HTMLAnchorElement>, item: SideItem) => void;
+}) {
+  const Icon = item.icon;
+  const link = (
+    <a
+      href={item.href}
+      aria-current={current ? "page" : undefined}
+      onClick={(event) => onClick(event, item)}
+      className={cn(
+        "relative flex h-[38px] items-center gap-[11px] rounded-control border border-transparent px-2.5 text-[13.5px] font-medium text-ink-soft no-underline hover:bg-paper",
+        current && "border-line bg-paper font-semibold text-ink",
+        collapsed && "justify-center px-0",
+      )}
+    >
+      <Icon aria-hidden size={16} strokeWidth={1.8} />
+      {collapsed ? null : <span className="truncate">{item.label}</span>}
+      {item.count && !collapsed ? (
+        <span className="ml-auto rounded-full bg-accent px-1.5 py-0.5 text-[11px] text-white">
+          {item.count}
+        </span>
+      ) : null}
+      {item.count && collapsed ? (
+        <span className="absolute right-[9px] top-2 size-[7px] rounded-full bg-accent" />
+      ) : null}
+    </a>
+  );
+
+  if (!collapsed) return link;
+  return (
+    <Tooltip label={item.label} side="right">
+      {link}
+    </Tooltip>
+  );
+}
