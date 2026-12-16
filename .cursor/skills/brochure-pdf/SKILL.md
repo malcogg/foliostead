@@ -1,6 +1,6 @@
 ---
 name: brochure-pdf
-description: How a Foliostead brochure PDF is made, including the 20-page cap, US Letter page size, and the screenshot pipeline. Use when generating, rendering, or changing a brochure PDF, page count, or print file.
+description: How a Foliostead brochure PDF is made, including any length, US Letter page size, and the screenshot pipeline. Use when generating, rendering, or changing a brochure PDF, page count, or print file.
 ---
 
 # Brochure PDF
@@ -9,9 +9,9 @@ The PDF is the print of the magazine pages. It is not a screenshot of the viewer
 
 ## Cap
 
-A brochure is 1 to 20 pages on pay as you go. Free is capped at 10. Do not add a 21st page.
+A brochure can be any length. Do not pad a short book.
 
-Finished books already in the project: A1A is 14 pages and Lake Shore is 15. Those are the public samples. 7R is an archived 8-page book and is not linked from the site. A new book can be any count inside the cap. Do not pad a short book to 20.
+Finished books already in the project: A1A is 14 pages and Lake Shore is 15. Those are the public samples. 7R is an archived 8-page book and is not linked from the site. A new book can be any count. Do not pad a short book.
 
 ## How a page becomes a PDF
 

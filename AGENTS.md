@@ -20,11 +20,13 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 Read `docs/HANDOFF.md` before changing the product. The skills in `.cursor/skills/` are the rules for a brochure, a profile, and email.
 
-## Where code belongs
+## Pixel-perfect TSX (Michael, 15 Dec 2026)
 
-Public pages are HTML in `public/`. Clean URLs are rewrites in `next.config.ts`. A route belongs in `src/app`. The work behind it belongs in `src/lib`. `src/lib/flip-link.ts` is the pattern.
+Every page is a typed React/TSX App Router route built with Tailwind 4 tokens from src/app/globals.css. It must match its mockup (docs/mockups/screens and the shots in e2e/visual/baselines) at 1440 and 390 wide. The visual-regression test and the dead-click crawler must pass before merge.
 
-Do not split the site into feature folders, a second component library, or a second design system. Do not add a database, an auth provider, or a paid API until `docs/HANDOFF.md` says that step is in scope.
+Not allowed: .html files in public/ for any route, rewrites to .html, dangerouslySetInnerHTML of page markup, iframes of mockups or static pages, pasting mockup HTML or CSS wholesale, the Tailwind CDN. Build the markup from shared components in src/components (ui kit first), and feed them typed props or typed server data, not hard-coded markup.
+
+Shared UI lives in src/components/ui (one kit, no second library). Feature components live in src/components/{marketing,intake,app,editor,viewer}. Server logic stays in src/lib, with the route in src/app. Databases, auth, Stripe and Firecrawl come in only in the phase docs/CURSOR_HANDOFF.md names for them.
 
 ## Do not change these without being asked
 
@@ -35,4 +37,4 @@ Do not split the site into feature folders, a second component library, or a sec
 
 ## Before a push
 
-`npm run lint` and `npm run build`. Pushing `main` deploys production. Do not deploy with the Vercel CLI from this folder.
+`npm run lint`, `npm run typecheck`, `npm run build`, and `npm run test:e2e`. Pushing `main` deploys production. Do not deploy with the Vercel CLI from this folder.
