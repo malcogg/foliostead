@@ -100,7 +100,7 @@ test("agents", async ({ page }, info) => {
   await page.goto("/agents", { waitUntil: "networkidle" });
   await settle(page);
   const viewport = info.project.name;
-  await compare(page, viewport === "mobile" ? "agents-mobile.png" : "agents-desktop.png", "/agents", viewport, {
+  await compare(page, viewport === "mobile" ? "agents-any-mobile.png" : "agents-any-desktop.png", "/agents", viewport, {
     fullPage: true,
   });
 });
