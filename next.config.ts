@@ -1,6 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      { source: "/pricing.html", destination: "/pricing", permanent: true },
+      { source: "/pricing-tool.html", destination: "/pricing#quote", permanent: true },
+      { source: "/agents.html", destination: "/agents", permanent: true },
+    ];
+  },
   async rewrites() {
     return {
         beforeFiles: [

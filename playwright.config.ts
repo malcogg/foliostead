@@ -10,7 +10,8 @@ export default defineConfig({
   retries: 0,
   workers: 1,
   reporter: [["list"], ["html", { open: "never" }]],
-  snapshotPathTemplate: "e2e/visual/baselines/{arg}{ext}",
+  snapshotPathTemplate: "e2e/visual/.cropped/{arg}{ext}",
+  globalSetup: "./e2e/visual/prepare-baselines.ts",
   expect: {
     toHaveScreenshot: {
       maxDiffPixelRatio: 0.01,
