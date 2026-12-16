@@ -66,6 +66,12 @@ body {
   font-family: var(--font-sans), sans-serif;
 }
 
+/* Marketing pages opt into the mockup faces. The shared font-serif utility stays on the root face. */
+#screen .font-serif,
+#quote .font-serif {
+  font-family: var(--font-serif), Georgia, serif;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fs-side,
   .fs-toast,

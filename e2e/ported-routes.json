@@ -1,1 +1,5 @@
-[]
+[
+  { "route": "/pricing", "legacy": "public/pricing.html" },
+  { "route": "/pricing", "legacy": "public/pricing-tool.html" },
+  { "route": "/agents", "legacy": "public/agents.html" }
+]

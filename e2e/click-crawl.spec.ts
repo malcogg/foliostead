@@ -118,7 +118,8 @@ async function crawl(page: Page, path: string, allow: Allow[]) {
 
   async function load() {
     await page.goto(path, { waitUntil: "load" });
-    await page.locator("aside[data-ready=true]").waitFor({ state: "attached" });
+    if (path === "/kit") await page.locator("aside[data-ready=true]").waitFor({ state: "attached" });
+    await page.waitForLoadState("networkidle");
     await page.evaluate(() => localStorage.clear());
   }
 
