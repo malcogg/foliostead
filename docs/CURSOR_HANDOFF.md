@@ -25,8 +25,9 @@ Labels used below: **[EXISTS]** in the repo today · **[PROTOTYPE]** built on th
 2. **Build it as typed React/TSX App Router components with Tailwind 4.** Colours, radii, type scale and spacing are `@theme` tokens in `src/app/globals.css` (ported from `assets/app.css`), not hex codes sprinkled through components. Routes are `page.tsx` and `layout.tsx`; server components by default; small `"use client"` leaves.
 3. **Extract repeated UI into shared components** (`src/components/ui` and the per-area folders in Phase 0). The sidebar, icon button, tooltip, pill, tabs, table, brand-kit editor and page canvas are each written once. Data comes in through **typed props or typed server data** (`src/lib/…`, fixtures in `src/lib/demo` until Phase 6). No sample numbers, names or lists hard-coded inside markup.
 4. **Forbidden, with no exceptions:** (a) any `.html` file in `public/` for a ported route, and any new static HTML or JS page; (b) `next.config.ts` rewrites whose destination is an `.html` file; (c) `dangerouslySetInnerHTML` with mockup or page markup (only a JSON-LD `<script>` is allowed, with a comment); (d) `<iframe>` of a mockup or a static page (the flipbook is a component, not an iframe); (e) copy-pasting mockup HTML or CSS wholesale into a component or stylesheet (read it, then **rebuild** it from tokens and components; copying the approved flipbook viewer's CSS in Phase 4 is the one allowed exception because that design is frozen); (f) the Tailwind CDN script or any other CDN script; (g) importing anything from `docs/mockups/` into `src/`.
-5. **Differences from a mockup need Michael's written OK** in the PR (see 11.3). Real data replacing sample data is handled by masking, not by loosening the threshold.
-6. **Enforced, not trusted:** the visual-regression gate, the dead-click crawler, a CI check that fails on forbidden patterns, and branch protection make these rules merge-blocking (11.3).
+5. **Homepage exception (Michael, 16 Dec 2026):** `/` is today's live homepage ported 1:1 with only a hero link-paste input added. `screens/00-homepage.html` and `shots/00-homepage-*` are not references; delete any `e2e/visual/baselines/00-homepage-*` files. See Phase 10.
+6. **Differences from a mockup need Michael's written OK** in the PR (see 11.3). Real data replacing sample data is handled by masking, not by loosening the threshold.
+7. **Enforced, not trusted:** the visual-regression gate, the dead-click crawler, a CI check that fails on forbidden patterns, and branch protection make these rules merge-blocking (11.3).
 
 **AGENTS.md amendment text (Phase 0 pastes this verbatim into `AGENTS.md`, replacing "Public pages are HTML in `public/`…" and "Do not split the site into feature folders…")**
 
@@ -118,7 +119,7 @@ Shared UI lives in src/components/ui (one kit, no second library). Feature compo
 ### Screens: EXISTING (improved) vs NEW
 | # | Screen | Badge | Builds on |
 | --- | --- | --- | --- |
-| 00 | Homepage | EXISTING | `public/index-mosaic.html` (adds link-paste hero) |
+| 00 | Homepage | EXISTING, KEPT AS IS | `public/index-mosaic.html`; only change: link-paste input added in the hero. `screens/00-homepage.html` is NOT a reference. |
 | 00b | Capture guide | NEW | direction doc capture section |
 | 00c | Pricing | EXISTING | `public/pricing.html` (Free card updated) |
 | 01 | Source: paste link / upload | EXISTING | dashboard Listings import card |
@@ -172,7 +173,7 @@ The full table (existing file, action, components, data) is in `docs/MIGRATION_M
 
 | # | Mockup file | Production route (App Router) |
 | --- | --- | --- |
-| 00 | `screens/00-homepage.html` | `/` (`(marketing)/page.tsx`, replaces `index-mosaic.html`; hero form posts to `/api/drafts`) |
+| 00 | live `public/index-mosaic.html` (not `screens/00-homepage.html`) | `/` (`(marketing)/page.tsx`, replaces `index-mosaic.html`; same page plus the hero link input, which posts to `/api/drafts`) |
 | 00b | `screens/00b-capture-guide.html` | `/capture-guide` (TSX) |
 | 00c | `screens/00c-pricing.html` | `/pricing` (TSX, replaces `pricing.html` and `pricing-tool.html`) |
 | 01–08 | `screens/01-start.html` … `08-preview.html` | `/new` then `/new/[draftId]/{import,details,photos,branding,style,addons,preview}` (01e, 04e are states of `/new` and `/photos`) |
@@ -192,7 +193,7 @@ Tab state is the `?tab=` query (readable on the server), not a URL hash. The app
 
 ## 4. Per-screen requirements and data
 
-- **00 Homepage:** URL input + "Build my brochure", "Or upload photos". Source rules line (owned site, brokerage page, IDX on own site; not Zillow/Realtor/Redfin/Homes.com). 3D hero slot is a later add-on after Phase 10. Writes: `draft{source_url}`. Events: hero_link_submitted.
+- **00 Homepage (Michael, 16 Dec 2026): today's homepage, unchanged, plus one hero link input.** URL input + "Build my brochure", "Or upload photos", added inside the existing hero. Source rules line (owned site, brokerage page, IDX on own site; not Zillow/Realtor/Redfin/Homes.com). 3D hero slot is a later add-on after Phase 10. Writes: `draft{source_url}`. Events: hero_link_submitted.
 - **00b Capture guide:** stills / 360 / walk tiers; 7 walk steps; weak spots; download one-page PDF. Content from the direction doc.
 - **00c Pricing:** existing table untouched; Free card per 15 Dec decision; 3D Walk card marked proposal.
 - **01 Source:** tabs link / upload / manual; rights checkbox (required); industry select; "What you'll need". Validates URL against a blocklist (zillow.com, realtor.com, redfin.com, homes.com) **before** any paid call.
@@ -369,7 +370,7 @@ Prepared 15 Dec 2026 against `malcogg/foliostead` `origin/main` **`4506ad3`**. T
 9. **Phase 7 · Intake wired:** `/new` and `/new/[draftId]/…` steps 01–08: drafts, owned-page import, uploads and photo checks, facts, chapters, branding, style, add-ons UI, preview.
 10. **Phase 8 · Checkout, publish, PDF:** Stripe packs and ledger (10, 10e), publish and share (11), print route and PDF render, `/b/[slug]` serves the new viewer, `brochure-send` wired.
 11. **Phase 9 · Real data in the dashboard:** fixtures out; leads, events, analytics, notifications, email quota guard, follow-ups.
-12. **Phase 10 · Homepage and any-brand:** `/` (00) with the link-paste hero, `/any-brand`; Tailwind CDN gone.
+12. **Phase 10 · Homepage and any-brand:** `/` ported 1:1 from today's live homepage with only the hero link input added, `/any-brand`; Tailwind CDN gone.
 13. **Phase 11 · 360° and 3D walk add-on:** Atlas worker from real captures, Explore page inside the flipbook, real job screens.
 14. **Phase 12 · Cleanup and profile pages:** `/alp`, `/sf` ported verbatim; legacy pages retired; CI guard that no `public/**/*.html` exists.
 
@@ -647,18 +648,20 @@ Do Phase 9: swap the typed fixtures for database queries in the dashboard, add P
 ```
 
 ### Phase 10 · Homepage and any-brand (branch `phase-10-homepage`, est. 1–1.5 weeks)
-**Scope:** `/` (00) from `index-mosaic.html` with the link-paste hero (client form → `POST /api/drafts`) and "Or upload photos"; sample books via `OpenBookButton` (posts to `/api/flipbook`, never mints in the client); `/any-brand` from `all.html` keeping the `/api/request-brochure` form (and `/all` → `/any-brand` 308). Remove the Tailwind CDN, guided tour, demo banner and the "up to 20 pages" copy; `next/image` for photos; content and facts verbatim (7R stays off). Delete `index-mosaic.html`, `all.html`, `brochure-price.js`, `flip-links.js` and the `/` and `/all` rewrites. The 3D "Photos to Folio" hero is a later add-on and is not part of this PR.
-**Acceptance:** side by side with the old homepage there is no copy or fact change except removed cap/tour/banner; mobile Lighthouse performance ≥ 90 (est.; the old page ships a 154 KB HTML and a CDN script); both sample books open.
+**Homepage rule (Michael, 16 Dec 2026):** the homepage stays exactly as it is live today: same sections, order, layout, copy, facts, images and links. The **only** change is a link-paste input added in the hero. `screens/00-homepage.html` is a slimmed-down draft and is **not** a reference for `/`; do not remove, shorten or restyle any homepage content to match it. The one wording fix allowed is the "up to 20 pages" line, which becomes no-cap copy (Michael's no-page-cap decision).
+
+**Scope:** `/` ported 1:1 from `index-mosaic.html` plus the link-paste hero input (client form → `POST /api/drafts`) and "Or upload photos"; sample books via `OpenBookButton` (posts to `/api/flipbook`, never mints in the client); `/any-brand` from `all.html` keeping the `/api/request-brochure` form (and `/all` → `/any-brand` 308). Remove the Tailwind CDN script (the look is rebuilt in Tailwind 4 tokens) and fix the "up to 20 pages" copy; the guided tour follows the Phase 2b decision (Michael to confirm) and nothing else on the page changes; `next/image` for photos; content and facts verbatim (7R stays off). Delete `index-mosaic.html`, `all.html`, `brochure-price.js`, `flip-links.js` and the `/` and `/all` rewrites. The 3D "Photos to Folio" hero is a later add-on and is not part of this PR.
+**Acceptance:** side by side with the old homepage there is no visible change except the hero link input and the no-cap wording; mobile Lighthouse performance ≥ 90 (est.; the old page ships a 154 KB HTML and a CDN script); both sample books open.
 **Test checklist:** crawl `/` and `/any-brand` · hero form validation and blocklist message · request form (success and failure honest) · OG tags and share image kept · sitemap and canonical.
 
-**Visual gate:** Baselines: 00 at both viewports; `/any-brand` against a screenshot of the current live page taken before the port.
+**Visual gate:** Baselines: `/` against a screenshot of the **current live homepage** taken before the port, at both viewports (the hero input region is the only allowed mask, listed in the PR); never `shots/00-homepage-*`. `/any-brand` against a screenshot of the current live page taken before the port.
 
 **Prompt**
 ```
 [paste the preamble]
 RULE (Michael): pixel-perfect to our mockups in screens/ and shots/ at 1440 and 390 wide, built as typed TSX components with Tailwind 4 tokens. No HTML files, no rewrites to HTML, no dangerouslySetInnerHTML or iframes of mockups, no pasted mockup HTML/CSS, no Tailwind CDN. Plan first and wait for my OK; the PR description must include the screenshot-diff report (route, viewport, diff ratio, masks).
 Branch: phase-10-homepage.
-Do Phase 10: rebuild the homepage (mockup 00) and /any-brand in TSX from public/index-mosaic.html and public/all.html with the same copy and facts, a link-paste hero that posts to /api/drafts, next/image photos, no CDN script, tour or demo banner. Remove the old rewrites and files, and add the /all redirect. Keep the sample brochure buttons working through POST /api/flipbook.
+Do Phase 10: port the homepage 1:1 from public/index-mosaic.html to TSX, keeping every section, layout, copy, fact, image and link exactly as live today. The ONLY change is a link-paste input in the hero that posts to /api/drafts (plus the no-cap wording fix). Do NOT use screens/00-homepage.html; compare / with a screenshot of the current live homepage. Port /any-brand from public/all.html the same way. next/image photos, no CDN script. Remove the old rewrites and files, and add the /all redirect. Keep the sample brochure buttons working through POST /api/flipbook.
 ```
 
 ### Phase 11 · 360° and 3D walk (branch `phase-11-addons-3d`, est. 3–5 weeks)
