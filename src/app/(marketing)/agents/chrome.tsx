@@ -84,8 +84,11 @@ const snippets = {
       {"  "}--header &quot;Authorization: Bearer $FOLIOSTEAD_API_KEY&quot;{"\n\n"}
       <span className="c"># Claude app: Settings → Connectors → Add custom connector</span>
       {"\n"}
-      <span className="k">Name</span> Foliostead{"\n"}
-      <span className="k">URL</span> <span className="s">https://foliostead.app/mcp</span>
+      <span className="k">Name</span>
+      {"  Foliostead\n"}
+      <span className="k">URL</span>
+      {"   "}
+      <span className="s">https://foliostead.app/mcp</span>
       {"\n"}
       <span className="c"># then sign in with your Foliostead account (wallet is linked)</span>
     </pre>
@@ -94,10 +97,14 @@ const snippets = {
     <pre className="code">
       <span className="c"># ChatGPT: Settings → Connectors → Add custom connector (developer mode)</span>
       {"\n"}
-      <span className="k">Name</span> Foliostead{"\n"}
-      <span className="k">MCP server URL</span> <span className="s">https://foliostead.app/mcp</span>
+      <span className="k">Name</span>
+      {"            Foliostead\n"}
+      <span className="k">MCP server URL</span>
+      {"  "}
+      <span className="s">https://foliostead.app/mcp</span>
       {"\n"}
-      <span className="k">Auth</span> Sign in with Foliostead (OAuth){"\n\n"}
+      <span className="k">Auth</span>
+      {"            Sign in with Foliostead (OAuth)\n\n"}
       <span className="c"># then in a chat: &quot;Use Foliostead to make a brochure from this listing: …&quot;</span>
     </pre>
   ),
