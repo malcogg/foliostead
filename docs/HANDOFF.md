@@ -6,12 +6,12 @@ Read this before changing the product. The skills in `.cursor/skills/` are the d
 
 Foliostead makes one thing. A brochure is:
 
-1. Magazine pages from a locked template, 1 to 20 pages.
+1. Magazine pages from a locked template, any length. Do not pad a short book.
 2. A PDF of those pages.
 3. A browser flipbook of those pages.
 4. A 3D look-around on the photo spreads.
 
-A full-bleed photo uses one photo across two facing pages. Do not pad a short book to 20. Do not add a 21st page.
+A full-bleed photo uses one photo across two facing pages. Do not pad a short book.
 
 Agents, builders, and later trades share one workspace. They differ only in how a property card gets filled: a page they own, files they upload, or later a brokerage MLS feed. Do not build a separate dashboard per trade.
 
@@ -35,7 +35,9 @@ Package manager is npm. Do not add a second lockfile.
 
 ## Where files live
 
-The public site is static HTML in `public/`. Next.js rewrites the clean URLs in `next.config.ts`. Changing `src/app/layout.tsx` does not change the homepage. Titles, descriptions, and the share image live in each HTML file. The homepage share image is `public/assets/og.jpg?v=3`.
+New pages are typed React routes in `src/app`. HTML already in `public/` stays until the phase in `docs/CURSOR_HANDOFF.md` that ports it, and Next.js still rewrites those clean URLs in `next.config.ts`. Changing `src/app/layout.tsx` does not change the homepage while `/` rewrites to HTML. Titles, descriptions, and the share image live in each HTML file until that page is ported. The homepage share image is `public/assets/og.jpg?v=3`.
+
+`src/app/(dev)/kit/page.tsx` is the UI kit gallery. It answers 404 when `VERCEL_ENV` is `production`, so the live site does not publish it. Playwright sets no `VERCEL_ENV`, and the page renders for the suite.
 
 | Path | What it is |
 | --- | --- |
@@ -50,6 +52,9 @@ The public site is static HTML in `public/`. Next.js rewrites the clean URLs in 
 | `content/flipbooks/` | Brochure HTML served at `/b/:slug`. |
 | `public/brochure-demo/out/` | Rendered PDFs and page images. |
 | `src/lib/flip-link.ts` | Mints and checks brochure slugs. |
+| `src/components/ui/` | The one shared UI kit. |
+| `src/app/(dev)/kit/page.tsx` | UI kit gallery. 404 on production. |
+| `docs/CURSOR_HANDOFF.md` | The phase plan. Dated decisions there win where this file still lags. |
 | `src/app/api/flipbook/route.ts` | `POST` to mint a slug. |
 | `src/app/b/[slug]/route.ts` | Serves the book, or 404. |
 | `scripts/render_agent_brochure.py` | Builds a PDF from the page HTML. Do not run it unless someone asks. It rewrites the A1A and Lake Shore books from the 7R book. |
@@ -100,9 +105,9 @@ Demo, and it must stay honest:
 - 7R is archived. Do not put 425 S Beach Rd #7R on the homepage, the dashboard, `/alp`, or an agent page. Its listing broker of record is Carla Ann Christenson, One Sotheby's International Realty, not Matthew Pfohl. The kinds `7r` and `7r3d` stay in `FLIP_KINDS` so an old link still opens. Public samples are 1660 S Highway A1A #122 and 220 Lake Shore DR #1008, both listed by Matthew Pfohl, Active Life Properties, LLC. Danny O’Connell has no brochure on his page until one of his own listings is finished. Do not invent one.
 - Do not put a border or a radius on the Active Life logo image. The navy plate behind it is the background.
 - `/alp/a1a-v2` was removed. Do not bring that walk-through back.
-- Prices live in `public/pricing.html` and in `P` and `PACKS` inside `public/dashboard/v2.js`. One credit is one cent. Do not change them as a cleanup. A brochure is 1 to 20 pages on pay as you go. Free is capped at 10. The $2.05, $2.81, and $4.01 cards are a 10-page example, not the cap.
+- Prices live in `public/pricing.html` and in `P` and `PACKS` inside `public/dashboard/v2.js`. One credit is one cent. Do not change them as a cleanup. A brochure can be any length. Do not pad a short book. The $2.05, $2.81, and $4.01 cards are a 10-page example, not a cap.
 - There is no Classic/Mosaic toggle. The mosaic homepage is the homepage.
-- Do not add Clerk, a database, Resend, Stripe, or Firecrawl until that step is explicitly in scope. Firecrawl is the later reader for one page the customer owns. It is a paid call.
+- Do not add Clerk, a database, Resend, Stripe, or Firecrawl until the phase `docs/CURSOR_HANDOFF.md` names for that step. Firecrawl is the later reader for one page the customer owns. It is a paid call.
 
 ## Skills
 
@@ -131,9 +136,9 @@ Company page: `/alp`. Agents: `/alp/danny-oconnell`, `/alp/matthew-pfohl`. Facts
 Work in this order. Do not skip ahead.
 
 1. Keep the book, the PDF, and the look-around correct. New work goes in the files that already do that job.
-2. Follow this document and the skills. Do not invent a new folder structure.
+2. Follow this document, `docs/CURSOR_HANDOFF.md`, and the skills. New pages are TSX. One shared UI kit lives in `src/components/ui`. Feature components live in `src/components/{marketing,intake,app,editor,viewer}`.
 3. New server behavior is a route in `src/app` and a function in `src/lib`.
-4. Add a database only when a brochure has to survive a refresh. The tables are company, agent, brochure, share, and lead. Fields an automation may name: `brochure.street_address`, `brochure.price`, `brochure.url`, `agent.name`, `lead.email`. Auth stays a demo until those rows exist. Uploads and page-reading wait on the same decision, because the files need a home.
-5. Lint and build before a push. Do not add a test framework, an error tracker, or a docs generator until something has broken twice.
+4. A database, auth, Stripe, and Firecrawl come in only in the phase `docs/CURSOR_HANDOFF.md` names. The tables are company, agent, brochure, share, and lead. Fields an automation may name: `brochure.street_address`, `brochure.price`, `brochure.url`, `agent.name`, `lead.email`. Auth stays a demo until those rows exist. Uploads and page-reading wait on the same decision, because the files need a home.
+5. Lint, typecheck, build, and the Playwright suite before a push. The suite runs in CI from Phase 0. Do not add an error tracker or a docs generator until something has broken twice.
 
 The Listings screen is the future intake: one card, filled from a page they own or from files they upload. MLS is a later row on that same card for a brokerage. A floor plan is an optional slot on the card and a page in the book only when a file is there.

@@ -1,0 +1,268 @@
+id,step,trigger,channel,audience,name,copy,status,node
+E001,Homepage: paste listing link,URL submitted on homepage,Analytics event,Foliostead,hero_link_submitted,Track source domain type (owned site / brokerage / IDX).,proposed,s_link
+E002,Homepage: paste listing link,URL submitted,System/background job,System,Create anonymous draft,"Draft row keyed to a signed cookie, 7-day expiry (proposed).",proposed,s_link
+E003,Homepage: upload photos,Files dropped,System/background job,System,Upload to storage + EXIF read,"Store originals, read dimensions/EXIF, start quality checks.",proposed,s_upload
+E004,Homepage: upload photos,Files dropped,Analytics event,Foliostead,upload_started,"Count, file types, total MB.",proposed,s_upload
+E005,Shared brochure viewer (referral),Viewer taps 'Made with foliostead.app',Analytics event,Foliostead,made_with_click,"Referral attribution (brochure id, agent id).",proposed,s_ref
+E006,Shared brochure viewer (referral),Viewer taps badge,Modal/popup,Viewer,Make one like this,Short sheet: 'Make a brochure like this from your own listing' → 01.,proposed,s_ref
+E007,Returning agent signs in,Sign-in,In-app toast/alert,Agent,Welcome back,Show unfinished drafts and new leads since last visit.,proposed,s_return
+E008,AI agent via MCP (later),Agent tool call,System/background job,System,MCP quote / create via API key,Exists as a described demo; keys not issued yet. Quote before charge.,proposed,s_mcp
+E009,Capture guide / pricing visit,PDF downloaded,Analytics event,Foliostead,capture_guide_pdf_download,Measure guide adoption.,proposed,s_guide
+E010,Unsupported source (Zillow etc.),Zillow/Realtor/Redfin/Homes.com URL,In-app toast/alert,Agent,Unsupported source,“That source isn’t supported. Paste your own page or upload.”,proposed,i01_bad
+E011,Unsupported source (Zillow etc.),Blocked domain,Analytics event,Foliostead,import_blocked_source,"Domain only, no URL path stored.",proposed,i01_bad
+E012,02 Import,Import clicked,System/background job,System,"Import job (Firecrawl, 1 owned page)",Paid call; map to listing schema; download photos; status via polling.,proposed,i02
+E013,02 Import,Import clicked,Analytics event,Foliostead,import_started,"Source type, duration.",proposed,i02
+E014,Import succeeded,Job done,In-app toast/alert,Agent,Import complete,“We found 16 photos and 10 facts. Check them next.”,proposed,i02_ok
+E015,Import succeeded,"Job done, user away",Email,Agent,Your import is ready (only if signed in and tab closed),Resume link. Counts toward Resend cap.,proposed,i02_ok
+E016,Import failed / blocked / timeout,Job error,In-app toast/alert,Agent,Import failed,"“We couldn’t read that page. Try again, upload, or enter it yourself.”",proposed,i02_fail
+E017,Import failed / blocked / timeout,Job error,System/background job,System,Refund import credits,Proposed: no charge on failed import.,proposed,i02_fail
+E018,Import failed / blocked / timeout,Job error,Analytics event,Foliostead,import_failed,reason: blocked | timeout | no_photos | parse_error,proposed,i02_fail
+E019,Missing facts / no floor plan file,Required/optional field empty,In-app toast/alert,Agent,Missing facts banner,Inline warning; blank fields never print.,proposed,i03_miss
+E020,03 Review details,Continue clicked,Modal/popup,Agent,Confirm facts and photo rights,Checkbox required before any render.,proposed,i03
+E021,03 Review details,Continue,Analytics event,Foliostead,facts_confirmed,"Fields edited count, missing count.",proposed,i03
+E022,Low-quality photos flagged,Resolution/aspect check flags,Modal/popup,Agent,Some photos will print soft,Replace / Continue anyway; PDF marked screen quality.,proposed,i04_q
+E023,04 Photos & story,Photo set changes,System/background job,System,Photo quality checks,"Resolution, aspect, blur, exposure, duplicates.",proposed,i04
+E024,04 Photos & story,Leave step,Analytics event,Foliostead,story_arranged,"Chapters count, pages count, photos moved.",proposed,i04
+E025,05 Branding / brand kit,Toggle on + continue,System/background job,System,Save brand kit,Upsert brand_kit for owner (after sign-up; held in draft before).,proposed,i05
+E026,06 Style & presentation toggles,Leave step,Analytics event,Foliostead,presentation_toggles_set,"Which toggles on: wide, theater, light, chapters, drag, motion, pdf.",proposed,i06
+E027,3D walk capture uploaded,Upload per space,System/background job,System,3D capture checks + draft,"Blur, lens, frame count, overlap; Atlas draft (~$0.50) or OSS pass.",proposed,i07_3d
+E028,3D walk capture uploaded,Upload,Analytics event,Foliostead,capture_uploaded,"Spaces, frames, check results.",proposed,i07_3d
+E029,360° panoramas added,Upload,System/background job,System,Panorama validation,"Check 2:1 equirectangular, size.",proposed,i07_360
+E030,08 Preview flipbook + PDF,Enter step,System/background job,System,Render preview (flipbook HTML + PDF draft),Watermarked/unsaved PDF draft.,proposed,i08
+E031,08 Preview flipbook + PDF,Enter step,Analytics event,Foliostead,preview_viewed,"Time on preview, pages turned.",proposed,i08
+E032,Draft abandoned,Draft idle 24 h and email known,Email,Agent,Your brochure is waiting,One reminder only (proposed). Needs consent; counts toward cap.,proposed,i08_drop
+E033,09 Sign up (gate),Account created,Analytics event,Foliostead,signup_completed,"Method (Google/email), source.",proposed,a09
+E034,09 Sign up (gate),Account created,Email,Agent,Welcome to Foliostead,"What to do next, capture guide link, support contact.",proposed,a09
+E035,09 Sign up (gate),Account created,System/background job,System,Claim anonymous draft,"Attach draft, uploads and brand kit to new owner.",proposed,a09
+E036,Email verification,Email sign-up,Email,Agent,Your 6-digit code,Verification code; expires in 10 min.,proposed,a09_verify
+E037,Sign-up abandoned,"Gate shown, no account in 30 min",Analytics event,Foliostead,signup_abandoned,Funnel metric.,proposed,a09_drop
+E038,Payment succeeded,Payment succeeded,Email,Agent,Receipt,"Amount, credits added, balance. Stripe can send instead to save Resend quota.",proposed,a10_ok
+E039,Payment succeeded,Webhook,In-app toast/alert,Agent,Credits added,"“1,000 credits added.”",proposed,a10_ok
+E040,Payment succeeded,checkout.session.completed,System/background job,System,Stripe webhook → wallet ledger,Idempotent credit grant.,proposed,a10_ok
+E041,Payment failed,Decline,In-app toast/alert,Agent,Payment failed,"Inline error, draft kept.",proposed,a10_fail
+E042,Payment failed,Decline,Analytics event,Foliostead,payment_failed,decline_code.,proposed,a10_fail
+E043,Brochure published (/b/ link minted),Publish done,In-app toast/alert,Agent,Published,“Your flipbook and PDF are live.”,proposed,p_link
+E044,Brochure published (/b/ link minted),Publish done,Email,Agent,Your brochure is live,"Link, QR, PDF; tips to share.",proposed,p_link
+E045,Brochure published (/b/ link minted),Publish,System/background job,System,Mint /b/ slug + debit credits,POST /api/flipbook; ledger debit; hosting meter starts.,proposed,p_link
+E046,Brochure published (/b/ link minted),Publish,Analytics event,Foliostead,brochure_published,"Pages, toggles, add-ons, credits.",proposed,p_link
+E047,PDF render done / failed,Publish / re-render,System/background job,System,PDF render job (headless Chrome),Save to storage; retry x3.,proposed,p_pdf
+E048,PDF render done / failed,Render error,In-app toast/alert,Agent,PDF failed (retrying),Shown only after retries fail.,proposed,p_pdf
+E049,Brochure emailed to a client,Agent sends,Email,Client,Locked brochure email,Subject = street address; 'Open the brochure'; presented by agent. Success only after share saved + provider accepts.,proposed,p_email
+E050,Brochure emailed to a client,Send clicked,System/background job,System,Save share row then send,share table; Resend ~90/day cap check before sending.,proposed,p_email
+E051,Link / QR / embed / social copied,Copy link / QR / embed / social,Analytics event,Foliostead,share_copied,Channel.,proposed,p_share
+E052,Brochure viewed (open alert),First open per link per 24 h,In-app toast/alert,Agent,Someone opened your brochure,In-app always; email optional.,proposed,l_view
+E053,Brochure viewed (open alert),First open per link per 24 h,Email,Agent,"Open alert (optional, 1 credit)",Off by default to protect Resend cap; batched into digest.,proposed,l_view
+E054,Brochure viewed (open alert),Viewer reads,Analytics event,Viewer,book_open / page_view / time_on_page,"Feeds analytics, chapter drop-off.",proposed,l_view
+E055,Lead captured (request info),Form submitted,Email,Agent,New lead on [address],"Lead details, reply button. Instant.",proposed,l_lead
+E056,Lead captured (request info),Form submitted,In-app toast/alert,Agent,New lead,Badge + toast in dashboard.,proposed,l_lead
+E057,Lead captured (request info),Form submitted,Email,Lead,Auto-reply from the agent,"“Thanks, [agent] will reply.” Brochure link. 1 credit.",proposed,l_lead
+E058,Lead captured (request info),Form submitted,System/background job,System,Save lead + rate limit + spam check,lead table; honeypot; Upstash limit (proposed).,proposed,l_lead
+E059,Lead captured (request info),Form submitted,Analytics event,Viewer,lead_submit,Page where submitted.,proposed,l_lead
+E060,Showing requested,Showing form,Email,Agent,Showing requested,"Requested time, contact, add-to-calendar.",proposed,l_show
+E061,Showing requested,Showing form,Push/SMS (optional),Agent,Text: showing request (optional),Only if Michael wants SMS; needs provider.,proposed,l_show
+E062,Follow-ups day 1 · 3 · 7 · 14,Schedule,Email,Lead,Follow-up day 1/3/7/14,Existing feature; 1 credit each; stop on reply/unsubscribe.,proposed,l_follow
+E063,Follow-ups day 1 · 3 · 7 · 14,Daily cron,System/background job,System,Follow-up scheduler,Respect ~90/day cap; queue overflow to next day.,proposed,l_follow
+E064,Draft scene ready,Draft done,In-app toast/alert,Agent,Draft ready. Run refined?,Shows cost (~$5 per space) before paying.,proposed,l_3d_draft
+E065,Refined scene live in book,Refined scene live,Email,Agent,Your 3D walk is ready,Link to /b/...#explore.,proposed,l_3d_ready
+E066,Refined scene live in book,Refined scene live,In-app toast/alert,Agent,3D scene live,Toast + notification.,proposed,l_3d_ready
+E067,Refined scene live in book,Refined done,System/background job,System,Convert SPZ → LoD + render fallback MP4,Spark LoD; MP4 for weak devices.,proposed,l_3d_ready
+E068,Capture needs re-shoot,Checks fail,Email,Agent,[Space] needs a re-shoot,Plain fix + capture guide section.,proposed,l_3d_reshoot
+E069,3D job failed,Worker error,Email,Agent,3D job failed,Retry or refund (proposed).,proposed,l_3d_fail
+E070,3D job failed,Worker error,System/background job,System,Retry / refund,Up to 2 retries then refund.,proposed,l_3d_fail
+E071,Weekly performance digest,Monday 8:00 local (proposed),Email,Agent,Weekly digest,"Views, leads, top pages per live brochure. Batches open alerts.",proposed,l_digest
+E072,Edit / price change / re-render,Publish changes,System/background job,System,Re-render flipbook + PDF,First 3 re-renders in 30 days free (existing pricing).,proposed,l_edit
+E073,Edit / price change / re-render,Re-render done,In-app toast/alert,Agent,Changes are live,Toast.,proposed,l_edit
+E074,View allowance reached,300 views/month passed,In-app toast/alert,Agent,View allowance reached,Existing pricing: extra views 6 credits per 100. Free-plan rule is an open question.,proposed,l_views_cap
+E075,Listing sold / under contract / archive,Status change,Modal/popup,Agent,Mark as sold?,"Options: add SOLD ribbon, keep live, or unpublish to stop hosting.",proposed,l_sold
+E076,Listing sold / under contract / archive,Archive,System/background job,System,Archive + stop hosting meter,Link shows 'This home has sold' page (proposed).,proposed,l_sold
+E077,Monthly free credits added,1st of month,In-app toast/alert,Agent,200 free credits added,Toast + ledger row.,proposed,b_free
+E078,Low balance,Balance < 100 credits,Email,Agent,Low balance,Once per drop below threshold.,proposed,b_low
+E079,Low balance,Balance < 100,In-app toast/alert,Agent,Low balance,Banner in dashboard.,proposed,b_low
+E080,Balance at zero (hosting pauses),Balance 0,Email,Agent,Your brochures will pause,Grace 7 days (proposed) before hosting pauses.,proposed,b_zero
+E081,Auto-refill succeeded / failed,Stripe charge,Email,Agent,Auto-refill receipt / failed,Failed → update card link.,proposed,b_refill
+E082,Paid plan renew / fail (if plans added),invoice.paid / payment_failed,System/background job,System,Stripe subscription webhooks,Only if paid plans are added (open question).,proposed,b_plan
+E083,Team member invited / joined,Invite sent,Email,Teammate,You’re invited to [workspace],"Accept link, expires 7 days.",proposed,t_invite
+E084,Team member invited / joined,Invite accepted,In-app toast/alert,Agent,[Name] joined,Toast.,proposed,t_invite
+E085,Password reset / new sign-in,Request,Email,Agent,Reset your password / new sign-in,Security email.,proposed,t_reset
+E086,Account or data deletion request,Request confirmed,System/background job,System,Delete data job,"Remove photos, leads, brochures; keep invoices as required.",proposed,t_delete
+E087,Account or data deletion request,Job done,Email,Agent,Your data was deleted,Confirmation.,proposed,t_delete
+E088,Homepage: paste listing link,,Email,,,[Michael: fill in or mark 'none'],blank,s_link
+E089,Homepage: paste listing link,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,s_link
+E090,Homepage: paste listing link,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,s_link
+E091,Homepage: paste listing link,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,s_link
+E092,Homepage: upload photos,,Email,,,[Michael: fill in or mark 'none'],blank,s_upload
+E093,Homepage: upload photos,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,s_upload
+E094,Homepage: upload photos,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,s_upload
+E095,Homepage: upload photos,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,s_upload
+E096,Shared brochure viewer (referral),,Email,,,[Michael: fill in or mark 'none'],blank,s_ref
+E097,Shared brochure viewer (referral),,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,s_ref
+E098,Shared brochure viewer (referral),,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,s_ref
+E099,Returning agent signs in,,Email,,,[Michael: fill in or mark 'none'],blank,s_return
+E100,Returning agent signs in,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,s_return
+E101,Returning agent signs in,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,s_return
+E102,AI agent via MCP (later),,Email,,,[Michael: fill in or mark 'none'],blank,s_mcp
+E103,AI agent via MCP (later),,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,s_mcp
+E104,AI agent via MCP (later),,Modal/popup,,,[Michael: fill in or mark 'none'],blank,s_mcp
+E105,AI agent via MCP (later),,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,s_mcp
+E106,Capture guide / pricing visit,,Email,,,[Michael: fill in or mark 'none'],blank,s_guide
+E107,Capture guide / pricing visit,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,s_guide
+E108,Capture guide / pricing visit,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,s_guide
+E109,Capture guide / pricing visit,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,s_guide
+E110,01 Source,,Email,,,[Michael: fill in or mark 'none'],blank,i01
+E111,01 Source,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,i01
+E112,01 Source,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,i01
+E113,01 Source,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,i01
+E114,Unsupported source (Zillow etc.),,Email,,,[Michael: fill in or mark 'none'],blank,i01_bad
+E115,Unsupported source (Zillow etc.),,Modal/popup,,,[Michael: fill in or mark 'none'],blank,i01_bad
+E116,Unsupported source (Zillow etc.),,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,i01_bad
+E117,02 Import,,Email,,,[Michael: fill in or mark 'none'],blank,i02
+E118,02 Import,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,i02
+E119,02 Import,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,i02
+E120,02 Import,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,i02
+E121,Import succeeded,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,i02_ok
+E122,Import succeeded,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,i02_ok
+E123,Import failed / blocked / timeout,,Email,,,[Michael: fill in or mark 'none'],blank,i02_fail
+E124,Import failed / blocked / timeout,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,i02_fail
+E125,Import failed / blocked / timeout,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,i02_fail
+E126,03 Review details,,Email,,,[Michael: fill in or mark 'none'],blank,i03
+E127,03 Review details,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,i03
+E128,03 Review details,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,i03
+E129,Missing facts / no floor plan file,,Email,,,[Michael: fill in or mark 'none'],blank,i03_miss
+E130,Missing facts / no floor plan file,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,i03_miss
+E131,Missing facts / no floor plan file,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,i03_miss
+E132,04 Photos & story,,Email,,,[Michael: fill in or mark 'none'],blank,i04
+E133,04 Photos & story,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,i04
+E134,04 Photos & story,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,i04
+E135,04 Photos & story,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,i04
+E136,Low-quality photos flagged,,Email,,,[Michael: fill in or mark 'none'],blank,i04_q
+E137,Low-quality photos flagged,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,i04_q
+E138,Low-quality photos flagged,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,i04_q
+E139,05 Branding / brand kit,,Email,,,[Michael: fill in or mark 'none'],blank,i05
+E140,05 Branding / brand kit,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,i05
+E141,05 Branding / brand kit,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,i05
+E142,05 Branding / brand kit,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,i05
+E143,06 Style & presentation toggles,,Email,,,[Michael: fill in or mark 'none'],blank,i06
+E144,06 Style & presentation toggles,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,i06
+E145,06 Style & presentation toggles,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,i06
+E146,06 Style & presentation toggles,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,i06
+E147,07 Add-ons,,Email,,,[Michael: fill in or mark 'none'],blank,i07
+E148,07 Add-ons,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,i07
+E149,07 Add-ons,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,i07
+E150,07 Add-ons,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,i07
+E151,360° panoramas added,,Email,,,[Michael: fill in or mark 'none'],blank,i07_360
+E152,360° panoramas added,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,i07_360
+E153,360° panoramas added,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,i07_360
+E154,360° panoramas added,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,i07_360
+E155,3D walk capture uploaded,,Email,,,[Michael: fill in or mark 'none'],blank,i07_3d
+E156,3D walk capture uploaded,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,i07_3d
+E157,3D walk capture uploaded,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,i07_3d
+E158,3D walk capture uploaded,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,i07_3d
+E159,08 Preview flipbook + PDF,,Email,,,[Michael: fill in or mark 'none'],blank,i08
+E160,08 Preview flipbook + PDF,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,i08
+E161,08 Preview flipbook + PDF,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,i08
+E162,08 Preview flipbook + PDF,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,i08
+E163,Draft abandoned,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,i08_drop
+E164,Draft abandoned,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,i08_drop
+E165,Draft abandoned,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,i08_drop
+E166,09 Sign up (gate),,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,a09
+E167,09 Sign up (gate),,Modal/popup,,,[Michael: fill in or mark 'none'],blank,a09
+E168,09 Sign up (gate),,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,a09
+E169,Email verification,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,a09_verify
+E170,Email verification,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,a09_verify
+E171,Email verification,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,a09_verify
+E172,Sign-up abandoned,,Email,,,[Michael: fill in or mark 'none'],blank,a09_drop
+E173,Sign-up abandoned,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,a09_drop
+E174,Sign-up abandoned,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,a09_drop
+E175,Sign-up abandoned,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,a09_drop
+E176,10 Checkout / add credits,,Email,,,[Michael: fill in or mark 'none'],blank,a10
+E177,10 Checkout / add credits,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,a10
+E178,10 Checkout / add credits,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,a10
+E179,10 Checkout / add credits,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,a10
+E180,Payment succeeded,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,a10_ok
+E181,Payment succeeded,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,a10_ok
+E182,Payment failed,,Email,,,[Michael: fill in or mark 'none'],blank,a10_fail
+E183,Payment failed,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,a10_fail
+E184,Payment failed,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,a10_fail
+E185,11 Publish & share,,Email,,,[Michael: fill in or mark 'none'],blank,pub
+E186,11 Publish & share,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,pub
+E187,11 Publish & share,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,pub
+E188,11 Publish & share,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,pub
+E189,Brochure published (/b/ link minted),,Modal/popup,,,[Michael: fill in or mark 'none'],blank,p_link
+E190,Brochure published (/b/ link minted),,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,p_link
+E191,PDF render done / failed,,Email,,,[Michael: fill in or mark 'none'],blank,p_pdf
+E192,PDF render done / failed,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,p_pdf
+E193,PDF render done / failed,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,p_pdf
+E194,Brochure emailed to a client,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,p_email
+E195,Brochure emailed to a client,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,p_email
+E196,Brochure emailed to a client,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,p_email
+E197,Link / QR / embed / social copied,,Email,,,[Michael: fill in or mark 'none'],blank,p_share
+E198,Link / QR / embed / social copied,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,p_share
+E199,Link / QR / embed / social copied,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,p_share
+E200,Link / QR / embed / social copied,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,p_share
+E201,Brochure viewed (open alert),,Modal/popup,,,[Michael: fill in or mark 'none'],blank,l_view
+E202,Brochure viewed (open alert),,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,l_view
+E203,Lead captured (request info),,Modal/popup,,,[Michael: fill in or mark 'none'],blank,l_lead
+E204,Lead captured (request info),,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,l_lead
+E205,Showing requested,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,l_show
+E206,Showing requested,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,l_show
+E207,Follow-ups day 1 · 3 · 7 · 14,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,l_follow
+E208,Follow-ups day 1 · 3 · 7 · 14,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,l_follow
+E209,Follow-ups day 1 · 3 · 7 · 14,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,l_follow
+E210,3D job,,Email,,,[Michael: fill in or mark 'none'],blank,l_3d
+E211,3D job,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,l_3d
+E212,3D job,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,l_3d
+E213,3D job,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,l_3d
+E214,Draft scene ready,,Email,,,[Michael: fill in or mark 'none'],blank,l_3d_draft
+E215,Draft scene ready,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,l_3d_draft
+E216,Draft scene ready,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,l_3d_draft
+E217,Refined scene live in book,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,l_3d_ready
+E218,Refined scene live in book,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,l_3d_ready
+E219,Capture needs re-shoot,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,l_3d_reshoot
+E220,Capture needs re-shoot,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,l_3d_reshoot
+E221,Capture needs re-shoot,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,l_3d_reshoot
+E222,3D job failed,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,l_3d_fail
+E223,3D job failed,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,l_3d_fail
+E224,3D job failed,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,l_3d_fail
+E225,Weekly performance digest,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,l_digest
+E226,Weekly performance digest,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,l_digest
+E227,Weekly performance digest,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,l_digest
+E228,Edit / price change / re-render,,Email,,,[Michael: fill in or mark 'none'],blank,l_edit
+E229,Edit / price change / re-render,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,l_edit
+E230,Edit / price change / re-render,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,l_edit
+E231,View allowance reached,,Email,,,[Michael: fill in or mark 'none'],blank,l_views_cap
+E232,View allowance reached,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,l_views_cap
+E233,View allowance reached,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,l_views_cap
+E234,Listing sold / under contract / archive,,Email,,,[Michael: fill in or mark 'none'],blank,l_sold
+E235,Listing sold / under contract / archive,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,l_sold
+E236,Listing sold / under contract / archive,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,l_sold
+E237,Billing lifecycle,,Email,,,[Michael: fill in or mark 'none'],blank,bill
+E238,Billing lifecycle,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,bill
+E239,Billing lifecycle,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,bill
+E240,Billing lifecycle,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,bill
+E241,Monthly free credits added,,Email,,,[Michael: fill in or mark 'none'],blank,b_free
+E242,Monthly free credits added,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,b_free
+E243,Monthly free credits added,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,b_free
+E244,Low balance,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,b_low
+E245,Low balance,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,b_low
+E246,Balance at zero (hosting pauses),,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,b_zero
+E247,Balance at zero (hosting pauses),,Modal/popup,,,[Michael: fill in or mark 'none'],blank,b_zero
+E248,Balance at zero (hosting pauses),,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,b_zero
+E249,Auto-refill succeeded / failed,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,b_refill
+E250,Auto-refill succeeded / failed,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,b_refill
+E251,Auto-refill succeeded / failed,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,b_refill
+E252,Paid plan renew / fail (if plans added),,Email,,,[Michael: fill in or mark 'none'],blank,b_plan
+E253,Paid plan renew / fail (if plans added),,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,b_plan
+E254,Paid plan renew / fail (if plans added),,Modal/popup,,,[Michael: fill in or mark 'none'],blank,b_plan
+E255,Paid plan renew / fail (if plans added),,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,b_plan
+E256,Account & team,,Email,,,[Michael: fill in or mark 'none'],blank,team
+E257,Account & team,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,team
+E258,Account & team,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,team
+E259,Account & team,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,team
+E260,Team member invited / joined,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,t_invite
+E261,Team member invited / joined,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,t_invite
+E262,Password reset / new sign-in,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,t_reset
+E263,Password reset / new sign-in,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,t_reset
+E264,Password reset / new sign-in,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,t_reset
+E265,Account or data deletion request,,In-app toast/alert,,,[Michael: fill in or mark 'none'],blank,t_delete
+E266,Account or data deletion request,,Modal/popup,,,[Michael: fill in or mark 'none'],blank,t_delete
+E267,Account or data deletion request,,Push/SMS (optional),,,[Michael: fill in or mark 'none'],blank,t_delete
