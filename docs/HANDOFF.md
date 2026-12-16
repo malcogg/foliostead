@@ -92,8 +92,8 @@ Demo, and it must stay honest:
 
 - Sign-up and sign-in. A valid form opens `/dashboard`. Nothing is stored. The placeholders are Michael and `michael@example.com`. The only close control is the X.
 - The dashboard. A visit starts empty. The wallet starts at 0 credits. Generate still quotes credits. Add credits opens a demo money sheet and charges nothing. Brand kit is a company name plus paper, ink, and accent. A visit starts on Foliostead's colors: paper `#F6F5F1`, ink `#0C0D0F`, accent `#FF5A1F`. The customer changes them. Those colors are applied to the cover for this visit and are not stored. There is no Active Life brand kit in the dashboard. The photo pages and the PDF stay the finished sample.
-- The request-info form on a brochure. The confirmation says nothing was sent or stored.
-- Send on a brochure. The live control is a `mailto:` link. Do not show "Email sent". The intended pipeline is `.cursor/skills/brochure-send/SKILL.md`: save a share, then send, and show success only after both. That pipeline is not connected.
+- The request-info form on A1A #122 and Lake Shore #1008 posts to `/api/leads`. The thanks state shows only after the lead is saved and the agent's email is accepted. Until `DATABASE_URL` and `RESEND_API_KEY` are set, the form stays open and does not say the note was sent.
+- Send on a brochure posts to `/api/brochure-send`. Show "Email sent" only after the share is saved and the email is accepted. Until `DATABASE_URL` and `RESEND_API_KEY` are set, the route answers `not_connected` and the field stays open. The words are `.cursor/skills/brochure-send/SKILL.md`.
 - MCP. `public/agents.html` describes `https://foliostead.app/mcp`. The URL does not answer. Keys are not issued. A future demo may quote a price and then stop. It must not mint a link.
 
 ## Rules that are easy to break

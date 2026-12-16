@@ -62,4 +62,4 @@ Sent with Foliostead because someone shared this brochure with you.
 
 ## Not connected
 
-There is no database and no mail provider on the project yet. Until both are connected, the send route answers `not_connected` and the field stays open. Do not imitate a successful send to finish the button.
+Until `DATABASE_URL` and `RESEND_API_KEY` are both set, the send route answers `not_connected` and the field stays open. Do not imitate a successful send to finish the button. Reply-To on a share is the book's agent. A lead's Reply-To is the visitor.

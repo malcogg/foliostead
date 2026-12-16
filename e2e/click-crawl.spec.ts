@@ -92,6 +92,88 @@ test.describe("click crawl", () => {
   }
 });
 
+test("brochure send and inquiry show Email sent only after the server accepts", async ({ page, request }) => {
+  test.setTimeout(90_000);
+  const minted = await request.post("/api/flipbook", { data: { kind: "a1a3d" } });
+  expect(minted.ok(), await minted.text()).toBeTruthy();
+  const body = (await minted.json()) as { path: string };
+  await page.goto(body.path);
+  const field = page.locator(".vsend:visible");
+  const email = field.getByLabel("Send it to someone");
+  await email.fill("friend@example.com");
+
+  await page.route("**/api/brochure-send", (route) =>
+    route.fulfill({
+      status: 503,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: false, error: "not_connected" }),
+    }),
+  );
+  await field.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(field.getByText("Email sent")).toBeHidden();
+  await expect(field.getByRole("alert")).toContainText("isn't connected");
+
+  await page.unroute("**/api/brochure-send");
+  await page.route("**/api/brochure-send", (route) =>
+    route.fulfill({
+      status: 429,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: false, error: "daily_limit" }),
+    }),
+  );
+  await field.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(field.getByText("Email sent")).toBeHidden();
+  await expect(field.getByRole("alert")).toContainText("daily email limit");
+
+  await page.unroute("**/api/brochure-send");
+  await page.route("**/api/brochure-send", async (route) => {
+    const payload = route.request().postDataJSON() as { to?: string; company?: string };
+    expect(payload.to).toBe("friend@example.com");
+    expect(payload.company).toBe("");
+    expect(String(payload.to).includes(",")).toBe(false);
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: true }),
+    });
+  });
+  await field.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(field.getByText("Email sent")).toBeVisible();
+  await field.getByText("Email sent").click();
+  await expect(email).toHaveValue("");
+  await expect(field.getByText("Email sent")).toBeHidden();
+
+  await page.locator("#leadFab").click();
+  await page.locator("#leadForm input[name=name]").fill("Ada");
+  await page.locator("#leadForm input[name=phone]").fill("5615550100");
+  await page.locator("#leadForm input[name=email]").fill("ada@example.com");
+  await page.route("**/api/leads", (route) =>
+    route.fulfill({
+      status: 503,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: false, error: "not_connected" }),
+    }),
+  );
+  await page.locator("#leadForm button[type=submit]").click();
+  await expect(page.locator("#leadThanks")).not.toHaveClass(/on/);
+  await expect(page.locator("#leadErr")).toContainText("isn't connected");
+
+  await page.unroute("**/api/leads");
+  await page.route("**/api/leads", async (route) => {
+    const payload = route.request().postDataJSON() as { email?: string; company?: string };
+    expect(payload.email).toBe("ada@example.com");
+    expect(payload.company).toBe("");
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: true }),
+    });
+  });
+  await page.locator("#leadForm button[type=submit]").click();
+  await expect(page.locator("#leadThanks")).toHaveClass(/on/);
+  await expect(page.getByText("Your note was sent.")).toBeVisible();
+});
+
 async function crawl(page: Page, path: string, allow: Allow[]) {
   const dead: string[] = [];
   const errors: string[] = [];

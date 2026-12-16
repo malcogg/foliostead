@@ -33,7 +33,7 @@ Shared chrome is `public/assets/viewer-chrome.css` and `public/assets/viewer-chr
 - On a phone the pages stack. Do not squeeze a spread onto the phone.
 - Copy link, with a "Copied" tooltip. QR code with no URL written under it. Send-to-someone. Download PDF, named with the street address.
 - Desktop tag: "Made with foliostead.app".
-- Floating request form. It is a demo until a lead row is really saved. The confirmation says nothing was sent or stored.
+- Floating request form on A1A #122 and Lake Shore #1008. It posts to `/api/leads`. Thanks shows only after the lead is saved and the agent email is accepted. Until the database and mail are connected, the form stays open.
 - On a 3D spread, drag inside the photo. Glass pills use only facts already on the listing. Do not invent nearby places.
 
 ## Facts

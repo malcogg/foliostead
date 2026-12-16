@@ -243,14 +243,14 @@ draw();
 
 /* lead widget (widget/lead-widget.js) */
 window.LEADW=window.LEADW||{fabOnMobile:true,dock:true};
-/* ===== Foliostead floating lead widget — demo only, nothing is sent or stored ===== */
+/* ===== Foliostead floating lead widget ===== */
 (function(){
   var C=Object.assign({
     fab:'Request info \u00b7 Book a showing', kicker:'Lead form', title:'Interested in this property?',
     blurb:'Leave your details and pick a time for a showing, if you like. ',
     submit:'I\u2019m interested in this property', dateLabel:'Preferred showing date', timeLabel:'Preferred time',
-    summaryWord:'Showing request', thanksTitle:'You\u2019re on the list.',
-    thanksBody:'This is a demo confirmation. Nothing was sent or stored.', fabOnMobile:true,
+    summaryWord:'Showing request', thanksTitle:'Sent.',
+    thanksBody:'Your note was sent.', fabOnMobile:true,
     needContact:true, aria:'Request info'
   },window.LEADW||{});
   var TIMES=['9:00 AM','11:00 AM','1:00 PM','3:00 PM','5:00 PM','Flexible'];
@@ -263,11 +263,12 @@ window.LEADW=window.LEADW||{fabOnMobile:true,dock:true};
    '<aside id="leadPanel" class="lead-panel" role="dialog" aria-modal="false" aria-hidden="true" aria-label="'+C.aria+'" tabindex="-1">'+
      '<button type="button" class="lead-close" id="leadClose" aria-label="Close">\u00d7</button>'+
      '<div class="kicker">'+C.kicker+'</div><h2>'+C.title+'</h2>'+
-     '<p>'+C.blurb+'<strong>Demo only \u2014 nothing is sent or stored.</strong></p>'+
+     '<p>'+C.blurb+'</p>'+
      '<form id="leadForm" novalidate>'+
        '<label>Name<input type="text" name="name" autocomplete="name" required></label>'+
        '<label>Phone<input type="tel" name="phone" autocomplete="tel" required></label>'+
        '<label>Email<input type="email" name="email" autocomplete="email" required></label>'+
+       '<input name="company" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">'+
        '<fieldset class="lw-times"><legend>'+C.dateLabel+'</legend><div class="lw-days" id="leadDays" role="radiogroup" aria-label="'+C.dateLabel+'"></div>'+
          '<button type="button" class="lw-more" id="leadMore">More dates</button>'+
          '<input type="date" name="datepick" id="leadDate" class="lw-datepick" aria-label="Pick another date" hidden></fieldset>'+
@@ -276,7 +277,6 @@ window.LEADW=window.LEADW||{fabOnMobile:true,dock:true};
        '</div></fieldset>'+
        '<div class="lw-summary" id="leadPick" aria-live="polite"></div>'+
        '<button type="submit">'+C.submit+'</button>'+
-       '<p class="lead-note">Placeholder form. Nothing is sent or stored.</p>'+
        '<p id="leadErr" class="lead-note" style="color:#b42318;display:none" role="alert">Please fill in your name, phone, and a valid email.</p>'+
      '</form>'+
      '<div id="leadThanks" class="lead-thanks" role="status"><div class="lw-check">\u2713</div><h2 style="padding-right:0">'+C.thanksTitle+'</h2><div class="lw-sum" id="leadSum" style="display:none"></div><p>'+C.thanksBody+'</p></div>'+
@@ -329,21 +329,38 @@ window.LEADW=window.LEADW||{fabOnMobile:true,dock:true};
   // existing triggers on the page
   ['leadOpen','leadOpenMob'].forEach(function(id){var b=document.getElementById(id);if(b)b.addEventListener('click',function(){window.openLead()})});
   document.querySelectorAll('a[href="#lead"],[data-lead-open]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();window.openLead({focus:a.getAttribute('data-lead-open')==='date'||a.getAttribute('href')==='#lead'&&/showing/i.test(a.textContent)?'date':''})})});
+  function leadError(code){
+    if(code==='not_connected') return "This isn't connected yet. Nothing was sent.";
+    if(code==='daily_limit') return 'The daily email limit was reached. Nothing was sent.';
+    if(code==='rate_limit') return 'Too many notes from this network. Try again in an hour.';
+    return "That didn't send.";
+  }
   form.addEventListener('submit',function(e){
     e.preventDefault();
     var fd=new FormData(form),name=(fd.get('name')||'').toString().trim(),ph=(fd.get('phone')||'').toString().trim(),em=(fd.get('email')||'').toString().trim(),
-        err=document.getElementById('leadErr');
-    if(!name||!ph||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){err.style.display='block';return}
+        err=document.getElementById('leadErr'),btn=form.querySelector('button[type=submit]');
+    if(!name||!ph||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)||em.indexOf(',')>=0){err.textContent='Please fill in your name, phone, and a valid email.';err.style.display='block';return}
     err.style.display='none';
-    var dv=selDate(),tv=selTime(),sum=document.getElementById('leadSum');
-    if(dv||tv){
-      var txt='';
-      if(dv)txt=fmt(dv);
-      txt+=(dv?' \u00b7 ':'')+(tv||'Any time');
-      sum.textContent=C.summaryWord+': '+txt;sum.style.display='inline-block';
-    }
-    form.classList.add('sent');document.getElementById('leadThanks').classList.add('on');
-    window.dispatchEvent(new CustomEvent('foliostead:lead-demo',{detail:{name:name,date:dv,time:tv}}));
+    btn.disabled=true;
+    var dv=selDate(),tv=selTime();
+    fetch('/api/leads',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({
+      name:name,phone:ph,email:em,url:location.origin+location.pathname,date:dv,time:tv,company:(fd.get('company')||'').toString()
+    })}).then(function(res){return res.json().catch(function(){return {ok:false}})}).then(function(data){
+      btn.disabled=false;
+      if(!data||!data.ok){err.textContent=leadError(data&&data.error);err.style.display='block';return}
+      var sum=document.getElementById('leadSum');
+      if(dv||tv){
+        var txt='';
+        if(dv)txt=fmt(dv);
+        txt+=(dv?' \u00b7 ':'')+(tv||'Any time');
+        sum.textContent=C.summaryWord+': '+txt;sum.style.display='inline-block';
+      }
+      form.classList.add('sent');document.getElementById('leadThanks').classList.add('on');
+    }).catch(function(){
+      btn.disabled=false;
+      err.textContent=leadError('not_sent');
+      err.style.display='block';
+    });
   });
   // ?lead=1 opens it; ?lead=date opens with the date field focused (used for screenshots)
   var lq=new URLSearchParams(location.search).get('lead');
