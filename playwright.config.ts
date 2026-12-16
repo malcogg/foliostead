@@ -13,7 +13,7 @@ export default defineConfig({
   snapshotPathTemplate: "e2e/visual/baselines/{arg}{ext}",
   expect: {
     toHaveScreenshot: {
-      maxDiffPixelRatio: 0.01,
+      maxDiffPixelRatio: 0,
       animations: "disabled",
       caret: "hide",
       scale: "device",
