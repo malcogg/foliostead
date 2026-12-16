@@ -8,9 +8,8 @@ export const metadata: Metadata = {
     "Connect Claude, ChatGPT or Cursor to Foliostead with one MCP endpoint and let your agent import a listing, generate a brochure, host it, and collect leads. Prepaid credits, quote before you spend.",
 };
 
-/** Kept until the no-cap reword commit, so the first port matches the live page. */
 const generateCopy =
-  "Build the brochure from a property and a template: up to 20 pages, standard or premium, optional 3D and nearby places. Free is capped at 10. Always supports a price quote first.";
+  "Build the brochure from a property and a template: any length, standard or premium, optional 3D and nearby places. Free is any length too. Always supports a price quote first.";
 
 export default function AgentsPage() {
   return (
