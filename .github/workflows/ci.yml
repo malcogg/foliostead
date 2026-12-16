@@ -70,15 +70,6 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npx playwright test e2e/visual/visual.spec.ts
-        continue-on-error: true
-      - run: npx playwright test e2e/visual/visual.spec.ts --update-snapshots
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: kit-linux-baselines
-          path: |
-            e2e/visual/baselines/kit-desktop.png
-            e2e/visual/baselines/kit-mobile.png
       - uses: actions/upload-artifact@v4
         if: always()
         with:
