@@ -29,16 +29,16 @@ export function PricingView() {
     <MarketingScreen current="/pricing">
       <section className="mx-auto h-[1089px] w-full max-w-[1180px] overflow-hidden px-8 pt-10 pb-[70px] max-[760px]:h-[2207px]">
         <div className="flex items-center gap-2.5">
-          <div className="text-[11.5px] font-semibold tracking-[0.16em] text-accent uppercase">Pricing</div>
+          <div className="text-[11.5px] leading-none font-semibold tracking-[0.16em] text-accent uppercase">Pricing</div>
           <InfoButton label="1 credit = 1 cent. Credit prices are today’s pricing.html / v2.js, unchanged. Free plan updated 15 Dec 2026." />
         </div>
         <h1 className="mt-3 font-serif text-[44px] leading-[1.05] font-[350] tracking-[-0.015em] max-[760px]:text-[32px]">
           Add money. Pay for what you make.
         </h1>
         <div className="mt-3 flex gap-2">
-          <Pill className="text-[#33363b]">1 credit = 1¢</Pill>
-          <Pill className="text-[#33363b]">No subscription</Pill>
-          <Pill className="text-[#33363b]">Credits never expire</Pill>
+          <Pill className="text-[#33363b] max-[760px]:h-auto max-[760px]:min-h-6 max-[760px]:py-1 max-[760px]:leading-none max-[760px]:whitespace-normal">1 credit = 1¢</Pill>
+          <Pill className="text-[#33363b] max-[760px]:h-auto max-[760px]:min-h-6 max-[760px]:py-1 max-[760px]:leading-none max-[760px]:whitespace-normal">No subscription</Pill>
+          <Pill className="text-[#33363b] max-[760px]:h-auto max-[760px]:min-h-6 max-[760px]:py-1 max-[760px]:leading-none max-[760px]:whitespace-normal">Credits never expire</Pill>
         </div>
 
         <div className="mt-8 grid items-stretch gap-4 min-[761px]:grid-cols-3">

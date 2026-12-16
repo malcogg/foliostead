@@ -58,7 +58,7 @@ export function CaptureView() {
       <section className="mx-auto h-[984px] w-full max-w-[1180px] overflow-hidden px-8 pt-10 pb-[70px] max-[760px]:h-[1860px]">
         <div className="grid items-end gap-4 min-[761px]:grid-cols-2">
           <div>
-            <div className="text-[11.5px] font-semibold tracking-[0.16em] text-accent uppercase">Capture guide</div>
+            <div className="text-[11.5px] leading-none font-semibold tracking-[0.16em] text-accent uppercase">Capture guide</div>
             <h1 className="mt-3 font-serif text-[44px] leading-[1.05] font-[350] tracking-[-0.015em] max-[760px]:text-[32px]">
               Shoot once.
               <br />
