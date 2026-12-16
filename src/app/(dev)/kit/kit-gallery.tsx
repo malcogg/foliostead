@@ -90,14 +90,13 @@ function Gallery() {
         />
         <div className="min-w-0">
           <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-line bg-paper px-4 min-[761px]:px-7">
-            <button
-              type="button"
-              className="inline-grid size-[34px] place-items-center rounded-control text-ink-soft min-[761px]:hidden"
-              aria-label="Open menu"
+            <IconButton
+              label="Open menu"
+              className="min-[761px]:hidden"
               onClick={() => setMenuOpen(true)}
             >
               <Menu aria-hidden size={16} strokeWidth={1.8} />
-            </button>
+            </IconButton>
             <div>
               <p className="text-[11.5px] font-semibold uppercase tracking-[0.16em] text-accent">Dev</p>
               <h1 className="font-serif text-h3 font-[450]">UI kit</h1>
