@@ -1,0 +1,282 @@
+{
+ "base": "http://localhost:4195/",
+ "pages": 30,
+ "clicks": 978,
+ "dead": 0,
+ "console_errors": 1,
+ "broken": 0,
+ "results": [
+  {
+   "page": "index.html",
+   "clicks": 31,
+   "dead": [],
+   "errors": [],
+   "broken": [],
+   "skipped_hidden": 0,
+   "noisy": false
+  },
+  {
+   "page": "mindmap.html",
+   "clicks": 47,
+   "dead": [],
+   "errors": [],
+   "broken": [],
+   "skipped_hidden": 0,
+   "noisy": false
+  },
+  {
+   "page": "HANDOFF.html",
+   "clicks": 20,
+   "dead": [],
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (File not found)"
+   ],
+   "broken": [],
+   "skipped_hidden": 0,
+   "noisy": false
+  },
+  {
+   "page": "screens/00-homepage.html",
+   "clicks": 20,
+   "dead": [],
+   "errors": [],
+   "broken": [],
+   "skipped_hidden": 0,
+   "noisy": false
+  },
+  {
+   "page": "screens/00b-capture-guide.html",
+   "clicks": 26,
+   "dead": [],
+   "errors": [],
+   "broken": [],
+   "skipped_hidden": 0,
+   "noisy": false
+  },
+  {
+   "page": "screens/00c-pricing.html",
+   "clicks": 22,
+   "dead": [],
+   "errors": [],
+   "broken": [],
+   "skipped_hidden": 0,
+   "noisy": false
+  },
+  {
+   "page": "screens/01-start.html",
+   "clicks": 27,
+   "dead": [],
+   "errors": [],
+   "broken": [],
+   "skipped_hidden": 4,
+   "noisy": false
+  },
+  {
+   "page": "screens/01e-import-failed.html",
+   "clicks": 25,
+   "dead": [],
+   "errors": [],
+   "broken": [],
+   "skipped_hidden": 2,
+   "noisy": false
+  },
+  {
+   "page": "screens/02-import.html",
+   "clicks": 21,
+   "dead": [],
+   "errors": [],
+   "broken": [],
+   "skipped_hidden": 2,
+   "noisy": false
+  },
+  {
+   "page": "screens/03-review.html",
+   "clicks": 34,
+   "dead": [],
+   "errors": [],
+   "broken": [],
+   "skipped_hidden": 2,
+   "noisy": false
+  },
+  {
+   "page": "screens/04-photos.html",
+   "clicks": 25,
+   "dead": [],
+   "errors": [],
+   "broken": [],
+   "skipped_hidden": 2,
+   "noisy": false
+  },
+  {
+   "page": "screens/04e-photo-issues.html",
+   "clicks": 26,
+   "dead": [],
+   "errors": [],
+   "broken": [],
+   "skipped_hidden": 2,
+   "noisy": false
+  },
+  {
+   "page": "screens/05-branding.html",
+   "clicks": 29,
+   "dead": [],
+   "errors": [],
+   "broken": [],
+   "skipped_hidden": 2,
+   "noisy": false
+  },
+  {
+   "page": "screens/06-style.html",
+   "clicks": 40,
+   "dead": [],
+   "errors": [],
+   "broken": [],
+   "skipped_hidden": 2,
+   "noisy": false
+  },
+  {
+   "page": "screens/07-addons.html",
+   "clicks": 28,
+   "dead": [],
+   "errors": [],
+   "broken": [],
+   "skipped_hidden": 2,
+   "noisy": false
+  },
+  {
+   "page": "screens/08-preview.html",
+   "clicks": 25,
+   "dead": [],
+   "errors": [],
+   "broken": [],
+   "skipped_hidden": 2,
+   "noisy": false
+  },
+  {
+   "page": "screens/09-account.html",
+   "clicks": 23,
+   "dead": [],
+   "errors": [],
+   "broken": [],
+   "skipped_hidden": 2,
+   "noisy": false
+  },
+  {
+   "page": "screens/10-checkout.html",
+   "clicks": 32,
+   "dead": [],
+   "errors": [],
+   "broken": [],
+   "skipped_hidden": 2,
+   "noisy": false
+  },
+  {
+   "page": "screens/10e-payment-failed.html",
+   "clicks": 34,
+   "dead": [],
+   "errors": [],
+   "broken": [],
+   "skipped_hidden": 2,
+   "noisy": false
+  },
+  {
+   "page": "screens/11-publish.html",
+   "clicks": 31,
+   "dead": [],
+   "errors": [],
+   "broken": [],
+   "skipped_hidden": 2,
+   "noisy": false
+  },
+  {
+   "page": "screens/12-brochures.html",
+   "clicks": 48,
+   "dead": [],
+   "errors": [],
+   "broken": [],
+   "skipped_hidden": 4,
+   "noisy": false
+  },
+  {
+   "page": "screens/12e-brochures-empty.html",
+   "clicks": 27,
+   "dead": [],
+   "errors": [],
+   "broken": [],
+   "skipped_hidden": 4,
+   "noisy": false
+  },
+  {
+   "page": "screens/13-editor.html",
+   "clicks": 115,
+   "dead": [],
+   "errors": [],
+   "broken": [],
+   "skipped_hidden": 4,
+   "noisy": false
+  },
+  {
+   "page": "screens/14-leads.html",
+   "clicks": 37,
+   "dead": [],
+   "errors": [],
+   "broken": [],
+   "skipped_hidden": 12,
+   "noisy": false
+  },
+  {
+   "page": "screens/15-analytics.html",
+   "clicks": 30,
+   "dead": [],
+   "errors": [],
+   "broken": [],
+   "skipped_hidden": 4,
+   "noisy": false
+  },
+  {
+   "page": "screens/16-brand-kit.html",
+   "clicks": 33,
+   "dead": [],
+   "errors": [],
+   "broken": [],
+   "skipped_hidden": 5,
+   "noisy": false
+  },
+  {
+   "page": "screens/17-3d-jobs.html",
+   "clicks": 29,
+   "dead": [],
+   "errors": [],
+   "broken": [],
+   "skipped_hidden": 4,
+   "noisy": false
+  },
+  {
+   "page": "screens/18-billing.html",
+   "clicks": 36,
+   "dead": [],
+   "errors": [],
+   "broken": [],
+   "skipped_hidden": 4,
+   "noisy": false
+  },
+  {
+   "page": "screens/19-settings.html",
+   "clicks": 28,
+   "dead": [],
+   "errors": [],
+   "broken": [],
+   "skipped_hidden": 23,
+   "noisy": false
+  },
+  {
+   "page": "screens/20-notifications.html",
+   "clicks": 29,
+   "dead": [],
+   "errors": [],
+   "broken": [],
+   "skipped_hidden": 4,
+   "noisy": false
+  }
+ ]
+}

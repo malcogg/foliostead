@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Foliostead · user-flow mind map + event slots</title><link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="assets/app.css">
+<style>.nd.flash rect{stroke:#FF5A1F!important;stroke-width:3px!important}
+body{overflow:hidden;height:100vh}
+#top{height:58px;display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:1px solid var(--line);background:#fff}
+#wrap{position:absolute;top:58px;left:0;right:420px;bottom:0;cursor:grab;background:radial-gradient(circle at 1px 1px,rgba(12,13,15,.07) 1px,transparent 0) 0 0/22px 22px}
+#wrap.drag{cursor:grabbing}svg{width:100%;height:100%;display:block}
+#panel{position:absolute;top:58px;right:0;width:420px;bottom:0;background:#fff;border-left:1px solid var(--line);overflow:auto;padding:18px}
+.nd rect{fill:#fff;stroke:rgba(12,13,15,.18);rx:10}.nd text{font:600 12.5px 'DM Sans',sans-serif;fill:#0C0D0F}
+.nd.group rect{fill:#0C0D0F}.nd.group text{fill:#fff}.nd.root rect{fill:#FF5A1F;stroke:none}.nd.root text{fill:#fff;font-size:14px}
+.nd.start rect{fill:#EEF3FB;stroke:#9DB8E0}.nd.fail rect{fill:#FDE4DF;stroke:#F0A291}.nd.warn rect{fill:#FFF1D6;stroke:#EBC77E}.nd.ok rect{fill:#E3F3E9;stroke:#9ACFAE}
+.nd.sel rect{stroke:#FF5A1F;stroke-width:2.5}.nd.dim{opacity:.25}.nd{cursor:pointer}
+.lk{fill:none;stroke:rgba(12,13,15,.22);stroke-width:1.4}
+.slot{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:13px}
+.slot.blank{border:1.5px dashed #d1a36a;background:#FFFBF2}.slot .nm{font-weight:700}.slot .meta{font-size:11.5px;color:var(--muted);margin-top:3px}
+.slot textarea{width:100%;border:0;background:transparent;font:13px 'DM Sans';resize:vertical;outline:none}
+.chh{font:700 10.5px/1 'DM Sans';letter-spacing:.12em;text-transform:uppercase;margin-top:18px;display:flex;align-items:center;gap:8px}
+.leg{display:inline-block;width:10px;height:10px;border-radius:50%}
+.fchip{cursor:pointer;user-select:none}
+#zoom{position:absolute;left:14px;bottom:14px;display:flex;gap:6px}
+</style></head><body>
+<div id="top"><a class="logo" href="index.html"><i></i>Foliostead</a><b>User-flow mind map · event slots</b><span class="xs muted" id="counts"></span><span style="flex:1"></span><span class="xs muted">Filter:</span><span id="filters" class="row" style="gap:6px"></span><a class="btn btn-sm" href="events.csv" download>events.csv</a><a class="btn btn-sm" href="events.json" download>events.json</a><button class="btn btn-sm btn-dark" id="dl">Download my edits</button></div>
+<div id="wrap"><svg id="svg"><g id="vp"></g></svg><div id="zoom"><button class="btn btn-sm" id="zi">+</button><button class="btn btn-sm" id="zo">−</button><button class="btn btn-sm" id="zf">Fit</button><button class="btn btn-sm" id="ex">Expand all</button><span class="chip" style="background:#fff">Click a node for its events · click +/– or double-click to open a branch · drag to pan · scroll to zoom</span></div></div>
+<div id="panel"></div>
+<script src="assets/mindmap-data.js"></script><script src="assets/mindmap.js"></script></body></html>
