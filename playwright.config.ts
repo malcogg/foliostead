@@ -3,6 +3,17 @@ import { defineConfig } from "@playwright/test";
 const port = 4173;
 const baseURL = `http://127.0.0.1:${port}`;
 
+function serverEnv(): Record<string, string> {
+  const env: Record<string, string> = {};
+  for (const [key, value] of Object.entries(process.env)) {
+    if (typeof value === "string") env[key] = value;
+  }
+  if (!env.FOLIOSTEAD_LINK_SECRET || env.FOLIOSTEAD_LINK_SECRET.length < 32) {
+    env.FOLIOSTEAD_LINK_SECRET = "0123456789abcdef0123456789abcdef";
+  }
+  return env;
+}
+
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: false,
@@ -31,6 +42,7 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    env: serverEnv(),
   },
   projects: [
     {

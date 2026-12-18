@@ -33,6 +33,22 @@
     if (!el) return "";
     return (el.textContent || "").replace(/\s*·\s*\$[\d,]+.*$/, "").trim();
   }
+  function price() {
+    var el = document.querySelector(".who-addr");
+    if (!el) return "";
+    var found = (el.textContent || "").match(/\$[\d,]+/);
+    return found ? found[0] : "";
+  }
+  function agentName() {
+    var el = document.querySelector(".who-copy b");
+    return el ? (el.textContent || "").trim() : "";
+  }
+  function sendError(code) {
+    if (code === "not_connected") return "This isn't connected yet. Nothing was sent.";
+    if (code === "daily_limit") return "The daily email limit was reached. Nothing was sent.";
+    if (code === "rate_limit") return "Too many sends from this network. Try again in an hour.";
+    return "That didn't send.";
+  }
   function pageCount() {
     var n = 0;
     document.querySelectorAll(".reader img").forEach(function (img) {
@@ -124,24 +140,61 @@
     } else done();
   }
 
-  function sendTo(input) {
+  function sendTo(input, note, sent, go, trap) {
     var email = (input.value || "").trim();
-    var ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    var ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.indexOf(",") < 0 && email.indexOf(";") < 0;
     input.setAttribute("aria-invalid", ok ? "false" : "true");
     if (!ok) {
+      note.hidden = false;
+      note.textContent = "Check the email address.";
       input.focus();
       return;
     }
-    var where = address() || "this brochure";
-    var subject = where;
-    var body = "Take a look at " + where + ":\n" + shareUrl;
-    location.href =
-      "mailto:" +
-      encodeURIComponent(email) +
-      "?subject=" +
-      encodeURIComponent(subject) +
-      "&body=" +
-      encodeURIComponent(body);
+    if (go.dataset.busy === "1") return;
+    go.dataset.busy = "1";
+    note.hidden = true;
+    fetch("/api/brochure-send", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        to: email,
+        url: shareUrl,
+        address: address(),
+        price: price(),
+        agent: agentName(),
+        company: trap.value || "",
+      }),
+    })
+      .then(function (res) {
+        return res.json().then(
+          function (data) {
+            return data;
+          },
+          function () {
+            return { ok: false };
+          },
+        );
+      })
+      .then(function (data) {
+        go.dataset.busy = "";
+        if (data && data.ok) {
+          note.hidden = true;
+          input.hidden = true;
+          go.hidden = true;
+          go.style.display = "none";
+          sent.hidden = false;
+          return;
+        }
+        input.setAttribute("aria-invalid", "true");
+        note.hidden = false;
+        note.textContent = sendError(data && data.error);
+      })
+      .catch(function () {
+        go.dataset.busy = "";
+        input.setAttribute("aria-invalid", "true");
+        note.hidden = false;
+        note.textContent = sendError("not_sent");
+      });
   }
 
   function tools() {
@@ -181,15 +234,54 @@
     input.autocomplete = "email";
     input.placeholder = "Send it to someone";
     input.setAttribute("aria-label", "Send it to someone");
+    var trap = document.createElement("input");
+    trap.type = "text";
+    trap.name = "company";
+    trap.tabIndex = -1;
+    trap.autocomplete = "off";
+    trap.setAttribute("aria-hidden", "true");
+    trap.style.cssText = "position:absolute;left:-9999px;width:1px;height:1px;opacity:0";
     var go = document.createElement("button");
     go.type = "submit";
     go.setAttribute("aria-label", "Send");
     go.innerHTML = PLANE;
+    var sent = document.createElement("span");
+    sent.className = "vsent";
+    sent.hidden = true;
+    sent.setAttribute("role", "button");
+    sent.tabIndex = 0;
+    sent.textContent = "Email sent";
+    sent.style.cssText = "flex:1;font:600 13px/36px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap";
+    var note = document.createElement("p");
+    note.setAttribute("role", "alert");
+    note.hidden = true;
+    note.style.cssText =
+      "position:fixed;left:16px;right:16px;bottom:72px;z-index:50;margin:0;text-align:center;font:600 13px/1.4 Inter,system-ui,sans-serif;color:#b42318";
+    form.appendChild(note);
+    function reopen() {
+      sent.hidden = true;
+      input.hidden = false;
+      input.value = "";
+      input.setAttribute("aria-invalid", "false");
+      go.hidden = false;
+      go.style.display = "";
+      note.hidden = true;
+      input.focus();
+    }
+    sent.addEventListener("click", reopen);
+    sent.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        reopen();
+      }
+    });
+    form.appendChild(trap);
     form.appendChild(input);
+    form.appendChild(sent);
     form.appendChild(go);
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      sendTo(input);
+      sendTo(input, note, sent, go, trap);
     });
     wrap.appendChild(copy);
     wrap.appendChild(qr);
