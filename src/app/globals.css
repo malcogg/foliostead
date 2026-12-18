@@ -72,11 +72,51 @@ body {
   font-family: var(--font-serif), Georgia, serif;
 }
 
+@keyframes fs-mark-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes fs-mark-photo {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+.fs-mark-stroke,
+.fs-mark-lines {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: fs-mark-draw 1.1s ease forwards;
+}
+
+.fs-mark-lines {
+  animation-delay: 0.85s;
+}
+
+.fs-mark-photo {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: fs-mark-photo 0.45s ease 0.7s both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fs-side,
   .fs-toast,
-  .fs-skel {
+  .fs-skel,
+  .fs-mark-stroke,
+  .fs-mark-lines,
+  .fs-mark-photo {
     transition: none;
     animation: none;
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transform: none;
   }
 }
