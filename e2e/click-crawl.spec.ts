@@ -254,7 +254,11 @@ async function crawl(page: Page, path: string, allow: Allow[]) {
     if ((await page.locator("aside").count()) > 0) {
       await page.locator("aside[data-ready=true]").waitFor({ state: "attached" });
     }
-    if (path.startsWith("/app")) await page.locator("[data-app-ready]").waitFor({ state: "attached" });
+    if (path.includes("state=empty")) {
+      await page.getByRole("heading", { name: "Make your first brochure" }).waitFor();
+    } else if (path.startsWith("/app")) {
+      await page.locator("[data-app-ready]").waitFor({ state: "visible" });
+    }
     await page.waitForLoadState("networkidle");
     await page.evaluate(() => localStorage.clear());
   }

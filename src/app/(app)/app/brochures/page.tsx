@@ -1,35 +1,19 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { BrochuresEmpty } from "@/components/app/brochures-empty";
-import { BrochuresList } from "@/components/app/brochures-list";
+import { BrochuresPageBody } from "@/components/app/brochures-page-body";
 import { mainClass, MobileTitle, PageHeader } from "@/components/app/chrome";
-import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = {
   title: "Brochures · Foliostead",
 };
 
-export default function BrochuresPage(props: PageProps<"/app/brochures">) {
+export default function BrochuresPage() {
   return (
     <>
       <PageHeader title="Brochures" />
       <main className={mainClass}>
         <MobileTitle title="Brochures" />
-        <Suspense fallback={<Skeleton className="h-64 w-full" />}>
-          <BrochuresBody searchParams={props.searchParams} />
-        </Suspense>
+        <BrochuresPageBody />
       </main>
     </>
   );
-}
-
-async function BrochuresBody({
-  searchParams,
-}: {
-  searchParams: PageProps<"/app/brochures">["searchParams"];
-}) {
-  const params = await searchParams;
-  const state = params.state;
-  const empty = state === "empty" || (Array.isArray(state) && state.includes("empty"));
-  return empty ? <BrochuresEmpty /> : <BrochuresList />;
 }
