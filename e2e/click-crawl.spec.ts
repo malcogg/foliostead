@@ -174,6 +174,57 @@ test("brochure send and inquiry show Email sent only after the server accepts", 
   await expect(page.getByText("Your note was sent.")).toBeVisible();
 });
 
+test("empty brochures state has no dead clicks", async ({ page }) => {
+  test.setTimeout(120_000);
+  const allow = JSON.parse(readFileSync("e2e/allowlist.json", "utf8")) as Allow[];
+  const result = await crawl(page, "/app/brochures?state=empty", allow);
+  expect(result.dead, result.dead.join("\n")).toEqual([]);
+  expect(result.errors, result.errors.join("\n")).toEqual([]);
+  expect(result.broken, result.broken.join("\n")).toEqual([]);
+});
+
+test("sidebar collapse persists across a route change and a reload", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "Collapsed icons are the desktop sidebar.");
+  await page.goto("/app/brochures");
+  await page.evaluate(() => localStorage.removeItem("fs-side"));
+  await page.reload();
+  await page.locator("aside[data-ready=true]").waitFor({ state: "attached" });
+  await page.getByRole("button", { name: "Collapse sidebar" }).click();
+  await expect(page.locator("aside")).toHaveAttribute("data-collapsed", "true");
+  await page.getByRole("link", { name: "Brand kit" }).click();
+  await expect(page).toHaveURL(/\/app\/brand/);
+  await expect(page.locator("aside")).toHaveAttribute("data-collapsed", "true");
+  await page.reload();
+  await page.locator("aside[data-ready=true]").waitFor({ state: "attached" });
+  await expect(page.locator("aside")).toHaveAttribute("data-collapsed", "true");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+});
+
+test("brochure search filters the sample row", async ({ page }) => {
+  await page.goto("/app/brochures");
+  await page.locator("[data-app-ready]").waitFor();
+  await page.getByRole("button", { name: "Search" }).click();
+  const box = page.getByRole("searchbox", { name: "Search brochures" });
+  await box.fill("zzzz");
+  await expect(page.getByText("220 Lake Shore DR #1008")).toHaveCount(0);
+  await expect(page.getByText("Nothing matches")).toBeVisible();
+  await box.fill("Lake Shore");
+  await expect(page.getByText("220 Lake Shore DR #1008").first()).toBeVisible();
+  await box.fill("");
+  await page.getByRole("tab", { name: "Drafts 0" }).click();
+  await expect(page.getByText("Nothing in drafts")).toBeVisible();
+});
+
+test("add credits says nothing is charged", async ({ page }) => {
+  await page.goto("/app/billing");
+  await page.locator("[data-app-ready]").waitFor();
+  await expect(page.getByLabel("Phone")).toHaveCount(0);
+  await page.getByRole("button", { name: "Add credits" }).click();
+  await expect(page.getByRole("dialog")).toContainText("Nothing is charged");
+  await page.goto("/app/brand");
+  await expect(page.getByLabel("Phone")).toHaveValue("561.529.0054");
+});
+
 async function crawl(page: Page, path: string, allow: Allow[]) {
   const dead: string[] = [];
   const errors: string[] = [];
@@ -200,7 +251,10 @@ async function crawl(page: Page, path: string, allow: Allow[]) {
 
   async function load() {
     await page.goto(path, { waitUntil: "load" });
-    if (path === "/kit") await page.locator("aside[data-ready=true]").waitFor({ state: "attached" });
+    if ((await page.locator("aside").count()) > 0) {
+      await page.locator("aside[data-ready=true]").waitFor({ state: "attached" });
+    }
+    if (path.startsWith("/app")) await page.locator("[data-app-ready]").waitFor({ state: "attached" });
     await page.waitForLoadState("networkidle");
     await page.evaluate(() => localStorage.clear());
   }

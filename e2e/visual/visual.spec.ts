@@ -96,6 +96,46 @@ test("capture guide", async ({ page }, info) => {
   );
 });
 
+const appShots = [
+  { path: "/app/brochures", name: "app-brochures" },
+  { path: "/app/brochures?state=empty", name: "app-brochures-empty" },
+  { path: "/app/brand", name: "app-brand" },
+  { path: "/app/billing", name: "app-billing" },
+] as const;
+
+for (const shot of appShots) {
+  test(shot.name, async ({ page }, info) => {
+    const viewport = info.project.name;
+    await page.addInitScript(() => localStorage.removeItem("fs-side"));
+    await page.goto(shot.path);
+    await page.locator("aside[data-ready=true]").waitFor({ state: "attached" });
+    await page.locator("[data-app-ready]").waitFor({ state: "attached" });
+    await settle(page);
+    await compare(page, `${shot.name}-${viewport}.png`, shot.path, viewport, { fullPage: true });
+  });
+
+  test(`${shot.name} collapsed`, async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "Collapsed icons are the desktop sidebar.");
+    await page.addInitScript(() => localStorage.setItem("fs-side", "collapsed"));
+    await page.goto(shot.path);
+    await page.locator("aside[data-collapsed=true]").waitFor({ state: "attached" });
+    await page.locator("[data-app-ready]").waitFor({ state: "attached" });
+    await settle(page);
+    await compare(page, `${shot.name}-collapsed-desktop.png`, shot.path, "desktop", { fullPage: true });
+  });
+}
+
+test("app brochures drawer", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobile", "The drawer is the mobile sidebar.");
+  await page.addInitScript(() => localStorage.removeItem("fs-side"));
+  await page.goto("/app/brochures");
+  await page.locator("aside[data-ready=true]").waitFor({ state: "attached" });
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.locator("aside[data-open=true]").waitFor({ state: "attached" });
+  await settle(page);
+  await compare(page, "app-brochures-drawer-mobile.png", "/app/brochures", "mobile");
+});
+
 test("agents", async ({ page }, info) => {
   await page.goto("/agents", { waitUntil: "networkidle" });
   await settle(page);
