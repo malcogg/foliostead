@@ -19,7 +19,7 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
   if (!clerkProxy) {
     const { clerkMiddleware } = await import("@clerk/nextjs/server");
     clerkProxy = clerkMiddleware(async (auth, req) => {
-      if (appPath(req.nextUrl.pathname)) await auth.protect({ unauthenticatedUrl: "/sign-in" });
+      if (appPath(req.nextUrl.pathname)) await auth.protect();
     }) as ProxyHandler;
   }
   return clerkProxy(request, event);

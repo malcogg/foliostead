@@ -289,6 +289,17 @@ test("sign-in and sign-up fit the phone", async ({ page }, info) => {
   }
 });
 
+test("sign-in lists the five capabilities", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "The stage is the desktop pane.");
+  await page.goto("/sign-in");
+  for (const label of ["Interactive flipbooks", "Print-ready PDFs", "3D & 360° pages", "Built-in lead capture", "Custom brand kits"]) {
+    await expect(page.getByRole("button", { name: label })).toBeVisible();
+  }
+  await expect(page.getByText("220 Lake Shore")).toHaveCount(0);
+  await page.getByRole("button", { name: "Print-ready PDFs" }).click();
+  await expect(page.getByRole("button", { name: "Print-ready PDFs" })).toHaveAttribute("aria-current", "true");
+});
+
 test("brochure table tells you to swipe", async ({ page }, info) => {
   test.skip(info.project.name !== "mobile", "The swipe cue is the phone table.");
   await page.goto("/app/brochures");
