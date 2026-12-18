@@ -276,6 +276,19 @@ test("phone app pages stay within the screen", async ({ page }, info) => {
   }
 });
 
+test("sign-in and sign-up fit the phone", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobile", "The split screen collapses on a phone.");
+  for (const path of ["/sign-in", "/sign-up"]) {
+    await page.goto(path);
+    await expect(page.getByRole("link", { name: "Foliostead" })).toBeVisible();
+    const size = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(size.scrollWidth, path).toBeLessThanOrEqual(size.innerWidth);
+  }
+});
+
 test("brochure table tells you to swipe", async ({ page }, info) => {
   test.skip(info.project.name !== "mobile", "The swipe cue is the phone table.");
   await page.goto("/app/brochures");
@@ -305,8 +318,10 @@ test("add credits says nothing is charged", async ({ page, request }) => {
   await expect(page.getByRole("dialog")).toContainText("Nothing is charged");
   await page.goto("/sign-in");
   await expect(page.getByText("Sign-in isn't connected yet.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Foliostead" })).toHaveAttribute("href", "/");
   await page.goto("/sign-up");
   await expect(page.getByText("Sign-up isn't connected yet.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Foliostead" })).toHaveAttribute("href", "/");
   const checkout = await request.post("/api/stripe/checkout", { data: { usd: 10, credits: 999999 } });
   expect(checkout.status()).toBe(503);
   const webhook = await request.post("/api/stripe/webhook", { data: { type: "checkout.session.completed" } });

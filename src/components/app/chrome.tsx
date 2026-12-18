@@ -1,5 +1,4 @@
 import { cn } from "@/lib/cn";
-import { DemoPill } from "./demo-pill";
 
 export function appButtonClass(kind: "light" | "dark" | "accent" = "light", size: "sm" | "md" | "lg" = "md") {
   return cn(
@@ -23,7 +22,6 @@ export function PageHeader({ title, action }: { title: string; action?: React.Re
   return (
     <header className="sticky top-0 z-20 hidden h-14 items-center gap-3 border-b border-line bg-paper px-7 min-[761px]:flex">
       <b className="text-[15px]">{title}</b>
-      <DemoPill />
       <span className="flex-1" />
       {action}
     </header>
@@ -34,7 +32,6 @@ export function MobileTitle({ title, action }: { title: string; action?: React.R
   return (
     <div className="mb-3.5 flex flex-wrap items-center gap-2 min-[761px]:hidden">
       <h2 className={titleClass}>{title}</h2>
-      <DemoPill />
       {action ? <span className="ml-auto">{action}</span> : null}
     </div>
   );

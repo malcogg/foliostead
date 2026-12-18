@@ -1,8 +1,9 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import Stripe from "stripe";
 import { grantCredits, readCreditAccount } from "./credits";
 import type { Sql } from "./db";
 import {
+  appOrigin,
   checkoutLineItem,
   checkoutSessionParams,
   findPack,
@@ -23,6 +24,7 @@ afterEach(() => {
 const paid = {
   id: "cs_test_1",
   payment_status: "paid",
+  currency: "usd",
   amount_total: 1000,
   client_reference_id: "user_1",
   metadata: { clerkUserId: "user_1", packUsd: "10", credits: "1000" },
@@ -95,6 +97,8 @@ describe("credit packs", () => {
       reason: "pack",
     });
     expect(grantDecision({ ...paid, client_reference_id: "user_2" })).toEqual({ ok: false, reason: "user" });
+    expect(grantDecision({ ...paid, currency: "eur" })).toEqual({ ok: false, reason: "currency" });
+    expect(grantDecision({ ...paid, currency: "USD" })).toEqual({ ok: false, reason: "currency" });
 
     const decision = grantDecision(paid);
     expect(decision.ok).toBe(true);
@@ -108,6 +112,86 @@ describe("credit packs", () => {
     expect(account.entries).toEqual([
       { id: "cs_test_1", when: "Dec 18, 2026", what: "$10 pack", amount: "+1,000" },
     ]);
+  });
+
+  it("pins checkout return urls to the production origin", () => {
+    const previous = process.env.APP_URL;
+    try {
+      delete process.env.APP_URL;
+      expect(appOrigin()).toBe("https://www.foliostead.app");
+      process.env.APP_URL = "https://evil.example/phish";
+      expect(appOrigin()).toBe("https://www.foliostead.app");
+      process.env.APP_URL = "not a url";
+      expect(appOrigin()).toBe("https://www.foliostead.app");
+      process.env.APP_URL = "http://localhost:3000/app";
+      expect(appOrigin()).toBe("http://localhost:3000");
+      const pack = findPack(10);
+      expect(pack).not.toBeNull();
+      if (!pack) return;
+      const params = checkoutSessionParams(pack, "user_1", appOrigin());
+      expect(params.success_url).toBe(
+        "http://localhost:3000/app/billing?checkout=success&session_id={CHECKOUT_SESSION_ID}",
+      );
+      expect(params.cancel_url).toBe("http://localhost:3000/app/billing?checkout=cancel");
+      process.env.APP_URL = "https://www.foliostead.app";
+      const live = checkoutSessionParams(pack, "user_1", appOrigin());
+      expect(live.success_url.startsWith("https://www.foliostead.app/app/billing?checkout=success")).toBe(true);
+      expect(live.cancel_url).toBe("https://www.foliostead.app/app/billing?checkout=cancel");
+    } finally {
+      if (previous === undefined) delete process.env.APP_URL;
+      else process.env.APP_URL = previous;
+    }
+  });
+
+  it("warns with the skip reason and nothing else", async () => {
+    const previous = {
+      STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
+      STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
+      DATABASE_URL: process.env.DATABASE_URL,
+    };
+    process.env.STRIPE_WEBHOOK_SECRET = "whsec_unit_test";
+    process.env.STRIPE_SECRET_KEY = "sk_test_unit";
+    process.env.DATABASE_URL = "postgres://unit.invalid/credits";
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const payload = JSON.stringify({
+        id: "evt_currency",
+        object: "event",
+        type: "checkout.session.completed",
+        data: {
+          object: {
+            id: "cs_test_eur",
+            object: "checkout.session",
+            payment_status: "paid",
+            currency: "eur",
+            amount_total: 1000,
+            client_reference_id: "user_1",
+            metadata: { clerkUserId: "user_1", packUsd: "10", credits: "1000" },
+          },
+        },
+      });
+      const signature = Stripe.webhooks.generateTestHeaderString({ payload, secret: "whsec_unit_test" });
+      const { POST } = await import("@/app/api/stripe/webhook/route");
+      const response = await POST(
+        new Request("https://www.foliostead.app/api/stripe/webhook", {
+          method: "POST",
+          headers: { "stripe-signature": signature },
+          body: payload,
+        }),
+      );
+      expect(response.status).toBe(200);
+      expect(warn).toHaveBeenCalledTimes(1);
+      const message = String(warn.mock.calls[0]?.[0]);
+      expect(message).toBe("stripe webhook skipped: currency");
+      expect(message).not.toContain("user_1");
+      expect(message).not.toContain("cs_test");
+    } finally {
+      warn.mockRestore();
+      for (const [key, value] of Object.entries(previous)) {
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      }
+    }
   });
 
   it("rejects a webhook body whose signature does not match", () => {
