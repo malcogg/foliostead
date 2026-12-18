@@ -4,6 +4,7 @@ const redirects = [
   ["/pricing.html", "/pricing"],
   ["/pricing-tool.html", "/pricing"],
   ["/agents.html", "/agents"],
+  ["/app", "/app/brochures"],
 ] as const;
 
 for (const [from, to] of redirects) {

@@ -1,1 +1,6 @@
-[]
+[
+  {
+    "path": "/app",
+    "reason": "308 to /app/brochures. The dashboard pages are crawled on their own routes."
+  }
+]

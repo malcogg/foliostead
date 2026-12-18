@@ -8,9 +8,10 @@ type SwitchProps = {
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
   className?: string;
+  hideLabel?: boolean;
 };
 
-export function Switch({ label, checked, onCheckedChange, className }: SwitchProps) {
+export function Switch({ label, checked, onCheckedChange, className, hideLabel = false }: SwitchProps) {
   return (
     <label className={cn("inline-flex items-center gap-2.5 text-[13.5px] font-medium", className)}>
       <SwitchPrimitive.Root
@@ -21,7 +22,7 @@ export function Switch({ label, checked, onCheckedChange, className }: SwitchPro
       >
         <SwitchPrimitive.Thumb className="block size-4 translate-x-[3px] rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,0.25)] transition-transform data-[state=checked]:translate-x-[19px] motion-reduce:transition-none" />
       </SwitchPrimitive.Root>
-      {label}
+      {hideLabel ? <span className="sr-only">{label}</span> : label}
     </label>
   );
 }

@@ -69,7 +69,8 @@ export function Sidebar({ groups, footer = [], currentId, open, onOpenChange }: 
 
   function onItemClick(event: React.MouseEvent<HTMLAnchorElement>, item: SideItem) {
     event.preventDefault();
-    if (item.id === currentId) toast("You're on this page");
+    const here = `${window.location.pathname}${window.location.search}`;
+    if (item.id === currentId || item.href === here) toast("You're on this page");
     else router.push(item.href);
     if (mobile) onOpenChange(false);
   }
@@ -120,15 +121,17 @@ export function Sidebar({ groups, footer = [], currentId, open, onOpenChange }: 
       </div>
       <nav className="flex flex-1 flex-col gap-0.5">
         {groups.map((group) => (
-          <div key={group.label}>
-            <div
-              className={cn(
-                "px-2.5 pb-1.5 pt-3.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted",
-                collapsed && "min-[761px]:mx-2 min-[761px]:my-2.5 min-[761px]:h-px min-[761px]:bg-line min-[761px]:p-0",
-              )}
-            >
-              <span className={cn(collapsed && "min-[761px]:sr-only")}>{group.label}</span>
-            </div>
+          <div key={group.label || "main"}>
+            {group.label ? (
+              <div
+                className={cn(
+                  "px-2.5 pb-1.5 pt-3.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted",
+                  collapsed && "min-[761px]:mx-2 min-[761px]:my-2.5 min-[761px]:h-px min-[761px]:bg-line min-[761px]:p-0",
+                )}
+              >
+                <span className={cn(collapsed && "min-[761px]:sr-only")}>{group.label}</span>
+              </div>
+            ) : null}
             {group.items.map((item) => (
               <SideLink
                 key={item.id}
@@ -173,6 +176,7 @@ function SideLink({
   const link = (
     <a
       href={item.href}
+      aria-label={item.label}
       aria-current={current ? "page" : undefined}
       onClick={(event) => onClick(event, item)}
       className={cn(
