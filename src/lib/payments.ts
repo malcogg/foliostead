@@ -6,6 +6,7 @@ export type Pack = (typeof PACKS)[number];
 export type PaidSession = {
   id?: string | null;
   payment_status?: string | null;
+  currency?: string | null;
   amount_total?: number | null;
   client_reference_id?: string | null;
   metadata?: { clerkUserId?: string; packUsd?: string; credits?: string } | null;
@@ -13,7 +14,9 @@ export type PaidSession = {
 
 export type Grant =
   | { ok: true; clerkUserId: string; sessionId: string; pack: Pack }
-  | { ok: false; reason: "unpaid" | "amount" | "pack" | "user" | "session" };
+  | { ok: false; reason: "unpaid" | "currency" | "amount" | "pack" | "user" | "session" };
+
+const PRODUCTION_ORIGIN = "https://www.foliostead.app";
 
 /** Both Clerk keys. Missing either one leaves the sample shell in place. */
 export function clerkConfigured(): boolean {
@@ -74,17 +77,25 @@ export function checkoutSessionParams(pack: Pack, clerkUserId: string, origin: s
   };
 }
 
-export function requestOrigin(request: Request): string {
-  const url = new URL(request.url);
-  const forwarded = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
-  const proto = forwarded || url.protocol.replace(":", "");
-  const host = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim() || request.headers.get("host") || url.host;
-  return `${proto}://${host}`;
+/** Checkout return URLs. APP_URL is used only for this site or localhost. Request headers are ignored. */
+export function appOrigin(): string {
+  const raw = process.env.APP_URL?.trim();
+  if (!raw) return PRODUCTION_ORIGIN;
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return PRODUCTION_ORIGIN;
+  }
+  if (url.origin === PRODUCTION_ORIGIN) return PRODUCTION_ORIGIN;
+  if (url.protocol === "http:" && (url.hostname === "localhost" || url.hostname === "127.0.0.1")) return url.origin;
+  return PRODUCTION_ORIGIN;
 }
 
 /** Signature is checked by the caller. This decides whether the paid session may add credits. */
 export function grantDecision(session: PaidSession): Grant {
   if (session.payment_status !== "paid") return { ok: false, reason: "unpaid" };
+  if (session.currency !== "usd") return { ok: false, reason: "currency" };
   const clerkUserId = session.metadata?.clerkUserId?.trim() ?? "";
   const sessionId = session.id?.trim() ?? "";
   if (!sessionId) return { ok: false, reason: "session" };

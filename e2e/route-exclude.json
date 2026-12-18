@@ -5,10 +5,10 @@
   },
   {
     "path": "/sign-in/[[...sign-in]]",
-    "reason": "Clerk sign-in. Without keys it is a one-line page, and the click test already opens it. It is not a visual baseline."
+    "reason": "Clerk sign-in. The click test opens it. It is not a visual baseline."
   },
   {
     "path": "/sign-up/[[...sign-up]]",
-    "reason": "Clerk sign-up. Without keys it is a one-line page, and the click test already opens it. It is not a visual baseline."
+    "reason": "Clerk sign-up. The click test opens it. It is not a visual baseline."
   }
 ]

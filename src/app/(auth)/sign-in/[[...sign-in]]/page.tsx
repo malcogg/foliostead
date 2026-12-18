@@ -1,6 +1,7 @@
 import { SignIn } from "@clerk/nextjs";
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { AuthScreen, authAppearance } from "@/components/auth/auth-screen";
 import { clerkConfigured } from "@/lib/payments";
 
 export const metadata: Metadata = {
@@ -8,18 +9,15 @@ export const metadata: Metadata = {
 };
 
 export default function SignInPage() {
-  if (!clerkConfigured()) {
-    return (
-      <main className="grid min-h-screen place-items-center bg-paper px-6 font-dm text-ink">
-        <p>{"Sign-in isn't connected yet."}</p>
-      </main>
-    );
-  }
   return (
-    <main className="grid min-h-screen place-items-center bg-paper px-6 py-16">
-      <Suspense fallback={null}>
-        <SignIn />
-      </Suspense>
-    </main>
+    <AuthScreen>
+      {clerkConfigured() ? (
+        <Suspense fallback={null}>
+          <SignIn appearance={authAppearance} />
+        </Suspense>
+      ) : (
+        <p>{"Sign-in isn't connected yet."}</p>
+      )}
+    </AuthScreen>
   );
 }

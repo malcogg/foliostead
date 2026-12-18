@@ -24,11 +24,15 @@ export async function POST(request: Request) {
   const decision = grantDecision({
     id: session.id,
     payment_status: session.payment_status,
+    currency: session.currency,
     amount_total: session.amount_total,
     client_reference_id: session.client_reference_id,
     metadata: session.metadata,
   });
-  if (!decision.ok) return json({ ok: true });
+  if (!decision.ok) {
+    console.warn(`stripe webhook skipped: ${decision.reason}`);
+    return json({ ok: true });
+  }
   const sql = getSql();
   if (!sql) return json({ ok: false, error: "not_connected" }, 503);
   try {

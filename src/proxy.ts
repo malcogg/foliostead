@@ -4,9 +4,13 @@ type ProxyHandler = (request: NextRequest, event: NextFetchEvent) => Response | 
 
 let clerkProxy: ProxyHandler | null = null;
 
+function appPath(pathname: string) {
+  return pathname === "/app" || pathname.startsWith("/app/");
+}
+
 /**
  * Next.js 16 proxy. With Clerk keys missing, every request continues and /app stays the sample shell.
- * With keys set, Clerk runs so server auth() can read the session. Public pages are not redirected.
+ * With keys set, a signed-out visit to /app goes to /sign-in. Public pages and the Stripe webhook stay open.
  */
 export async function proxy(request: NextRequest, event: NextFetchEvent) {
   if (!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || !process.env.CLERK_SECRET_KEY) {
@@ -14,7 +18,9 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
   }
   if (!clerkProxy) {
     const { clerkMiddleware } = await import("@clerk/nextjs/server");
-    clerkProxy = clerkMiddleware() as ProxyHandler;
+    clerkProxy = clerkMiddleware(async (auth, req) => {
+      if (appPath(req.nextUrl.pathname)) await auth.protect({ unauthenticatedUrl: "/sign-in" });
+    }) as ProxyHandler;
   }
   return clerkProxy(request, event);
 }
