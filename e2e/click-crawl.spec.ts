@@ -297,12 +297,20 @@ test("mobile drawer has a backdrop and no collapse control", async ({ page }, in
   await expect(page.getByRole("button", { name: "Menu" })).toBeFocused();
 });
 
-test("add credits says nothing is charged", async ({ page }) => {
+test("add credits says nothing is charged", async ({ page, request }) => {
   await page.goto("/app/billing");
   await page.locator("[data-app-ready]").waitFor();
   await expect(page.getByLabel("Phone")).toHaveCount(0);
   await page.getByRole("button", { name: "Add credits" }).click();
   await expect(page.getByRole("dialog")).toContainText("Nothing is charged");
+  await page.goto("/sign-in");
+  await expect(page.getByText("Sign-in isn't connected yet.")).toBeVisible();
+  await page.goto("/sign-up");
+  await expect(page.getByText("Sign-up isn't connected yet.")).toBeVisible();
+  const checkout = await request.post("/api/stripe/checkout", { data: { usd: 10, credits: 999999 } });
+  expect(checkout.status()).toBe(503);
+  const webhook = await request.post("/api/stripe/webhook", { data: { type: "checkout.session.completed" } });
+  expect(webhook.status()).toBe(503);
   await page.goto("/app/brand");
   await expect(page.getByLabel("Phone")).toHaveValue("561.529.0054");
 });

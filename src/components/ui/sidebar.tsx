@@ -25,6 +25,7 @@ export type SideGroup = {
 type SidebarProps = {
   groups: SideGroup[];
   footer?: SideItem[];
+  account?: React.ReactNode;
   currentId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -32,7 +33,7 @@ type SidebarProps = {
 
 const STORAGE_KEY = "fs-side";
 
-export function Sidebar({ groups, footer = [], currentId, open, onOpenChange }: SidebarProps) {
+export function Sidebar({ groups, footer = [], account = null, currentId, open, onOpenChange }: SidebarProps) {
   const toast = useToast();
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
@@ -200,8 +201,9 @@ export function Sidebar({ groups, footer = [], currentId, open, onOpenChange }: 
           </div>
         ))}
       </nav>
+      {account ? <div className="mt-auto flex justify-center px-1 pb-2">{account}</div> : null}
       {footer.length > 0 ? (
-        <div className="mt-auto flex flex-col gap-0.5 border-t border-line pt-2">
+        <div className={cn("flex flex-col gap-0.5 border-t border-line pt-2", !account && "mt-auto")}>
           {footer.map((item) => (
             <SideLink
               key={item.id}
