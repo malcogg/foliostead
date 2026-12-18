@@ -11,7 +11,7 @@ export default function BrandPage() {
     <>
       <PageHeader title="Brand kit" action={<BrandSaveButton />} />
       <main className={mainClass}>
-        <MobileTitle title="Brand kit" />
+        <MobileTitle title="Brand kit" action={<BrandSaveButton />} />
         <BrandKitEditor />
       </main>
     </>

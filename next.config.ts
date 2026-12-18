@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
       { source: "/pricing.html", destination: "/pricing", permanent: true },
       { source: "/pricing-tool.html", destination: "/pricing#quote", permanent: true },
       { source: "/agents.html", destination: "/agents", permanent: true },
+      { source: "/dashboard", destination: "/app/brochures", permanent: true },
+      { source: "/dashboard.html", destination: "/app/brochures", permanent: true },
+      { source: "/guide", destination: "/app/brochures", permanent: true },
     ];
   },
   async rewrites() {
@@ -13,8 +16,6 @@ const nextConfig: NextConfig = {
         beforeFiles: [
         { source: "/", destination: "/index-mosaic.html" },
         { source: "/index.html", destination: "/classic-home.html" },
-        { source: "/dashboard", destination: "/dashboard.html" },
-        { source: "/guide", destination: "/dashboard.html" },
         { source: "/a/active-life", destination: "/a/active-life.html" },
         { source: "/a/active-life-properties", destination: "/a/active-life-properties.html" },
         { source: "/a/matthew-pfohl", destination: "/a/matthew-pfohl.html" },

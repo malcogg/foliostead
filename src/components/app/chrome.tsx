@@ -30,11 +30,12 @@ export function PageHeader({ title, action }: { title: string; action?: React.Re
   );
 }
 
-export function MobileTitle({ title }: { title: string }) {
+export function MobileTitle({ title, action }: { title: string; action?: React.ReactNode }) {
   return (
     <div className="mb-3.5 flex flex-wrap items-center gap-2 min-[761px]:hidden">
       <h2 className={titleClass}>{title}</h2>
       <DemoPill />
+      {action ? <span className="ml-auto">{action}</span> : null}
     </div>
   );
 }

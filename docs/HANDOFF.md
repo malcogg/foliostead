@@ -43,7 +43,7 @@ New pages are typed React routes in `src/app`. HTML already in `public/` stays u
 | --- | --- |
 | `public/index-mosaic.html` | Homepage. `/` rewrites here. |
 | `public/classic-home.html` | Old homepage. `/index.html` rewrites here. It stays unlinked. |
-| `public/dashboard.html`, `public/dashboard/` | Workspace demo. `/dashboard` and `/guide` rewrite here. |
+| `/dashboard`, `/guide`, `/dashboard.html` | 308 to `/app/brochures`. The static dashboard files are retired. `public/v2/v2.css` stays, because the homepage and other public pages still load it. |
 | `public/pricing.html`, `public/agents.html`, `public/whats-new.html` | Public pages. |
 | `public/alp/` | Active Life company page and the two agent pages. |
 | `public/sf/` | Simplify Further company page. Models only. No agent page. |

@@ -6,4 +6,6 @@ export const routes = [
   { path: "/app/brochures", name: "app-brochures" },
   { path: "/app/brand", name: "app-brand" },
   { path: "/app/billing", name: "app-billing" },
+  { path: "/app/leads", name: "app-leads" },
+  { path: "/app/settings", name: "app-settings" },
 ] as const;
