@@ -3,7 +3,7 @@
 import type { LucideIcon } from "lucide-react";
 import { PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { IconButton } from "./icon-button";
 import { Tooltip } from "./tooltip";
@@ -38,6 +38,7 @@ export function Sidebar({ groups, footer = [], currentId, open, onOpenChange }: 
   const [collapsed, setCollapsed] = useState(false);
   const [mobile, setMobile] = useState(false);
   const [ready, setReady] = useState(false);
+  const asideRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const stored = localStorage.getItem(STORAGE_KEY);
@@ -53,13 +54,51 @@ export function Sidebar({ groups, footer = [], currentId, open, onOpenChange }: 
   }, []);
 
   useEffect(() => {
-    if (!open) return;
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") onOpenChange(false);
+    const main = document.getElementById("app-main");
+    const drawer = mobile && open;
+    if (main) {
+      if (drawer) main.setAttribute("inert", "");
+      else main.removeAttribute("inert");
     }
+    if (!drawer) return () => main?.removeAttribute("inert");
+
+    const root = asideRef.current;
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    root?.querySelector<HTMLElement>("button[aria-label='Close menu']")?.focus();
+
+    function focusable() {
+      if (!root) return [];
+      return [...root.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")].filter(
+        (el) => !el.hasAttribute("disabled"),
+      );
+    }
+
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        onOpenChange(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const items = focusable();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onOpenChange]);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      main?.removeAttribute("inert");
+      previous?.focus();
+    };
+  }, [open, mobile, onOpenChange]);
 
   function toggleCollapsed() {
     const next = !collapsed;
@@ -78,7 +117,22 @@ export function Sidebar({ groups, footer = [], currentId, open, onOpenChange }: 
   const hidden = mobile && !open;
 
   return (
+    <>
+    {mobile && open ? (
+      <button
+        type="button"
+        aria-label="Dismiss menu"
+        data-backdrop="true"
+        className="fixed inset-0 z-20 bg-ink/45 min-[761px]:hidden"
+        onClick={() => onOpenChange(false)}
+      />
+    ) : null}
     <aside
+      ref={asideRef}
+      id="app-menu"
+      role={mobile && open ? "dialog" : undefined}
+      aria-modal={mobile && open ? true : undefined}
+      aria-label={mobile && open ? "Menu" : undefined}
       data-ready={ready ? "true" : "false"}
       data-collapsed={collapsed ? "true" : "false"}
       data-open={open ? "true" : "false"}
@@ -105,6 +159,7 @@ export function Sidebar({ groups, footer = [], currentId, open, onOpenChange }: 
               <X aria-hidden size={16} strokeWidth={1.8} />
             </IconButton>
           ) : null}
+          {mobile ? null : (
           <IconButton
             label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             side={collapsed ? "right" : "bottom"}
@@ -117,6 +172,7 @@ export function Sidebar({ groups, footer = [], currentId, open, onOpenChange }: 
               <PanelLeftClose aria-hidden size={16} strokeWidth={1.8} />
             )}
           </IconButton>
+          )}
         </div>
       </div>
       <nav className="flex flex-1 flex-col gap-0.5">
@@ -158,6 +214,7 @@ export function Sidebar({ groups, footer = [], currentId, open, onOpenChange }: 
         </div>
       ) : null}
     </aside>
+    </>
   );
 }
 

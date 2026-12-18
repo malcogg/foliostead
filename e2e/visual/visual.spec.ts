@@ -101,17 +101,35 @@ const appShots = [
   { path: "/app/brochures?state=empty", name: "app-brochures-empty" },
   { path: "/app/brand", name: "app-brand" },
   { path: "/app/billing", name: "app-billing" },
+  { path: "/app/leads", name: "app-leads" },
+  { path: "/app/settings", name: "app-settings" },
+] as const;
+
+const tabShots = [
+  { path: "/app/leads?tab=new", name: "app-leads-new" },
+  { path: "/app/leads?tab=showings", name: "app-leads-showings" },
+  { path: "/app/leads?tab=follow-ups", name: "app-leads-follow-ups" },
+  { path: "/app/settings?tab=team", name: "app-settings-team" },
+  { path: "/app/settings?tab=notifications", name: "app-settings-notifications" },
+  { path: "/app/settings?tab=api", name: "app-settings-api" },
 ] as const;
 
 async function appReady(page: Page, path: string) {
-  const marker = path.includes("state=empty")
-    ? page.getByRole("heading", { name: "Make your first brochure" })
-    : path.includes("/brand")
-      ? page.getByLabel("Phone")
-      : path.includes("/billing")
-        ? page.getByRole("heading", { name: "Add credits" })
-        : page.getByText("220 Lake Shore DR #1008").first();
-  await expect(marker).toBeVisible();
+  const url = new URL(path, "http://127.0.0.1");
+  const tab = url.searchParams.get("tab");
+  if (path.startsWith("/app/leads") || path.startsWith("/app/settings")) {
+    const expected = tab ?? (path.startsWith("/app/leads") ? "all" : "workspace");
+    await expect(page.locator(`[data-app-tab="${expected}"]`)).toBeVisible();
+  } else {
+    const marker = path.includes("state=empty")
+      ? page.getByRole("heading", { name: "Make your first brochure" })
+      : path.includes("/brand")
+        ? page.getByLabel("Phone")
+        : path.includes("/billing")
+          ? page.getByRole("heading", { name: "Add credits" })
+          : page.getByText("220 Lake Shore DR #1008").first();
+    await expect(marker).toBeVisible();
+  }
   await settle(page);
 }
 
@@ -131,6 +149,16 @@ for (const shot of appShots) {
     await page.locator("aside[data-collapsed=true]").waitFor({ state: "visible" });
     await appReady(page, shot.path);
     await compare(page, `${shot.name}-collapsed-desktop.png`, shot.path, "desktop", { fullPage: true });
+  });
+}
+
+for (const shot of tabShots) {
+  test(shot.name, async ({ page }, info) => {
+    const viewport = info.project.name;
+    await page.addInitScript(() => localStorage.removeItem("fs-side"));
+    await page.goto(shot.path);
+    await appReady(page, shot.path);
+    await compare(page, `${shot.name}-${viewport}.png`, shot.path, viewport, { fullPage: true });
   });
 }
 

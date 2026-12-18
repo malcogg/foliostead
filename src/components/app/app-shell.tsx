@@ -51,9 +51,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         open={open}
         onOpenChange={setOpen}
       />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div id="app-main" className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-[54px] items-center gap-2.5 border-b border-line bg-white px-4 min-[761px]:hidden">
-          <IconButton label="Menu" onClick={() => setOpen(true)}>
+          <IconButton label="Menu" aria-controls="app-menu" aria-expanded={open} onClick={() => setOpen(true)}>
             <Menu aria-hidden size={18} strokeWidth={1.8} />
           </IconButton>
           <span className="text-[16px] font-bold">Foliostead</span>

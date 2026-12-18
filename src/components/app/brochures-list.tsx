@@ -2,6 +2,7 @@
 
 import { Ellipsis, Search } from "lucide-react";
 import { useMemo, useState } from "react";
+import { SideScroll } from "@/components/app/side-scroll";
 import { IconButton } from "@/components/ui/icon-button";
 import { Pill } from "@/components/ui/pill";
 import { useToast } from "@/components/ui/toast";
@@ -130,7 +131,7 @@ export function BrochuresList() {
               </article>
             ))}
           </div>
-          <div className="mt-4 overflow-x-auto rounded-card border border-line bg-card px-2 py-1">
+          <SideScroll cue="Swipe sideways for status, views, and leads.">
             <table className="w-full min-w-[560px] border-collapse text-[14px]">
               <thead>
                 <tr>
@@ -167,7 +168,7 @@ export function BrochuresList() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </SideScroll>
         </>
       )}
     </div>

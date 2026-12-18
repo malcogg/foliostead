@@ -175,7 +175,7 @@ export function ConnectTabs() {
         ))}
         <p className="snip-note">
           Example config for the product concept. Exact setup steps and sign-in method (API key or OAuth) vary by client and will be confirmed at launch. Keys are created in your dashboard under{" "}
-          <a href="/dashboard#keys" style={{ textDecoration: "underline" }}>
+          <a href="/app/settings?tab=api" style={{ textDecoration: "underline" }}>
             API keys / MCP
           </a>
           .

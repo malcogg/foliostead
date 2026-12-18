@@ -215,6 +215,57 @@ test("brochure search filters the sample row", async ({ page }) => {
   await expect(page.getByText("Nothing in drafts")).toBeVisible();
 });
 
+test("showings tab deep link highlights Leads", async ({ page }) => {
+  await page.goto("/app/leads?tab=showings");
+  await expect(page.locator("[data-app-tab=showings]")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Upcoming showings" })).toBeVisible();
+  await expect(page.locator("a[aria-label='Leads']")).toHaveAttribute("aria-current", "page");
+});
+
+test("api tab says no key is issued", async ({ page }) => {
+  await page.goto("/app/settings?tab=api");
+  await expect(page.locator("[data-app-tab=api]")).toBeVisible();
+  await expect(page.getByText("https://foliostead.app/mcp does not answer. No key is issued.")).toBeVisible();
+  await expect(page.locator("a[aria-label='Settings']")).toHaveAttribute("aria-current", "page");
+});
+
+test("leads export downloads the sample csv", async ({ page }) => {
+  await page.goto("/app/leads");
+  await page.locator("[data-app-tab=all]").waitFor();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export CSV" }).click();
+  expect((await download).suggestedFilename()).toBe("leads-sample.csv");
+  await expect(page.getByText("Sample file. Nothing was sent.")).toBeVisible();
+});
+
+test("brand save is in the phone title", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobile", "The phone title is hidden on the desktop header.");
+  await page.goto("/app/brand");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByTestId("toast")).toContainText("Applies for this visit only. Nothing is stored.");
+});
+
+test("brochure table tells you to swipe", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobile", "The swipe cue is the phone table.");
+  await page.goto("/app/brochures");
+  await expect(page.getByText("Swipe sideways for status, views, and leads.")).toBeVisible();
+});
+
+test("mobile drawer has a backdrop and no collapse control", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobile", "The drawer is the mobile sidebar.");
+  await page.goto("/app/brochures");
+  await page.locator("aside[data-ready=true]").waitFor({ state: "attached" });
+  await page.getByRole("button", { name: "Menu" }).click();
+  const menu = page.locator("aside[data-open=true]");
+  await expect(menu).toBeVisible();
+  await expect(page.getByRole("button", { name: "Dismiss menu" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Collapse sidebar" })).toHaveCount(0);
+  await expect(menu.getByRole("button", { name: "Close menu" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("aside[data-open=true]")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Menu" })).toBeFocused();
+});
+
 test("add credits says nothing is charged", async ({ page }) => {
   await page.goto("/app/billing");
   await page.locator("[data-app-ready]").waitFor();
@@ -256,6 +307,10 @@ async function crawl(page: Page, path: string, allow: Allow[]) {
     }
     if (path.includes("state=empty")) {
       await page.getByRole("heading", { name: "Make your first brochure" }).waitFor();
+    } else if (path.startsWith("/app/leads") || path.startsWith("/app/settings")) {
+      const tab = new URL(path, "http://127.0.0.1").searchParams.get("tab");
+      const expected = tab ?? (path.startsWith("/app/leads") ? "all" : "workspace");
+      await page.locator(`[data-app-tab="${expected}"]`).waitFor({ state: "visible" });
     } else if (path.startsWith("/app")) {
       await page.locator("[data-app-ready]").waitFor({ state: "visible" });
     }
