@@ -1,16 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { BrochuresEmpty } from "./brochures-empty";
 import { BrochuresList } from "./brochures-list";
 
-/** The filled list is the prerendered page. `?state=empty` swaps in after load. */
+function emptyNow() {
+  return new URLSearchParams(window.location.search).get("state") === "empty";
+}
+
+/** The filled list is prerendered. `?state=empty` is read from the URL on the client. */
 export function BrochuresPageBody() {
-  const [empty, setEmpty] = useState(false);
-
-  useEffect(() => {
-    setEmpty(new URLSearchParams(window.location.search).get("state") === "empty");
-  }, []);
-
+  const empty = useSyncExternalStore(() => () => {}, emptyNow, () => false);
   return empty ? <BrochuresEmpty /> : <BrochuresList />;
 }
