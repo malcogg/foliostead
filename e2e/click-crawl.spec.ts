@@ -245,6 +245,37 @@ test("brand save is in the phone title", async ({ page }, info) => {
   await expect(page.getByTestId("toast")).toContainText("Applies for this visit only. Nothing is stored.");
 });
 
+test("phone app pages stay within the screen", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobile", "The check is the 390px phone width.");
+  const paths = [
+    ...routes.filter((route) => route.path.startsWith("/app")).map((route) => route.path),
+    "/app/brochures?state=empty",
+    "/app/leads?tab=new",
+    "/app/leads?tab=showings",
+    "/app/leads?tab=follow-ups",
+    "/app/settings?tab=team",
+    "/app/settings?tab=notifications",
+    "/app/settings?tab=api",
+  ];
+  for (const path of paths) {
+    await page.goto(path);
+    if (path.includes("state=empty")) {
+      await page.getByRole("heading", { name: "Make your first brochure" }).waitFor();
+    } else if (path.startsWith("/app/leads") || path.startsWith("/app/settings")) {
+      const tab = new URL(path, "http://127.0.0.1").searchParams.get("tab");
+      const expected = tab ?? (path.startsWith("/app/leads") ? "all" : "workspace");
+      await page.locator(`[data-app-tab="${expected}"]`).waitFor({ state: "visible" });
+    } else {
+      await page.locator("[data-app-ready]").waitFor({ state: "visible" });
+    }
+    const size = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(size.scrollWidth, path).toBeLessThanOrEqual(size.innerWidth);
+  }
+});
+
 test("brochure table tells you to swipe", async ({ page }, info) => {
   test.skip(info.project.name !== "mobile", "The swipe cue is the phone table.");
   await page.goto("/app/brochures");

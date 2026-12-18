@@ -131,7 +131,7 @@ export function SettingsView() {
       ) : null}
 
       {tab === "notifications" ? (
-        <section className="mt-4 rounded-card border border-line bg-card p-5">
+        <section className="mt-4 min-w-0 rounded-card border border-line bg-card p-5">
           <div className="flex items-center gap-1.5">
             <h3 className="font-serif text-[19px] font-[450]">Notify me</h3>
             <InfoPopover label="More info">

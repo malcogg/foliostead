@@ -105,8 +105,8 @@ export function LeadsView() {
         ))}
       </div>
 
-      <div className="mt-4 grid items-start gap-4 min-[761px]:grid-cols-[1.7fr_1fr]">
-        <div>
+      <div className="mt-4 grid grid-cols-[minmax(0,1fr)] items-start gap-4 min-[761px]:grid-cols-[1.7fr_1fr]">
+        <div className="min-w-0">
           <div className="rounded-card border border-line bg-card px-2 py-1">
             <div className="flex items-center justify-between gap-2 px-3 py-2.5">
               <div role="tablist" aria-label="Lead tabs" className="flex flex-wrap gap-1.5">
@@ -234,7 +234,7 @@ export function LeadsView() {
         </div>
 
         {active ? (
-          <section className="rounded-card border border-line bg-card p-5">
+          <section className="min-w-0 rounded-card border border-line bg-card p-5">
             <div className="flex items-center justify-between gap-3">
               <h3 className="font-serif text-[19px] font-[450]">{active.name}</h3>
               <Pill tone={statusTone(active.status)}>{active.status}</Pill>
@@ -281,7 +281,7 @@ export function LeadsView() {
             </ol>
           </section>
         ) : (
-          <section className="rounded-card border border-line bg-card p-5 text-muted">Nothing in this tab</section>
+          <section className="min-w-0 rounded-card border border-line bg-card p-5 text-muted">Nothing in this tab</section>
         )}
       </div>
     </div>
