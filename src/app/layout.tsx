@@ -1,5 +1,7 @@
+import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
 import { DM_Sans, Fraunces, Geist, Geist_Mono } from "next/font/google";
+import { clerkConfigured } from "@/lib/payments";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -38,7 +40,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} ${dmSans.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {clerkConfigured() ? <ClerkProvider>{children}</ClerkProvider> : children}
+      </body>
     </html>
   );
 }

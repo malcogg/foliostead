@@ -33,20 +33,30 @@ const groups: SideGroup[] = [
   },
 ];
 
-const footer: SideItem[] = [
-  { id: "credits", label: sampleBalance.label, href: "/app/billing", icon: CreditCard },
-];
-
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({
+  children,
+  account = null,
+  mobileAccount = null,
+  creditLabel,
+}: {
+  children: React.ReactNode;
+  account?: React.ReactNode;
+  mobileAccount?: React.ReactNode;
+  creditLabel?: string;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const current = demoNav.find((item) => item.ready && item.href === pathname);
+  const footer: SideItem[] = [
+    { id: "credits", label: creditLabel ?? sampleBalance.label, href: "/app/billing", icon: CreditCard },
+  ];
 
   return (
     <div className="flex min-h-screen bg-paper font-dm text-[15px] leading-normal text-ink">
       <Sidebar
         groups={groups}
         footer={footer}
+        account={account}
         currentId={current?.id ?? ""}
         open={open}
         onOpenChange={setOpen}
@@ -57,6 +67,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Menu aria-hidden size={18} strokeWidth={1.8} />
           </IconButton>
           <span className="text-[16px] font-bold">Foliostead</span>
+          {mobileAccount ? <div className="ml-auto">{mobileAccount}</div> : null}
         </header>
         {children}
       </div>
