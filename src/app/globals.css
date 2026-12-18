@@ -72,11 +72,44 @@ body {
   font-family: var(--font-serif), Georgia, serif;
 }
 
+@keyframes fs-auth-bar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.fs-auth-bar {
+  transform-origin: left center;
+  animation: fs-auth-bar 4s linear forwards;
+}
+
+@keyframes fs-auth-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.fs-auth-in {
+  animation: fs-auth-in 400ms ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fs-side,
   .fs-toast,
-  .fs-skel {
+  .fs-skel,
+  .fs-auth-bar,
+  .fs-auth-in {
     transition: none;
     animation: none;
+  }
+
+  .fs-auth-bar {
+    transform: scaleX(1);
   }
 }
