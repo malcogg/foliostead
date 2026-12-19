@@ -26,7 +26,23 @@ const fieldClass =
 const visit = "Applies for this visit only. Nothing is stored.";
 const mcp = "https://foliostead.app/mcp does not answer. No key is issued.";
 
-export function SettingsView() {
+export type SettingsProfile = {
+  company: string;
+  name: string;
+  email: string;
+  phone: string;
+  sample: boolean;
+};
+
+const sampleProfile: SettingsProfile = {
+  company: sampleAgent.company,
+  name: sampleAgent.name,
+  email: sampleAgent.email,
+  phone: sampleAgent.phone,
+  sample: true,
+};
+
+export function SettingsView({ profile = sampleProfile }: { profile?: SettingsProfile }) {
   const toast = useToast();
   const [tab, replace] = useQueryTab(settingsTabs, "workspace");
   const [prefs, setPrefs] = useState(() => notifyPrefs.map((row) => ({ ...row })));
@@ -67,11 +83,11 @@ export function SettingsView() {
           <div className="grid gap-4 min-[761px]:grid-cols-2">
             <label className="flex flex-col gap-1.5 text-[13px] font-medium">
               Workspace
-              <input className={fieldClass} defaultValue={sampleAgent.company} />
+              <input className={fieldClass} defaultValue={profile.company} placeholder="Company name" />
             </label>
             <label className="flex flex-col gap-1.5 text-[13px] font-medium">
               Industry
-              <input className={fieldClass} defaultValue="Real estate" />
+              <input className={fieldClass} defaultValue={profile.sample ? "Real estate" : ""} placeholder="Industry" />
             </label>
             <label className="flex flex-col gap-1.5 text-[13px] font-medium">
               Time zone
@@ -107,23 +123,25 @@ export function SettingsView() {
               <tbody>
                 <tr>
                   <td className="border-b border-line px-3 py-3">
-                    <b className="text-[13px]">{sampleAgent.name}</b>
-                    <div className="text-[12px] text-muted">{sampleAgent.phone}</div>
+                    <b className="text-[13px]">{profile.name || "You"}</b>
+                    {profile.phone ? <div className="text-[12px] text-muted">{profile.phone}</div> : null}
                   </td>
                   <td className="border-b border-line px-3 py-3">
                     <Pill>Owner</Pill>
                   </td>
-                  <td className="whitespace-nowrap border-b border-line px-3 py-3 text-[13px]">{sampleAgent.email}</td>
+                  <td className="whitespace-nowrap border-b border-line px-3 py-3 text-[13px]">{profile.email}</td>
                 </tr>
-                <tr>
-                  <td className="border-b border-line px-3 py-3">
-                    <b className="text-[13px]">Sample · invited agent</b>
-                  </td>
-                  <td className="border-b border-line px-3 py-3">
-                    <Pill>Agent · pending</Pill>
-                  </td>
-                  <td className="whitespace-nowrap border-b border-line px-3 py-3 text-[13px] text-muted">Sample · not sent</td>
-                </tr>
+                {profile.sample ? (
+                  <tr>
+                    <td className="border-b border-line px-3 py-3">
+                      <b className="text-[13px]">Sample · invited agent</b>
+                    </td>
+                    <td className="border-b border-line px-3 py-3">
+                      <Pill>Agent · pending</Pill>
+                    </td>
+                    <td className="whitespace-nowrap border-b border-line px-3 py-3 text-[13px] text-muted">Sample · not sent</td>
+                  </tr>
+                ) : null}
               </tbody>
             </table>
           </SideScroll>

@@ -5,9 +5,9 @@ import { redirect } from "next/navigation";
 import { AccountButton } from "@/components/app/account-button";
 import { AppShell } from "@/components/app/app-shell";
 import { Providers } from "@/components/ui/providers";
-import { readCreditAccount } from "@/lib/credits";
+import { formatCredits, readCreditAccount } from "@/lib/credits";
 import { getSql } from "@/lib/db";
-import { clerkConfigured, paymentsConfigured } from "@/lib/payments";
+import { clerkConfigured } from "@/lib/payments";
 
 export const metadata: Metadata = {
   title: "Dashboard · Foliostead",
@@ -24,7 +24,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }
   return (
     <Providers>
-      <Suspense fallback={<AppShell creditLabel="Credits">{children}</AppShell>}>
+      <Suspense fallback={<AppShell creditLabel={formatCredits(0).label}>{children}</AppShell>}>
         <SignedInShell>{children}</SignedInShell>
       </Suspense>
     </Providers>
@@ -34,15 +34,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 async function SignedInShell({ children }: { children: React.ReactNode }) {
   const { userId } = await auth();
   if (!userId) redirect("/sign-in");
-  let creditLabel: string | undefined;
-  if (paymentsConfigured()) {
-    const sql = getSql();
-    if (sql) {
-      try {
-        creditLabel = (await readCreditAccount(sql, userId)).label;
-      } catch {
-        creditLabel = "Credits";
-      }
+  let creditLabel = formatCredits(0).label;
+  const sql = getSql();
+  if (sql) {
+    try {
+      creditLabel = (await readCreditAccount(sql, userId)).label;
+    } catch {
+      creditLabel = formatCredits(0).label;
     }
   }
   return (

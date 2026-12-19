@@ -21,6 +21,22 @@ const swatches = [
 
 const visit = "Applies for this visit only. Nothing is stored.";
 
+export type BrandProfile = {
+  company: string;
+  name: string;
+  email: string;
+  phone: string;
+  sample: boolean;
+};
+
+const sampleProfile: BrandProfile = {
+  company: sampleAgent.company,
+  name: sampleAgent.name,
+  email: sampleAgent.email,
+  phone: sampleAgent.phone,
+  sample: true,
+};
+
 export function BrandSaveButton() {
   const toast = useToast();
   return (
@@ -30,9 +46,9 @@ export function BrandSaveButton() {
   );
 }
 
-export function BrandKitEditor() {
+export function BrandKitEditor({ profile = sampleProfile }: { profile?: BrandProfile }) {
   const toast = useToast();
-  const [colors, setColors] = useState<BrandColors>(activeLifeColors);
+  const [colors, setColors] = useState<BrandColors>(profile.sample ? activeLifeColors : foliosteadColors);
   const [selected, setSelected] = useState<(typeof swatches)[number]["id"]>("paper");
   const [lock, setLock] = useState(true);
   const [ownContact, setOwnContact] = useState(true);
@@ -47,30 +63,40 @@ export function BrandKitEditor() {
       <div className="flex flex-col gap-4">
         <section className="rounded-card border border-line bg-card p-5">
           <div className="flex items-center justify-between gap-3">
-            <h3 className="font-serif text-[19px] font-[450] leading-[1.25]">Active Life</h3>
+            <h3 className="font-serif text-[19px] font-[450] leading-[1.25]">
+              {profile.sample ? "Active Life" : profile.company || "Your brand"}
+            </h3>
             <span className="inline-flex h-6 items-center rounded-full bg-ink px-[9px] text-[12px] font-semibold text-white">
               Default
             </span>
           </div>
           <div className="mt-3 grid gap-3 min-[761px]:grid-cols-2">
-            <Field label="Company" defaultValue={sampleAgent.company} />
-            <Field label="Agent" defaultValue={sampleAgent.name} />
-            <Field label="Phone" defaultValue={sampleAgent.phone} />
-            <Field label="Email" defaultValue={sampleAgent.email} />
+            <Field label="Company" defaultValue={profile.company} />
+            <Field label="Agent" defaultValue={profile.name} />
+            <Field label="Phone" defaultValue={profile.phone} />
+            <Field label="Email" defaultValue={profile.email} />
           </div>
-          <div className="mt-4 flex flex-wrap items-center gap-3.5">
-            <img
-              src={sampleAgent.photo}
-              alt=""
-              className="size-[52px] rounded-full object-cover object-[center_18%]"
-            />
-            <div className="rounded-[10px] bg-navy px-3 py-2">
-              <img src={sampleAgent.logo} alt="Active Life Properties" className="h-8 w-auto" />
+          {profile.sample ? (
+            <div className="mt-4 flex flex-wrap items-center gap-3.5">
+              <img
+                src={sampleAgent.photo}
+                alt=""
+                className="size-[52px] rounded-full object-cover object-[center_18%]"
+              />
+              <div className="rounded-[10px] bg-navy px-3 py-2">
+                <img src={sampleAgent.logo} alt="Active Life Properties" className="h-8 w-auto" />
+              </div>
+              <button type="button" className={appButtonClass("light", "sm")} onClick={() => toast("Nothing was stored.")}>
+                Upload
+              </button>
             </div>
-            <button type="button" className={appButtonClass("light", "sm")} onClick={() => toast("Nothing was stored.")}>
-              Upload
-            </button>
-          </div>
+          ) : (
+            <div className="mt-4">
+              <button type="button" className={appButtonClass("light", "sm")} onClick={() => toast("Nothing was stored.")}>
+                Upload
+              </button>
+            </div>
+          )}
         </section>
 
         <section className="rounded-card border border-line bg-card p-5">
@@ -122,17 +148,21 @@ export function BrandKitEditor() {
           >
             <div className="absolute left-[8%] right-[8%] top-[9%]">
               <div className="text-[9px] font-semibold uppercase tracking-[0.17em]" style={{ color: colors.accent }}>
-                {sampleBrochure.coverKicker}
+                {profile.sample ? sampleBrochure.coverKicker : profile.company || "Your company"}
               </div>
-              <div className="mt-1.5 font-serif text-[48px] font-normal leading-none">{sampleBrochure.coverMark}</div>
+              <div className="mt-1.5 font-serif text-[48px] font-normal leading-none">
+                {profile.sample ? sampleBrochure.coverMark : "Brochure"}
+              </div>
               <div className="mt-1 text-[8.4px] opacity-80">
-                {sampleBrochure.address} · {sampleBrochure.cityLine}
+                {profile.sample ? `${sampleBrochure.address} · ${sampleBrochure.cityLine}` : "Your listing"}
               </div>
               <div className="mt-2 font-serif text-[18px] font-normal" style={{ color: colors.accent }}>
-                {sampleBrochure.price}
+                {profile.sample ? sampleBrochure.price : ""}
               </div>
             </div>
-            <img src={sampleBrochure.photo} alt="" className="absolute bottom-0 left-0 h-[42%] w-full object-cover" />
+            {profile.sample ? (
+              <img src={sampleBrochure.photo} alt="" className="absolute bottom-0 left-0 h-[42%] w-full object-cover" />
+            ) : null}
           </div>
         </div>
         <section className="rounded-card border border-line bg-card p-5">

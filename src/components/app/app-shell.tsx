@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { IconButton } from "@/components/ui/icon-button";
 import { Sidebar, type SideGroup, type SideItem } from "@/components/ui/sidebar";
+import { formatCredits } from "@/lib/credits";
 import { sampleBalance } from "@/lib/demo/fixtures";
 import { demoNav, iconFor } from "@/lib/demo/nav";
 
@@ -48,7 +49,7 @@ export function AppShell({
   const [open, setOpen] = useState(false);
   const current = demoNav.find((item) => item.ready && item.href === pathname);
   const footer: SideItem[] = [
-    { id: "credits", label: creditLabel ?? sampleBalance.label, href: "/app/billing", icon: CreditCard },
+    { id: "credits", label: creditLabel ?? formatCredits(sampleBalance.credits).label, href: "/app/billing", icon: CreditCard },
   ];
 
   return (

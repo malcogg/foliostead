@@ -18,9 +18,10 @@ export type CreditAccount = {
 
 export function formatCredits(credits: number) {
   const safe = Number.isFinite(credits) ? Math.max(0, Math.trunc(credits)) : 0;
+  const noun = safe === 1 ? "credit" : "credits";
   return {
     credits: safe,
-    label: `${safe.toLocaleString("en-US")} cr`,
+    label: `${safe.toLocaleString("en-US")} ${noun}`,
     dollars: (safe / 100).toLocaleString("en-US", { style: "currency", currency: "USD" }),
   };
 }

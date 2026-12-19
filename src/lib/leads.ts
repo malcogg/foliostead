@@ -92,7 +92,7 @@ export async function saveAndAlert(lead: LeadInput, kind: string, ipHash: string
   let claimed = false;
   try {
     const books = await sql`
-      select b.id, b.street_address, b.price, a.email as agent_email
+      select b.id, b.street_address, b.price, b.clerk_user_id, a.email as agent_email
       from brochure b
       join agent a on a.id = b.agent_id
       where b.kind = ${kind}
@@ -103,6 +103,7 @@ export async function saveAndAlert(lead: LeadInput, kind: string, ipHash: string
     const address = textField(book, "street_address");
     const price = textField(book, "price");
     const agentEmail = textField(book, "agent_email");
+    const ownerId = textField(book, "clerk_user_id") || null;
     if (!id || !agentEmail || !address) return { ok: false, error: "bad_request" };
     const showing = [lead.date, lead.time].filter(Boolean).join(" · ");
     const leadKind = showing ? "showing" : "info";
@@ -110,8 +111,8 @@ export async function saveAndAlert(lead: LeadInput, kind: string, ipHash: string
     if (slot !== "ok") return { ok: false, error: slot };
     claimed = true;
     const saved = await sql`
-      insert into lead (brochure_id, kind, name, email, phone, showing, status)
-      values (${id}::uuid, ${leadKind}, ${lead.name}, ${lead.email}, ${lead.phone}, ${showing || null}, 'saved')
+      insert into lead (brochure_id, clerk_user_id, kind, name, email, phone, showing, status)
+      values (${id}::uuid, ${ownerId}, ${leadKind}, ${lead.name}, ${lead.email}, ${lead.phone}, ${showing || null}, 'saved')
       returning id
     `;
     const leadId = textField(saved[0] || {}, "id");

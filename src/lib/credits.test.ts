@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Stripe from "stripe";
-import { grantCredits, readCreditAccount } from "./credits";
+import { formatCredits, grantCredits, readCreditAccount } from "./credits";
 import type { Sql } from "./db";
 import {
   appOrigin,
@@ -19,6 +19,14 @@ const saved = {
 afterEach(() => {
   if (saved.STRIPE_PRICE_10 === undefined) delete process.env.STRIPE_PRICE_10;
   else process.env.STRIPE_PRICE_10 = saved.STRIPE_PRICE_10;
+});
+
+describe("formatCredits", () => {
+  it("spells out credit and credits", () => {
+    expect(formatCredits(0).label).toBe("0 credits");
+    expect(formatCredits(1).label).toBe("1 credit");
+    expect(formatCredits(1000).label).toBe("1,000 credits");
+  });
 });
 
 const paid = {
