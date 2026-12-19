@@ -1,8 +1,9 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Pill } from "@/components/ui/pill";
 import { formatCredits } from "@/lib/credits";
 import { PACKS, P, sampleBookCredits } from "@/lib/pricing";
-import { Check, InfoButton, MarketingScreen, SoonButton } from "./chrome";
+import { Check, InfoButton, MarketingScreen } from "./chrome";
 
 const rows = [
   ["Import", "Import one property", "16"],
@@ -62,9 +63,12 @@ export function PricingView() {
               <span className="text-[12px] text-muted">Other Free limits</span>
               <InfoButton label="Live books, views, leads, badge: open question for Michael." />
             </div>
-            <SoonButton message="Start free opens in a later step." kind="dark" className="mt-4 w-full">
+            <Link
+              href="/sign-up"
+              className="mt-4 inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-ink bg-ink px-[18px] text-[14px] font-semibold whitespace-nowrap text-white no-underline"
+            >
               Start free
-            </SoonButton>
+            </Link>
           </div>
 
           <div className="rounded-card border border-line bg-card p-5">
@@ -77,9 +81,12 @@ export function PricingView() {
               <span className="text-[12px] text-muted">Paid-only extras</span>
               <InfoButton label="Volume, branding removal, team, analytics: Michael’s call. Existing extras (follow-ups, custom domain, badge removal, Insights) stay per-action." />
             </div>
-            <SoonButton message="Top up opens in a later step." className="mt-6 w-full">
+            <Link
+              href="/app/billing"
+              className="mt-6 inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-line-strong bg-white px-[18px] text-[14px] font-semibold whitespace-nowrap text-ink no-underline"
+            >
               Top up
-            </SoonButton>
+            </Link>
           </div>
 
           <div className="rounded-card border border-line bg-card p-5">

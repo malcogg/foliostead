@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 const links = [
@@ -40,9 +41,9 @@ export function AgentsNav() {
           )}
         </nav>
         <div className="right">
-          <a className="btn btn-ink btn-sm" href="/dashboard" data-auth="up">
+          <Link className="btn btn-ink btn-sm" href="/sign-up">
             Start free
-          </a>
+          </Link>
           <button
             type="button"
             className="btn btn-ghost btn-sm burger"
