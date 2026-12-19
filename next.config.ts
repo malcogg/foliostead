@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
       { source: "/dashboard", destination: "/app/brochures", permanent: true },
       { source: "/dashboard.html", destination: "/app/brochures", permanent: true },
       { source: "/guide", destination: "/app/brochures", permanent: true },
+      { source: "/app/addons", destination: "/app/3d-jobs", permanent: true },
     ];
   },
   async rewrites() {
