@@ -67,7 +67,7 @@ function SampleBoard({ data }: { data: SampleAnalytics }) {
         {stats.map((stat) => (
           <section key={stat.label} className="rounded-card border border-line bg-card p-5">
             <div className="flex items-start justify-between gap-2">
-              <div className="font-serif text-[34px] font-[350] leading-none">{stat.value}</div>
+              <div className="whitespace-nowrap font-serif text-[28px] font-[350] leading-none min-[761px]:text-[34px]">{stat.value}</div>
               <stat.icon aria-hidden size={18} strokeWidth={1.8} className="text-muted" />
             </div>
             <div className="mt-1.5 text-[12.5px] text-muted">{stat.label}</div>
@@ -136,7 +136,7 @@ function LiveBoard({ data }: { data: AnalyticsSummary }) {
         {stats.map((stat) => (
           <section key={stat.label} className="rounded-card border border-line bg-card p-5">
             <div className="flex items-start justify-between gap-2">
-              <div className="font-serif text-[34px] font-[350] leading-none">{stat.value}</div>
+              <div className="whitespace-nowrap font-serif text-[28px] font-[350] leading-none min-[761px]:text-[34px]">{stat.value}</div>
               <stat.icon aria-hidden size={18} strokeWidth={1.8} className="text-muted" />
             </div>
             <div className="mt-1.5 text-[12.5px] text-muted">{stat.label}</div>
