@@ -102,7 +102,10 @@ const appShots = [
   { path: "/app/brand", name: "app-brand" },
   { path: "/app/billing", name: "app-billing" },
   { path: "/app/leads", name: "app-leads" },
+  { path: "/app/analytics", name: "app-analytics" },
+  { path: "/app/3d-jobs", name: "app-3d-jobs" },
   { path: "/app/settings", name: "app-settings" },
+  { path: "/app/notifications", name: "app-notifications" },
 ] as const;
 
 const tabShots = [
@@ -127,7 +130,13 @@ async function appReady(page: Page, path: string) {
         ? page.getByLabel("Phone")
         : path.includes("/billing")
           ? page.getByRole("heading", { name: "Add credits" })
-          : page.getByText("220 Lake Shore DR #1008").first();
+          : path.includes("/analytics")
+            ? page.getByText("Views", { exact: true }).first()
+            : path.includes("/3d-jobs")
+              ? page.getByText("Running", { exact: true }).first()
+              : path.includes("/notifications")
+                ? page.getByRole("button", { name: "Mark read" })
+                : page.getByText("220 Lake Shore DR #1008").first();
     await expect(marker).toBeVisible();
   }
   await settle(page);

@@ -8,6 +8,7 @@ const redirects = [
   ["/dashboard", "/app/brochures"],
   ["/dashboard.html", "/app/brochures"],
   ["/guide", "/app/brochures"],
+  ["/app/addons", "/app/3d-jobs"],
 ] as const;
 
 for (const [from, to] of redirects) {

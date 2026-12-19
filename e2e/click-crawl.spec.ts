@@ -335,6 +335,8 @@ test("add credits says nothing is charged", async ({ page, request }) => {
   await expect(page.getByRole("link", { name: "Foliostead" })).toHaveAttribute("href", "/");
   const checkout = await request.post("/api/stripe/checkout", { data: { usd: 10, credits: 999999 } });
   expect(checkout.status()).toBe(503);
+  const marked = await request.post("/api/notifications/read", { data: { keys: ["lead:sample"] } });
+  expect(marked.status()).toBe(503);
   const webhook = await request.post("/api/stripe/webhook", { data: { type: "checkout.session.completed" } });
   expect(webhook.status()).toBe(503);
   await page.goto("/app/brand");
