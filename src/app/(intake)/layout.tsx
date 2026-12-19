@@ -1,3 +1,5 @@
+import { Providers } from "@/components/ui/providers";
+
 export default function IntakeLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return <Providers>{children}</Providers>;
 }
