@@ -8,7 +8,6 @@ export default function AgentsLayout({ children }: { children: React.ReactNode }
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap"
       />
       <link rel="stylesheet" href="/v2/v2.css" />
-      <link rel="stylesheet" href="/assets/auth-sheet.css" />
       <style>{`
         .v2p {
           --paper: #F6F5F1; --paper2: #EFEDE7; --ink: #0C0D0F; --muted: #6B6E73;

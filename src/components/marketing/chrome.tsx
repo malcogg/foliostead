@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { IconButton } from "@/components/ui/icon-button";
 import { useToast } from "@/components/ui/toast";
@@ -95,12 +96,12 @@ export function MarketingNav({ current }: { current?: string }) {
           ),
         )}
       </div>
-      <SoonButton message="Sign in opens in a later step." small>
+      <Link href="/sign-in" className={buttonClass("light", true)}>
         Sign in
-      </SoonButton>
-      <SoonButton message="Start free opens in a later step." kind="dark" small>
+      </Link>
+      <Link href="/sign-up" className={buttonClass("dark", true)}>
         Start free
-      </SoonButton>
+      </Link>
     </div>
   );
 }

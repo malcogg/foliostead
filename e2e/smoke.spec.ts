@@ -34,6 +34,41 @@ test("homepage Sign in and Start free open the auth pages", async ({ page }, inf
   await expect(page).toHaveURL(/\/sign-up/);
 });
 
+test("pricing and capture-guide auth links open the auth pages", async ({ page }) => {
+  await page.goto("/pricing");
+  await expect(page.getByText("Sign in opens in a later step.")).toHaveCount(0);
+  await expect(page.getByText("Start free opens in a later step.")).toHaveCount(0);
+  await expect(page.getByText("Create your account")).toHaveCount(0);
+  await page.getByRole("link", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/sign-in/);
+  await page.goto("/pricing");
+  await page.locator("#screen").getByRole("link", { name: "Start free" }).first().click();
+  await expect(page).toHaveURL(/\/sign-up/);
+  await page.goto("/pricing");
+  await page.locator("#screen").getByRole("link", { name: "Start free" }).nth(1).click();
+  await expect(page).toHaveURL(/\/sign-up/);
+  await page.goto("/pricing");
+  await page.getByRole("link", { name: "Top up" }).click();
+  await expect(page).toHaveURL(/\/app\/billing|\/sign-in/);
+  await page.goto("/capture-guide");
+  await page.getByRole("link", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/sign-in/);
+  await page.goto("/capture-guide");
+  await page.getByRole("link", { name: "Start free" }).click();
+  await expect(page).toHaveURL(/\/sign-up/);
+});
+
+test("agents and whats-new Start free open sign-up", async ({ page }) => {
+  await page.goto("/agents");
+  await expect(page.getByText("Create your account")).toHaveCount(0);
+  await page.getByRole("link", { name: "Start free" }).click();
+  await expect(page).toHaveURL(/\/sign-up/);
+  await page.goto("/whats-new.html");
+  await expect(page.getByText("Create your account")).toHaveCount(0);
+  await page.getByRole("link", { name: "Start free" }).click();
+  await expect(page).toHaveURL(/\/sign-up/);
+});
+
 test("SSO callback routes answer", async ({ page }) => {
   for (const path of ["/sign-in/sso-callback", "/sign-up/sso-callback"]) {
     const response = await page.goto(path);

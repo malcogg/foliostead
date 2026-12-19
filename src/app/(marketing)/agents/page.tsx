@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import { AgentsNav, ConnectTabs } from "./chrome";
 
 export const metadata: Metadata = {
@@ -261,7 +260,6 @@ export default function AgentsPage() {
           </span>
         </div>
       </footer>
-      <Script src="/assets/auth-sheet.js" strategy="afterInteractive" />
     </>
   );
 }
