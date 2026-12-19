@@ -10,5 +10,25 @@
   {
     "path": "/sign-up/[[...sign-up]]",
     "reason": "Clerk sign-up. The click test opens it. It is not a visual baseline."
+  },
+  {
+    "path": "/new/[draftId]/details",
+    "reason": "Keyless crawl and visuals use /new/local/details. Signed-in drafts use a real id."
+  },
+  {
+    "path": "/new/[draftId]/photos",
+    "reason": "Keyless crawl and visuals use /new/local/photos. Signed-in drafts use a real id."
+  },
+  {
+    "path": "/new/[draftId]/branding",
+    "reason": "Keyless crawl and visuals use /new/local/branding. Signed-in drafts use a real id."
+  },
+  {
+    "path": "/new/[draftId]/style",
+    "reason": "Keyless crawl and visuals use /new/local/style. Signed-in drafts use a real id."
+  },
+  {
+    "path": "/new/[draftId]/preview",
+    "reason": "Keyless crawl and visuals use /new/local/preview. Signed-in drafts use a real id."
   }
 ]

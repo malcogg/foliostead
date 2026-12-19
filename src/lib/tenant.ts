@@ -3,8 +3,10 @@ import type { Row, Sql } from "./db";
 export type TenantBrochure = {
   id: string;
   address: string;
+  city: string;
   price: string;
   kind: string;
+  status: "draft" | "live" | "archived";
 };
 
 export type TenantLead = {
@@ -44,17 +46,22 @@ function whenLabel(value: unknown) {
 /** Brochures owned by this Clerk user. Public sample rows have a null owner and stay out. */
 export async function listBrochures(sql: Sql, clerkUserId: string): Promise<TenantBrochure[]> {
   const rows = await sql`
-    select id, street_address, price, kind
+    select id, street_address, city, price, kind, status
     from brochure
     where clerk_user_id = ${clerkUserId}
     order by created_at desc
   `;
-  return rows.map((row) => ({
-    id: text(row, "id"),
-    address: text(row, "street_address"),
-    price: text(row, "price"),
-    kind: text(row, "kind"),
-  }));
+  return rows.map((row) => {
+    const status = text(row, "status");
+    return {
+      id: text(row, "id"),
+      address: text(row, "street_address"),
+      city: text(row, "city"),
+      price: text(row, "price"),
+      kind: text(row, "kind"),
+      status: status === "live" || status === "archived" ? status : "draft",
+    };
+  });
 }
 
 /** Leads on brochures owned by this Clerk user. Never returns another owner's rows. */

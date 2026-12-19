@@ -1,0 +1,57 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import type { BrochureDraft, DraftPatch } from "@/lib/brochure-draft";
+import { LOCAL_DRAFT_ID } from "@/lib/brochure-draft";
+
+const KEY = "fs-intake-draft";
+
+function subscribe(onStoreChange: () => void) {
+  window.addEventListener("storage", onStoreChange);
+  return () => window.removeEventListener("storage", onStoreChange);
+}
+
+export function readLocalDraft(): BrochureDraft | null {
+  try {
+    const raw = sessionStorage.getItem(KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as BrochureDraft;
+  } catch {
+    return null;
+  }
+}
+
+export function writeLocalDraft(draft: BrochureDraft) {
+  sessionStorage.setItem(KEY, JSON.stringify({ ...draft, id: LOCAL_DRAFT_ID }));
+}
+
+/** Keyless steps read the device draft. Signed-in steps keep the server row. */
+export function useIntakeDraft(persist: boolean, draft: BrochureDraft) {
+  const raw = useSyncExternalStore(
+    subscribe,
+    () => (persist ? "" : sessionStorage.getItem(KEY) ?? ""),
+    () => "",
+  );
+  if (persist || !raw) return draft;
+  try {
+    return JSON.parse(raw) as BrochureDraft;
+  } catch {
+    return draft;
+  }
+}
+
+export async function saveDraft(persist: boolean, draft: BrochureDraft, patch: DraftPatch) {
+  const next = { ...draft, ...patch, facts: patch.facts ?? draft.facts };
+  if (!persist) {
+    writeLocalDraft(next);
+    return next;
+  }
+  const response = await fetch(`/api/brochures/${draft.id}`, {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(patch),
+  });
+  const body = (await response.json()) as { ok?: boolean; draft?: BrochureDraft };
+  if (!response.ok || !body.draft) throw new Error("not_saved");
+  return body.draft;
+}
