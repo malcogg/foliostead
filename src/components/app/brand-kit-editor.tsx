@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { createContext, useContext, useMemo, useState } from "react";
 import { appButtonClass } from "@/components/app/chrome";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
@@ -27,6 +27,10 @@ export type BrandProfile = {
   email: string;
   phone: string;
   sample: boolean;
+  persist?: boolean;
+  colors?: BrandColors;
+  lockBrand?: boolean;
+  agentsEditContact?: boolean;
 };
 
 const sampleProfile: BrandProfile = {
@@ -37,10 +41,86 @@ const sampleProfile: BrandProfile = {
   sample: true,
 };
 
+type BrandDraft = {
+  company: string;
+  name: string;
+  email: string;
+  phone: string;
+  colors: BrandColors;
+  lock: boolean;
+  ownContact: boolean;
+};
+
+const BrandDraftContext = createContext<{
+  persist: boolean;
+  draft: BrandDraft;
+  setDraft: (next: BrandDraft | ((current: BrandDraft) => BrandDraft)) => void;
+} | null>(null);
+
+function useBrandDraft() {
+  const value = useContext(BrandDraftContext);
+  if (!value) throw new Error("Brand kit is missing its draft.");
+  return value;
+}
+
+export function BrandKitProvider({
+  profile = sampleProfile,
+  children,
+}: {
+  profile?: BrandProfile;
+  children: React.ReactNode;
+}) {
+  const persist = Boolean(profile.persist) && !profile.sample;
+  const [draft, setDraft] = useState<BrandDraft>({
+    company: profile.company,
+    name: profile.name,
+    email: profile.email,
+    phone: profile.phone,
+    colors: profile.colors ?? (profile.sample ? activeLifeColors : foliosteadColors),
+    lock: profile.lockBrand ?? true,
+    ownContact: profile.agentsEditContact ?? true,
+  });
+  const value = useMemo(() => ({ persist, draft, setDraft }), [persist, draft]);
+  return <BrandDraftContext.Provider value={value}>{children}</BrandDraftContext.Provider>;
+}
+
 export function BrandSaveButton() {
   const toast = useToast();
+  const { persist, draft } = useBrandDraft();
+  const [pending, setPending] = useState(false);
+
+  async function save() {
+    if (!persist) {
+      toast(visit);
+      return;
+    }
+    if (pending) return;
+    setPending(true);
+    try {
+      const response = await fetch("/api/account/brand", {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          companyName: draft.company,
+          contactName: draft.name,
+          contactEmail: draft.email,
+          contactPhone: draft.phone,
+          colors: draft.colors,
+          lockBrand: draft.lock,
+          agentsEditContact: draft.ownContact,
+        }),
+      });
+      const body = (await response.json()) as { ok?: boolean };
+      toast(response.ok && body.ok ? "Saved" : "Could not save.");
+    } catch {
+      toast("Could not save.");
+    } finally {
+      setPending(false);
+    }
+  }
+
   return (
-    <button type="button" className={appButtonClass("dark", "sm")} onClick={() => toast(visit)}>
+    <button type="button" className={appButtonClass("dark", "sm")} onClick={() => void save()}>
       Save
     </button>
   );
@@ -48,14 +128,12 @@ export function BrandSaveButton() {
 
 export function BrandKitEditor({ profile = sampleProfile }: { profile?: BrandProfile }) {
   const toast = useToast();
-  const [colors, setColors] = useState<BrandColors>(profile.sample ? activeLifeColors : foliosteadColors);
+  const { persist, draft, setDraft } = useBrandDraft();
   const [selected, setSelected] = useState<(typeof swatches)[number]["id"]>("paper");
-  const [lock, setLock] = useState(true);
-  const [ownContact, setOwnContact] = useState(true);
 
   function pick(id: (typeof swatches)[number]["id"]) {
     setSelected(id);
-    toast(visit);
+    if (!persist) toast(visit);
   }
 
   return (
@@ -64,17 +142,29 @@ export function BrandKitEditor({ profile = sampleProfile }: { profile?: BrandPro
         <section className="rounded-card border border-line bg-card p-5">
           <div className="flex items-center justify-between gap-3">
             <h3 className="font-serif text-[19px] font-[450] leading-[1.25]">
-              {profile.sample ? "Active Life" : profile.company || "Your brand"}
+              {profile.sample ? "Active Life" : draft.company || "Your brand"}
             </h3>
             <span className="inline-flex h-6 items-center rounded-full bg-ink px-[9px] text-[12px] font-semibold text-white">
               Default
             </span>
           </div>
           <div className="mt-3 grid gap-3 min-[761px]:grid-cols-2">
-            <Field label="Company" defaultValue={profile.company} />
-            <Field label="Agent" defaultValue={profile.name} />
-            <Field label="Phone" defaultValue={profile.phone} />
-            <Field label="Email" defaultValue={profile.email} />
+            <Field
+              label="Company"
+              value={draft.company}
+              onChange={(company) => setDraft((current) => ({ ...current, company }))}
+            />
+            <Field label="Agent" value={draft.name} onChange={(name) => setDraft((current) => ({ ...current, name }))} />
+            <Field
+              label="Phone"
+              value={draft.phone}
+              onChange={(phone) => setDraft((current) => ({ ...current, phone }))}
+            />
+            <Field
+              label="Email"
+              value={draft.email}
+              onChange={(email) => setDraft((current) => ({ ...current, email }))}
+            />
           </div>
           {profile.sample ? (
             <div className="mt-4 flex flex-wrap items-center gap-3.5">
@@ -115,7 +205,7 @@ export function BrandKitEditor({ profile = sampleProfile }: { profile?: BrandPro
               >
                 <span
                   className="block size-11 rounded-[10px] border border-line-strong"
-                  style={{ background: colors[swatch.id] }}
+                  style={{ background: draft.colors[swatch.id] }}
                 />
                 <span className="text-[12px] text-muted">{swatch.label}</span>
               </button>
@@ -125,7 +215,7 @@ export function BrandKitEditor({ profile = sampleProfile }: { profile?: BrandPro
               Fraunces + DM Sans
             </span>
           </div>
-          <p className="mt-3 text-[12.5px] text-muted">{visit}</p>
+          <p className="mt-3 text-[12.5px] text-muted">{persist ? "Save writes this brand kit." : visit}</p>
         </section>
 
         <section className="rounded-card border border-line bg-card p-5">
@@ -135,8 +225,16 @@ export function BrandKitEditor({ profile = sampleProfile }: { profile?: BrandPro
               Proposed
             </span>
           </div>
-          <Rule label="Lock logo + colors" checked={lock} onChange={setLock} />
-          <Rule label="Agents edit own contact" checked={ownContact} onChange={setOwnContact} />
+          <Rule
+            label="Lock logo + colors"
+            checked={draft.lock}
+            onChange={(lock) => setDraft((current) => ({ ...current, lock }))}
+          />
+          <Rule
+            label="Agents edit own contact"
+            checked={draft.ownContact}
+            onChange={(ownContact) => setDraft((current) => ({ ...current, ownContact }))}
+          />
         </section>
       </div>
 
@@ -144,11 +242,11 @@ export function BrandKitEditor({ profile = sampleProfile }: { profile?: BrandPro
         <div className="grid place-items-center rounded-card border border-line bg-paper-2 p-5">
           <div
             className="relative h-[310px] w-[240px] overflow-hidden rounded-[6px] text-[#F5F3EE] shadow-float"
-            style={{ background: colors.ink }}
+            style={{ background: draft.colors.ink }}
           >
             <div className="absolute left-[8%] right-[8%] top-[9%]">
-              <div className="text-[9px] font-semibold uppercase tracking-[0.17em]" style={{ color: colors.accent }}>
-                {profile.sample ? sampleBrochure.coverKicker : profile.company || "Your company"}
+              <div className="text-[9px] font-semibold uppercase tracking-[0.17em]" style={{ color: draft.colors.accent }}>
+                {profile.sample ? sampleBrochure.coverKicker : draft.company || "Your company"}
               </div>
               <div className="mt-1.5 font-serif text-[48px] font-normal leading-none">
                 {profile.sample ? sampleBrochure.coverMark : "Brochure"}
@@ -156,7 +254,7 @@ export function BrandKitEditor({ profile = sampleProfile }: { profile?: BrandPro
               <div className="mt-1 text-[8.4px] opacity-80">
                 {profile.sample ? `${sampleBrochure.address} · ${sampleBrochure.cityLine}` : "Your listing"}
               </div>
-              <div className="mt-2 font-serif text-[18px] font-normal" style={{ color: colors.accent }}>
+              <div className="mt-2 font-serif text-[18px] font-normal" style={{ color: draft.colors.accent }}>
                 {profile.sample ? sampleBrochure.price : ""}
               </div>
             </div>
@@ -172,8 +270,8 @@ export function BrandKitEditor({ profile = sampleProfile }: { profile?: BrandPro
               name="Foliostead default"
               action="Use"
               onClick={() => {
-                setColors(foliosteadColors);
-                toast(visit);
+                setDraft((current) => ({ ...current, colors: foliosteadColors }));
+                if (!persist) toast(visit);
               }}
             />
             <KitRow name="New kit" action="Create" onClick={() => toast("Nothing was stored.")} />
@@ -184,14 +282,23 @@ export function BrandKitEditor({ profile = sampleProfile }: { profile?: BrandPro
   );
 }
 
-function Field({ label, defaultValue }: { label: string; defaultValue: string }) {
+function Field({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (next: string) => void;
+}) {
   const id = label.toLowerCase();
   return (
     <label htmlFor={id} className="flex flex-col gap-1.5 text-[12.5px] font-semibold leading-[1.2] text-[#35383d]">
       {label}
       <input
         id={id}
-        defaultValue={defaultValue}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
         className="h-[42px] w-full rounded-[10px] border border-line-strong bg-white px-3 text-[14.5px] font-medium text-ink"
       />
     </label>

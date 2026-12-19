@@ -32,6 +32,11 @@ export type SettingsProfile = {
   email: string;
   phone: string;
   sample: boolean;
+  persist?: boolean;
+  industry?: string;
+  timezone?: string;
+  customDomain?: string;
+  notify?: { id: string; email: boolean; inApp: boolean }[];
 };
 
 const sampleProfile: SettingsProfile = {
@@ -44,17 +49,69 @@ const sampleProfile: SettingsProfile = {
 
 export function SettingsView({ profile = sampleProfile }: { profile?: SettingsProfile }) {
   const toast = useToast();
+  const persist = Boolean(profile.persist) && !profile.sample;
   const [tab, replace] = useQueryTab(settingsTabs, "workspace");
-  const [prefs, setPrefs] = useState(() => notifyPrefs.map((row) => ({ ...row })));
+  const [company, setCompany] = useState(profile.company);
+  const [industry, setIndustry] = useState(profile.industry ?? (profile.sample ? "Real estate" : ""));
+  const [timezone, setTimezone] = useState(profile.timezone ?? "America/New_York");
+  const [customDomain, setCustomDomain] = useState(profile.customDomain ?? "");
+  const [prefs, setPrefs] = useState(() =>
+    notifyPrefs.map((row) => {
+      const saved = profile.notify?.find((item) => item.id === row.id);
+      return { ...row, email: saved?.email ?? row.email, inApp: saved?.inApp ?? row.inApp };
+    }),
+  );
+  const [pending, setPending] = useState(false);
 
   function selectTab(next: SettingsTab) {
     if (next === tab) toast("Already selected");
     else replace("/app/settings", next);
   }
 
-  function toggle(id: string, channel: "email" | "inApp", next: boolean) {
-    setPrefs((rows) => rows.map((row) => (row.id === id ? { ...row, [channel]: next } : row)));
-    toast(visit);
+  async function putSettings(nextPrefs = prefs) {
+    const response = await fetch("/api/account/settings", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        companyName: company,
+        industry,
+        timezone,
+        customDomain,
+        notify: Object.fromEntries(nextPrefs.map((row) => [row.id, { email: row.email, inApp: row.inApp }])),
+      }),
+    });
+    const body = (await response.json()) as { ok?: boolean };
+    return response.ok && body.ok === true;
+  }
+
+  async function saveWorkspace() {
+    if (!persist) {
+      toast(visit);
+      return;
+    }
+    if (pending) return;
+    setPending(true);
+    try {
+      toast((await putSettings()) ? "Saved" : "Could not save.");
+    } catch {
+      toast("Could not save.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function toggle(id: string, channel: "email" | "inApp", next: boolean) {
+    const nextPrefs = prefs.map((row) => (row.id === id ? { ...row, [channel]: next } : row));
+    setPrefs(nextPrefs);
+    if (!persist) {
+      toast(visit);
+      return;
+    }
+    try {
+      toast((await putSettings(nextPrefs)) ? "Saved" : "Could not save.");
+    } catch {
+      toast("Could not save.");
+    }
   }
 
   return (
@@ -83,25 +140,40 @@ export function SettingsView({ profile = sampleProfile }: { profile?: SettingsPr
           <div className="grid gap-4 min-[761px]:grid-cols-2">
             <label className="flex flex-col gap-1.5 text-[13px] font-medium">
               Workspace
-              <input className={fieldClass} defaultValue={profile.company} placeholder="Company name" />
+              <input
+                className={fieldClass}
+                value={company}
+                onChange={(event) => setCompany(event.target.value)}
+                placeholder="Company name"
+              />
             </label>
             <label className="flex flex-col gap-1.5 text-[13px] font-medium">
               Industry
-              <input className={fieldClass} defaultValue={profile.sample ? "Real estate" : ""} placeholder="Industry" />
+              <input
+                className={fieldClass}
+                value={industry}
+                onChange={(event) => setIndustry(event.target.value)}
+                placeholder="Industry"
+              />
             </label>
             <label className="flex flex-col gap-1.5 text-[13px] font-medium">
               Time zone
-              <input className={fieldClass} defaultValue="America/New_York" />
+              <input className={fieldClass} value={timezone} onChange={(event) => setTimezone(event.target.value)} />
             </label>
             <label className="flex flex-col gap-1.5 text-[13px] font-medium">
               <span className="flex items-center gap-1.5">
                 Custom domain
                 <InfoPopover label="More info">A custom domain is a proposed extra. Nothing is connected.</InfoPopover>
               </span>
-              <input className={fieldClass} placeholder="brochures.yourdomain.com" />
+              <input
+                className={fieldClass}
+                value={customDomain}
+                onChange={(event) => setCustomDomain(event.target.value)}
+                placeholder="brochures.yourdomain.com"
+              />
             </label>
           </div>
-          <button type="button" className={cn(appButtonClass("dark", "sm"), "mt-4")} onClick={() => toast(visit)}>
+          <button type="button" className={cn(appButtonClass("dark", "sm"), "mt-4")} onClick={() => void saveWorkspace()}>
             Save
           </button>
         </section>
@@ -180,7 +252,7 @@ export function SettingsView({ profile = sampleProfile }: { profile?: SettingsPr
                         label={`Email ${row.label}`}
                         hideLabel
                         checked={row.email}
-                        onCheckedChange={(next) => toggle(row.id, "email", next)}
+                        onCheckedChange={(next) => void toggle(row.id, "email", next)}
                       />
                     </td>
                     <td className="border-b border-line px-3 py-3">
@@ -188,7 +260,7 @@ export function SettingsView({ profile = sampleProfile }: { profile?: SettingsPr
                         label={`In-app ${row.label}`}
                         hideLabel
                         checked={row.inApp}
-                        onCheckedChange={(next) => toggle(row.id, "inApp", next)}
+                        onCheckedChange={(next) => void toggle(row.id, "inApp", next)}
                       />
                     </td>
                   </tr>
