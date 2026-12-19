@@ -2,9 +2,11 @@ import { auth, currentUser } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { BrandKitEditor, BrandSaveButton } from "@/components/app/brand-kit-editor";
+import { BrandKitEditor, BrandKitProvider, BrandSaveButton } from "@/components/app/brand-kit-editor";
 import { mainClass, MobileTitle, PageHeader } from "@/components/app/chrome";
+import { readAccountProfile } from "@/lib/account";
 import { getSql } from "@/lib/db";
+import { foliosteadColors } from "@/lib/demo/fixtures";
 import { clerkConfigured } from "@/lib/payments";
 import { readCompany } from "@/lib/tenant";
 
@@ -13,20 +15,21 @@ export const metadata: Metadata = {
 };
 
 export default function BrandPage() {
-  return (
-    <>
-      <PageHeader title="Brand kit" action={<BrandSaveButton />} />
-      <main className={mainClass}>
-        <MobileTitle title="Brand kit" action={<BrandSaveButton />} />
-        {clerkConfigured() ? (
-          <Suspense fallback={<p className="text-[13px] text-muted">Loading brand kit</p>}>
-            <SignedInBrand />
-          </Suspense>
-        ) : (
+  if (!clerkConfigured()) {
+    return (
+      <BrandKitProvider>
+        <PageHeader title="Brand kit" action={<BrandSaveButton />} />
+        <main className={mainClass}>
+          <MobileTitle title="Brand kit" action={<BrandSaveButton />} />
           <BrandKitEditor />
-        )}
-      </main>
-    </>
+        </main>
+      </BrandKitProvider>
+    );
+  }
+  return (
+    <Suspense fallback={<p className="text-[13px] text-muted">Loading brand kit</p>}>
+      <SignedInBrand />
+    </Suspense>
   );
 }
 
@@ -34,16 +37,38 @@ async function SignedInBrand() {
   const { userId } = await auth();
   if (!userId) redirect("/sign-in");
   const user = await currentUser();
-  const name = [user?.firstName, user?.lastName].filter(Boolean).join(" ").trim() || user?.username || "";
-  const email = user?.primaryEmailAddress?.emailAddress ?? "";
+  const clerkName = [user?.firstName, user?.lastName].filter(Boolean).join(" ").trim() || user?.username || "";
+  const clerkEmail = user?.primaryEmailAddress?.emailAddress ?? "";
   const sql = getSql();
   let company = "";
+  let saved = null;
   if (sql) {
     try {
-      company = (await readCompany(sql, userId))?.name ?? "";
+      saved = await readAccountProfile(sql, userId);
+      company = saved?.companyName || (await readCompany(sql, userId))?.name || "";
     } catch {
+      saved = null;
       company = "";
     }
   }
-  return <BrandKitEditor profile={{ company, name, email, phone: "", sample: false }} />;
+  const profile = {
+    company,
+    name: saved?.contactName || clerkName,
+    email: saved?.contactEmail || clerkEmail,
+    phone: saved?.contactPhone || "",
+    sample: false,
+    persist: true,
+    colors: saved?.colors ?? foliosteadColors,
+    lockBrand: saved?.lockBrand ?? true,
+    agentsEditContact: saved?.agentsEditContact ?? true,
+  };
+  return (
+    <BrandKitProvider profile={profile}>
+      <PageHeader title="Brand kit" action={<BrandSaveButton />} />
+      <main className={mainClass}>
+        <MobileTitle title="Brand kit" action={<BrandSaveButton />} />
+        <BrandKitEditor profile={profile} />
+      </main>
+    </BrandKitProvider>
+  );
 }
