@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Pill } from "@/components/ui/pill";
+import { formatCredits } from "@/lib/credits";
 import { PACKS, P, sampleBookCredits } from "@/lib/pricing";
 import { Check, InfoButton, MarketingScreen, SoonButton } from "./chrome";
 
@@ -135,7 +136,8 @@ export function PricingView() {
                 <InfoButton label={`Import ${P.import} + 25 pages × ${P.page} + PDF ${P.pdf} = ${sample} credits. Then 1 credit a day while live.`} />
               </div>
               <div className="mt-2 font-serif text-[34px] leading-[1.5] font-[350]">
-                {sample} cr <span className="text-[20px] text-muted">${(sample / 100).toFixed(2)}</span>
+                {formatCredits(sample).label}{" "}
+                <span className="text-[20px] text-muted">${(sample / 100).toFixed(2)}</span>
               </div>
             </div>
             <div className="rounded-card border border-line bg-card p-5">
@@ -145,7 +147,7 @@ export function PricingView() {
                   <div key={pack.usd} className="flex items-center justify-between gap-2.5 border-b border-line py-[7px] text-[14px] last:border-b-0">
                     <b>${pack.usd}</b>
                     <span>
-                      {pack.cr.toLocaleString("en-US")} cr{" "}
+                      {formatCredits(pack.cr).label}{" "}
                       {pack.bonus > 0 ? <Pill tone="ok">+{pack.bonus}%</Pill> : null}
                     </span>
                   </div>

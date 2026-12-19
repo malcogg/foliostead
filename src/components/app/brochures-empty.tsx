@@ -9,16 +9,20 @@ const steps = [
   { id: "share", label: "3. Share, get leads", icon: Share2 },
 ] as const;
 
-export function BrochuresEmpty() {
+export function BrochuresEmpty({ signedIn = false }: { signedIn?: boolean }) {
   return (
     <div data-app-ready="true">
       <div className="rounded-card border border-line bg-card px-10 py-10 text-center max-[760px]:px-5">
         <h2 className="mt-3 font-serif text-[28px] font-[350] leading-[1.15] tracking-[-0.015em] max-[760px]:text-[23px]">
-          Make your first brochure
+          {signedIn ? "Create your first brochure" : "Make your first brochure"}
         </h2>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-          <NotBuiltButton className={appButtonClass("accent", "lg")}>New brochure</NotBuiltButton>
-          <NotBuiltButton className={appButtonClass("light", "lg")}>Try the sample</NotBuiltButton>
+          <NotBuiltButton className={appButtonClass("accent", "lg")}>
+            {signedIn ? "Create your first brochure" : "New brochure"}
+          </NotBuiltButton>
+          {signedIn ? null : (
+            <NotBuiltButton className={appButtonClass("light", "lg")}>Try the sample</NotBuiltButton>
+          )}
         </div>
       </div>
       <div className="mt-4 grid gap-4 min-[761px]:grid-cols-3">

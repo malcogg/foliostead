@@ -17,7 +17,7 @@ import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { sampleActivity, sampleBalance, sampleReceipts } from "@/lib/demo/fixtures";
-import type { CreditAccount } from "@/lib/credits";
+import { formatCredits, type CreditAccount } from "@/lib/credits";
 import { PACKS, PLANS } from "@/lib/pricing";
 
 export function BillingView({ live }: { live?: CreditAccount }) {
@@ -70,7 +70,7 @@ export function BillingView({ live }: { live?: CreditAccount }) {
     <div data-app-ready="true">
       <div className="grid gap-4 min-[761px]:grid-cols-3">
         <section className="rounded-card border border-line bg-card p-5">
-          <div className="font-serif text-[34px] font-[350] leading-none">{sampleBalance.label}</div>
+          <div className="font-serif text-[34px] font-[350] leading-none">{formatCredits(sampleBalance.credits).label}</div>
           <div className="mt-1.5 text-[12.5px] text-muted">Balance · {sampleBalance.dollars}</div>
         </section>
         <section className="rounded-card border border-line bg-card p-5">
@@ -163,7 +163,7 @@ export function BillingView({ live }: { live?: CreditAccount }) {
                   )}
                 >
                   <b className="block">${pack.usd}</b>
-                  <span className="text-[12px] text-muted">{pack.cr.toLocaleString("en-US")}</span>
+                  <span className="text-[12px] text-muted">{formatCredits(pack.cr).label}</span>
                 </button>
               ))}
             </div>
@@ -172,8 +172,7 @@ export function BillingView({ live }: { live?: CreditAccount }) {
               <DialogContent>
                 <DialogTitle className="font-serif text-[19px] font-[450]">Add credits</DialogTitle>
                 <DialogDescription className="mt-2 text-[14px] leading-normal text-ink">
-                  Sample only. Nothing is charged. ${selected.usd} would add {selected.cr.toLocaleString("en-US")}{" "}
-                  credits.
+                  Sample only. Nothing is charged. ${selected.usd} would add {formatCredits(selected.cr).label}.
                 </DialogDescription>
                 <DialogClose className={cn(appButtonClass("light", "sm"), "mt-4")}>Close</DialogClose>
               </DialogContent>
@@ -190,7 +189,7 @@ export function BillingView({ live }: { live?: CreditAccount }) {
             </button>
           </section>
           <div className="flex items-center gap-1.5 text-[12px] text-muted">
-            Low-balance alert at 100 cr
+            Low-balance alert at {formatCredits(100).label}
             <InfoPopover label="Low-balance alert">
               Proposed: a note at 100 credits. Nothing is sent from this page.
             </InfoPopover>
@@ -321,7 +320,7 @@ function LiveCredits({
                   )}
                 >
                   <b className="block">${pack.usd}</b>
-                  <span className="text-[12px] text-muted">{pack.cr.toLocaleString("en-US")}</span>
+                  <span className="text-[12px] text-muted">{formatCredits(pack.cr).label}</span>
                 </button>
               ))}
             </div>

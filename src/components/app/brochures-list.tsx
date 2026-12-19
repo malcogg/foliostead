@@ -18,7 +18,7 @@ const tabs = [
 
 type TabId = (typeof tabs)[number]["id"];
 
-type Book = {
+export type BrochureCard = {
   id: string;
   address: string;
   city: string;
@@ -28,9 +28,15 @@ type Book = {
   photo: string;
 };
 
-const books: Book[] = [sampleBrochure];
+const sampleBooks: BrochureCard[] = [sampleBrochure];
 
-export function BrochuresList() {
+function statusLabel(status: BrochureCard["status"]) {
+  if (status === "live") return "Live";
+  if (status === "draft") return "Draft";
+  return "Archived";
+}
+
+export function BrochuresList({ books = sampleBooks }: { books?: BrochureCard[] }) {
   const toast = useToast();
   const [tab, setTab] = useState<TabId>("all");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -51,7 +57,7 @@ export function BrochuresList() {
       if (!needle) return true;
       return `${book.address} ${book.city} ${book.price}`.toLowerCase().includes(needle);
     });
-  }, [query, tab]);
+  }, [books, query, tab]);
 
   function select(next: TabId) {
     if (next === tab) toast("Already selected");
@@ -112,15 +118,19 @@ export function BrochuresList() {
             {visible.map((book) => (
               <article key={book.id} className="overflow-hidden rounded-card border border-line bg-card">
                 <div className="relative aspect-video">
-                  <img src={book.photo} alt="" className="h-full w-full object-cover" />
+                  {book.photo ? (
+                    <img src={book.photo} alt="" className="h-full w-full object-cover" />
+                  ) : (
+                    <div className="h-full w-full bg-paper-2" />
+                  )}
                   <span className="absolute left-2.5 top-2.5">
-                    <Pill tone="ok">Live</Pill>
+                    <Pill tone={book.status === "live" ? "ok" : "neutral"}>{statusLabel(book.status)}</Pill>
                   </span>
                 </div>
                 <div className="px-3.5 py-3">
                   <b>{book.address}</b>
                   <div className="text-[12px] text-muted">
-                    {book.city} · {book.price} · {book.pages} pages
+                    {[book.city, book.price, `${book.pages} pages`].filter(Boolean).join(" · ")}
                   </div>
                   <div className="mt-2 flex justify-end">
                     <IconButton label="More" onClick={() => toast("Not built yet")}>
@@ -154,12 +164,16 @@ export function BrochuresList() {
                   <tr key={book.id}>
                     <td className="border-b border-line px-3 py-3">
                       <div className="flex items-center gap-3">
-                        <img src={book.photo} alt="" className="h-[54px] w-[72px] shrink-0 rounded-lg object-cover" />
+                        {book.photo ? (
+                          <img src={book.photo} alt="" className="h-[54px] w-[72px] shrink-0 rounded-lg object-cover" />
+                        ) : (
+                          <div className="h-[54px] w-[72px] shrink-0 rounded-lg bg-paper-2" />
+                        )}
                         <b className="whitespace-nowrap text-[13px]">{book.address}</b>
                       </div>
                     </td>
                     <td className="border-b border-line px-3 py-3">
-                      <Pill tone="ok">Live</Pill>
+                      <Pill tone={book.status === "live" ? "ok" : "neutral"}>{statusLabel(book.status)}</Pill>
                     </td>
                     <td className="border-b border-line px-3 py-3 text-[13px]">—</td>
                     <td className="border-b border-line px-3 py-3 text-[13px]">—</td>

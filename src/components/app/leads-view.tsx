@@ -20,6 +20,7 @@ import {
   type SampleLead,
 } from "@/lib/demo/leads";
 import { useQueryTab } from "@/lib/demo/query-tab";
+import type { TenantLead } from "@/lib/tenant";
 
 const tabLabels: Record<LeadTab, string> = {
   all: "All",
@@ -37,7 +38,86 @@ function statusTone(status: string): "accent" | "ok" | "neutral" {
   return "neutral";
 }
 
-export function LeadsView() {
+export function LeadsView({ ownedLeads }: { ownedLeads?: TenantLead[] }) {
+  if (ownedLeads) return <OwnedLeads leads={ownedLeads} />;
+  return <SampleLeads />;
+}
+
+function OwnedLeads({ leads }: { leads: TenantLead[] }) {
+  const [tab, replace] = useQueryTab(leadTabs, "all");
+  const visible = leads.filter((lead) => {
+    if (tab === "all") return true;
+    if (tab === "new") return lead.status === "saved" || lead.status === "sent";
+    if (tab === "showings") return lead.kind === "showing";
+    return false;
+  });
+
+  return (
+    <div data-app-ready="true" data-app-tab={tab}>
+      <div role="tablist" aria-label="Lead tabs" className="flex flex-wrap gap-1.5">
+        {leadTabs.map((id) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => replace("/app/leads", id)}
+            className={cn(
+              "inline-flex h-7 items-center rounded-full bg-paper-2 px-[11px] text-[12.5px] font-semibold text-ink-soft",
+              "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+              tab === id && "bg-ink text-white",
+            )}
+          >
+            {tabLabels[id]}
+          </button>
+        ))}
+      </div>
+      {leads.length === 0 ? (
+        <div className="mt-4 rounded-card border border-line bg-card px-10 py-10 text-center max-[760px]:px-5">
+          <h2 className="font-serif text-[28px] font-[350] leading-[1.15] tracking-[-0.015em] max-[760px]:text-[23px]">
+            No leads yet
+          </h2>
+          <p className="mt-3 text-[15px] text-muted">Leads from your brochures will show up here.</p>
+        </div>
+      ) : visible.length === 0 ? (
+        <div className="mt-4 rounded-card border border-line bg-card px-5 py-6 text-center text-muted">Nothing in this tab</div>
+      ) : (
+        <div className="mt-4 overflow-hidden rounded-card border border-line bg-card">
+          <table className="w-full border-collapse text-[14px]">
+            <thead>
+              <tr>
+                {["Lead", "Brochure", "When", "Status"].map((header) => (
+                  <th
+                    key={header}
+                    scope="col"
+                    className="border-b border-line px-3 py-2.5 text-left text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted"
+                  >
+                    {header}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {visible.map((lead) => (
+                <tr key={lead.id}>
+                  <td className="border-b border-line px-3 py-3">
+                    <b className="text-[13px]">{lead.name}</b>
+                    <div className="text-[12px] text-muted">{lead.email}</div>
+                  </td>
+                  <td className="border-b border-line px-3 py-3 text-[13px]">{lead.address}</td>
+                  <td className="border-b border-line px-3 py-3 text-[13px] text-muted">{lead.when}</td>
+                  <td className="border-b border-line px-3 py-3 text-[13px]">{lead.status}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SampleLeads() {
   const toast = useToast();
   const [tab, replace] = useQueryTab(leadTabs, "all");
   const [leads, setLeads] = useState(sampleLeads);

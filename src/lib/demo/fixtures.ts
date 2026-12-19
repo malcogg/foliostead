@@ -25,7 +25,7 @@ export const sampleBrochure = {
 export const sampleBalance = {
   credits: 584,
   dollars: "$5.84",
-  label: "584 cr",
+  label: "584 credits",
 } as const;
 
 /** Ledger lines from mockup 18, labeled sample so they are not a charge history. */
