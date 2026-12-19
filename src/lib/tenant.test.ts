@@ -12,8 +12,10 @@ function memoryTenant() {
         {
           id: "book-a",
           street_address: "10 Owner Lane",
+          city: "Lake Park, FL",
           price: "$100,000",
           kind: "custom",
+          status: "draft",
         },
       ];
     }
@@ -46,7 +48,7 @@ describe("tenant reads", () => {
   it("returns only the signed-in user's brochures, leads, and company", async () => {
     const sql = memoryTenant();
     expect(await listBrochures(sql, "user_a")).toEqual([
-      { id: "book-a", address: "10 Owner Lane", price: "$100,000", kind: "custom" },
+      { id: "book-a", address: "10 Owner Lane", city: "Lake Park, FL", price: "$100,000", kind: "custom", status: "draft" },
     ]);
     expect(await listLeads(sql, "user_a")).toMatchObject([
       { id: "lead-a", name: "Ada", address: "10 Owner Lane" },

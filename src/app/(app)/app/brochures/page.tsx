@@ -42,10 +42,10 @@ async function SignedInBrochures() {
       books = (await listBrochures(sql, userId)).map((row) => ({
         id: row.id,
         address: row.address,
-        city: "",
+        city: row.city,
         price: row.price,
         pages: 0,
-        status: "draft" as const,
+        status: row.status,
         photo: "",
       }));
     } catch {

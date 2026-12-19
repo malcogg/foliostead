@@ -8,4 +8,11 @@ export const routes = [
   { path: "/app/billing", name: "app-billing" },
   { path: "/app/leads", name: "app-leads" },
   { path: "/app/settings", name: "app-settings" },
+  { path: "/new", name: "new-start" },
+  { path: "/new?state=failed", name: "new-start-failed" },
+  { path: "/new/local/details", name: "new-details" },
+  { path: "/new/local/photos", name: "new-photos" },
+  { path: "/new/local/branding", name: "new-branding" },
+  { path: "/new/local/style", name: "new-style" },
+  { path: "/new/local/preview", name: "new-preview" },
 ] as const;

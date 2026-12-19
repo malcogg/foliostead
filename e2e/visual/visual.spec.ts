@@ -173,6 +173,26 @@ test("app brochures drawer", async ({ page }, info) => {
   await compare(page, "app-brochures-drawer-mobile.png", "/app/brochures", "mobile");
 });
 
+const intakeShots = [
+  { path: "/new", name: "new-start", ready: "Where should we start?" },
+  { path: "/new?state=failed", name: "new-start-failed", ready: "We couldn’t import that link." },
+  { path: "/new/local/details", name: "new-details", ready: "Check the facts" },
+  { path: "/new/local/photos", name: "new-photos", ready: "Your book, in chapters" },
+  { path: "/new/local/branding", name: "new-branding", ready: "Make it yours" },
+  { path: "/new/local/style", name: "new-style", ready: "How should it feel?" },
+  { path: "/new/local/preview", name: "new-preview", ready: "Turn the pages" },
+] as const;
+
+for (const shot of intakeShots) {
+  test(shot.name, async ({ page }, info) => {
+    const viewport = info.project.name;
+    await page.goto(shot.path);
+    await expect(page.getByRole("heading", { name: shot.ready })).toBeVisible();
+    await settle(page);
+    await compare(page, `${shot.name}-${viewport}.png`, shot.path, viewport, { fullPage: true });
+  });
+}
+
 test("agents", async ({ page }, info) => {
   await page.goto("/agents", { waitUntil: "networkidle" });
   await settle(page);
