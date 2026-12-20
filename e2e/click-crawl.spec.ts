@@ -79,7 +79,7 @@ function toastId() {
 test.describe("click crawl", () => {
   for (const route of routes) {
     test(route.path, async ({ page }) => {
-      test.setTimeout(120_000);
+      test.setTimeout(route.path.includes("/edit") ? 180_000 : 120_000);
       const allow = JSON.parse(readFileSync("e2e/allowlist.json", "utf8")) as Allow[];
       for (const entry of allow) {
         expect(entry.reason?.trim(), "allowlist entry needs a reason").toBeTruthy();

@@ -1,0 +1,843 @@
+"use client";
+
+import {
+  AlignCenter,
+  AlignLeft,
+  BarChart3,
+  Bold,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Crop,
+  Eye,
+  EyeOff,
+  FileText,
+  Image as ImageIcon,
+  Italic,
+  Link2,
+  Minus,
+  Monitor,
+  Palette,
+  Plus,
+  Redo2,
+  Send,
+  Settings,
+  Share2,
+  Smartphone,
+  Sparkles,
+  Trash2,
+  Type,
+  Undo2,
+  Upload,
+  Box,
+} from "lucide-react";
+import Link from "next/link";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { appButtonClass } from "@/components/app/chrome";
+import { IconButton } from "@/components/ui/icon-button";
+import { Pill } from "@/components/ui/pill";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { useToast } from "@/components/ui/toast";
+import type { BrochureDraft, DraftPatch } from "@/lib/brochure-draft";
+import { formatCredits } from "@/lib/credits";
+import {
+  emptySlot,
+  MAX_PAGES,
+  samplePhotoChoices,
+  type EditorPage,
+  type PageLayout,
+  type SlotColor,
+  type TextSlot,
+} from "@/lib/editor-pages";
+import { PageCanvas } from "./page-canvas";
+
+type History = { pages: EditorPage[]; brand: BrochureDraft["brand"]; style: BrochureDraft["style"]; status: BrochureDraft["status"] };
+
+function clonePages(pages: EditorPage[]) {
+  return JSON.parse(JSON.stringify(pages)) as EditorPage[];
+}
+
+function setPath(page: EditorPage, path: string, slot: TextSlot): EditorPage {
+  const next = clonePages([page])[0];
+  if (path === "headerLeft" || path === "headerMid" || path === "headerRight" || path === "kicker" || path === "heading") {
+    next[path] = slot;
+    return next;
+  }
+  const body = path.match(/^body\.(\d+)$/);
+  if (body) {
+    next.body[Number(body[1])] = slot;
+    return next;
+  }
+  const caption = path.match(/^photos\.(\d+)\.caption$/);
+  if (caption) {
+    next.photos[Number(caption[1])].caption = slot;
+    return next;
+  }
+  const stat = path.match(/^stats\.(\d+)\.(value|label)$/);
+  if (stat) {
+    next.stats[Number(stat[1])][stat[2] as "value" | "label"] = slot;
+    return next;
+  }
+  return next;
+}
+
+function usePhone() {
+  const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 760px)");
+    const apply = () => setPhone(query.matches);
+    apply();
+    query.addEventListener("change", apply);
+    return () => query.removeEventListener("change", apply);
+  }, []);
+  return phone;
+}
+
+export function BrochureEditor({ persist, draft: initial }: { persist: boolean; draft: BrochureDraft }) {
+  const toast = useToast();
+  const phoneUi = usePhone();
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(false);
+  const [draft, setDraft] = useState(initial);
+  const [pages, setPages] = useState(initial.pages);
+  const [index, setIndex] = useState(initial.id === "local" ? 5 : 0);
+  const [zoom, setZoom] = useState(1);
+  const [fit, setFit] = useState(true);
+  const [place, setPlace] = useState({ scale: 1, left: 0, top: 18 });
+  const [phoneView, setPhoneView] = useState(false);
+  const [saved, setSaved] = useState(persist ? "Saved" : "Sample");
+  const [past, setPast] = useState<History[]>([]);
+  const [future, setFuture] = useState<History[]>([]);
+  const [format, setFormat] = useState<{ kind: string; node: HTMLElement } | null>(null);
+  const [colorsOpen, setColorsOpen] = useState(false);
+  const [photoIndex, setPhotoIndex] = useState<number | null>(null);
+  const [swapOpen, setSwapOpen] = useState(false);
+  const [cropping, setCropping] = useState(false);
+  const [layoutOpen, setLayoutOpen] = useState(false);
+  const [statusOpen, setStatusOpen] = useState(false);
+  const page = pages[index] ?? pages[0];
+  const rewriteLabel = `Rewrite · ${formatCredits(3).label}`;
+
+  const snapshot = useCallback(
+    (): History => ({
+      pages: clonePages(pages),
+      brand: { ...draft.brand, colors: { ...draft.brand.colors } },
+      style: { ...draft.style },
+      status: draft.status,
+    }),
+    [draft.brand, draft.status, draft.style, pages],
+  );
+
+  const remember = useCallback(() => {
+    setPast((rows) => [...rows.slice(-29), snapshot()]);
+    setFuture([]);
+  }, [snapshot]);
+
+  const persistNow = useCallback(
+    async (patch: DraftPatch) => {
+      if (!persist) {
+        setSaved("Sample");
+        return;
+      }
+      setSaved("Saving");
+      try {
+        const response = await fetch(`/api/brochures/${draft.id}`, {
+          method: "PATCH",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(patch),
+        });
+        const body = (await response.json()) as { ok?: boolean; draft?: BrochureDraft };
+        if (!response.ok || !body.draft) throw new Error("not_saved");
+        setDraft(body.draft);
+        setSaved("Saved");
+      } catch {
+        setSaved("Not saved");
+        toast("The brochure was not saved.");
+      }
+    },
+    [draft.id, persist, toast],
+  );
+
+  const commitPages = useCallback(
+    (next: EditorPage[], save = true) => {
+      setPages(next);
+      if (save) void persistNow({ pages: next, brand: draft.brand, style: draft.style, status: draft.status });
+    },
+    [draft.brand, draft.status, draft.style, persistNow],
+  );
+
+  useLayoutEffect(() => {
+    const stage = canvasRef.current;
+    if (!stage) return;
+    const apply = () => {
+      const box = stage.getBoundingClientRect();
+      const width = phoneView ? 300 : 1056;
+      const height = phoneView ? 600 : 816;
+      const fitted = Math.min((box.width - 64) / width, (box.height - 100) / height, 1);
+      const next = fit ? Math.max(0.2, fitted) : zoom;
+      setPlace({
+        scale: next,
+        left: Math.round((box.width - width * next) / 2),
+        top: Math.round(Math.max(18, (box.height - 70 - height * next) / 2)),
+      });
+      setReady(true);
+    };
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, [fit, phoneView, zoom]);
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "z") {
+        event.preventDefault();
+        if (event.shiftKey) redo();
+        else undo();
+      }
+      if (event.key === "Escape") {
+        setFormat(null);
+        setPhotoIndex(null);
+        setLayoutOpen(false);
+        setStatusOpen(false);
+        setCropping(false);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  function undo() {
+    const prev = past[past.length - 1];
+    if (!prev) {
+      toast("Nothing to undo");
+      return;
+    }
+    setFuture((rows) => [snapshot(), ...rows]);
+    setPast((rows) => rows.slice(0, -1));
+    setPages(prev.pages);
+    setDraft((current) => ({ ...current, brand: prev.brand, style: prev.style, status: prev.status }));
+  }
+
+  function redo() {
+    const next = future[0];
+    if (!next) {
+      toast("Nothing to redo");
+      return;
+    }
+    setPast((rows) => [...rows, snapshot()]);
+    setFuture((rows) => rows.slice(1));
+    setPages(next.pages);
+    setDraft((current) => ({ ...current, brand: next.brand, style: next.style, status: next.status }));
+  }
+
+  function updatePage(mutator: (current: EditorPage) => EditorPage) {
+    remember();
+    const next = pages.map((item, i) => (i === index ? mutator(item) : item));
+    commitPages(next);
+  }
+
+  function onSlot(path: string, slot: TextSlot) {
+    const next = pages.map((item, i) => (i === index ? setPath(item, path, slot) : item));
+    setPages(next);
+    setSaved(persist ? "Unsaved" : "Sample");
+  }
+
+  function saveDraft() {
+    void persistNow({ pages, brand: draft.brand, style: draft.style, status: draft.status });
+    if (!persist) toast("Sign in to keep this brochure on your account.");
+  }
+
+  function applyFormat( partial: Partial<TextSlot>) {
+    if (!format) return;
+    remember();
+    const kind = format.kind;
+    updateFormatted(kind, partial);
+  }
+
+  function updateFormatted(kind: string, partial: Partial<TextSlot>) {
+    const current = pages[index];
+    const apply = (slot: TextSlot) => ({ ...slot, ...partial });
+    let next = current;
+    if (kind === "Header") {
+      next = { ...current, headerLeft: apply(current.headerLeft), headerMid: apply(current.headerMid), headerRight: apply(current.headerRight) };
+    } else if (kind === "Kicker") next = { ...current, kicker: apply(current.kicker) };
+    else if (kind === "Heading") next = { ...current, heading: apply(current.heading) };
+    else if (kind === "Body") next = { ...current, body: current.body.map(apply) };
+    else if (kind === "Caption") next = { ...current, photos: current.photos.map((photo) => ({ ...photo, caption: apply(photo.caption) })) };
+    else if (kind === "Stat") next = { ...current, stats: current.stats.map((stat) => ({ ...stat, value: apply(stat.value) })) };
+    else if (kind === "Label") next = { ...current, stats: current.stats.map((stat) => ({ ...stat, label: apply(stat.label) })) };
+    commitPages(pages.map((item, i) => (i === index ? next : item)));
+  }
+
+  const intake = persist ? draft.id : "local";
+  const choices = useMemo(() => samplePhotoChoices(), []);
+
+  if (!page) return null;
+
+  const activeSlot =
+    format?.kind === "Kicker"
+      ? page.kicker
+      : format?.kind === "Heading"
+        ? page.heading
+        : format?.kind === "Body"
+          ? (page.body[0] ?? emptySlot())
+          : format?.kind === "Caption"
+            ? (page.photos[0]?.caption ?? emptySlot())
+            : format?.kind === "Stat"
+              ? (page.stats[0]?.value ?? emptySlot())
+              : format?.kind === "Label"
+                ? (page.stats[0]?.label ?? emptySlot())
+                : page.headerLeft;
+
+  const formatBar = format ? (
+    <div
+      role="toolbar"
+      aria-label="Text format"
+      className="fixed z-[95] flex items-center gap-0.5 rounded-[10px] bg-ink p-1 text-white shadow-[0_12px_30px_rgba(0,0,0,0.3)] max-[760px]:inset-x-3 max-[760px]:bottom-[max(12px,env(safe-area-inset-bottom))] max-[760px]:top-auto"
+      style={
+        phoneUi
+          ? undefined
+          : { top: Math.max(12, format.node.getBoundingClientRect().top - 48), left: Math.max(12, format.node.getBoundingClientRect().left) }
+      }
+    >
+      <IconButton label="Bold (⌘B)" className="text-white hover:bg-white/15 hover:text-white" onClick={() => applyFormat({ bold: !activeSlot.bold })}>
+        <Bold aria-hidden size={16} strokeWidth={1.8} />
+      </IconButton>
+      <IconButton label="Italic (⌘I)" className="text-white hover:bg-white/15 hover:text-white" onClick={() => applyFormat({ italic: !activeSlot.italic })}>
+        <Italic aria-hidden size={16} strokeWidth={1.8} />
+      </IconButton>
+      <i className="mx-1 h-5 w-px bg-white/20" />
+      <IconButton label="Smaller" className="text-white hover:bg-white/15 hover:text-white" onClick={() => applyFormat({ size: Math.max(-2, activeSlot.size - 1) })}>
+        <Minus aria-hidden size={16} strokeWidth={1.8} />
+      </IconButton>
+      <span className="min-w-[52px] px-1 text-center text-[11px] font-semibold">{format.kind}</span>
+      <IconButton label="Bigger" className="text-white hover:bg-white/15 hover:text-white" onClick={() => applyFormat({ size: Math.min(2, activeSlot.size + 1) })}>
+        <Plus aria-hidden size={16} strokeWidth={1.8} />
+      </IconButton>
+      <i className="mx-1 h-5 w-px bg-white/20" />
+      <IconButton label="Align left" className="text-white hover:bg-white/15 hover:text-white" onClick={() => applyFormat({ align: "left" })}>
+        <AlignLeft aria-hidden size={16} strokeWidth={1.8} />
+      </IconButton>
+      <IconButton label="Align center" className="text-white hover:bg-white/15 hover:text-white" onClick={() => applyFormat({ align: "center" })}>
+        <AlignCenter aria-hidden size={16} strokeWidth={1.8} />
+      </IconButton>
+      <IconButton label="Text color" className="text-white hover:bg-white/15 hover:text-white" onClick={() => setColorsOpen((open) => !open)}>
+        <span className="block size-3.5 rounded-full border-2 border-white bg-navy" />
+      </IconButton>
+      <IconButton label="Link" className="text-white hover:bg-white/15 hover:text-white" onClick={() => toast("Links are not connected yet.")}>
+        <Link2 aria-hidden size={16} strokeWidth={1.8} />
+      </IconButton>
+      <i className="mx-1 h-5 w-px bg-white/20" />
+      <IconButton label={rewriteLabel} className="text-white hover:bg-white/15 hover:text-white" onClick={() => toast("Rewrite is not connected yet.")}>
+        <Sparkles aria-hidden size={16} strokeWidth={1.8} />
+      </IconButton>
+      {colorsOpen ? (
+        <div className="absolute right-11 top-[calc(100%+6px)] flex gap-1.5 rounded-[9px] bg-ink p-1.5">
+          {(["ink", "accent", "muted", "orange"] as SlotColor[]).map((color) => (
+            <button
+              key={color}
+              type="button"
+              aria-label={color}
+              className="size-[22px] rounded-full border-2 border-white"
+              style={{ background: color === "ink" ? draft.brand.colors.ink : color === "accent" ? draft.brand.colors.accent : color === "muted" ? draft.brand.colors.muted : "#FF5A1F" }}
+              onClick={() => applyFormat({ color })}
+            />
+          ))}
+        </div>
+      ) : null}
+    </div>
+  ) : null;
+
+  const photoTools = (
+    <div className="flex flex-col gap-1.5">
+      <div className="flex gap-0.5">
+        <IconButton label="Swap photo" onClick={() => setSwapOpen(true)}>
+          <Copy aria-hidden size={18} strokeWidth={1.8} />
+        </IconButton>
+        <IconButton
+          label="Crop / reposition"
+          onClick={() => {
+            setCropping(true);
+            setPhotoIndex(photoIndex);
+            toast("Drag to reposition");
+          }}
+        >
+          <Crop aria-hidden size={18} strokeWidth={1.8} />
+        </IconButton>
+        <IconButton label="Upload new" onClick={() => toast("Photo upload is not connected yet.")}>
+          <Upload aria-hidden size={18} strokeWidth={1.8} />
+        </IconButton>
+        <IconButton
+          label="Show / hide caption"
+          onClick={() => {
+            if (photoIndex == null) return;
+            updatePage((current) => ({
+              ...current,
+              photos: current.photos.map((photo, i) => (i === photoIndex ? { ...photo, showCaption: !photo.showCaption } : photo)),
+            }));
+          }}
+        >
+          <Type aria-hidden size={18} strokeWidth={1.8} />
+        </IconButton>
+        <IconButton
+          label="Remove"
+          onClick={() => {
+            if (photoIndex == null) return;
+            updatePage((current) => ({
+              ...current,
+              photos: current.photos.map((photo, i) =>
+                i === photoIndex ? { ...photo, src: "", photoId: "", caption: emptySlot("") } : photo,
+              ),
+            }));
+            setPhotoIndex(null);
+          }}
+        >
+          <Trash2 aria-hidden size={18} strokeWidth={1.8} />
+        </IconButton>
+      </div>
+      {swapOpen ? (
+        <div className="grid max-h-[210px] grid-cols-4 gap-1.5 overflow-auto p-0.5">
+          {choices.map((choice) => (
+            <button
+              key={choice.id}
+              type="button"
+              aria-label={`Use ${choice.name}`}
+              title={choice.name}
+              className="h-11 overflow-hidden rounded-md"
+              onClick={() => {
+                if (photoIndex == null) return;
+                updatePage((current) => ({
+                  ...current,
+                  photos: current.photos.map((photo, i) =>
+                    i === photoIndex
+                      ? { ...photo, photoId: choice.id, src: persist ? "" : choice.src, caption: emptySlot(choice.name) }
+                      : photo,
+                  ),
+                }));
+                setSwapOpen(false);
+                setPhotoIndex(null);
+              }}
+            >
+              <img src={choice.src} alt="" className="h-full w-full object-cover" />
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+
+  const layoutTools = (
+    <div className="flex gap-1.5">
+      {(
+        [
+          ["split", "Text + photos"],
+          ["bleed", "Full-bleed photo"],
+          ["text", "Text only"],
+        ] as [PageLayout, string][]
+      ).map(([layout, label]) => (
+        <button
+          key={layout}
+          type="button"
+          aria-label={label}
+          title={label}
+          className={`flex w-[100px] flex-col items-center gap-1.5 rounded-[9px] border p-2 text-[11px] font-semibold ${page.layout === layout ? "border-accent shadow-[0_0_0_1px_#FF5A1F]" : "border-line"}`}
+          onClick={() => {
+            updatePage((current) => ({ ...current, layout }));
+            setLayoutOpen(false);
+          }}
+        >
+          <i className="block h-[42px] w-14 rounded-[3px] border-[1.5px] border-ink" />
+          <span>{label}</span>
+        </button>
+      ))}
+    </div>
+  );
+
+  const statusTools = (
+    <div className="flex flex-col gap-0.5">
+      <div className="px-1.5 py-1 text-[11px] text-muted">Status</div>
+      {(
+        [
+          ["live", "Live"],
+          ["draft", "Draft"],
+          ["archived", "Archived"],
+        ] as const
+      ).map(([status, label]) => (
+        <button
+          key={status}
+          type="button"
+          className={`rounded-lg px-2 py-2 text-left text-[13px] ${draft.status === status ? "bg-paper-2 font-bold" : ""}`}
+          onClick={() => {
+            remember();
+            setDraft((current) => ({ ...current, status }));
+            void persistNow({ status, pages, brand: draft.brand, style: draft.style });
+            setStatusOpen(false);
+            if (!persist) toast("Sample status stays on this visit.");
+          }}
+        >
+          {label}
+        </button>
+      ))}
+      <button type="button" className="rounded-lg px-2 py-2 text-left text-[13px]" onClick={() => toast("Under contract is not connected yet.")}>
+        Under contract
+      </button>
+      <button type="button" className="rounded-lg px-2 py-2 text-left text-[13px]" onClick={() => toast("Sold is not connected yet.")}>
+        Sold
+      </button>
+    </div>
+  );
+
+  return (
+    <div
+      data-app-ready={ready ? "true" : undefined}
+      className="flex h-[calc(100dvh-54px)] min-h-0 flex-1 flex-col overflow-hidden bg-paper min-[761px]:h-dvh"
+    >
+      <div className="flex h-[54px] shrink-0 items-center gap-1.5 overflow-x-auto border-b border-line bg-white px-3">
+        <Link href="/app/brochures" aria-label="Back to brochures" title="Back to brochures" className="inline-grid size-[34px] place-items-center rounded-control text-ink-soft hover:bg-paper-2">
+          <ChevronLeft aria-hidden size={18} strokeWidth={1.8} />
+        </Link>
+        <div className="ml-1 flex items-center gap-2.5 whitespace-nowrap">
+          <b className="max-w-[180px] truncate text-[14px]">{draft.streetAddress || "Untitled draft"}</b>
+          <Pill tone={draft.status === "live" ? "ok" : "neutral"}>{draft.status === "live" ? "Live" : draft.status === "archived" ? "Archived" : "Draft"}</Pill>
+          <button type="button" className="inline-flex items-center gap-1 text-[12px] text-muted" onClick={saveDraft}>
+            <Check aria-hidden size={13} strokeWidth={1.8} /> {saved}
+          </button>
+        </div>
+        <span className="flex-1" />
+        <div className="flex items-center gap-0.5 border-l border-line px-1.5">
+          <IconButton label="Undo (⌘Z)" onClick={undo}>
+            <Undo2 aria-hidden size={18} strokeWidth={1.8} />
+          </IconButton>
+          <IconButton label="Redo (⇧⌘Z)" onClick={redo}>
+            <Redo2 aria-hidden size={18} strokeWidth={1.8} />
+          </IconButton>
+        </div>
+        <div className="flex items-center gap-0.5 border-l border-line px-1.5">
+          <IconButton
+            label="Zoom out"
+            onClick={() => {
+              setFit(false);
+              setZoom((value) => Math.max(0.2, value - 0.1));
+            }}
+          >
+            <Minus aria-hidden size={18} strokeWidth={1.8} />
+          </IconButton>
+          <button
+            type="button"
+            aria-label="Fit to screen"
+            title="Fit to screen"
+            className="h-[30px] w-[46px] rounded-[7px] text-[12px] font-semibold hover:bg-paper-2"
+            onClick={() => {
+              if (fit) toast("Already fit");
+              setFit(true);
+            }}
+          >
+            Fit
+          </button>
+          <IconButton
+            label="Zoom in"
+            onClick={() => {
+              setFit(false);
+              setZoom((value) => Math.min(1.4, value + 0.1));
+            }}
+          >
+            <Plus aria-hidden size={18} strokeWidth={1.8} />
+          </IconButton>
+        </div>
+        <div className="flex items-center gap-0.5 border-l border-line px-1.5" role="tablist">
+          <IconButton
+            label="Desktop page"
+            pressed={!phoneView}
+            onClick={() => {
+              if (!phoneView) toast("Already on the desktop page");
+              setPhoneView(false);
+            }}
+          >
+            <Monitor aria-hidden size={18} strokeWidth={1.8} />
+          </IconButton>
+          <IconButton
+            label="Phone view"
+            pressed={phoneView}
+            onClick={() => {
+              if (phoneView) toast("Already on the phone view");
+              setPhoneView(true);
+            }}
+          >
+            <Smartphone aria-hidden size={18} strokeWidth={1.8} />
+          </IconButton>
+        </div>
+        <span className="flex-1" />
+        <IconButton label="Preview flipbook" onClick={() => toast("Preview is not connected yet.")}>
+          <Eye aria-hidden size={18} strokeWidth={1.8} />
+        </IconButton>
+        <IconButton label="Share · link, QR, embed" onClick={() => toast("Share is not connected yet.")}>
+          <Share2 aria-hidden size={18} strokeWidth={1.8} />
+        </IconButton>
+        <button type="button" className={appButtonClass("accent", "sm")} onClick={() => toast("Publish is not connected yet.")}>
+          <Send aria-hidden size={14} strokeWidth={1.8} /> Publish
+        </button>
+      </div>
+
+      <div className="grid min-h-0 flex-1 grid-cols-[104px_1fr_54px] overflow-hidden max-[760px]:grid-cols-[72px_1fr_44px]">
+        <div className="flex min-h-0 flex-col items-center gap-2 overflow-y-auto border-r border-line bg-white px-2.5 py-2.5 pb-5">
+          <div className="self-start text-[10px] font-bold uppercase tracking-[0.1em] text-muted">Pages</div>
+          {pages.map((item, i) => (
+            <button
+              key={item.id}
+              type="button"
+              title={`Page ${i + 1}`}
+              aria-label={`Page ${i + 1}`}
+              className={`flex flex-col items-center gap-0.5 text-[10px] font-semibold ${i === index ? "text-ink" : "text-muted"} ${item.hidden ? "opacity-30" : ""}`}
+              onClick={() => {
+                if (i === index) toast("Already on this page");
+                setIndex(i);
+                setPhotoIndex(null);
+                setFormat(null);
+              }}
+            >
+              <span className={`block w-20 overflow-hidden rounded border-2 max-[760px]:w-14 ${i === index ? "border-accent" : "border-transparent"} bg-paper-2`}>
+                {item.photos[0]?.src ? <img src={item.photos[0].src} alt="" className="aspect-[792/612] w-full object-cover" /> : <span className="block aspect-[792/612] w-full" />}
+              </span>
+              <span>{i + 1}</span>
+            </button>
+          ))}
+          <button
+            type="button"
+            aria-label="Add page"
+            title="Add page"
+            className="grid h-[38px] w-20 place-items-center rounded-md border-[1.5px] border-dashed border-line-strong text-muted hover:border-ink hover:text-ink max-[760px]:w-14"
+            onClick={() => {
+              if (pages.length >= MAX_PAGES) {
+                toast("This book is at the page limit.");
+                return;
+              }
+              remember();
+              const added: EditorPage = {
+                ...clonePages([page])[0],
+                id: `p-${Date.now().toString(36)}`,
+                heading: emptySlot("New page"),
+              };
+              const next = [...pages.slice(0, index + 1), added, ...pages.slice(index + 1)];
+              commitPages(next);
+              setIndex(index + 1);
+            }}
+          >
+            <Plus aria-hidden size={16} strokeWidth={1.8} />
+          </button>
+        </div>
+
+        <div ref={canvasRef} className="relative min-h-0 overflow-hidden bg-[#E8E5DE]">
+          <div
+            className="absolute origin-top-left shadow-[0_30px_70px_-20px_rgba(12,13,15,0.35)]"
+            style={{
+              transform: `scale(${place.scale})`,
+              left: place.left,
+              top: place.top,
+            }}
+          >
+            <PageCanvas
+              page={page}
+              pageNumber={index + 1}
+              pageCount={pages.length}
+              brand={draft.brand.colors}
+              phone={phoneView}
+              sample={!persist}
+              selectedPhoto={photoIndex}
+              cropping={cropping}
+              onSlot={onSlot}
+              onSelect={(kind, node) => setFormat({ kind, node })}
+              onPhoto={(next) => {
+                setPhotoIndex(next);
+                setSwapOpen(false);
+                setFormat(null);
+              }}
+              onCropMove={(photo, dx, dy) => {
+                setPages((current) =>
+                  current.map((item, i) =>
+                    i === index
+                      ? {
+                          ...item,
+                          photos: item.photos.map((entry, p) =>
+                            p === photo
+                              ? {
+                                  ...entry,
+                                  cropX: Math.max(0, Math.min(100, entry.cropX + dx / 4)),
+                                  cropY: Math.max(0, Math.min(100, entry.cropY + dy / 4)),
+                                }
+                              : entry,
+                          ),
+                        }
+                      : item,
+                  ),
+                );
+              }}
+            />
+          </div>
+          {cropping ? (
+            <div className="absolute left-1/2 top-4 z-[6] flex -translate-x-1/2 items-center gap-3 rounded-xl bg-white py-1.5 pl-3.5 pr-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.25)]">
+              <span className="text-[13px]">Drag to reposition · scroll to zoom</span>
+              <button
+                type="button"
+                className={appButtonClass("accent", "sm")}
+                onClick={() => {
+                  setCropping(false);
+                  void persistNow({ pages, brand: draft.brand, style: draft.style });
+                }}
+              >
+                Done
+              </button>
+            </div>
+          ) : null}
+          <div className="absolute bottom-3.5 left-1/2 z-[5] flex -translate-x-1/2 items-center gap-0.5 rounded-xl border border-line bg-white px-1.5 py-1 shadow-[0_10px_30px_-10px_rgba(12,13,15,0.3)]">
+            <IconButton
+              label="Previous page"
+              side="top"
+              onClick={() => {
+                setIndex((value) => Math.max(0, value - 1));
+                if (index === 0) toast("Already on the first page");
+              }}
+            >
+              <ChevronLeft aria-hidden size={18} strokeWidth={1.8} />
+            </IconButton>
+            <span className="whitespace-nowrap px-1.5 text-[13px]">
+              <b>{index + 1}</b> / {pages.length}
+            </span>
+            <IconButton
+              label="Next page"
+              side="top"
+              onClick={() => {
+                setIndex((value) => Math.min(pages.length - 1, value + 1));
+                if (index === pages.length - 1) toast("Already on the last page");
+              }}
+            >
+              <ChevronRight aria-hidden size={18} strokeWidth={1.8} />
+            </IconButton>
+            <i className="mx-1 h-5 w-px bg-line" />
+            <IconButton label="Page layout" side="top" onClick={() => setLayoutOpen(true)}>
+              <FileText aria-hidden size={18} strokeWidth={1.8} />
+            </IconButton>
+            <IconButton
+              label="Duplicate page"
+              side="top"
+              onClick={() => {
+                if (pages.length >= MAX_PAGES) {
+                  toast("This book is at the page limit.");
+                  return;
+                }
+                remember();
+                const copy = { ...clonePages([page])[0], id: `p-${Date.now().toString(36)}` };
+                const next = [...pages.slice(0, index + 1), copy, ...pages.slice(index + 1)];
+                commitPages(next);
+                setIndex(index + 1);
+              }}
+            >
+              <Copy aria-hidden size={18} strokeWidth={1.8} />
+            </IconButton>
+            <IconButton
+              label="Hide page in book"
+              side="top"
+              onClick={() => updatePage((current) => ({ ...current, hidden: !current.hidden }))}
+            >
+              {page.hidden ? <Eye aria-hidden size={18} strokeWidth={1.8} /> : <EyeOff aria-hidden size={18} strokeWidth={1.8} />}
+            </IconButton>
+            <IconButton
+              label="Delete page"
+              side="top"
+              onClick={() => {
+                if (pages.length <= 1) {
+                  toast("A book needs at least one page.");
+                  return;
+                }
+                remember();
+                const next = pages.filter((_, i) => i !== index);
+                commitPages(next);
+                setIndex(Math.max(0, index - 1));
+              }}
+            >
+              <Trash2 aria-hidden size={18} strokeWidth={1.8} />
+            </IconButton>
+          </div>
+        </div>
+
+        <div className="relative flex flex-col items-center gap-1 border-l border-line bg-white py-2.5">
+          <Link href={`/new/${intake}/details`} aria-label="Facts · price, beds, HOA" title="Facts · price, beds, HOA" className="inline-grid size-[34px] place-items-center rounded-control text-ink-soft hover:bg-paper-2">
+            <FileText aria-hidden size={18} strokeWidth={1.8} />
+          </Link>
+          <Link href={`/new/${intake}/photos`} aria-label="Photos + chapters" title="Photos + chapters" className="inline-grid size-[34px] place-items-center rounded-control text-ink-soft hover:bg-paper-2">
+            <ImageIcon aria-hidden size={18} strokeWidth={1.8} />
+          </Link>
+          <Link href={`/new/${intake}/branding`} aria-label="Brand · colors, logo, contact" title="Brand · colors, logo, contact" className="inline-grid size-[34px] place-items-center rounded-control text-ink-soft hover:bg-paper-2">
+            <Palette aria-hidden size={18} strokeWidth={1.8} />
+          </Link>
+          <Link href={`/new/${intake}/style`} aria-label="Style · theater, light, drag" title="Style · theater, light, drag" className="inline-grid size-[34px] place-items-center rounded-control text-ink-soft hover:bg-paper-2">
+            <Sparkles aria-hidden size={18} strokeWidth={1.8} />
+          </Link>
+          <Link href="/app/3d-jobs" aria-label="Add-ons · 360°, 3D walk" title="Add-ons · 360°, 3D walk" className="inline-grid size-[34px] place-items-center rounded-control text-ink-soft hover:bg-paper-2">
+            <Box aria-hidden size={18} strokeWidth={1.8} />
+          </Link>
+          <i className="my-1 h-px w-6 bg-line" />
+          <Link href="/app/analytics" aria-label="Analytics" title="Analytics" className="inline-grid size-[34px] place-items-center rounded-control text-ink-soft hover:bg-paper-2">
+            <BarChart3 aria-hidden size={18} strokeWidth={1.8} />
+          </Link>
+          <IconButton label="Brochure status" side="left" onClick={() => setStatusOpen(true)}>
+            <Settings aria-hidden size={18} strokeWidth={1.8} />
+          </IconButton>
+          <IconButton
+            label="Accent color"
+            side="left"
+            onClick={() => {
+              remember();
+              const accent = draft.brand.colors.accent === "#B08D4C" ? "#FF5A1F" : "#B08D4C";
+              const brand = { ...draft.brand, colors: { ...draft.brand.colors, accent } };
+              setDraft((current) => ({ ...current, brand }));
+              void persistNow({ brand, pages, style: draft.style, status: draft.status });
+            }}
+          >
+            <span className="block size-3.5 rounded-full" style={{ background: draft.brand.colors.accent }} />
+          </IconButton>
+        </div>
+      </div>
+
+      {formatBar}
+
+      {phoneUi ? (
+        <>
+          <Sheet open={photoIndex != null && !cropping} onOpenChange={(open) => !open && setPhotoIndex(null)}>
+            <SheetContent>
+              <SheetTitle className="mb-3 text-[15px] font-semibold">Photo</SheetTitle>
+              {photoTools}
+            </SheetContent>
+          </Sheet>
+          <Sheet open={layoutOpen} onOpenChange={setLayoutOpen}>
+            <SheetContent>
+              <SheetTitle className="mb-3 text-[15px] font-semibold">Page layout</SheetTitle>
+              {layoutTools}
+            </SheetContent>
+          </Sheet>
+          <Sheet open={statusOpen} onOpenChange={setStatusOpen}>
+            <SheetContent>
+              <SheetTitle className="mb-3 text-[15px] font-semibold">Brochure status</SheetTitle>
+              {statusTools}
+            </SheetContent>
+          </Sheet>
+        </>
+      ) : (
+        <>
+          {photoIndex != null && !cropping ? (
+            <div className="fixed z-[70] rounded-pop border border-line bg-panel p-1.5 shadow-pop" style={{ top: 180, right: 70 }}>
+              {photoTools}
+            </div>
+          ) : null}
+          {layoutOpen ? (
+            <div className="fixed bottom-16 left-1/2 z-[70] -translate-x-1/2 rounded-pop border border-line bg-panel p-2 shadow-pop">{layoutTools}</div>
+          ) : null}
+          {statusOpen ? (
+            <div className="fixed right-[62px] top-[250px] z-[70] w-[190px] rounded-pop border border-line bg-panel p-2 shadow-pop">{statusTools}</div>
+          ) : null}
+        </>
+      )}
+    </div>
+  );
+}

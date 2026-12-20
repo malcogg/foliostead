@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { readAccountProfile } from "./account";
 import {
   emptyBrand,
+  isDraftId,
   keylessDraft,
   LOCAL_DRAFT_ID,
   readOwnedDraft,
@@ -10,6 +11,7 @@ import {
   type DraftBrand,
 } from "./brochure-draft";
 import { getSql } from "./db";
+import { resolveEditorPages, sampleEditorDraft } from "./editor-pages";
 import { clerkConfigured } from "./payments";
 
 export type IntakeSession = {
@@ -26,6 +28,7 @@ export async function loadIntakeDraft(draftId: string): Promise<IntakeSession> {
   }
   const { userId } = await auth();
   if (!userId) redirect("/sign-in");
+  if (!isDraftId(draftId)) notFound();
   const sql = getSql();
   if (!sql) notFound();
   let draft: BrochureDraft | null = null;
@@ -49,4 +52,16 @@ export async function loadIntakeDraft(draftId: string): Promise<IntakeSession> {
   const filledBrand =
     draft.brand.companyName || draft.brand.contactName ? draft.brand : { ...brand, colors: brand.colors };
   return { persist: true, draft: { ...draft, brand: filledBrand }, brand };
+}
+
+/** Keyless CI opens the Lake Shore sample editor. Signed-in loads require a UUID the caller owns. */
+export async function loadEditorDraft(draftId: string): Promise<IntakeSession> {
+  if (!clerkConfigured()) {
+    if (draftId !== LOCAL_DRAFT_ID) notFound();
+    const draft = sampleEditorDraft();
+    return { persist: false, draft, brand: draft.brand };
+  }
+  const session = await loadIntakeDraft(draftId);
+  const pages = resolveEditorPages(session.draft);
+  return { ...session, draft: { ...session.draft, pages } };
 }

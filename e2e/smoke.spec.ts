@@ -12,6 +12,20 @@ test("unknown brochure slug is a 404", async ({ page }) => {
   expect(response?.status()).toBe(404);
 });
 
+test("keyless editor sample opens and unknown ids 404", async ({ page, request }) => {
+  const sample = await page.goto("/app/brochures/local/edit");
+  expect(sample?.status()).toBe(200);
+  await expect(page.getByText("The water is on the balcony.")).toBeVisible();
+  const missing = await page.goto("/app/brochures/not-a-uuid/edit");
+  expect(missing?.status()).toBe(404);
+  const api = await request.get("/api/brochures/not-a-uuid");
+  expect(api.status()).toBe(503);
+  const patch = await request.patch("/api/brochures/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", {
+    data: { pages: "nope" },
+  });
+  expect(patch.status()).toBe(503);
+});
+
 test("homepage Sign in and Start free open the auth pages", async ({ page }, info) => {
   await page.goto("/");
   await expect(page.getByText("Create your account")).toHaveCount(0);

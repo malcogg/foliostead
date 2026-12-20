@@ -2,11 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   createOwnedDraft,
   emptyFacts,
+  isDraftId,
   patchOwnedDraft,
   readDraftCreate,
+  readDraftPatch,
   readOwnedDraft,
   type DraftBrand,
 } from "./brochure-draft";
+import { sampleEditorPages } from "./editor-pages";
 import type { Sql } from "./db";
 import { foliosteadColors } from "./demo/fixtures";
 
@@ -96,8 +99,8 @@ function memoryDrafts() {
       return [row];
     }
     if (text.includes("update brochure") && text.includes("where id =") && text.includes("clerk_user_id")) {
-      const id = String(values[8] ?? "");
-      const userId = String(values[9] ?? "");
+      const id = String(values[10] ?? "");
+      const userId = String(values[11] ?? "");
       const row = books.get(id);
       if (!row || row.clerk_user_id !== userId) return [];
       const next = {
@@ -110,6 +113,8 @@ function memoryDrafts() {
         photos: values[5],
         brand: values[6],
         style: values[7],
+        pages: values[8],
+        status: values[9],
       };
       books.set(id, next);
       return [next];
@@ -128,6 +133,21 @@ describe("owned drafts", () => {
     const patched = await patchOwnedDraft(db.sql, draftA.id, "user_a", { price: "$125,000" });
     expect(patched?.price).toBe("$125,000");
     expect(db.statements.some((text) => text.includes("where id =") && text.includes("clerk_user_id"))).toBe(true);
+  });
+
+  it("returns nothing for an invalid id without querying", async () => {
+    const db = memoryDrafts();
+    expect(await readOwnedDraft(db.sql, "not-a-uuid", "user_a")).toBeNull();
+    expect(await patchOwnedDraft(db.sql, "lake-shore-1008", "user_a", { price: "$1" })).toBeNull();
+    expect(db.statements.some((text) => text.includes("from brochure") || text.includes("update brochure"))).toBe(false);
+  });
+
+  it("lets the owner patch pages", async () => {
+    const db = memoryDrafts();
+    const pages = sampleEditorPages().slice(0, 1);
+    const patched = await patchOwnedDraft(db.sql, draftA.id, "user_a", { pages });
+    expect(patched?.pages).toHaveLength(1);
+    expect(patched?.pages[0]?.heading.text).toBe(pages[0]?.heading.text);
   });
 
   it("returns nothing when another user reads or patches the draft", async () => {
@@ -157,6 +177,49 @@ describe("owned drafts", () => {
     expect(created.kind.startsWith("draft-")).toBe(true);
     expect(["a1a3d", "ls3d", "hp", "7r", "7r3d", "16ft"]).not.toContain(created.kind);
     expect(db.statements.some((text) => text.includes("clerk_user_id is null"))).toBe(false);
+  });
+});
+
+describe("readDraftPatch", () => {
+  it("rejects malformed pages and HTML-shaped junk that fails bounds", () => {
+    expect(readDraftPatch({ pages: "nope" })).toBeNull();
+    expect(readDraftPatch({ pages: [] })).toBeNull();
+    expect(
+      readDraftPatch({
+        pages: [
+          {
+            id: "p1",
+            layout: "split",
+            headerLeft: "<script>alert(1)</script>",
+            headerMid: "",
+            headerRight: "",
+            kicker: "",
+            heading: "x".repeat(400),
+            body: [],
+            photos: [],
+            stats: [],
+          },
+        ],
+      }),
+    ).toBeNull();
+  });
+
+  it("stores cleaned text from a contenteditable-shaped slot", () => {
+    const pages = sampleEditorPages().slice(0, 1).map((page) => ({
+      ...page,
+      heading: { ...page.heading, text: "<b>Hello</b> there" },
+    }));
+    const patch = readDraftPatch({ pages });
+    expect(patch?.pages?.[0]?.heading.text).toBe("Hello there");
+    expect(patch?.pages?.[0]?.heading.text.includes("<")).toBe(false);
+  });
+});
+
+describe("draft ids", () => {
+  it("accepts a uuid and rejects sample slugs", () => {
+    expect(isDraftId("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa")).toBe(true);
+    expect(isDraftId("not-a-uuid")).toBe(false);
+    expect(isDraftId("local")).toBe(false);
   });
 });
 

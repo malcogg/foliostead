@@ -15,7 +15,8 @@ export function readLocalDraft(): BrochureDraft | null {
   try {
     const raw = sessionStorage.getItem(KEY);
     if (!raw) return null;
-    return JSON.parse(raw) as BrochureDraft;
+    const draft = JSON.parse(raw) as BrochureDraft;
+    return { ...draft, pages: Array.isArray(draft.pages) ? draft.pages : [] };
   } catch {
     return null;
   }
@@ -34,7 +35,8 @@ export function useIntakeDraft(persist: boolean, draft: BrochureDraft) {
   );
   if (persist || !raw) return draft;
   try {
-    return JSON.parse(raw) as BrochureDraft;
+    const local = JSON.parse(raw) as BrochureDraft;
+    return { ...local, pages: Array.isArray(local.pages) ? local.pages : [] };
   } catch {
     return draft;
   }
