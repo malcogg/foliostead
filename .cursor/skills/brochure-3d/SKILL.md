@@ -11,6 +11,8 @@ One brochure page in the browser. The PDF is a separate file of the same pages. 
 
 Every brochure URL is `/b/` plus an unguessable slug from `src/lib/flip-link.ts`. Unknown slugs 404. Do not publish a fixed slug as the link. Do not mint a slug in the client except through `POST /api/flipbook`.
 
+Sample kinds `7r`, `7r3d`, `16ft`, `hp`, `a1a3d`, and `ls3d` may still be minted signed out. The server rate-limits those mints. A customer kind such as `hastings` mints only for the signed-in Clerk owner of that brochure. The first owner mint stores the slug. A later mint returns that same slug.
+
 Kinds, in order, live in `FLIP_KINDS`. Append a new kind. Do not insert one in the middle.
 
 | Kind | File | What opens |
