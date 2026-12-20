@@ -57,7 +57,8 @@ New pages are typed React routes in `src/app`. HTML already in `public/` stays u
 | `src/components/ui/` | The one shared UI kit. |
 | `src/app/(dev)/kit/page.tsx` | UI kit gallery. 404 on production. |
 | `docs/CURSOR_HANDOFF.md` | The phase plan. Dated decisions there win where this file still lags. |
-| `src/app/api/flipbook/route.ts` | `POST` to mint a slug. |
+| `src/app/api/flipbook/route.ts` | `POST` to mint a slug. Sample kinds are public. A customer book is owner-only. |
+| `src/lib/flip-mint.ts` | Owner check, stored slug, and the sample mint rate limit. |
 | `src/app/b/[slug]/route.ts` | Serves the book, or 404. |
 | `scripts/render_agent_brochure.py` | Builds a PDF from the page HTML. Do not run it unless someone asks. It rewrites the A1A and Lake Shore books from the 7R book. |
 | `.cursor/skills/` | Rules for the PDF, the 3D page, profiles, and email. |
@@ -79,6 +80,8 @@ Server code has one pattern. The route lives in `src/app`. The work lives in `sr
 Every flipbook URL is `/b/` plus a random slug from `mintFlipLink`. Kinds are `FLIP_KINDS` in `src/lib/flip-link.ts`. Append a new kind. Do not insert one in the middle.
 
 The browser asks `POST /api/flipbook` for a slug. Do not mint a slug in client code. An unknown slug is a 404. Do not publish one fixed slug as "the" brochure link.
+
+Sample kinds may be minted signed out, with a rate limit. A customer book mints only for its Clerk owner. The first owner mint stores `brochure.flip_slug`. A later mint returns that slug.
 
 `7r` and `7r3d` are two links to the same house. `a1a3d` and `ls3d` are one link each: page-turn and 3D together. One open button when they are the same book.
 

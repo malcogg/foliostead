@@ -136,6 +136,31 @@ export function isDraftId(value: string) {
   return UUID.test(value);
 }
 
+export function isDraftKind(kind: string) {
+  return kind.startsWith("draft-");
+}
+
+export type MintBook = {
+  id: string;
+  kind: string;
+  clerkUserId: string | null;
+  flipSlug: string | null;
+};
+
+function mintBook(row: Row | undefined): MintBook | null {
+  if (!row) return null;
+  const id = text(row, "id");
+  if (!id) return null;
+  const owner = text(row, "clerk_user_id");
+  const slug = text(row, "flip_slug");
+  return {
+    id,
+    kind: text(row, "kind"),
+    clerkUserId: owner || null,
+    flipSlug: slug || null,
+  };
+}
+
 function text(row: Row | undefined, key: string) {
   const value = row?.[key];
   if (typeof value === "string") return value;
@@ -410,6 +435,74 @@ async function ensureAgent(
     returning id
   `;
   return text(inserted[0], "id");
+}
+
+/** Load one brochure row for minting. Missing id is null. */
+export async function readMintBookById(sql: Sql, brochureId: string) {
+  if (!isDraftId(brochureId)) return null;
+  const rows = await sql`
+    select id, kind, clerk_user_id, flip_slug
+    from brochure
+    where id = ${brochureId}
+    limit 1
+  `;
+  return mintBook(rows[0]);
+}
+
+/** Load the signed-in owner's book for this flip kind. */
+export async function readOwnedMintBookByKind(sql: Sql, kind: string, clerkUserId: string) {
+  if (!clerkUserId || !kind) return null;
+  const rows = await sql`
+    select id, kind, clerk_user_id, flip_slug
+    from brochure
+    where kind = ${kind} and clerk_user_id = ${clerkUserId}
+    limit 1
+  `;
+  return mintBook(rows[0]);
+}
+
+/** True when some signed-in owner already holds this customer kind. */
+export async function customerKindOwned(sql: Sql, kind: string) {
+  if (!kind) return false;
+  const rows = await sql`
+    select id
+    from brochure
+    where kind = ${kind} and clerk_user_id is not null
+    limit 1
+  `;
+  return Boolean(rows[0]);
+}
+
+/**
+ * First writer stores the slug. A concurrent mint updates nothing, and the caller re-reads.
+ */
+export async function claimOwnedFlipSlug(
+  sql: Sql,
+  brochureId: string,
+  clerkUserId: string,
+  slug: string,
+) {
+  if (!clerkUserId || !isDraftId(brochureId) || !slug) return null;
+  const rows = await sql`
+    update brochure
+    set flip_slug = ${slug}
+    where id = ${brochureId} and clerk_user_id = ${clerkUserId} and flip_slug is null
+    returning flip_slug
+  `;
+  const stored = text(rows[0], "flip_slug");
+  return stored || null;
+}
+
+export async function readOwnedFlipSlug(sql: Sql, brochureId: string, clerkUserId: string) {
+  if (!clerkUserId || !isDraftId(brochureId)) return null;
+  const rows = await sql`
+    select flip_slug
+    from brochure
+    where id = ${brochureId} and clerk_user_id = ${clerkUserId}
+    limit 1
+  `;
+  const stored = text(rows[0], "flip_slug");
+  return stored || null;
 }
 
 /** Load one draft owned by this Clerk user. Missing or another owner's row is null. */

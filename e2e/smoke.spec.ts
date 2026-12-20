@@ -12,6 +12,20 @@ test("unknown brochure slug is a 404", async ({ page }) => {
   expect(response?.status()).toBe(404);
 });
 
+test("sample mint stays open and a customer mint does not hand out a slug", async ({ request }) => {
+  const sample = await request.post("/api/flipbook", { data: { kind: "a1a3d" } });
+  expect(sample.ok(), await sample.text()).toBeTruthy();
+  const minted = (await sample.json()) as { path?: string; slug?: string };
+  expect(minted.path).toMatch(/^\/b\//);
+  expect(minted.slug).toBeTruthy();
+
+  const customer = await request.post("/api/flipbook", { data: { kind: "hastings" } });
+  expect([401, 503]).toContain(customer.status());
+  const denied = (await customer.json()) as { path?: string; slug?: string };
+  expect(denied.path).toBeUndefined();
+  expect(denied.slug).toBeUndefined();
+});
+
 test("keyless editor sample opens and unknown ids 404", async ({ page, request }) => {
   const sample = await page.goto("/app/brochures/local/edit");
   expect(sample?.status()).toBe(200);

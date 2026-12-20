@@ -3,6 +3,10 @@ import { createHmac, randomBytes, timingSafeEqual } from "crypto";
 export const FLIP_KINDS = ["7r", "7r3d", "16ft", "hp", "a1a3d", "ls3d", "hastings"] as const;
 export type FlipKind = (typeof FLIP_KINDS)[number];
 
+/** Public samples a signed-out visitor may mint. Customer kinds stay off this list. */
+export const SAMPLE_FLIP_KINDS = ["7r", "7r3d", "16ft", "hp", "a1a3d", "ls3d"] as const;
+export type SampleFlipKind = (typeof SAMPLE_FLIP_KINDS)[number];
+
 export const FLIP_FILES: Record<FlipKind, { file: string; base: string; pdfHref?: string }> = {
   "7r": { file: "content/flipbooks/7r.html", base: "/" },
   "7r3d": { file: "content/flipbooks/7r-3d.html", base: "/" },
@@ -19,6 +23,14 @@ export const FLIP_FILES: Record<FlipKind, { file: string; base: string; pdfHref?
 
 export function isFlipKind(value: unknown): value is FlipKind {
   return typeof value === "string" && (FLIP_KINDS as readonly string[]).includes(value);
+}
+
+export function isSampleFlipKind(value: unknown): value is SampleFlipKind {
+  return typeof value === "string" && (SAMPLE_FLIP_KINDS as readonly string[]).includes(value);
+}
+
+export function isCustomerFlipKind(value: unknown): value is FlipKind {
+  return isFlipKind(value) && !isSampleFlipKind(value);
 }
 
 function secret() {
