@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BrochureEditor } from "@/components/editor/brochure-editor";
+import { FinishedBookEditor } from "@/components/editor/finished-book-editor";
 import { loadEditorDraft } from "@/lib/brochure-page";
+import { finishedBook } from "@/lib/finished-book";
 
 export const metadata: Metadata = {
   title: "Brochure editor · Foliostead",
@@ -18,5 +20,7 @@ export default function BrochureEditorPage({ params }: { params: Promise<{ id: s
 async function EditorBody({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const session = await loadEditorDraft(id);
+  const book = finishedBook(session.draft.id);
+  if (book) return <FinishedBookEditor draft={session.draft} book={book} />;
   return <BrochureEditor persist={session.persist} draft={session.draft} />;
 }

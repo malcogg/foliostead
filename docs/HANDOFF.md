@@ -11,6 +11,8 @@ Foliostead makes one thing. A brochure is:
 3. A browser flipbook of those pages.
 4. A 3D look-around on the photo spreads.
 
+Those pages are one book. The flipbook, the PDF, and the editor all show the same pages. When someone hands over a finished flipbook, put that book in the account. Do not rebuild a different book on the editor canvas. The rule is `.cursor/skills/brochure-book/SKILL.md`.
+
 A full-bleed photo uses one photo across two facing pages. Do not pad a short book.
 
 Agents, builders, and later trades share one workspace. They differ only in how a property card gets filled: a page they own, files they upload, or later a brokerage MLS feed. Do not build a separate dashboard per trade.
@@ -113,6 +115,7 @@ Demo, and it must stay honest:
 
 | Skill | When it applies |
 | --- | --- |
+| `.cursor/skills/brochure-book/SKILL.md` | A finished book: the flipbook, the PDF, and the same pages in the editor. |
 | `.cursor/skills/brochure-pdf/SKILL.md` | PDF, page count, the screenshot pipeline. |
 | `.cursor/skills/brochure-3d/SKILL.md` | Flipbook, 3D page, pills, viewer chrome, `/b/` links. |
 | `.cursor/skills/company-profile/SKILL.md` | `/alp` and a later brokerage page. |

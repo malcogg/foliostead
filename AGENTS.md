@@ -18,7 +18,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 # Foliostead
 
-Read `docs/HANDOFF.md` before changing the product. The skills in `.cursor/skills/` are the rules for a brochure, a profile, and email.
+Read `docs/HANDOFF.md` before changing the product. The skills in `.cursor/skills/` are the rules for a brochure, a profile, and email. A finished book is the flipbook, the PDF of those pages, and those same pages in the editor. Follow `.cursor/skills/brochure-book/SKILL.md`.
 
 ## Pixel-perfect TSX (Michael, 15 Dec 2026)
 
