@@ -175,7 +175,7 @@ describe("owned drafts", () => {
       brand,
     );
     expect(created.kind.startsWith("draft-")).toBe(true);
-    expect(["a1a3d", "ls3d", "hp", "7r", "7r3d", "16ft"]).not.toContain(created.kind);
+    expect(["a1a3d", "ls3d", "hp", "7r", "7r3d", "16ft", "hastings"]).not.toContain(created.kind);
     expect(db.statements.some((text) => text.includes("clerk_user_id is null"))).toBe(false);
   });
 });
