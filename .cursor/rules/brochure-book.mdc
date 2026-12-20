@@ -1,0 +1,8 @@
+# Brochure book
+
+When someone hands over a flipbook or a brochure PDF, or asks to put a book in an account, follow `.cursor/skills/brochure-book/SKILL.md`.
+
+1. The flipbook is the book. Keep its pages, photos, and order.
+2. The PDF is a download of those same pages, in Foliostead style.
+3. The editor opens those same pages, so a change on the fly changes the flipbook and the PDF.
+4. Do not rebuild a different book on the generic editor canvas and call that the delivery.

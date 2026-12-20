@@ -12,6 +12,7 @@ import {
 } from "./brochure-draft";
 import { getSql } from "./db";
 import { resolveEditorPages, sampleEditorDraft } from "./editor-pages";
+import { finishedBook, finishedBookPages } from "./finished-book";
 import { clerkConfigured } from "./payments";
 
 export type IntakeSession = {
@@ -62,6 +63,7 @@ export async function loadEditorDraft(draftId: string): Promise<IntakeSession> {
     return { persist: false, draft, brand: draft.brand };
   }
   const session = await loadIntakeDraft(draftId);
-  const pages = resolveEditorPages(session.draft);
+  const book = finishedBook(session.draft.id);
+  const pages = book ? finishedBookPages(book) : resolveEditorPages(session.draft);
   return { ...session, draft: { ...session.draft, pages } };
 }

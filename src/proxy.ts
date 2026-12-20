@@ -17,7 +17,7 @@ const DRAFT_UUID =
 
 /** Invalid editor ids 404 before the streamed shell, so Postgres never sees a bad uuid. */
 function invalidEditorId(pathname: string) {
-  const match = pathname.match(/^\/app\/brochures\/([^/]+)\/edit\/?$/);
+  const match = pathname.match(/^\/app\/brochures\/([^/]+)\/(?:edit|flipbook|pdf)\/?$/);
   if (!match) return false;
   const id = match[1];
   return id !== "local" && !DRAFT_UUID.test(id);
