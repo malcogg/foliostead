@@ -1,15 +1,20 @@
 import { createHmac, randomBytes, timingSafeEqual } from "crypto";
 
-export const FLIP_KINDS = ["7r", "7r3d", "16ft", "hp", "a1a3d", "ls3d"] as const;
+export const FLIP_KINDS = ["7r", "7r3d", "16ft", "hp", "a1a3d", "ls3d", "hastings"] as const;
 export type FlipKind = (typeof FLIP_KINDS)[number];
 
-export const FLIP_FILES: Record<FlipKind, { file: string; base: string }> = {
+export const FLIP_FILES: Record<FlipKind, { file: string; base: string; pdfHref?: string }> = {
   "7r": { file: "content/flipbooks/7r.html", base: "/" },
   "7r3d": { file: "content/flipbooks/7r-3d.html", base: "/" },
   hp: { file: "content/flipbooks/hp.html", base: "/brochure-demo/out/" },
   "16ft": { file: "content/flipbooks/16ft.html", base: "/brochure-demo/out/" },
   a1a3d: { file: "content/flipbooks/a1a-3d.html", base: "/" },
   ls3d: { file: "content/flipbooks/lake-3d.html", base: "/" },
+  hastings: {
+    file: "content/flipbooks/hastings-land.html",
+    base: "/",
+    pdfHref: "/brochure-demo/out/1.25-Wooded-Acres.pdf",
+  },
 };
 
 export function isFlipKind(value: unknown): value is FlipKind {
@@ -54,4 +59,10 @@ export function withBase(html: string, base: string) {
     : html.replace("<head>", `<head>${tag}`);
   if (!out.includes('rel="icon"')) out = out.replace("<head>", `<head>${FAVICON}`);
   return out;
+}
+
+/** Public /b/ books that still say brochure.pdf get the file a visitor can download. */
+export function withPublicPdf(html: string, pdfHref: string | undefined) {
+  if (!pdfHref) return html;
+  return html.replaceAll('href="brochure.pdf"', `href="${pdfHref}"`);
 }
