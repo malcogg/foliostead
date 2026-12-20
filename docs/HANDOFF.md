@@ -60,6 +60,7 @@ New pages are typed React routes in `src/app`. HTML already in `public/` stays u
 | `src/app/api/flipbook/route.ts` | `POST` to mint a slug. Sample kinds are public. A customer book is owner-only. |
 | `src/lib/flip-mint.ts` | Owner check, stored slug, and the sample mint rate limit. |
 | `src/app/b/[slug]/route.ts` | Serves the book, or 404. |
+| `/walk/a1a-122-ai` | Labeled AI 3D demo of A1A #122: living room, kitchen, primary bedroom, balcony. The viewer says the layout may differ. This is the 360 tour upsell demo, not a customer book. |
 | `scripts/render_agent_brochure.py` | Builds a PDF from the page HTML. Do not run it unless someone asks. It rewrites the A1A and Lake Shore books from the 7R book. |
 | `.cursor/skills/` | Rules for the PDF, the 3D page, profiles, and email. |
 
@@ -110,6 +111,7 @@ Demo, and it must stay honest:
 - 7R is archived. Do not put 425 S Beach Rd #7R on the homepage, the dashboard, `/alp`, or an agent page. Its listing broker of record is Carla Ann Christenson, One Sotheby's International Realty, not Matthew Pfohl. The kinds `7r` and `7r3d` stay in `FLIP_KINDS` so an old link still opens. Public samples are 1660 S Highway A1A #122 and 220 Lake Shore DR #1008, both listed by Matthew Pfohl, Active Life Properties, LLC. Danny O’Connell has no brochure on his page until one of his own listings is finished. Do not invent one.
 - Do not put a border or a radius on the Active Life logo image. The navy plate behind it is the background.
 - `/alp/a1a-v2` was removed. Do not bring that walk-through back.
+- `/walk/a1a-122-ai` is a labeled AI demo. Keep the on-screen line “AI-generated 3D from listing photos — layout may differ.” Do not present those rooms as a real scan of the condo, and do not put AI property imagery in a customer book.
 - Prices live in `public/pricing.html` and in `P` and `PACKS` inside `public/dashboard/v2.js`. One credit is one cent. Do not change them as a cleanup. A brochure can be any length. Do not pad a short book. The $2.05, $2.81, and $4.01 cards are a 10-page example, not a cap.
 - There is no Classic/Mosaic toggle. The mosaic homepage is the homepage.
 - Do not add Clerk, a database, Resend, Stripe, or Firecrawl until the phase `docs/CURSOR_HANDOFF.md` names for that step. Firecrawl is the later reader for one page the customer owns. It is a paid call.
