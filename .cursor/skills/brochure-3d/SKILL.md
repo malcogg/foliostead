@@ -39,6 +39,10 @@ Shared chrome is `public/assets/viewer-chrome.css` and `public/assets/viewer-chr
 - Floating request form on A1A #122 and Lake Shore #1008. It posts to `/api/leads`. Thanks shows only after the lead is saved and the agent email is accepted. Until the database and mail are connected, the form stays open.
 - On a 3D spread, drag inside the photo. Glass pills use only facts already on the listing. Do not invent nearby places.
 
+## Labeled AI walkthrough demo
+
+`/walk/a1a-122-ai` is a public demo of four World Labs Atlas rooms built from the A1A #122 listing photos: living room, kitchen, primary bedroom, and balcony. The viewer keeps the line “AI-generated 3D from listing photos — layout may differ.” It is the 360 tour upsell demo. It is not a customer book, and it is not a real scan of the condo. Customer books still use real photos and real capture only.
+
 ## Facts
 
 Use only facts already on the brochure. Do not rename the Harbor & Pine sample kit to Active Life, and do not rename an Active Life listing to Harbor & Pine.

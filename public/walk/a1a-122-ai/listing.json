@@ -1,0 +1,600 @@
+{
+ "brand": "Foliostead",
+ "sampleNotice": "AI-generated 3D from listing photos \u2014 layout may differ",
+ "rooms": [
+  {
+   "id": "living",
+   "label": "Living room",
+   "scene": {
+    "url": "living.spz",
+    "fileType": "spz",
+    "rotationDeg": [
+     0,
+     0,
+     0
+    ],
+    "splatCount": 2000000,
+    "credit": {
+     "title": "Living room",
+     "author": "World Labs Atlas",
+     "source": "https://docs.atlas.worldlabs.ai",
+     "license": "AI-generated",
+     "ai": {
+      "provider": "World Labs Atlas",
+      "providerUrl": "https://www.worldlabs.ai",
+      "photoCredit": "Source photos: listing photos of 1660 S Highway A1A #122, courtesy of Matthew Pfohl, United Country Active Life Properties."
+     }
+    }
+   },
+   "walk": {
+    "floorY": 0,
+    "eyeHeight": 1.28,
+    "bounds": {
+     "min": [
+      -2.4,
+      -4.9
+     ],
+     "max": [
+      2.4,
+      3.2
+     ]
+    },
+    "speed": 1.48,
+    "collision": {
+     "enabled": true,
+     "bandMin": 0.34,
+     "bandMax": 1.87,
+     "cell": 0.1,
+     "threshold": 8,
+     "radius": 0.25
+    }
+   },
+   "dollhouse": {
+    "position": [
+     0.0,
+     12.32,
+     6.85
+    ],
+    "target": [
+     0.0,
+     0,
+     -0.85
+    ],
+    "cutHeight": 2.07,
+    "clip": {
+     "min": [
+      -2.8,
+      -0.5,
+      -5.300000000000001
+     ],
+     "max": [
+      2.8,
+      3.3446879386901855,
+      3.6
+     ]
+    },
+    "portrait": {
+     "position": [
+      0.0,
+      15.15,
+      1.18
+     ],
+     "target": [
+      0.0,
+      0,
+      -0.85
+     ]
+    }
+   },
+   "start": "window",
+   "stops": [
+    {
+     "id": "window",
+     "label": "Atlantic windows",
+     "caption": "Sliding glass opens to the balcony and the ocean beyond.",
+     "position": [
+      0,
+      1.28,
+      0
+     ],
+     "target": [
+      -0.0,
+      1.09,
+      -3.0
+     ]
+    },
+    {
+     "id": "tv",
+     "label": "TV wall",
+     "caption": "Armchairs, ottoman and a carved console, as in the photo.",
+     "position": [
+      -1,
+      1.28,
+      -1.8
+     ],
+     "target": [
+      0.72,
+      1.09,
+      -4.26
+     ]
+    },
+    {
+     "id": "sofa",
+     "label": "Sofa side",
+     "caption": "Looking across the room toward the sofa and the side windows.",
+     "position": [
+      1,
+      1.28,
+      -1.8
+     ],
+     "target": [
+      -0.72,
+      1.09,
+      -4.26
+     ]
+    },
+    {
+     "id": "nook",
+     "label": "Window nook",
+     "caption": "The corner by the glass, imagined from the photo.",
+     "position": [
+      1,
+      1.28,
+      -3.4
+     ],
+     "target": [
+      -1.82,
+      1.09,
+      -4.43
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kitchen",
+   "label": "Kitchen",
+   "scene": {
+    "url": "kitchen.spz",
+    "fileType": "spz",
+    "rotationDeg": [
+     0,
+     0,
+     0
+    ],
+    "splatCount": 524288,
+    "credit": {
+     "title": "Kitchen",
+     "author": "World Labs Atlas",
+     "source": "https://docs.atlas.worldlabs.ai",
+     "license": "AI-generated",
+     "ai": {
+      "provider": "World Labs Atlas",
+      "providerUrl": "https://www.worldlabs.ai",
+      "photoCredit": "Source photos: listing photos of 1660 S Highway A1A #122, courtesy of Matthew Pfohl, United Country Active Life Properties."
+     }
+    }
+   },
+   "walk": {
+    "floorY": 0,
+    "eyeHeight": 1.39,
+    "bounds": {
+     "min": [
+      -0.7,
+      -4.6
+     ],
+     "max": [
+      2.0,
+      0.5
+     ]
+    },
+    "speed": 1.61,
+    "collision": {
+     "enabled": true,
+     "bandMin": 0.37,
+     "bandMax": 2.03,
+     "cell": 0.11,
+     "threshold": 6,
+     "radius": 0.27
+    }
+   },
+   "dollhouse": {
+    "position": [
+     0.65,
+     8.86,
+     2.79
+    ],
+    "target": [
+     0.65,
+     0,
+     -2.05
+    ],
+    "cutHeight": 2.25,
+    "clip": {
+     "min": [
+      -1.1,
+      -0.5,
+      -5.0
+     ],
+     "max": [
+      2.4,
+      3.639265904059777,
+      0.9
+     ]
+    },
+    "portrait": {
+     "position": [
+      0.65,
+      10.65,
+      -0.77
+     ],
+     "target": [
+      0.65,
+      0,
+      -2.05
+     ]
+    }
+   },
+   "start": "galley",
+   "stops": [
+    {
+     "id": "galley",
+     "label": "Kitchen galley",
+     "caption": "White shaker cabinets and stainless appliances, with the dining area beyond.",
+     "position": [
+      0,
+      1.39,
+      0
+     ],
+     "target": [
+      0.0,
+      1.18,
+      -3.0
+     ]
+    },
+    {
+     "id": "range",
+     "label": "Fridge wall",
+     "caption": "The full-height cabinets and fridge, with the breakfast bar ahead.",
+     "position": [
+      0.3,
+      1.39,
+      -1.5
+     ],
+     "target": [
+      -0.97,
+      1.18,
+      -4.22
+     ]
+    },
+    {
+     "id": "dining",
+     "label": "Dining nook",
+     "caption": "The round glass dining table by the lanai doors.",
+     "position": [
+      0.3,
+      1.39,
+      -3.5
+     ],
+     "target": [
+      0.3,
+      1.18,
+      -6.5
+     ]
+    },
+    {
+     "id": "stove",
+     "label": "Range wall",
+     "caption": "The range and counter, imagined from the photo.",
+     "position": [
+      1,
+      1.39,
+      -3.8
+     ],
+     "target": [
+      -1.3,
+      1.18,
+      -5.73
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bedroom",
+   "label": "Primary bedroom",
+   "scene": {
+    "url": "bedroom.spz",
+    "fileType": "spz",
+    "rotationDeg": [
+     0,
+     0,
+     0
+    ],
+    "splatCount": 524288,
+    "credit": {
+     "title": "Primary bedroom",
+     "author": "World Labs Atlas",
+     "source": "https://docs.atlas.worldlabs.ai",
+     "license": "AI-generated",
+     "ai": {
+      "provider": "World Labs Atlas",
+      "providerUrl": "https://www.worldlabs.ai",
+      "photoCredit": "Source photos: listing photos of 1660 S Highway A1A #122, courtesy of Matthew Pfohl, United Country Active Life Properties."
+     }
+    }
+   },
+   "walk": {
+    "floorY": 0,
+    "eyeHeight": 1.13,
+    "bounds": {
+     "min": [
+      -1.4,
+      -1.0
+     ],
+     "max": [
+      0.9,
+      1.0
+     ]
+    },
+    "speed": 1.31,
+    "collision": {
+     "enabled": true,
+     "bandMin": 0.31,
+     "bandMax": 1.66,
+     "cell": 0.09,
+     "threshold": 6,
+     "radius": 0.22
+    }
+   },
+   "dollhouse": {
+    "position": [
+     -0.25,
+     5.64,
+     2.18
+    ],
+    "target": [
+     -0.25,
+     0,
+     0.0
+    ],
+    "cutHeight": 1.83,
+    "clip": {
+     "min": [
+      -1.7999999999999998,
+      -0.5,
+      -1.4
+     ],
+     "max": [
+      1.3,
+      2.9632180287287784,
+      1.4
+     ]
+    },
+    "portrait": {
+     "position": [
+      -0.25,
+      6.45,
+      0.57
+     ],
+     "target": [
+      -0.25,
+      0,
+      0.0
+     ]
+    }
+   },
+   "start": "bed",
+   "stops": [
+    {
+     "id": "bed",
+     "label": "Primary suite",
+     "caption": "Four-poster bed with a balcony door to the right.",
+     "position": [
+      0,
+      1.13,
+      0
+     ],
+     "target": [
+      0.0,
+      0.96,
+      -3.0
+     ]
+    },
+    {
+     "id": "side",
+     "label": "Bedside",
+     "caption": "A closer look from the left of the bed.",
+     "position": [
+      -1.3,
+      1.13,
+      -0.8
+     ],
+     "target": [
+      0.2,
+      0.96,
+      -3.4
+     ]
+    },
+    {
+     "id": "door",
+     "label": "Closet side",
+     "caption": "Closet and doors, imagined from the photo.",
+     "position": [
+      0.6,
+      1.13,
+      -0.3
+     ],
+     "target": [
+      -2.22,
+      0.96,
+      -1.33
+     ]
+    }
+   ]
+  },
+  {
+   "id": "balcony",
+   "label": "Balcony",
+   "scene": {
+    "url": "balcony.spz",
+    "fileType": "spz",
+    "rotationDeg": [
+     0,
+     0,
+     0
+    ],
+    "splatCount": 524288,
+    "credit": {
+     "title": "Balcony",
+     "author": "World Labs Atlas",
+     "source": "https://docs.atlas.worldlabs.ai",
+     "license": "AI-generated",
+     "ai": {
+      "provider": "World Labs Atlas",
+      "providerUrl": "https://www.worldlabs.ai",
+      "photoCredit": "Source photos: listing photos of 1660 S Highway A1A #122, courtesy of Matthew Pfohl, United Country Active Life Properties."
+     }
+    }
+   },
+   "walk": {
+    "floorY": 0,
+    "eyeHeight": 2.55,
+    "bounds": {
+     "min": [
+      -1.0,
+      -1.9
+     ],
+     "max": [
+      1.0,
+      0.3
+     ]
+    },
+    "speed": 2.94,
+    "collision": {
+     "enabled": true,
+     "bandMin": 0.69,
+     "bandMax": 3.73,
+     "cell": 0.2,
+     "threshold": 6,
+     "radius": 0.49
+    }
+   },
+   "dollhouse": {
+    "position": [
+     0.0,
+     5.53,
+     1.29
+    ],
+    "target": [
+     0.0,
+     0,
+     -0.8
+    ],
+    "cutHeight": 4.12,
+    "clip": {
+     "min": [
+      -1.4,
+      -0.5,
+      -2.3
+     ],
+     "max": [
+      1.4,
+      6.671921913440411,
+      0.7
+     ]
+    },
+    "portrait": {
+     "position": [
+      0.0,
+      6.3,
+      -0.25
+     ],
+     "target": [
+      0.0,
+      0,
+      -0.8
+     ]
+    }
+   },
+   "start": "table",
+   "stops": [
+    {
+     "id": "table",
+     "label": "Balcony table",
+     "caption": "Outdoor dining for four, looking over the palms.",
+     "position": [
+      0,
+      2.55,
+      0
+     ],
+     "target": [
+      -0.01,
+      1.79,
+      -3.0
+     ]
+    },
+    {
+     "id": "rail",
+     "label": "Railing",
+     "caption": "Along the railing, imagined from the photo.",
+     "position": [
+      -1.6,
+      2.55,
+      -1.2
+     ],
+     "target": [
+      0.12,
+      1.79,
+      -3.66
+     ]
+    },
+    {
+     "id": "inside",
+     "label": "Back inside",
+     "caption": "Looking back through the sliders, imagined from the photo.",
+     "position": [
+      0,
+      2.55,
+      -0.4
+     ],
+     "target": [
+      0.0,
+      1.79,
+      2.6
+     ]
+    }
+   ]
+  }
+ ],
+ "details": {
+  "title": "Jupiter by the Sea",
+  "address": "1660 S Highway A1A #122, Jupiter, FL",
+  "description": "Designed as 3 bedrooms, set up as 2 bedrooms and a den, 2 baths and 2,200 sq ft, built in 1996, at Jupiter by the Sea on Highway A1A. One balcony faces the Atlantic, one faces the lake. 3D demo rooms: living room, kitchen, primary bedroom and balcony.",
+  "chips": [
+   [
+    "Price",
+    "$1,435,000"
+   ],
+   [
+    "Beds / Baths",
+    "2 bd + den / 2 ba"
+   ],
+   [
+    "Sq ft",
+    "2,200"
+   ],
+   [
+    "Agent",
+    "Matthew Pfohl"
+   ],
+   [
+    "Built",
+    "1996"
+   ],
+   [
+    "MLS",
+    "R11132447"
+   ]
+  ],
+  "footnote": "AI-generated 3D demo from the listing photos using World Labs Atlas. Rooms are imagined beyond what the photos show, so layout, finishes and furniture may differ. Listing courtesy of United Country Active Life Properties."
+ }
+}

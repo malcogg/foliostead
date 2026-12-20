@@ -34,5 +34,9 @@
   {
     "path": "/app/brochures/[id]/edit",
     "reason": "Keyless crawl and visuals use /app/brochures/local/edit. Signed-in drafts use a real id."
+  },
+  {
+    "path": "/walk/a1a-122-ai",
+    "reason": "WebGL walkthrough demo. Smoke covers the labeled rooms and splat files. Click-crawl and visual baselines skip the canvas."
   }
 ]

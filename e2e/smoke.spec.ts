@@ -97,6 +97,24 @@ test("agents and whats-new Start free open sign-up", async ({ page }) => {
   await expect(page).toHaveURL(/\/sign-up/);
 });
 
+test("labeled AI walkthrough opens with the four rooms", async ({ page, request }) => {
+  const response = await page.goto("/walk/a1a-122-ai");
+  expect(response?.status()).toBe(200);
+  await expect(page.locator(".notice")).toHaveText("AI-generated 3D from listing photos — layout may differ");
+  await expect(page.getByRole("navigation", { name: "Rooms" }).getByRole("link", { name: "Living room" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Kitchen" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Primary bedroom" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Balcony" })).toBeVisible();
+  await page.getByRole("link", { name: "Kitchen" }).click();
+  await expect(page).toHaveURL(/room=kitchen/);
+  await expect(page.getByRole("link", { name: "Kitchen" })).toHaveAttribute("aria-current", "page");
+
+  for (const file of ["listing.json", "living.spz", "kitchen.spz", "bedroom.spz", "balcony.spz"]) {
+    const asset = await request.get(`/walk/a1a-122-ai/${file}`);
+    expect(asset.status(), file).toBe(200);
+  }
+});
+
 test("SSO callback routes answer", async ({ page }) => {
   for (const path of ["/sign-in/sso-callback", "/sign-up/sso-callback"]) {
     const response = await page.goto(path);
