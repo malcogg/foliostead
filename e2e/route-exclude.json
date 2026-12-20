@@ -30,5 +30,9 @@
   {
     "path": "/new/[draftId]/preview",
     "reason": "Keyless crawl and visuals use /new/local/preview. Signed-in drafts use a real id."
+  },
+  {
+    "path": "/app/brochures/[id]/edit",
+    "reason": "Keyless crawl and visuals use /app/brochures/local/edit. Signed-in drafts use a real id."
   }
 ]

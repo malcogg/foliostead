@@ -27,13 +27,14 @@ type SidebarProps = {
   footer?: SideItem[];
   account?: React.ReactNode;
   currentId: string;
+  preferCollapsed?: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 };
 
 const STORAGE_KEY = "fs-side";
 
-export function Sidebar({ groups, footer = [], account = null, currentId, open, onOpenChange }: SidebarProps) {
+export function Sidebar({ groups, footer = [], account = null, currentId, preferCollapsed = false, open, onOpenChange }: SidebarProps) {
   const toast = useToast();
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
@@ -47,12 +48,12 @@ export function Sidebar({ groups, footer = [], account = null, currentId, open, 
     const apply = () => setMobile(query.matches);
     // Server HTML stays expanded. Storage and the viewport are applied after paint.
     // eslint-disable-next-line react-hooks/set-state-in-effect -- must not read localStorage during render
-    if (stored === "collapsed") setCollapsed(true);
+    if (stored === "collapsed" || (stored !== "expanded" && preferCollapsed)) setCollapsed(true);
     apply();
     query.addEventListener("change", apply);
     setReady(true);
     return () => query.removeEventListener("change", apply);
-  }, []);
+  }, [preferCollapsed]);
 
   useEffect(() => {
     const main = document.getElementById("app-main");

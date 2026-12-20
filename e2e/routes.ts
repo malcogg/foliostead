@@ -4,6 +4,7 @@ export const routes = [
   { path: "/capture-guide", name: "00b-capture-guide" },
   { path: "/agents", name: "agents" },
   { path: "/app/brochures", name: "app-brochures" },
+  { path: "/app/brochures/local/edit", name: "app-editor" },
   { path: "/app/brand", name: "app-brand" },
   { path: "/app/billing", name: "app-billing" },
   { path: "/app/leads", name: "app-leads" },

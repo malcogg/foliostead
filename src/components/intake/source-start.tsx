@@ -85,6 +85,7 @@ export function SourceStart({
             photoMotion: true,
             matchingPdf: true,
           },
+          pages: [],
         };
         writeLocalDraft(draft);
         router.push(`/new/${LOCAL_DRAFT_ID}/details`);

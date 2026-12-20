@@ -1,0 +1,39 @@
+import { expect, test } from "@playwright/test";
+
+test("editor interactions", async ({ page }, info) => {
+  await page.addInitScript(() => localStorage.setItem("fs-side", "collapsed"));
+  await page.goto("/app/brochures/local/edit");
+  await page.locator("[data-app-ready]").waitFor();
+  if (info.project.name === "desktop") {
+    await expect(page.locator("aside[data-collapsed=true]")).toBeVisible();
+  }
+
+  await page.locator("[data-kind=Heading]").click();
+  await expect(page.getByRole("toolbar", { name: "Text format" })).toBeVisible();
+  await expect(page.getByRole("toolbar", { name: "Text format" })).toContainText("Heading");
+  await page.getByRole("button", { name: "Italic (⌘I)" }).click();
+  await page.keyboard.press("Escape");
+
+  await page.getByLabel(/Photo: Lake Park Harbor Marina/).click();
+  if (info.project.name === "mobile") {
+    await expect(page.getByRole("dialog")).toBeVisible();
+  }
+  await page.getByRole("button", { name: "Swap photo" }).click();
+  await page.getByRole("button", { name: "Use Primary bath" }).click();
+  await expect(page.locator("#pg img").nth(1)).toHaveAttribute("src", /bath\.webp/);
+
+  await page.getByRole("button", { name: "Page layout" }).click();
+  await page.getByRole("button", { name: "Full-bleed photo" }).click();
+  await expect(page.locator("#pg")).toHaveAttribute("data-layout", "bleed");
+
+  await page.getByRole("button", { name: "Page 7" }).click();
+  await expect(page.getByText("7 / 15", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Next page" }).click();
+  await expect(page.getByText("8 / 15", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Phone view" }).click();
+  await expect(page.locator("#pg")).toHaveClass(/w-\[300px\]/);
+
+  await page.getByRole("button", { name: "Publish" }).click();
+  await expect(page.getByTestId("toast")).toContainText("Publish is not connected yet.");
+});

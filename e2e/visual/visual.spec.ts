@@ -98,6 +98,7 @@ test("capture guide", async ({ page }, info) => {
 
 const appShots = [
   { path: "/app/brochures", name: "app-brochures" },
+  { path: "/app/brochures/local/edit", name: "app-editor" },
   { path: "/app/brochures?state=empty", name: "app-brochures-empty" },
   { path: "/app/brand", name: "app-brand" },
   { path: "/app/billing", name: "app-billing" },
@@ -126,7 +127,9 @@ async function appReady(page: Page, path: string) {
   } else {
     const marker = path.includes("state=empty")
       ? page.getByRole("heading", { name: "Make your first brochure" })
-      : path.includes("/brand")
+      : path.includes("/edit")
+        ? page.getByText("The water is on the balcony.")
+        : path.includes("/brand")
         ? page.getByLabel("Phone")
         : path.includes("/billing")
           ? page.getByRole("heading", { name: "Add credits" })
@@ -145,7 +148,10 @@ async function appReady(page: Page, path: string) {
 for (const shot of appShots) {
   test(shot.name, async ({ page }, info) => {
     const viewport = info.project.name;
-    await page.addInitScript(() => localStorage.removeItem("fs-side"));
+    await page.addInitScript((editor) => {
+      if (editor) localStorage.setItem("fs-side", "collapsed");
+      else localStorage.removeItem("fs-side");
+    }, shot.path.includes("/edit"));
     await page.goto(shot.path);
     await appReady(page, shot.path);
     await compare(page, `${shot.name}-${viewport}.png`, shot.path, viewport, { fullPage: true });
@@ -153,6 +159,7 @@ for (const shot of appShots) {
 
   test(`${shot.name} collapsed`, async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "Collapsed icons are the desktop sidebar.");
+    test.skip(shot.path.includes("/edit"), "The editor desktop shot already starts collapsed.");
     await page.addInitScript(() => localStorage.setItem("fs-side", "collapsed"));
     await page.goto(shot.path);
     await page.locator("aside[data-collapsed=true]").waitFor({ state: "visible" });
@@ -201,6 +208,40 @@ for (const shot of intakeShots) {
     await compare(page, `${shot.name}-${viewport}.png`, shot.path, viewport, { fullPage: true });
   });
 }
+
+test("editor text toolbar", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "The format bar shot is the desktop editor.");
+  await page.addInitScript(() => localStorage.setItem("fs-side", "collapsed"));
+  await page.goto("/app/brochures/local/edit");
+  await appReady(page, "/app/brochures/local/edit");
+  await page.locator("[data-kind=Heading]").click();
+  await expect(page.getByRole("toolbar", { name: "Text format" })).toBeVisible();
+  await settle(page);
+  await compare(page, "app-editor-text-toolbar.png", "/app/brochures/local/edit", "desktop");
+});
+
+test("editor photo popover", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "The photo popover shot is the desktop editor.");
+  await page.addInitScript(() => localStorage.setItem("fs-side", "collapsed"));
+  await page.goto("/app/brochures/local/edit");
+  await appReady(page, "/app/brochures/local/edit");
+  await page.getByLabel(/Photo: Lake Park Harbor Marina/).click();
+  await page.getByRole("button", { name: "Swap photo" }).click();
+  await expect(page.getByRole("button", { name: "Use Primary bath" })).toBeVisible();
+  await settle(page);
+  await compare(page, "app-editor-photo-popover.png", "/app/brochures/local/edit", "desktop");
+});
+
+test("editor layout popover", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "The layout popover shot is the desktop editor.");
+  await page.addInitScript(() => localStorage.setItem("fs-side", "collapsed"));
+  await page.goto("/app/brochures/local/edit");
+  await appReady(page, "/app/brochures/local/edit");
+  await page.getByRole("button", { name: "Page layout" }).click();
+  await expect(page.getByRole("button", { name: "Full-bleed photo" })).toBeVisible();
+  await settle(page);
+  await compare(page, "app-editor-layout-popover.png", "/app/brochures/local/edit", "desktop");
+});
 
 test("agents", async ({ page }, info) => {
   await page.goto("/agents", { waitUntil: "networkidle" });

@@ -29,7 +29,7 @@ export function PreviewStep({ persist, draft: initial }: { persist: boolean; dra
         toast("Sign in to keep this brochure on your account.");
         return;
       }
-      router.push("/app/brochures");
+      router.push(`/app/brochures/${draft.id}/edit`);
     } catch {
       toast("The brochure was not saved.");
     }

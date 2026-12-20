@@ -2,6 +2,7 @@ import { randomUUID } from "crypto";
 import type { BrandColors } from "./demo/fixtures";
 import { foliosteadColors } from "./demo/fixtures";
 import type { Row, Sql } from "./db";
+import { pagesFromStored, readPages, type EditorPage } from "./editor-pages";
 import { isFlipKind } from "./flip-link";
 import { isBlockedSource, readHttpUrl } from "./source-blocklist";
 
@@ -68,6 +69,7 @@ export type BrochureDraft = {
   photos: DraftPhoto[];
   brand: DraftBrand;
   style: DraftStyle;
+  pages: EditorPage[];
 };
 
 export type DraftCreate = {
@@ -89,6 +91,8 @@ export type DraftPatch = {
   photos?: DraftPhoto[];
   brand?: DraftBrand;
   style?: DraftStyle;
+  pages?: EditorPage[];
+  status?: "draft" | "live" | "archived";
 };
 
 export const emptyFacts: DraftFacts = {
@@ -267,6 +271,7 @@ function fromRow(row: Row | undefined): BrochureDraft | null {
     photos: readPhotos(jsonValue(row.photos)),
     brand: readBrand(jsonValue(row.brand)),
     style: readStyle(jsonValue(row.style)),
+    pages: pagesFromStored(jsonValue(row.pages)),
   };
 }
 
@@ -285,6 +290,7 @@ export function keylessDraft(): BrochureDraft {
     photos: [],
     brand: { ...emptyBrand, colors: { ...foliosteadColors } },
     style: { ...defaultStyle },
+    pages: [],
   };
 }
 
@@ -345,6 +351,15 @@ export function readDraftPatch(body: unknown): DraftPatch | null {
   if ("photos" in row) patch.photos = readPhotos(row.photos);
   if ("brand" in row) patch.brand = readBrand(row.brand);
   if ("style" in row) patch.style = readStyle(row.style);
+  if ("pages" in row) {
+    const pages = readPages(row.pages);
+    if (!pages) return null;
+    patch.pages = pages;
+  }
+  if ("status" in row) {
+    if (row.status !== "draft" && row.status !== "live" && row.status !== "archived") return null;
+    patch.status = row.status;
+  }
   return Object.keys(patch).length ? patch : null;
 }
 
@@ -402,7 +417,7 @@ export async function readOwnedDraft(sql: Sql, draftId: string, clerkUserId: str
   if (!clerkUserId || !isDraftId(draftId)) return null;
   const rows = await sql`
     select id, street_address, city, price, kind, status, source_kind, source_url, rights_confirmed,
-           facts, photos, brand, style
+           facts, photos, brand, style, pages
     from brochure
     where id = ${draftId} and clerk_user_id = ${clerkUserId}
     limit 1
@@ -430,15 +445,15 @@ export async function createOwnedDraft(
   const rows = await sql`
     insert into brochure (
       company_id, agent_id, kind, street_address, price, clerk_user_id, status, city,
-      source_kind, source_url, rights_confirmed, facts, photos, brand, style, updated_at
+      source_kind, source_url, rights_confirmed, facts, photos, brand, style, pages, updated_at
     )
     values (
       ${companyId}, ${agentId}, ${kind}, ${input.streetAddress}, ${input.price}, ${clerkUserId},
       'draft', ${input.city}, ${input.sourceKind}, ${input.sourceUrl}, ${input.rightsConfirmed},
-      ${facts}::jsonb, ${photos}::jsonb, ${brandJson}::jsonb, ${style}::jsonb, now()
+      ${facts}::jsonb, ${photos}::jsonb, ${brandJson}::jsonb, ${style}::jsonb, '[]'::jsonb, now()
     )
     returning id, street_address, city, price, kind, status, source_kind, source_url, rights_confirmed,
-              facts, photos, brand, style
+              facts, photos, brand, style, pages
   `;
   const draft = fromRow(rows[0]);
   if (!draft) throw new Error("not saved");
@@ -464,11 +479,14 @@ export async function patchOwnedDraft(
     photos: patch.photos ?? current.photos,
     brand: patch.brand ?? current.brand,
     style: patch.style ?? current.style,
+    pages: patch.pages ?? current.pages,
+    status: patch.status ?? current.status,
   };
   const facts = JSON.stringify(next.facts);
   const photos = JSON.stringify(next.photos);
   const brand = JSON.stringify(next.brand);
   const style = JSON.stringify(next.style);
+  const pages = JSON.stringify(next.pages);
   const rows = await sql`
     update brochure
     set street_address = ${next.streetAddress},
@@ -479,10 +497,12 @@ export async function patchOwnedDraft(
         photos = ${photos}::jsonb,
         brand = ${brand}::jsonb,
         style = ${style}::jsonb,
+        pages = ${pages}::jsonb,
+        status = ${next.status},
         updated_at = now()
     where id = ${draftId} and clerk_user_id = ${clerkUserId}
     returning id, street_address, city, price, kind, status, source_kind, source_url, rights_confirmed,
-              facts, photos, brand, style
+              facts, photos, brand, style, pages
   `;
   return fromRow(rows[0]);
 }

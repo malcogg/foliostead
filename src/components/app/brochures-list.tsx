@@ -1,6 +1,7 @@
 "use client";
 
 import { Ellipsis, Search } from "lucide-react";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { SideScroll } from "@/components/app/side-scroll";
 import { IconButton } from "@/components/ui/icon-button";
@@ -29,6 +30,10 @@ export type BrochureCard = {
 };
 
 const sampleBooks: BrochureCard[] = [sampleBrochure];
+
+function editHref(id: string) {
+  return id === "lake-shore-1008" ? "/app/brochures/local/edit" : `/app/brochures/${id}/edit`;
+}
 
 function statusLabel(status: BrochureCard["status"]) {
   if (status === "live") return "Live";
@@ -117,26 +122,33 @@ export function BrochuresList({ books = sampleBooks }: { books?: BrochureCard[] 
           <div className="mt-4 grid gap-4 min-[761px]:grid-cols-3">
             {visible.map((book) => (
               <article key={book.id} className="overflow-hidden rounded-card border border-line bg-card">
-                <div className="relative aspect-video">
-                  {book.photo ? (
-                    <img src={book.photo} alt="" className="h-full w-full object-cover" />
-                  ) : (
-                    <div className="h-full w-full bg-paper-2" />
-                  )}
-                  <span className="absolute left-2.5 top-2.5">
-                    <Pill tone={book.status === "live" ? "ok" : "neutral"}>{statusLabel(book.status)}</Pill>
-                  </span>
-                </div>
-                <div className="px-3.5 py-3">
-                  <b>{book.address}</b>
-                  <div className="text-[12px] text-muted">
-                    {[book.city, book.price, `${book.pages} pages`].filter(Boolean).join(" · ")}
+                <Link href={editHref(book.id)} className="block text-ink no-underline">
+                  <div className="relative aspect-video">
+                    {book.photo ? (
+                      <img src={book.photo} alt="" className="h-full w-full object-cover" />
+                    ) : (
+                      <div className="h-full w-full bg-paper-2" />
+                    )}
+                    <span className="absolute left-2.5 top-2.5">
+                      <Pill tone={book.status === "live" ? "ok" : "neutral"}>{statusLabel(book.status)}</Pill>
+                    </span>
                   </div>
-                  <div className="mt-2 flex justify-end">
-                    <IconButton label="More" onClick={() => toast("Not built yet")}>
-                      <Ellipsis aria-hidden size={18} strokeWidth={1.8} />
-                    </IconButton>
+                  <div className="px-3.5 py-3">
+                    <b>{book.address}</b>
+                    <div className="text-[12px] text-muted">
+                      {[book.city, book.price, `${book.pages} pages`].filter(Boolean).join(" · ")}
+                    </div>
                   </div>
+                </Link>
+                <div className="flex justify-end px-3.5 pb-3">
+                  <Link
+                    href={editHref(book.id)}
+                    aria-label="More"
+                    title="More"
+                    className="inline-grid size-[34px] place-items-center rounded-control text-ink-soft hover:bg-paper-2"
+                  >
+                    <Ellipsis aria-hidden size={18} strokeWidth={1.8} />
+                  </Link>
                 </div>
               </article>
             ))}
@@ -163,14 +175,14 @@ export function BrochuresList({ books = sampleBooks }: { books?: BrochureCard[] 
                 {visible.map((book) => (
                   <tr key={book.id}>
                     <td className="border-b border-line px-3 py-3">
-                      <div className="flex items-center gap-3">
+                      <Link href={editHref(book.id)} className="flex items-center gap-3 text-ink no-underline">
                         {book.photo ? (
                           <img src={book.photo} alt="" className="h-[54px] w-[72px] shrink-0 rounded-lg object-cover" />
                         ) : (
                           <div className="h-[54px] w-[72px] shrink-0 rounded-lg bg-paper-2" />
                         )}
                         <b className="whitespace-nowrap text-[13px]">{book.address}</b>
-                      </div>
+                      </Link>
                     </td>
                     <td className="border-b border-line px-3 py-3">
                       <Pill tone={book.status === "live" ? "ok" : "neutral"}>{statusLabel(book.status)}</Pill>

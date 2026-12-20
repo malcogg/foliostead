@@ -18,13 +18,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   if (!clerkConfigured()) {
     return (
       <Providers>
-        <AppShell>{children}</AppShell>
+        <Suspense fallback={<div className="min-h-screen bg-paper" />}>
+          <AppShell>{children}</AppShell>
+        </Suspense>
       </Providers>
     );
   }
   return (
     <Providers>
-      <Suspense fallback={<AppShell creditLabel={formatCredits(0).label}>{children}</AppShell>}>
+      <Suspense fallback={<div className="min-h-screen bg-paper" />}>
         <SignedInShell>{children}</SignedInShell>
       </Suspense>
     </Providers>

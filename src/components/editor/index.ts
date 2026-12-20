@@ -1,2 +1,1 @@
-/** Editor components land with the brochure editor. */
-export {};
+export { BrochureEditor } from "./brochure-editor";
