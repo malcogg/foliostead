@@ -144,7 +144,7 @@ export function QuoteSection() {
           <QuoteCalculator />
         </div>
         <p className="mt-10 text-[13px] text-muted">
-          Launch pricing for a local quote only. Digital pack prices are fixed on this sheet. Print prices may vary. Nothing on this page is charged, sent, or stored.
+          Launch pricing for a local quote only. Digital pack prices are fixed on this sheet. Print prices may vary. The quote tool does not charge, send, or store anything.
         </p>
       </div>
     </section>

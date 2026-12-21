@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { PACKS, P, PLANS, creditsFor, sampleBookCredits, tenPageQuotes } from "./pricing";
+import { FOUNDING_100, PACKS, P, PLANS, WALK_ROOM_CREDITS, creditsFor, foundingOffer, sampleBookCredits, tenPageQuotes } from "./pricing";
 
 describe("pricing", () => {
   it("pins P and the packs", () => {
@@ -70,5 +70,21 @@ describe("pricing", () => {
   it("pins the 10-page credit cards and the 25-page sample", () => {
     expect(tenPageQuotes()).toEqual({ agentWrites: 205, standard: 281, premium: 401 });
     expect(sampleBookCredits()).toBe(416);
+  });
+
+  it("pins the 3D room walk and Founding 100 offer", () => {
+    expect(P.d3).toBe(40);
+    expect(WALK_ROOM_CREDITS).toBe(1500);
+    expect(FOUNDING_100.early).toEqual({
+      through: 25,
+      usd: 599,
+      href: "https://buy.stripe.com/cNidR8dp85P3e3A3CvgjC01",
+    });
+    expect(FOUNDING_100.later).toEqual({
+      through: 100,
+      usd: 999,
+      href: "https://buy.stripe.com/7sYbJ084O7Xb0cKb4XgjC00",
+    });
+    expect(foundingOffer()).toEqual(FOUNDING_100.early);
   });
 });

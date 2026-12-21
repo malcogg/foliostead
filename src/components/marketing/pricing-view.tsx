@@ -1,166 +1,138 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Pill } from "@/components/ui/pill";
-import { formatCredits } from "@/lib/credits";
-import { PACKS, P, sampleBookCredits } from "@/lib/pricing";
-import { Check, InfoButton, MarketingScreen } from "./chrome";
-
-const rows = [
-  ["Import", "Import one property", "16"],
-  ["Build", "Brochure page, standard", "15 / page"],
-  ["Build", "Premium template", "+5 / page"],
-  ["Build", "360° view (up to 4 panoramas)", "40"],
-  ["Build", "Print-ready PDF with bleed", "25"],
-  ["Host", "Live brochure (300 views/mo)", "1 / day"],
-  ["Leads", "Lead captured + first auto-reply", "10"],
-  ["Leads", "Follow-up email", "1"],
-];
-
-function Feature({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex items-center gap-2 text-[13px]">
-      <Check />
-      {children}
-    </div>
-  );
-}
+import { BrochureOrderCard } from "@/components/marketing/brochure-order-card";
+import { PACKS, foundingOffer } from "@/lib/pricing";
+import { MarketingScreen } from "./chrome";
 
 export function PricingView() {
-  const sample = sampleBookCredits();
+  const founding = foundingOffer();
   return (
     <MarketingScreen current="/pricing">
-      <section className="mx-auto h-[1089px] w-full max-w-[1180px] overflow-hidden px-8 pt-10 pb-[70px] max-[760px]:h-[2207px]">
-        <div className="flex items-center gap-2.5">
-          <div className="text-[11.5px] leading-none font-semibold tracking-[0.16em] text-accent uppercase">Pricing</div>
-          <InfoButton label="1 credit = 1 cent. Credit prices are today’s pricing.html / v2.js, unchanged. Free plan updated 15 Dec 2026." />
-        </div>
-        <h1 className="mt-3 font-serif text-[44px] leading-[1.05] font-[350] tracking-[-0.015em] max-[760px]:text-[32px]">
-          Add money. Pay for what you make.
-        </h1>
-        <div className="mt-3 flex gap-2">
-          <Pill className="text-[#33363b] max-[760px]:h-auto max-[760px]:min-h-6 max-[760px]:py-1 max-[760px]:leading-none max-[760px]:whitespace-normal">1 credit = 1¢</Pill>
-          <Pill className="text-[#33363b] max-[760px]:h-auto max-[760px]:min-h-6 max-[760px]:py-1 max-[760px]:leading-none max-[760px]:whitespace-normal">No subscription</Pill>
-          <Pill className="text-[#33363b] max-[760px]:h-auto max-[760px]:min-h-6 max-[760px]:py-1 max-[760px]:leading-none max-[760px]:whitespace-normal">Credits never expire</Pill>
+      <section className="mx-auto w-full max-w-[1120px] px-5 pt-12 pb-16 max-[760px]:px-[18px]">
+        <div className="mx-auto max-w-3xl text-center">
+          <div className="text-[11.5px] leading-none font-semibold tracking-[0.16em] text-accent uppercase">Launch pricing</div>
+          <h1 className="mt-4 font-serif text-[42px] leading-[1.03] font-[350] tracking-[-0.015em] min-[768px]:text-[64px]">
+            Pay per brochure. <span className="bg-[linear-gradient(transparent_62%,#ffe6dc_62%)]">No subscription</span>.
+          </h1>
+          <p className="mt-3 text-[15px] text-muted">The more you buy, the cheaper it gets.</p>
         </div>
 
-        <div className="mt-8 grid items-stretch gap-4 min-[761px]:grid-cols-3">
-          <div className="rounded-card border-2 border-ink bg-card p-5">
-            <div className="flex items-center justify-between">
-              <h3 className="font-serif text-[19px] leading-[1.25] font-[450] tracking-[-0.015em]">Free</h3>
-              <Pill tone="accent">Updated</Pill>
+        <div className="mt-11 grid items-stretch gap-3 min-[861px]:grid-cols-[minmax(0,1.7fr)_minmax(240px,0.75fr)]">
+          <BrochureOrderCard />
+          <div className="flex flex-col overflow-hidden rounded-[18px] bg-accent text-white">
+            <div className="flex items-center gap-2.5 border-b border-white/30 px-[18px] py-4">
+              <Image src="/assets/favicon.svg" alt="" width={28} height={28} className="rounded-[7px] bg-paper" unoptimized />
+              <span>
+                <small className="block text-[11px] font-bold tracking-[0.12em] text-white uppercase">Foliostead</small>
+                <b className="mt-0.5 block text-[14px] leading-[1.1] font-semibold">Founding 100 lifetime access</b>
+              </span>
             </div>
-            <div className="mt-2 font-serif text-[40px] leading-[1.5] font-[350]">$0</div>
-            <div className="text-[13px]">
-              <b>200 credits / month</b>
-            </div>
-            <div className="mt-4 flex flex-col gap-[7px]">
-              <Feature>Every feature and flipbook style</Feature>
-              <Feature>Any length</Feature>
-              <Feature>Link, embed, QR</Feature>
-              <Feature>Matching PDF</Feature>
-            </div>
-            <div className="mt-4 flex items-center gap-1.5">
-              <span className="text-[12px] text-muted">Other Free limits</span>
-              <InfoButton label="Live books, views, leads, badge: open question for Michael." />
-            </div>
-            <Link
-              href="/sign-up"
-              className="mt-4 inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-ink bg-ink px-[18px] text-[14px] font-semibold whitespace-nowrap text-white no-underline"
-            >
-              Start free
-            </Link>
-          </div>
-
-          <div className="rounded-card border border-line bg-card p-5">
-            <h3 className="font-serif text-[19px] leading-[1.25] font-[450] tracking-[-0.015em]">Pay as you go</h3>
-            <div className="mt-2 font-serif text-[40px] leading-[1.5] font-[350]">from $10</div>
-            <div className="text-[13px]">
-              <b>Same features as Free</b>
-            </div>
-            <div className="mt-4 flex items-center gap-1.5">
-              <span className="text-[12px] text-muted">Paid-only extras</span>
-              <InfoButton label="Volume, branding removal, team, analytics: Michael’s call. Existing extras (follow-ups, custom domain, badge removal, Insights) stay per-action." />
-            </div>
-            <Link
-              href="/app/billing"
-              className="mt-6 inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-line-strong bg-white px-[18px] text-[14px] font-semibold whitespace-nowrap text-ink no-underline"
-            >
-              Top up
-            </Link>
-          </div>
-
-          <div className="rounded-card border border-line bg-card p-5">
-            <div className="flex items-center justify-between">
-              <h3 className="font-serif text-[19px] leading-[1.25] font-[450] tracking-[-0.015em]">3D Walk add-on</h3>
-              <Pill tone="accent">Proposal</Pill>
-            </div>
-            <div className="mt-2 font-serif text-[40px] leading-[1.5] font-[350]">$49–99</div>
-            <div className="text-[13px]">
-              <b>per listing · not set</b>
-            </div>
-            <div className="mt-4 flex items-center gap-1.5">
-              <span className="text-[12px] text-muted">From your on-site capture</span>
-              <InfoButton label="Our cost ≈ $5–5.50 per space on World Labs Atlas, or GPU time open-source. Whether it stays paid is open." />
-            </div>
-            <a
-              href="/capture-guide"
-              className="mt-6 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border border-line-strong bg-white px-[18px] text-[14px] font-semibold whitespace-nowrap text-ink no-underline"
-            >
-              Capture guide
-            </a>
-          </div>
-        </div>
-
-        <div className="mt-8 grid items-start gap-4 min-[761px]:grid-cols-[1.6fr_1fr]">
-          <div className="rounded-card border border-line bg-card px-2.5 py-1.5">
-            <table className="w-full border-collapse text-[14px]">
-              <thead>
-                <tr>
-                  <th className="border-b border-line px-3 py-2.5 text-left text-[11.5px] leading-none font-semibold tracking-[0.08em] text-muted uppercase">Group</th>
-                  <th className="border-b border-line px-3 py-2.5 text-left text-[11.5px] leading-none font-semibold tracking-[0.08em] text-muted uppercase">Action</th>
-                  <th className="border-b border-line px-3 py-2.5 text-right text-[11.5px] leading-none font-semibold tracking-[0.08em] text-muted uppercase">Credits</th>
-                </tr>
-              </thead>
+            <table className="w-full border-collapse">
               <tbody>
-                {rows.map((row) => (
-                  <tr key={row[1]}>
-                    <td className="border-b border-line px-3 py-3 align-middle">
-                      <Pill className="text-[#33363b]">{row[0]}</Pill>
-                    </td>
-                    <td className="border-b border-line px-3 py-3 align-middle text-[13px]">{row[1]}</td>
-                    <td className="border-b border-line px-3 py-3 text-right align-middle text-[13px]">
-                      <b>{row[2]}</b>
-                    </td>
-                  </tr>
-                ))}
+                <tr>
+                  <td className="border-b border-white/30 px-[18px] py-[11px] text-[14.5px]">Seats 1–25</td>
+                  <td className="border-b border-white/30 px-[18px] py-[11px] text-right text-[14.5px] tabular-nums">$599</td>
+                </tr>
+                <tr>
+                  <td className="border-b border-white/30 px-[18px] py-[11px] text-[14.5px]">Seats 26–100</td>
+                  <td className="border-b border-white/30 px-[18px] py-[11px] text-right text-[14.5px] tabular-nums">$999</td>
+                </tr>
+                <tr>
+                  <td className="px-[18px] pt-3.5 pb-4 text-[14.5px] font-semibold">Today</td>
+                  <td className="px-[18px] pt-3.5 pb-4 text-right font-serif text-[36px] leading-none font-normal">${founding.usd}</td>
+                </tr>
               </tbody>
             </table>
+            <p className="px-[18px] pb-3.5 text-[12.5px] leading-[1.45] text-white/90">
+              One-time. One account, unlimited brochures. 3D rooms are extra.
+            </p>
+            <div className="mt-auto px-[18px] pb-[18px]">
+              <a
+                href={founding.href}
+                className="inline-flex h-11 w-full items-center justify-center rounded-full bg-white text-[14px] font-semibold text-accent no-underline"
+              >
+                Buy a seat
+              </a>
+            </div>
           </div>
-          <div className="flex flex-col gap-3">
-            <div className="rounded-card border border-line bg-card p-5">
-              <div className="flex items-center gap-1.5">
-                <h3 className="font-serif text-[19px] leading-[1.25] font-[450]">This sample book</h3>
-                <InfoButton label={`Import ${P.import} + 25 pages × ${P.page} + PDF ${P.pdf} = ${sample} credits. Then 1 credit a day while live.`} />
-              </div>
-              <div className="mt-2 font-serif text-[34px] leading-[1.5] font-[350]">
-                {formatCredits(sample).label}{" "}
-                <span className="text-[20px] text-muted">${(sample / 100).toFixed(2)}</span>
-              </div>
+        </div>
+
+        <div className="mt-[26px] flex flex-wrap justify-center gap-x-[18px] gap-y-2 text-[14px]">
+          {["Print-ready PDF, any length", "Flipbook link", "QR code", "Your brand kit"].map((item) => (
+            <span key={item}>
+              <span className="mr-[7px] font-bold text-accent">✓</span>
+              {item}
+            </span>
+          ))}
+        </div>
+        <p className="mx-auto mt-5 max-w-2xl text-center text-[13.5px] text-muted">
+          3D add-on $15 per room. Print add-ons are priced per property: premium paper from $120 for 25 copies, rush 48-hour +$15, custom
+          template $199 one-time. Launch pricing, print costs may vary.{" "}
+          <a className="underline" href="#quote">
+            Open the quote tool
+          </a>
+          .
+        </p>
+
+        <div className="mt-12 text-center">
+          <span className="inline-flex rounded-full border border-line bg-card px-3 py-1 text-[12px] font-semibold text-muted">Do it yourself</span>
+          <div className="mt-3 text-[17px] font-semibold">Or do it yourself, pay as you go</div>
+        </div>
+
+        <div className="mt-3.5 grid gap-7 rounded-[20px] border border-dashed border-ink/25 px-[26px] py-5 min-[861px]:grid-cols-[1.05fr_1fr_1.15fr]">
+          <div>
+            <small className="block text-[11px] font-semibold tracking-[0.07em] text-muted uppercase">Pay as you go · credits</small>
+            <div className="mt-1.5 flex flex-wrap items-baseline gap-2.5">
+              <b className="font-serif text-[40px] leading-none font-normal tracking-[-0.01em] text-ink">$10</b>
+              <span className="text-[12.5px] text-muted">minimum top-up · 1 credit = $0.01</span>
             </div>
-            <div className="rounded-card border border-line bg-card p-5">
-              <h3 className="font-serif text-[19px] leading-[1.25] font-[450]">Packs</h3>
-              <div className="mt-3 flex flex-col gap-1.5">
-                {PACKS.map((pack) => (
-                  <div key={pack.usd} className="flex items-center justify-between gap-2.5 border-b border-line py-[7px] text-[14px] last:border-b-0">
-                    <b>${pack.usd}</b>
-                    <span>
-                      {formatCredits(pack.cr).label}{" "}
-                      {pack.bonus > 0 ? <Pill tone="ok">+{pack.bonus}%</Pill> : null}
-                    </span>
-                  </div>
-                ))}
-              </div>
+            <p className="mt-2 text-[13px] text-muted">Pay only for what you make. Purchased credits never expire.</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Link
+                href="/sign-up"
+                className="inline-flex h-10 items-center justify-center rounded-full border border-ink bg-ink px-[18px] text-[14px] font-semibold text-white no-underline"
+              >
+                Start free
+              </Link>
+              <Link
+                href="/app/billing"
+                className="inline-flex h-10 items-center justify-center rounded-full border border-line-strong bg-white px-[18px] text-[14px] font-semibold text-ink no-underline"
+              >
+                Top up
+              </Link>
             </div>
+          </div>
+          <div className="border-ink/15 min-[861px]:border-l min-[861px]:border-dashed min-[861px]:pl-7">
+            <small className="block text-[11px] font-semibold tracking-[0.07em] text-muted uppercase">What a brochure costs</small>
+            <ul className="mt-1.5 list-none p-0">
+              <li className="flex justify-between gap-3 py-[3px] text-[13.5px]">
+                <span>Standard brochure</span>
+                <b className="whitespace-nowrap text-ink">about $2.81</b>
+              </li>
+              <li className="flex justify-between gap-3 py-[3px] text-[13.5px]">
+                <span>3D add-on</span>
+                <b className="whitespace-nowrap text-ink">$15 per room</b>
+              </li>
+              <li className="flex justify-between gap-3 py-[3px] text-[13.5px]">
+                <span>Free tier</span>
+                <b className="whitespace-nowrap text-ink">200 credits a month</b>
+              </li>
+            </ul>
+            <p className="mt-1 text-[12px] text-muted">Free: any length, 2 live brochures with a badge. Pay as you go is any length too.</p>
+          </div>
+          <div className="border-ink/15 min-[861px]:border-l min-[861px]:border-dashed min-[861px]:pl-7">
+            <small className="block text-[11px] font-semibold tracking-[0.07em] text-muted uppercase">Top-up packs</small>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {PACKS.filter((pack) => pack.usd >= 20).map((pack) => (
+                <span key={pack.usd} className="rounded-full border border-dashed border-ink/20 px-2.5 py-1 text-[12.5px] whitespace-nowrap text-ink">
+                  ${pack.usd} = {pack.cr.toLocaleString("en-US")}
+                  {pack.bonus > 0 ? ` (+${pack.bonus}%)` : ""}
+                </span>
+              ))}
+            </div>
+            <a className="mt-2.5 inline-block text-[13.5px] font-semibold text-ink underline underline-offset-[3px]" href="/agents">
+              Build from your agent →
+            </a>
           </div>
         </div>
       </section>

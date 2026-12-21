@@ -5,7 +5,7 @@ import { QuoteSection } from "@/components/marketing/quote-section";
 
 export const metadata: Metadata = {
   title: "Pricing · Foliostead",
-  description: "1 credit = 1 cent. Free is 200 credits a month, with every feature and any length.",
+  description: "Pay per brochure. No subscription. Founding 100 lifetime access, packs from $25, and prepaid credits from $10.",
 };
 
 export default function PricingPage() {

@@ -19,6 +19,20 @@ export const P = {
   badge: 10,
 } as const;
 
+/** 3D room walk. Separate from P.d3, which is the 360° look-around. */
+export const WALK_ROOM_CREDITS = 1500;
+
+export const FOUNDING_100 = {
+  sold: null as number | null,
+  early: { through: 25, usd: 599, href: "https://buy.stripe.com/cNidR8dp85P3e3A3CvgjC01" },
+  later: { through: 100, usd: 999, href: "https://buy.stripe.com/7sYbJ084O7Xb0cKb4XgjC00" },
+} as const;
+
+export function foundingOffer() {
+  if (FOUNDING_100.sold != null && FOUNDING_100.sold >= FOUNDING_100.early.through) return FOUNDING_100.later;
+  return FOUNDING_100.early;
+}
+
 export const PACKS = [
   { usd: 10, cr: 1000, bonus: 0 },
   { usd: 20, cr: 2100, bonus: 5 },

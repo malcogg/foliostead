@@ -1133,6 +1133,7 @@ body.lw-nofab-mobile .lw-fab{--m:1}
     <div class="text-center max-w-3xl mx-auto">
       <div class="eyebrow rv">Launch pricing</div>
       <h2 class="m-h2 mt-4 rv" style="--d:60ms">Pay per brochure. <mark class="hl">No subscription</mark>.</h2>
+      <p class="muted mt-3 rv" style="--d:90ms">The more you buy, the cheaper it gets.</p>
     </div>
     <div class="m-buy rv">
       <div class="m-buy-main">
@@ -1152,28 +1153,29 @@ body.lw-nofab-mobile .lw-fab{--m:1}
             <tr class="total"><td>Total</td><td id="pqTotal">$25</td></tr>
           </tbody>
         </table>
-        <p class="m-inv-foot">Made by hand. A pack is a one-time purchase. This page does not take a payment.</p>
+        <p class="m-inv-foot">A pack is a one-time purchase.</p>
         <div class="m-inv-act"><button type="button" class="btn btn-accent" data-lead-open>Book a demo</button></div>
       </div>
       <aside class="m-life">
         <div class="m-inv-top">
           <span class="m-life-brand">
             <img src="assets/favicon.svg" alt="">
-            <span><small>Foliostead</small><b>Lifetime access</b></span>
+            <span><small>Foliostead</small><b>Founding 100 lifetime access</b></span>
           </span>
         </div>
         <table class="m-lines">
           <tbody>
-            <tr><td>One account · unlimited</td><td>$799</td></tr>
-            <tr class="total"><td>Total</td><td>$799</td></tr>
+            <tr><td>Seats 1–25</td><td>$599</td></tr>
+            <tr><td>Seats 26–100</td><td>$999</td></tr>
+            <tr class="total"><td>Today</td><td id="foundingToday">$599</td></tr>
           </tbody>
         </table>
-        <p class="m-inv-foot">One-time. About 80 brochures at the $10 rate. Still made by hand.</p>
-        <div class="m-inv-act"><button type="button" class="btn btn-ghost" data-lead-open>Book a demo</button></div>
+        <p class="m-inv-foot">One-time. One account, unlimited brochures. 3D rooms are extra.</p>
+        <div class="m-inv-act"><a class="btn btn-ghost" id="foundingBuy" href="https://buy.stripe.com/cNidR8dp85P3e3A3CvgjC01">Buy a seat</a></div>
       </aside>
     </div>
     <div class="m-incl rv"><span>Print-ready PDF, any length</span><span>Flipbook link</span><span>QR code</span><span>Your brand kit</span></div>
-    <p class="text-center text-[13.5px] muted mt-5 max-w-2xl mx-auto rv">Print add-ons are priced per property: premium paper from $120 for 25 copies, rush 48-hour +$15, custom template $199 one-time. Launch pricing, print costs may vary. <a class="underline" href="pricing-tool.html">Open the quote tool</a>.</p>
+    <p class="text-center text-[13.5px] muted mt-5 max-w-2xl mx-auto rv">3D add-on $15 per room. Print add-ons are priced per property: premium paper from $120 for 25 copies, rush 48-hour +$15, custom template $199 one-time. Launch pricing, print costs may vary. <a class="underline" href="pricing-tool.html">Open the quote tool</a>.</p>
     <!-- v2.2: the three "planned" monthly plan tiles are replaced by one pay-as-you-go credits card (same dashed style) -->
     <div class="text-center mt-12 rv"><span class="m-tag soon" style="display:inline-flex">Do it yourself</span><div class="font-semibold text-[17px] mt-3">Or do it yourself, pay as you go</div></div>
     <div class="m-plans m-credits">
@@ -1187,14 +1189,14 @@ body.lw-nofab-mobile .lw-fab{--m:1}
           <small class="mc-k">What a brochure costs</small>
           <ul class="mc-list">
             <li><span>Standard brochure</span><b>about $2.81</b></li>
-            <li><span>Premium with 3D</span><b>about $4.01</b></li>
+            <li><span>3D add-on</span><b>$15 per room</b></li>
             <li><span>Free tier</span><b>200 credits a month</b></li>
           </ul>
           <p class="mc-sub">Free: any length, 2 live brochures with a badge. Pay as you go is any length too.</p>
         </div>
         <div class="mc-col">
           <small class="mc-k">Top-up packs</small>
-          <div class="mc-packs"><span>$20 = 2,100</span><span>$50 = 5,500</span><span>$100 = 11,500</span><span>$250 = 30,000</span></div>
+          <div class="mc-packs"><span>$20 = 2,100 (+5%)</span><span>$50 = 5,500 (+10%)</span><span>$100 = 11,500 (+15%)</span><span>$250 = 30,000 (+20%)</span></div>
           <a class="mc-link" href="pricing.html">See credits &amp; pricing →</a>
         </div>
       </div>
@@ -1386,6 +1388,20 @@ $('#pqQty').addEventListener('blur',()=>{
 $('#pqQty').addEventListener('keydown',e=>{if(e.key==='Enter'){$('#pqQty').blur()}});
 paintPrice();
 
+/* Founding 100: both Stripe links live here. Today stays seats 1–25 until a real sales count exists. */
+const FOUNDING={
+  sold:null,
+  early:{through:25,usd:599,href:"https://buy.stripe.com/cNidR8dp85P3e3A3CvgjC01"},
+  later:{through:100,usd:999,href:"https://buy.stripe.com/7sYbJ084O7Xb0cKb4XgjC00"}
+};
+(function paintFounding(){
+  const offer=FOUNDING.sold!=null&&FOUNDING.sold>=FOUNDING.early.through?FOUNDING.later:FOUNDING.early;
+  const today=$("#foundingToday");
+  const buy=$("#foundingBuy");
+  if(today)today.textContent="$"+offer.usd;
+  if(buy)buy.href=offer.href;
+})();
+
 
 /* ===================== MOSAIC: motion + tour ===================== */
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,SHOT=!!Q.get('shot'),STATIC=RM||SHOT;
@@ -1543,9 +1559,9 @@ $('#swatchRow').addEventListener('click',e=>{const b=e.target.closest('button');
 
 /* ---- FAQ ---- */
 const FAQ=[
- ["Is this live?","We’re preparing to launch. The demos on this page work in your browser, and brochures are made by hand at launch. The waitlist and lead forms are placeholders: nothing is sent or stored yet."],
+ ["Is this live?","We’re preparing to launch. The demos on this page work in your browser. The waitlist and lead forms are placeholders: nothing is sent or stored yet."],
  ["What’s live today, and what’s coming?","Live now: the brochure PDF at any length, the online flipbook, the interactive 360° view with nearby-place pills, QR codes and share links, brand kits, and a demo lead form with showing requests. Coming soon: auto-reply emails, follow-up series, agent alerts, analytics, and pasting a listing link."],
- ["How does pay-per-brochure work?","Buy a pack and use it when a listing comes in. 1 to 3 brochures are $25 each. A 7-pack is $100, a 20-pack is $250, and a 50-pack is $500. Past 50, each extra brochure is $10. Lifetime access is $799, once, and it is not a pack size. A brochure is one listing, any length. We make these and deliver them by hand at launch. Anything you have not used stays available. Doing it yourself is separate: prepaid credits from $10 (1 credit = $0.01)."],
+ ["How does pay-per-brochure work?","Buy a pack and use it when a listing comes in. 1 to 3 brochures are $25 each. A 7-pack is $100, a 20-pack is $250, and a 50-pack is $500. Past 50, each extra brochure is $10. Founding 100 is one-time lifetime access: seats 1–25 are $599, seats 26–100 are $999. One account, unlimited brochures. 3D rooms are extra, $15 per room. A brochure is one listing, any length. Anything you have not used stays available. Doing it yourself is separate: prepaid credits from $10 (1 credit = $0.01)."],
  ["Can you print it?","Yes. Print add-ons are priced per property, from $75 for 25 copies on standard stock, with premium and luxury paper options. Launch pricing, print costs may vary."],
  ["Do you scrape Zillow or Realtor.com?","No. Their terms prohibit automated collection. You paste a page you own or have rights to, or we use your broker’s licensed MLS feed once it’s available."],
  ["Is the layout really locked?","Yes. AI fills a facts file and writes copy inside hard character limits. A code-locked template does the design, and a proof checks overflow, fonts and photo resolution."],

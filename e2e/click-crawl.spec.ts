@@ -12,12 +12,14 @@ function collect(sel: string): Item[] {
   const vis = (el: Element) => {
     const rect = el.getBoundingClientRect();
     const style = getComputedStyle(el);
+    const disabled = el instanceof HTMLButtonElement || el instanceof HTMLInputElement ? el.disabled : el.getAttribute("aria-disabled") === "true";
     return (
       rect.width > 0 &&
       rect.height > 0 &&
       style.visibility !== "hidden" &&
       style.display !== "none" &&
-      !el.closest("[hidden]")
+      !el.closest("[hidden]") &&
+      !disabled
     );
   };
   const all = [...document.querySelectorAll(sel)];

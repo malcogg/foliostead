@@ -1,9 +1,9 @@
 /* One-time brochure packs. Not credits, and not a subscription.
    1–3 are $25 each. 4–7 land on the 7-pack ($100). 8–20 land on the
    20-pack ($250). 21–50 land on the 50-pack ($500). Past 50, each
-   extra brochure is $10. Lifetime access is separate. */
+   extra brochure is $10. Founding 100 lifetime access is separate. */
 (function (root) {
-  var LIFE = 799;
+  var LIFE = 599;
   var MAX = 200;
 
   function usd(n) {
@@ -88,7 +88,7 @@
       payLabel: usd(LIFE),
       eachLabel: "Unlimited",
       qtyLabel: "Lifetime",
-      cover: "One-time payment. Not a pack size. Brochures are still made and delivered by hand."
+      cover: "One-time payment. Not a pack size. One account, unlimited brochures. 3D rooms are extra."
     }
   };
 })(typeof window !== "undefined" ? window : globalThis);
