@@ -137,6 +137,7 @@ describe("tenant reads", () => {
         status: "draft",
         pages: 1,
         photo: "",
+        flipSlug: null,
       },
     ]);
     expect(await listLeads(sql, "user_a")).toMatchObject([

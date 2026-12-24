@@ -1,0 +1,116 @@
+import { describe, expect, it } from "vitest";
+import { emptyBrand, emptyFacts, type BrochureDraft } from "./brochure-draft";
+import { sampleEditorPages } from "./editor-pages";
+import { escapeHtml, lastTurnIndex, leavesHtml, liveBookHtml } from "./live-book-html";
+
+const draft: BrochureDraft = {
+  id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+  streetAddress: "10 Owner Lane",
+  city: "Lake Park, FL",
+  price: "$100,000",
+  kind: "draft-bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+  status: "live",
+  sourceKind: "manual",
+  sourceUrl: "",
+  rightsConfirmed: true,
+  facts: { ...emptyFacts },
+  photos: [],
+  brand: { ...emptyBrand, contactName: "Ada", companyName: "Owner Co" },
+  style: {
+    layout: "wide",
+    theater: true,
+    links: true,
+    wide: true,
+    chapters: true,
+    readingLight: true,
+    dragTurn: true,
+    photoMotion: true,
+    matchingPdf: true,
+  },
+  pages: [],
+  flipSlug: "live-slug",
+};
+
+describe("live 3D flipbook HTML", () => {
+  it("pairs faces, turns with rotateY, and keeps a closed cover", () => {
+    const pages = sampleEditorPages().slice(0, 3);
+    const html = liveBookHtml({ slug: "live-slug", draft, pages });
+    expect(html).toContain("rotateY(-180deg)");
+    expect(html).toContain("backface-visibility:hidden");
+    expect(html).toContain('class="book closed"');
+    expect(html).toContain('class="face front"');
+    expect(html).toContain('class="face back"');
+    expect(html).toContain("ArrowRight");
+    expect(html).toContain("pointerup");
+    expect(html).not.toContain(".leaf.flipped{opacity:0");
+    expect(leavesHtml(["<p>a</p>", "<p>b</p>", "<p>c</p>"]).split('class="leaf"').length - 1).toBe(2);
+  });
+
+  it("escapes stored text and drops a foreign photo host", () => {
+    const pages = sampleEditorPages().slice(0, 2).map((page, index) =>
+      index === 0
+        ? {
+            ...page,
+            heading: { ...page.heading, text: `<script>alert(1)</script>` },
+            photos: page.photos.map((photo) => ({ ...photo, src: "https://evil.example/photo.webp" })),
+          }
+        : page,
+    );
+    const html = liveBookHtml({ slug: "live-slug", draft, pages });
+    expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
+    expect(html).not.toContain("<script>alert(1)</script>");
+    expect(html).not.toContain("https://evil.example/photo.webp");
+    expect(escapeHtml(`<"&'>`)).toBe("&lt;&quot;&amp;&#39;&gt;");
+  });
+
+  it("pairs a 5-page book as leaves 0–2 with each page once in order", () => {
+    const html = leavesHtml(["P1", "P2", "P3", "P4", "P5"]);
+    const leaves = [...html.matchAll(/<div class="leaf"[^>]*>[\s\S]*?<div class="face front">([\s\S]*?)<\/div><div class="face back"([^>]*)>([\s\S]*?)<\/div><\/div>/g)].map(
+      (match) => ({
+        front: match[1].includes("pg-fit") ? match[1].replace(/^<div class="pg-fit">/, "").replace(/<\/div>$/, "") : null,
+        back: match[2].includes("visibility:hidden")
+          ? null
+          : match[3].replace(/^<div class="pg-fit">/, "").replace(/<\/div>$/, ""),
+      }),
+    );
+    expect(leaves).toEqual([
+      { front: "P1", back: "P2" },
+      { front: "P3", back: "P4" },
+      { front: "P5", back: null },
+    ]);
+    expect(leaves.flatMap((leaf) => [leaf.front, leaf.back].filter(Boolean))).toEqual(["P1", "P2", "P3", "P4", "P5"]);
+    expect(lastTurnIndex(5)).toBe(2);
+    expect(lastTurnIndex(4)).toBe(2);
+    const book = liveBookHtml({
+      slug: "live-slug",
+      draft,
+      pages: sampleEditorPages().slice(0, 5),
+    });
+    expect(book).toContain("const last=2");
+  });
+
+  it("writes a branded title, favicon, and script-safe JSON-LD from stored facts", () => {
+    const html = liveBookHtml({
+      slug: "live-slug",
+      draft: {
+        ...draft,
+        streetAddress: `10 Owner <Lane>`,
+        facts: { ...draft.facts, description: `Nice house</script><script>alert(1)</script>`, beds: "3" },
+      },
+      pages: sampleEditorPages().slice(0, 2),
+    });
+    expect(html).toContain('<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">');
+    expect(html).toContain("<title>10 Owner &lt;Lane&gt; — Foliostead</title>");
+    expect(html).toContain('<script type="application/ld+json">');
+    expect(html).toContain("RealEstateListing");
+    expect(html).toContain("CreativeWork");
+    expect(html).toContain("\\u003c/script\\u003e");
+    expect(html).not.toContain("</script><script>alert(1)</script>");
+    const untitled = liveBookHtml({
+      slug: "live-slug",
+      draft: { ...draft, streetAddress: "" },
+      pages: sampleEditorPages().slice(0, 1),
+    });
+    expect(untitled).toContain("<title>Brochure — Foliostead</title>");
+  });
+});

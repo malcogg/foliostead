@@ -492,6 +492,7 @@ export function sampleEditorDraft(): BrochureDraft {
       matchingPdf: true,
     },
     pages: sampleEditorPages(),
+    flipSlug: null,
   };
 }
 

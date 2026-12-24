@@ -17,11 +17,11 @@
   },
   {
     "path": "/new/[draftId]/photos",
-    "reason": "Keyless crawl and visuals use /new/local/photos. Signed-in drafts use a real id."
+    "reason": "Redirects to Details & Photos. Keyless crawl uses /new/local/details."
   },
   {
     "path": "/new/[draftId]/branding",
-    "reason": "Keyless crawl and visuals use /new/local/branding. Signed-in drafts use a real id."
+    "reason": "Redirects to the editor. Branding is no longer an intake step."
   },
   {
     "path": "/new/[draftId]/style",
@@ -29,7 +29,7 @@
   },
   {
     "path": "/new/[draftId]/preview",
-    "reason": "Keyless crawl and visuals use /new/local/preview. Signed-in drafts use a real id."
+    "reason": "Redirects to the editor. Preview is no longer an intake step."
   },
   {
     "path": "/app/brochures/[id]/edit",

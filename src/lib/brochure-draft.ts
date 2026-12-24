@@ -71,6 +71,7 @@ export type BrochureDraft = {
   brand: DraftBrand;
   style: DraftStyle;
   pages: EditorPage[];
+  flipSlug?: string | null;
 };
 
 export type DraftCreate = {
@@ -305,6 +306,7 @@ function fromRow(row: Row | undefined): BrochureDraft | null {
     brand: readBrand(jsonValue(row.brand)),
     style: readStyle(jsonValue(row.style)),
     pages: pagesFromStored(jsonValue(row.pages)),
+    flipSlug: text(row, "flip_slug") || null,
   };
 }
 
@@ -324,6 +326,7 @@ export function keylessDraft(): BrochureDraft {
     brand: { ...emptyBrand, colors: { ...foliosteadColors } },
     style: { ...defaultStyle },
     pages: [],
+    flipSlug: null,
   };
 }
 
@@ -535,7 +538,7 @@ export async function markOwnedDraftLive(sql: Sql, brochureId: string, clerkUser
         updated_at = now()
     where id = ${brochureId} and clerk_user_id = ${clerkUserId} and flip_slug is not null
     returning id, street_address, city, price, kind, status, source_kind, source_url, rights_confirmed,
-              facts, photos, brand, style, pages
+              facts, photos, brand, style, pages, flip_slug
   `;
   return fromRow(rows[0]);
 }
@@ -545,7 +548,7 @@ export async function readOwnedDraft(sql: Sql, draftId: string, clerkUserId: str
   if (!clerkUserId || !isDraftId(draftId)) return null;
   const rows = await sql`
     select id, street_address, city, price, kind, status, source_kind, source_url, rights_confirmed,
-           facts, photos, brand, style, pages
+           facts, photos, brand, style, pages, flip_slug
     from brochure
     where id = ${draftId} and clerk_user_id = ${clerkUserId}
     limit 1
@@ -581,7 +584,7 @@ export async function createOwnedDraft(
       ${facts}::jsonb, ${photos}::jsonb, ${brandJson}::jsonb, ${style}::jsonb, '[]'::jsonb, now()
     )
     returning id, street_address, city, price, kind, status, source_kind, source_url, rights_confirmed,
-              facts, photos, brand, style, pages
+              facts, photos, brand, style, pages, flip_slug
   `;
   const draft = fromRow(rows[0]);
   if (!draft) throw new Error("not saved");
@@ -630,7 +633,7 @@ export async function patchOwnedDraft(
         updated_at = now()
     where id = ${draftId} and clerk_user_id = ${clerkUserId}
     returning id, street_address, city, price, kind, status, source_kind, source_url, rights_confirmed,
-              facts, photos, brand, style, pages
+              facts, photos, brand, style, pages, flip_slug
   `;
   return fromRow(rows[0]);
 }

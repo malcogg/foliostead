@@ -1,11 +1,6 @@
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { BrandingStep } from "@/components/intake/branding-step";
 import { loadIntakeDraft } from "@/lib/brochure-page";
-
-export const metadata: Metadata = {
-  title: "Branding · Foliostead",
-};
 
 export default function BrandingPage({ params }: { params: Promise<{ draftId: string }> }) {
   return (
@@ -18,5 +13,6 @@ export default function BrandingPage({ params }: { params: Promise<{ draftId: st
 async function BrandingBody({ params }: { params: Promise<{ draftId: string }> }) {
   const { draftId } = await params;
   const session = await loadIntakeDraft(draftId);
-  return <BrandingStep persist={session.persist} draft={session.draft} />;
+  redirect(`/app/brochures/${session.draft.id}/edit`);
+  return null;
 }

@@ -58,7 +58,7 @@ function BrandingFields({ persist, draft }: { persist: boolean; draft: BrochureD
   }
 
   return (
-    <WizardShell step="branding" draftId={draft.id} persist={persist} onSave={() => void save()}>
+    <WizardShell step="style" draftId={draft.id} persist={persist} onSave={() => void save()}>
       <StepHeading
         n={5}
         title="Make it yours"
