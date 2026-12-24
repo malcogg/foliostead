@@ -41,25 +41,48 @@ function secret() {
   return value;
 }
 
+function sign(payload: Buffer) {
+  return createHmac("sha256", secret()).update(payload).digest().subarray(0, 16);
+}
+
+function signedSlug(payload: Buffer) {
+  return `${payload.toString("base64url")}~${sign(payload).toString("base64url")}`;
+}
+
+function readSignedPayload(slug: string) {
+  const parts = slug.split("~");
+  if (parts.length !== 2) return null;
+  const payload = Buffer.from(parts[0], "base64url");
+  const sig = Buffer.from(parts[1], "base64url");
+  if (sig.length !== 16) return null;
+  const expect = sign(payload);
+  if (!timingSafeEqual(sig, expect)) return null;
+  return payload;
+}
+
 /** 16 random bytes plus a signature. The next slug cannot be derived from this one. */
 export function mintFlipLink(kind: FlipKind) {
   const payload = Buffer.concat([
     Buffer.from([1, FLIP_KINDS.indexOf(kind)]),
     randomBytes(16),
   ]);
-  const sig = createHmac("sha256", secret()).update(payload).digest().subarray(0, 16);
-  return `${payload.toString("base64url")}~${sig.toString("base64url")}`;
+  return signedSlug(payload);
 }
 
 export function readFlipLink(slug: string): FlipKind | null {
-  const parts = slug.split("~");
-  if (parts.length !== 2) return null;
-  const payload = Buffer.from(parts[0], "base64url");
-  const sig = Buffer.from(parts[1], "base64url");
-  if (payload.length !== 18 || sig.length !== 16 || payload[0] !== 1) return null;
-  const expect = createHmac("sha256", secret()).update(payload).digest().subarray(0, 16);
-  if (!timingSafeEqual(sig, expect)) return null;
+  const payload = readSignedPayload(slug);
+  if (!payload || payload.length !== 18 || payload[0] !== 1) return null;
   return FLIP_KINDS[payload[1]] ?? null;
+}
+
+/** Version-2 slug for a self-serve book. The kind stays in the database, not in the slug. */
+export function mintDraftFlipLink() {
+  return signedSlug(Buffer.concat([Buffer.from([2]), randomBytes(16)]));
+}
+
+export function readDraftFlipLink(slug: string) {
+  const payload = readSignedPayload(slug);
+  return Boolean(payload && payload.length === 17 && payload[0] === 2);
 }
 
 const FAVICON = `<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">`;

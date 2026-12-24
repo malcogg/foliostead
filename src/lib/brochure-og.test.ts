@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { brochureOgCard, shareImageUrl, sharePageUrl, withShareMeta } from "./brochure-og";
+import { brochureOgCard, brochureOgCardFromDraft, shareImageUrl, sharePageUrl, withShareMeta } from "./brochure-og";
+import { emptyBrand, emptyFacts, type BrochureDraft } from "./brochure-draft";
+import { sampleEditorPages } from "./editor-pages";
 import { allowedOgPageSrc, ogBrandMarkDataUri, ogPageDataUri } from "./brochure-og-image";
 import { allowedPhotoSrc } from "./editor-pages";
 
@@ -19,6 +21,40 @@ describe("brochure OG cards", () => {
   it("keeps Harbor & Pine and Simplify Further as different books", () => {
     expect(brochureOgCard("hp").byline).toBe("Harbor & Pine");
     expect(brochureOgCard("16ft").byline).toBe("Simplify Further");
+  });
+
+  it("builds a Magazine Desk card from a live self-serve book", () => {
+    const draft: BrochureDraft = {
+      id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      streetAddress: "10 Owner Lane",
+      city: "Lake Park, FL",
+      price: "$100,000",
+      kind: "draft-bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      status: "live",
+      sourceKind: "manual",
+      sourceUrl: "",
+      rightsConfirmed: true,
+      facts: { ...emptyFacts, beds: "3" },
+      photos: [],
+      brand: { ...emptyBrand, contactName: "Ada", companyName: "Owner Co" },
+      style: {
+        layout: "wide",
+        theater: true,
+        links: true,
+        wide: true,
+        chapters: true,
+        readingLight: true,
+        dragTurn: true,
+        photoMotion: true,
+        matchingPdf: true,
+      },
+      pages: sampleEditorPages().slice(0, 2),
+    };
+    const card = brochureOgCardFromDraft(draft);
+    expect(card.title).toBe("10 Owner Lane");
+    expect(card.byline).toBe("Ada · Owner Co");
+    expect(card.cover).toContain("/assets/listings/lake-shore-1008/");
+    expect(card.peek).toContain("/assets/listings/lake-shore-1008/");
   });
 });
 

@@ -36,6 +36,11 @@ export async function PATCH(request: Request, context: RouteContext) {
   const sql = getSql();
   if (!sql) return brochureJson({ ok: false, error: "not_connected" }, 503);
   try {
+    if (patch.status === "live") {
+      const current = await readOwnedDraft(sql, id, gate.userId);
+      if (!current) return brochureJson({ ok: false, error: "not_found" }, 404);
+      if (current.status !== "live") return brochureJson({ ok: false, error: "publish_required" }, 400);
+    }
     const draft = await patchOwnedDraft(sql, id, gate.userId, patch);
     if (!draft) return brochureJson({ ok: false, error: "not_found" }, 404);
     return brochureJson({ ok: true, draft }, 200);

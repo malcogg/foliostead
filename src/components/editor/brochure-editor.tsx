@@ -141,7 +141,7 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
     async (patch: DraftPatch) => {
       if (!persist) {
         setSaved("Sample");
-        return;
+        return true;
       }
       setSaved("Saving");
       try {
@@ -154,9 +154,11 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
         if (!response.ok || !body.draft) throw new Error("not_saved");
         setDraft(body.draft);
         setSaved("Saved");
+        return true;
       } catch {
         setSaved("Not saved");
         toast("The brochure was not saved.");
+        return false;
       }
     },
     [draft.id, persist, toast],
@@ -250,6 +252,45 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
   function saveDraft() {
     void persistNow({ pages, brand: draft.brand, style: draft.style, status: draft.status });
     if (!persist) toast("Sign in to keep this brochure on your account.");
+  }
+
+  async function publishBook() {
+    if (!persist) {
+      toast("Publish is not connected yet.");
+      return;
+    }
+    try {
+      const saved = await persistNow({
+        pages,
+        brand: draft.brand,
+        style: draft.style,
+        status: draft.status === "live" ? "live" : draft.status,
+      });
+      if (!saved) return;
+      const response = await fetch(`/api/brochures/${draft.id}/publish`, { method: "POST" });
+      const body = (await response.json()) as { ok?: boolean; url?: string; draft?: BrochureDraft };
+      if (response.status === 503) {
+        toast("Publish is not connected yet.");
+        return;
+      }
+      if (!response.ok || !body.ok || !body.url || !body.draft) {
+        toast("The brochure was not published.");
+        return;
+      }
+      setDraft(body.draft);
+      let copied = false;
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(body.url);
+          copied = true;
+        }
+      } catch {
+        copied = false;
+      }
+      toast(copied ? "This brochure is live. Link copied." : "This brochure is live.");
+    } catch {
+      toast("The brochure was not published.");
+    }
   }
 
   function applyFormat( partial: Partial<TextSlot>) {
@@ -520,10 +561,14 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
           type="button"
           className={`rounded-lg px-2 py-2 text-left text-[13px] ${draft.status === status ? "bg-paper-2 font-bold" : ""}`}
           onClick={() => {
+            setStatusOpen(false);
+            if (status === "live") {
+              void publishBook();
+              return;
+            }
             remember();
             setDraft((current) => ({ ...current, status }));
             void persistNow({ status, pages, brand: draft.brand, style: draft.style });
-            setStatusOpen(false);
             if (!persist) toast("Sample status stays on this visit.");
           }}
         >
@@ -632,7 +677,7 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
         <IconButton label="Share · link, QR, embed" onClick={() => toast("Share is not connected yet.")}>
           <Share2 aria-hidden size={18} strokeWidth={1.8} />
         </IconButton>
-        <button type="button" className={appButtonClass("accent", "sm")} onClick={() => toast("Publish is not connected yet.")}>
+        <button type="button" className={appButtonClass("accent", "sm")} onClick={() => void publishBook()}>
           <Send aria-hidden size={14} strokeWidth={1.8} /> Publish
         </button>
       </div>
