@@ -19,6 +19,24 @@ test("sample mint stays open and a customer mint does not hand out a slug", asyn
   expect(minted.path).toMatch(/^\/b\//);
   expect(minted.slug).toBeTruthy();
 
+  const book = await request.get(minted.path!);
+  expect(book.ok()).toBeTruthy();
+  const html = await book.text();
+  expect(html).toContain(`https://www.foliostead.app/b/${minted.slug}`);
+  expect(html).toContain(`https://www.foliostead.app/api/og/brochure/${minted.slug}`);
+  expect(html).toContain('og:image:width" content="1200"');
+  expect(html).toContain('twitter:card" content="summary_large_image"');
+
+  const og = await request.get(`/api/og/brochure/${minted.slug}`);
+  expect(og.ok()).toBeTruthy();
+  expect(og.headers()["content-type"]).toMatch(/image\/png/);
+  expect(og.headers()["cache-control"]).toContain("max-age=86400");
+  const png = await og.body();
+  expect(png.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))).toBeTruthy();
+
+  const missingOg = await request.get("/api/og/brochure/not-a-slug");
+  expect(missingOg.status()).toBe(404);
+
   const customer = await request.post("/api/flipbook", { data: { kind: "hastings" } });
   expect([401, 503]).toContain(customer.status());
   const denied = (await customer.json()) as { path?: string; slug?: string };
