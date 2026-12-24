@@ -1,9 +1,11 @@
+import type { BrochureDraft } from "./brochure-draft";
+import { allowedPhotoSrc, resolveEditorPages } from "./editor-pages";
 import type { FlipKind } from "./flip-link";
 
 export const PUBLIC_ORIGIN = "https://www.foliostead.app";
 
 export type BrochureOgCard = {
-  kind: FlipKind;
+  kind: string;
   title: string;
   description: string;
   eyebrow: string;
@@ -94,6 +96,37 @@ export function brochureOgCard(kind: FlipKind): BrochureOgCard {
     kind,
     ...card,
     eyebrow: `INTERACTIVE BROCHURE · ${card.pages} PAGES`,
+  };
+}
+
+function firstAllowedPhoto(page: { photos: { src: string }[] } | undefined) {
+  const src = page?.photos.find((photo) => photo.src && allowedPhotoSrc(photo.src))?.src ?? "";
+  return src;
+}
+
+function joinFacts(parts: string[]) {
+  return parts.map((part) => part.trim()).filter(Boolean).join(" · ");
+}
+
+/** Magazine Desk card from a live self-serve book. Uses only stored facts and allowed photos. */
+export function brochureOgCardFromDraft(draft: BrochureDraft): BrochureOgCard {
+  const pages = resolveEditorPages(draft).filter((page) => !page.hidden);
+  const title = draft.streetAddress || "Brochure";
+  const specs = joinFacts([draft.facts.beds, draft.facts.baths, draft.facts.sqft ? `${draft.facts.sqft} sq ft` : ""]);
+  const detail = joinFacts([draft.price, draft.city, specs]);
+  const byline = joinFacts([draft.brand.contactName, draft.brand.companyName]);
+  const description = joinFacts([title, detail, byline.replaceAll(" · ", ", ")]);
+  return {
+    kind: draft.kind,
+    title,
+    description: description || title,
+    eyebrow: `INTERACTIVE BROCHURE · ${pages.length} PAGES`,
+    detail,
+    byline,
+    accent: draft.brand.colors.accent,
+    pages: pages.length,
+    cover: firstAllowedPhoto(pages[0]),
+    peek: firstAllowedPhoto(pages[1]),
   };
 }
 

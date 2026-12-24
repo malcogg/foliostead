@@ -513,6 +513,33 @@ export async function readOwnedFlipSlug(sql: Sql, brochureId: string, clerkUserI
   return stored || null;
 }
 
+/** Load a live book by its permanent slug. Draft and archived rows stay hidden. */
+export async function readLiveDraftBySlug(sql: Sql, slug: string) {
+  if (!slug) return null;
+  const rows = await sql`
+    select id, street_address, city, price, kind, status, source_kind, source_url, rights_confirmed,
+           facts, photos, brand, style, pages, flip_slug
+    from brochure
+    where flip_slug = ${slug} and status = 'live'
+    limit 1
+  `;
+  return fromRow(rows[0]);
+}
+
+/** Mark one owned book live. The slug must already be stored. */
+export async function markOwnedDraftLive(sql: Sql, brochureId: string, clerkUserId: string) {
+  if (!clerkUserId || !isDraftId(brochureId)) return null;
+  const rows = await sql`
+    update brochure
+    set status = 'live',
+        updated_at = now()
+    where id = ${brochureId} and clerk_user_id = ${clerkUserId} and flip_slug is not null
+    returning id, street_address, city, price, kind, status, source_kind, source_url, rights_confirmed,
+              facts, photos, brand, style, pages
+  `;
+  return fromRow(rows[0]);
+}
+
 /** Load one draft owned by this Clerk user. Missing or another owner's row is null. */
 export async function readOwnedDraft(sql: Sql, draftId: string, clerkUserId: string) {
   if (!clerkUserId || !isDraftId(draftId)) return null;

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   FLIP_FILES,
   FLIP_KINDS,
@@ -6,6 +6,10 @@ import {
   isCustomerFlipKind,
   isFlipKind,
   isSampleFlipKind,
+  mintDraftFlipLink,
+  mintFlipLink,
+  readDraftFlipLink,
+  readFlipLink,
   withPublicPdf,
 } from "./flip-link";
 
@@ -28,5 +32,31 @@ describe("flip link kinds", () => {
     expect(withPublicPdf('<a href="brochure.pdf" download>Download PDF</a>', FLIP_FILES.hastings.pdfHref)).toContain(
       'href="/brochure-demo/out/1.25-Wooded-Acres.pdf"',
     );
+  });
+});
+
+describe("draft flip slugs", () => {
+  const previous = process.env.FOLIOSTEAD_LINK_SECRET;
+
+  beforeEach(() => {
+    process.env.FOLIOSTEAD_LINK_SECRET = "0123456789abcdef0123456789abcdef";
+  });
+
+  afterEach(() => {
+    if (previous == null) delete process.env.FOLIOSTEAD_LINK_SECRET;
+    else process.env.FOLIOSTEAD_LINK_SECRET = previous;
+  });
+
+  it("keeps version-1 sample slugs readable and rejects them as draft slugs", () => {
+    const slug = mintFlipLink("a1a3d");
+    expect(readFlipLink(slug)).toBe("a1a3d");
+    expect(readDraftFlipLink(slug)).toBe(false);
+  });
+
+  it("mints a version-2 slug that is not a static kind", () => {
+    const slug = mintDraftFlipLink();
+    expect(readDraftFlipLink(slug)).toBe(true);
+    expect(readFlipLink(slug)).toBeNull();
+    expect(readDraftFlipLink("not-a-slug")).toBe(false);
   });
 });

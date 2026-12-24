@@ -56,6 +56,8 @@ test("keyless editor sample opens and unknown ids 404", async ({ page, request }
     data: { pages: "nope" },
   });
   expect(patch.status()).toBe(503);
+  const publish = await request.post("/api/brochures/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/publish");
+  expect(publish.status()).toBe(503);
 });
 
 test("homepage Sign in and Start free open the auth pages", async ({ page }, info) => {
