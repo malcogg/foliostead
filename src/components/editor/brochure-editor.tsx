@@ -42,6 +42,7 @@ import { useToast } from "@/components/ui/toast";
 import type { BrochureDraft, DraftPatch } from "@/lib/brochure-draft";
 import { formatCredits } from "@/lib/credits";
 import {
+  allowedPhotoSrc,
   emptySlot,
   MAX_PAGES,
   samplePhotoChoices,
@@ -50,6 +51,7 @@ import {
   type SlotColor,
   type TextSlot,
 } from "@/lib/editor-pages";
+import { uploadBrochurePhoto } from "@/lib/photo-upload-client";
 import { PageCanvas } from "./page-canvas";
 
 type History = { pages: EditorPage[]; brand: BrochureDraft["brand"]; style: BrochureDraft["style"]; status: BrochureDraft["status"] };
@@ -98,6 +100,7 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
   const toast = useToast();
   const phoneUi = usePhone();
   const canvasRef = useRef<HTMLDivElement>(null);
+  const uploadRef = useRef<HTMLInputElement>(null);
   const [ready, setReady] = useState(false);
   const [draft, setDraft] = useState(initial);
   const [pages, setPages] = useState(initial.pages);
@@ -274,6 +277,44 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
   const intake = persist ? draft.id : "local";
   const choices = useMemo(() => samplePhotoChoices(), []);
 
+  async function replaceUploadedPhoto(file: File | undefined) {
+    if (!file || photoIndex == null || !page) return;
+    if (!persist) {
+      toast("Photo upload is not connected yet.");
+      return;
+    }
+    try {
+      const { response, payload } = await uploadBrochurePhoto(draft.id, file, page.headerMid.text || "Arrival");
+      if (response.status === 503) {
+        toast("Photo upload is not connected yet.");
+        return;
+      }
+      const src = payload.photo?.src;
+      if (!response.ok || !src || !allowedPhotoSrc(src) || !payload.photo) {
+        toast("The photo was not saved.");
+        return;
+      }
+      remember();
+      const next = pages.map((item, i) =>
+        i === index
+          ? {
+              ...item,
+              photos: item.photos.map((photo, p) =>
+                p === photoIndex ? { ...photo, photoId: payload.photo!.id, src, caption: emptySlot(payload.photo!.name) } : photo,
+              ),
+            }
+          : item,
+      );
+      setDraft((current) => ({ ...current, photos: payload.draft?.photos ?? current.photos }));
+      commitPages(next);
+      setPhotoIndex(null);
+    } catch {
+      toast("The photo was not saved.");
+    } finally {
+      if (uploadRef.current) uploadRef.current.value = "";
+    }
+  }
+
   if (!page) return null;
 
   const activeSlot =
@@ -366,7 +407,16 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
         >
           <Crop aria-hidden size={18} strokeWidth={1.8} />
         </IconButton>
-        <IconButton label="Upload new" onClick={() => toast("Photo upload is not connected yet.")}>
+        <IconButton
+          label="Upload new"
+          onClick={() => {
+            if (!persist) {
+              toast("Photo upload is not connected yet.");
+              return;
+            }
+            uploadRef.current?.click();
+          }}
+        >
           <Upload aria-hidden size={18} strokeWidth={1.8} />
         </IconButton>
         <IconButton
@@ -494,6 +544,13 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
       data-app-ready={ready ? "true" : undefined}
       className="flex h-[calc(100dvh-54px)] min-h-0 flex-1 flex-col overflow-hidden bg-paper min-[761px]:h-dvh"
     >
+      <input
+        ref={uploadRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        hidden
+        onChange={(event) => void replaceUploadedPhoto(event.target.files?.[0])}
+      />
       <div className="flex h-[54px] shrink-0 items-center gap-1.5 overflow-x-auto border-b border-line bg-white px-3">
         <Link href="/app/brochures" aria-label="Back to brochures" title="Back to brochures" className="inline-grid size-[34px] place-items-center rounded-control text-ink-soft hover:bg-paper-2">
           <ChevronLeft aria-hidden size={18} strokeWidth={1.8} />

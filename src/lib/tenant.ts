@@ -1,5 +1,8 @@
+import { emptyBrand, emptyFacts, readBrand, readFacts, readPhotos } from "./brochure-draft";
 import { formatCredits } from "./credits";
 import type { Row, Sql } from "./db";
+import { allowedPhotoSrc, pagesFromDraft, pagesFromStored } from "./editor-pages";
+import { finishedBook } from "./finished-book";
 
 export type TenantBrochure = {
   id: string;
@@ -8,6 +11,8 @@ export type TenantBrochure = {
   price: string;
   kind: string;
   status: "draft" | "live" | "archived";
+  pages: number;
+  photo: string;
 };
 
 export type TenantLead = {
@@ -82,6 +87,71 @@ function text(row: Row | undefined, key: string) {
   return String(value);
 }
 
+function jsonValue(value: unknown) {
+  if (typeof value === "string") {
+    try {
+      return JSON.parse(value) as unknown;
+    } catch {
+      return null;
+    }
+  }
+  return value ?? null;
+}
+
+function cardPhoto(src: string) {
+  return src && allowedPhotoSrc(src) ? src : "";
+}
+
+/** Page count and cover for a signed-in brochure card. Finished books keep their own page images. */
+export function brochureCardMedia(row: {
+  id: string;
+  streetAddress: string;
+  city: string;
+  price: string;
+  pages: unknown;
+  photos: unknown;
+  facts: unknown;
+  brand: unknown;
+}) {
+  const book = finishedBook(row.id);
+  if (book) {
+    return { pages: book.pages.length, photo: cardPhoto(book.pages[0] ?? "") };
+  }
+  const stored = pagesFromStored(jsonValue(row.pages));
+  const photos = readPhotos(jsonValue(row.photos));
+  const generated = stored.length
+    ? stored
+    : pagesFromDraft({
+        id: row.id,
+        streetAddress: row.streetAddress,
+        city: row.city,
+        price: row.price,
+        kind: "",
+        status: "draft",
+        sourceKind: "",
+        sourceUrl: "",
+        rightsConfirmed: true,
+        facts: readFacts(jsonValue(row.facts) ?? emptyFacts),
+        photos,
+        brand: readBrand(jsonValue(row.brand) ?? emptyBrand),
+        style: {
+          layout: "wide",
+          theater: true,
+          links: true,
+          wide: true,
+          chapters: true,
+          readingLight: true,
+          dragTurn: true,
+          photoMotion: true,
+          matchingPdf: true,
+        },
+        pages: [],
+      });
+  const cover = photos.find((photo) => photo.cover && photo.src)?.src ?? photos.find((photo) => photo.src)?.src ?? "";
+  const pagePhoto = generated[0]?.photos[0]?.src ?? generated.find((page) => page.photos[0]?.src)?.photos[0]?.src ?? "";
+  return { pages: generated.length, photo: cardPhoto(cover || pagePhoto) };
+}
+
 function whenLabel(value: unknown) {
   const date = value instanceof Date ? value : new Date(String(value ?? ""));
   if (Number.isNaN(date.getTime())) return "—";
@@ -96,13 +166,23 @@ function whenLabel(value: unknown) {
 /** Brochures owned by this Clerk user. Public sample rows have a null owner and stay out. */
 export async function listBrochures(sql: Sql, clerkUserId: string): Promise<TenantBrochure[]> {
   const rows = await sql`
-    select id, street_address, city, price, kind, status
+    select id, street_address, city, price, kind, status, pages, photos, facts, brand
     from brochure
     where clerk_user_id = ${clerkUserId}
     order by created_at desc
   `;
   return rows.map((row) => {
     const status = text(row, "status");
+    const media = brochureCardMedia({
+      id: text(row, "id"),
+      streetAddress: text(row, "street_address"),
+      city: text(row, "city"),
+      price: text(row, "price"),
+      pages: row.pages,
+      photos: row.photos,
+      facts: row.facts,
+      brand: row.brand,
+    });
     return {
       id: text(row, "id"),
       address: text(row, "street_address"),
@@ -110,6 +190,8 @@ export async function listBrochures(sql: Sql, clerkUserId: string): Promise<Tena
       price: text(row, "price"),
       kind: text(row, "kind"),
       status: status === "live" || status === "archived" ? status : "draft",
+      pages: media.pages,
+      photo: media.photo,
     };
   });
 }

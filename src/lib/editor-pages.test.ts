@@ -10,7 +10,10 @@ describe("editor pages", () => {
   it("accepts the sample book and rejects an oversized book", () => {
     const pages = sampleEditorPages();
     expect(readPages(pages)?.length).toBe(15);
-    expect(readPages([...pages, ...pages, ...pages])).toBeNull();
+    const longBook = Array.from({ length: 45 }, (_, index) => ({ ...pages[0], id: `long-${index + 1}` }));
+    expect(readPages(longBook)?.length).toBe(45);
+    const oversized = Array.from({ length: 201 }, (_, index) => ({ ...pages[0], id: `p${index + 1}` }));
+    expect(readPages(oversized)).toBeNull();
   });
 
   it("drops a stored document that is not a valid page list", () => {

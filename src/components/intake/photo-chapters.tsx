@@ -1,11 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { appButtonClass } from "@/components/app/chrome";
 import { Pill } from "@/components/ui/pill";
 import { useToast } from "@/components/ui/toast";
 import type { BrochureDraft, DraftPhoto } from "@/lib/brochure-draft";
+import { allowedPhotoSrc } from "@/lib/editor-pages";
+import { uploadBrochurePhoto } from "@/lib/photo-upload-client";
 import { saveDraft, useIntakeDraft } from "./draft-client";
 import { StepHeading, WizardFoot, WizardShell } from "./wizard-shell";
 
@@ -27,15 +29,49 @@ export function PhotoChapters({ persist, draft: initial }: { persist: boolean; d
 function PhotoChaptersFields({ persist, draft }: { persist: boolean; draft: BrochureDraft }) {
   const router = useRouter();
   const toast = useToast();
+  const fileRef = useRef<HTMLInputElement>(null);
   const [photos, setPhotos] = useState<DraftPhoto[]>(draft.photos);
+  const [busy, setBusy] = useState(false);
 
   async function save(next = false) {
     try {
       await saveDraft(persist, draft, { photos });
-      toast(persist ? "Photo names saved. Files stay on this device." : "Kept on this device");
+      toast(persist ? "Photos saved." : "Kept on this device");
       if (next) router.push(`/new/${draft.id}/branding`);
     } catch {
       toast("The draft was not saved.");
+    }
+  }
+
+  async function addFiles(files: FileList | null) {
+    if (!files?.length) return;
+    if (!persist) {
+      toast("Photo files stay on this device.");
+      return;
+    }
+    setBusy(true);
+    try {
+      let next = photos;
+      for (const file of files) {
+        const chapter = chapters[Math.min(next.length, chapters.length - 1)] ?? "Arrival";
+        const { response, payload } = await uploadBrochurePhoto(draft.id, file, chapter);
+        if (response.status === 503) {
+          toast("Photo upload is not connected yet.");
+          return;
+        }
+        if (!response.ok || !payload.draft) {
+          toast("The photo was not saved.");
+          return;
+        }
+        next = payload.draft.photos;
+        setPhotos(next);
+      }
+      toast("Photos saved.");
+    } catch {
+      toast("The photo was not saved.");
+    } finally {
+      setBusy(false);
+      if (fileRef.current) fileRef.current.value = "";
     }
   }
 
@@ -45,9 +81,30 @@ function PhotoChaptersFields({ persist, draft }: { persist: boolean; draft: Broc
         n={4}
         title="Your book, in chapters"
         extra={
-          <button type="button" className={appButtonClass("light", "sm")} onClick={() => toast("Photo files stay on this device.")}>
-            Add photos
-          </button>
+          <>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+              hidden
+              onChange={(event) => void addFiles(event.target.files)}
+            />
+            <button
+              type="button"
+              className={appButtonClass("light", "sm")}
+              disabled={busy}
+              onClick={() => {
+                if (!persist) {
+                  toast("Photo files stay on this device.");
+                  return;
+                }
+                fileRef.current?.click();
+              }}
+            >
+              Add photos
+            </button>
+          </>
         }
       />
       <div className="mt-4 flex flex-wrap gap-2">
@@ -75,6 +132,9 @@ function PhotoChaptersFields({ persist, draft }: { persist: boolean; draft: Broc
                       setPhotos((current) => current.map((row) => ({ ...row, cover: row.id === photo.id })))
                     }
                   >
+                    {photo.src && allowedPhotoSrc(photo.src) ? (
+                      <img src={photo.src} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                    ) : null}
                     <span className="absolute inset-x-1 bottom-1 truncate">{photo.name}</span>
                     {photo.cover ? <span className="absolute left-2 top-2 rounded bg-ink/70 px-1.5 py-0.5 text-white">Cover</span> : null}
                   </button>

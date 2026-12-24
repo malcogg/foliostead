@@ -2,7 +2,7 @@ import { randomUUID } from "crypto";
 import type { BrandColors } from "./demo/fixtures";
 import { foliosteadColors } from "./demo/fixtures";
 import type { Row, Sql } from "./db";
-import { pagesFromStored, readPages, type EditorPage } from "./editor-pages";
+import { allowedPhotoSrc, pagesFromStored, readPages, type EditorPage } from "./editor-pages";
 import { isFlipKind } from "./flip-link";
 import { isBlockedSource, readHttpUrl } from "./source-blocklist";
 
@@ -33,6 +33,7 @@ export type DraftPhoto = {
   name: string;
   chapter: string;
   cover: boolean;
+  src?: string;
 };
 
 export type DraftBrand = {
@@ -243,7 +244,14 @@ export function readPhotos(value: unknown): DraftPhoto[] {
     const name = clip(row.name, 180);
     const chapter = clip(row.chapter, 80);
     if (!id || !name || !chapter) continue;
-    photos.push({ id, name, chapter, cover: row.cover === true });
+    const src = typeof row.src === "string" ? row.src.trim() : "";
+    photos.push({
+      id,
+      name,
+      chapter,
+      cover: row.cover === true,
+      ...(src && allowedPhotoSrc(src) ? { src } : {}),
+    });
   }
   return photos;
 }

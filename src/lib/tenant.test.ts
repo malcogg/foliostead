@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Sql } from "./db";
 import {
+  brochureCardMedia,
   listAddonJobs,
   listBrochures,
   listLeads,
@@ -103,11 +104,40 @@ function memoryTenant() {
   return { sql, statements, reads };
 }
 
+describe("brochure cards", () => {
+  it("uses the Hastings finished-book cover and page count", () => {
+    expect(
+      brochureCardMedia({
+        id: "e8adc996-93f4-42f9-b63f-000aa2070a73",
+        streetAddress: "Hastings",
+        city: "Hastings, FL",
+        price: "$8,000",
+        pages: [],
+        photos: [],
+        facts: {},
+        brand: {},
+      }),
+    ).toEqual({
+      pages: 9,
+      photo: "/assets/listings/hastings-o6449907/page-01.webp",
+    });
+  });
+});
+
 describe("tenant reads", () => {
   it("returns only the signed-in user's brochures, leads, and company", async () => {
     const { sql } = memoryTenant();
     expect(await listBrochures(sql, "user_a")).toEqual([
-      { id: "book-a", address: "10 Owner Lane", city: "Lake Park, FL", price: "$100,000", kind: "custom", status: "draft" },
+      {
+        id: "book-a",
+        address: "10 Owner Lane",
+        city: "Lake Park, FL",
+        price: "$100,000",
+        kind: "custom",
+        status: "draft",
+        pages: 1,
+        photo: "",
+      },
     ]);
     expect(await listLeads(sql, "user_a")).toMatchObject([
       { id: "lead-a", name: "Ada", address: "10 Owner Lane" },
