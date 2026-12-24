@@ -46,6 +46,8 @@ describe("brochure OG cards", () => {
         readingLight: true,
         dragTurn: true,
         photoMotion: true,
+        format: "flipbook",
+        design: "editorial",
         matchingPdf: true,
       },
       pages: sampleEditorPages().slice(0, 2),

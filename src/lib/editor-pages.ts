@@ -4,7 +4,17 @@ import { sampleBrochure } from "./demo/fixtures";
 export const MAX_PAGES = 200;
 export const MIN_PAGES = 1;
 
-export type PageLayout = "split" | "bleed" | "text";
+export type PageLayout =
+  | "split"
+  | "bleed"
+  | "text"
+  | "cover"
+  | "hero"
+  | "editorial"
+  | "gallery"
+  | "stats"
+  | "plan"
+  | "back";
 export type SlotAlign = "left" | "center";
 export type SlotColor = "ink" | "accent" | "muted" | "orange";
 export type SlotKind = "Header" | "Kicker" | "Heading" | "Body" | "Caption" | "Stat" | "Label";
@@ -59,7 +69,33 @@ export function allowedPhotoSrc(src: string) {
   }
   return LISTING_PHOTO_SRC.test(src) || BLOB_PHOTO_SRC.test(src);
 }
-const LAYOUTS = new Set<PageLayout>(["split", "bleed", "text"]);
+export const PAGE_LAYOUTS: { id: PageLayout; label: string }[] = [
+  { id: "cover", label: "Cover" },
+  { id: "hero", label: "Full-Bleed Hero" },
+  { id: "editorial", label: "Editorial Split" },
+  { id: "gallery", label: "Photo Gallery Grid" },
+  { id: "stats", label: "Highlights & Stats" },
+  { id: "plan", label: "Floor Plan / Site Map" },
+  { id: "back", label: "Agent Back Cover" },
+  { id: "split", label: "Text + photos" },
+  { id: "bleed", label: "Full-bleed photo" },
+  { id: "text", label: "Text only" },
+];
+const LAYOUTS = new Set<PageLayout>(PAGE_LAYOUTS.map((item) => item.id));
+const PLAN_CHAPTER = /floor\s*plan|site\s*map/i;
+
+export function photoLimit(layout: PageLayout) {
+  return layout === "gallery" ? 4 : 2;
+}
+
+export function isPlanChapter(chapter: string) {
+  return PLAN_CHAPTER.test(chapter);
+}
+
+export function planPhotoSrc(photos: { chapter: string; src?: string }[]) {
+  const found = photos.find((photo) => isPlanChapter(photo.chapter) && photo.src && allowedPhotoSrc(photo.src));
+  return found?.src ?? "";
+}
 const ALIGNS = new Set<SlotAlign>(["left", "center"]);
 const COLORS = new Set<SlotColor>(["ink", "accent", "muted", "orange"]);
 
@@ -179,8 +215,8 @@ function readPage(value: unknown): EditorPage | null {
   const id = typeof row.id === "string" ? row.id.trim() : "";
   if (!PAGE_ID.test(id)) return null;
   const layout = row.layout;
-  if (layout !== "split" && layout !== "bleed" && layout !== "text") return null;
-  if (!LAYOUTS.has(layout)) return null;
+  if (typeof layout !== "string" || !LAYOUTS.has(layout as PageLayout)) return null;
+  const pageLayout = layout as PageLayout;
   const headerLeft = readSlot(row.headerLeft ?? "", LIMITS.header);
   const headerMid = readSlot(row.headerMid ?? "", LIMITS.header);
   const headerRight = readSlot(row.headerRight ?? "", LIMITS.header);
@@ -194,7 +230,7 @@ function readPage(value: unknown): EditorPage | null {
     if (!slot) return null;
     body.push(slot);
   }
-  if (!Array.isArray(row.photos) || row.photos.length > 2) return null;
+  if (!Array.isArray(row.photos) || row.photos.length > photoLimit(pageLayout)) return null;
   const photos: EditorPhoto[] = [];
   for (const item of row.photos) {
     const photo = readPhoto(item);
@@ -211,7 +247,7 @@ function readPage(value: unknown): EditorPage | null {
   return {
     id,
     hidden: row.hidden === true,
-    layout,
+    layout: pageLayout,
     headerLeft,
     headerMid,
     headerRight,
@@ -251,28 +287,72 @@ export function pagesFromDraft(draft: BrochureDraft): EditorPage[] {
     {
       id: "cover",
       hidden: false,
-      layout: "text",
+      layout: "cover",
       headerLeft: emptySlot(company),
       headerMid: emptySlot(draft.city),
       headerRight: emptySlot(address),
       kicker: emptySlot(draft.city, { color: "accent" }),
       heading: emptySlot(address),
       body: [emptySlot(draft.facts.description), emptySlot(draft.price)].filter((slot) => slot.text),
-      photos: [],
+      photos: coverPhoto(draft),
       stats: [],
     },
   ];
-  const photos = draft.photos.slice(0, MAX_PAGES - 1);
+  const photos = draft.photos.filter((photo) => !isPlanChapter(photo.chapter)).slice(0, MAX_PAGES - 1);
   for (const [index, photo] of photos.entries()) {
     pages.push(photoPage(photo, index + 2, company, address, draft));
   }
   if (pages.length === 1 && (draft.facts.beds || draft.facts.baths || draft.facts.sqft)) {
     pages.push(factsPage(draft, company, address));
   }
+  const planSrc = planPhotoSrc(draft.photos);
+  if (planSrc && pages.length < MAX_PAGES) {
+    pages.push(planPage(planSrc, company, address));
+  }
   return pages.slice(0, MAX_PAGES);
 }
 
+function coverPhoto(draft: BrochureDraft): EditorPhoto[] {
+  const photo = draft.photos.find((item) => item.cover && item.src && allowedPhotoSrc(item.src) && !isPlanChapter(item.chapter));
+  if (!photo?.src) return [];
+  return [
+    {
+      photoId: photo.id,
+      src: photo.src,
+      caption: emptySlot(photo.name),
+      showCaption: false,
+      cropX: 50,
+      cropY: 50,
+      cropZoom: 1,
+    },
+  ];
+}
 
+function planPage(src: string, company: string, address: string): EditorPage {
+  return {
+    id: "plan",
+    hidden: false,
+    layout: "plan",
+    headerLeft: emptySlot(company),
+    headerMid: emptySlot("Floor plan"),
+    headerRight: emptySlot(address),
+    kicker: emptySlot("Floor plan", { color: "accent" }),
+    heading: emptySlot("Floor plan / site map"),
+    body: [],
+    photos: [
+      {
+        photoId: "plan",
+        src,
+        caption: emptySlot("Floor plan"),
+        showCaption: true,
+        cropX: 50,
+        cropY: 50,
+        cropZoom: 1,
+      },
+    ],
+    stats: [],
+  };
+}
 
 function photoPage(
   photo: DraftPhoto,
@@ -482,6 +562,8 @@ export function sampleEditorDraft(): BrochureDraft {
     },
     style: {
       layout: "wide",
+      format: "flipbook",
+      design: "editorial",
       theater: true,
       links: true,
       wide: true,

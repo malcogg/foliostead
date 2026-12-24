@@ -2,6 +2,8 @@ import { randomUUID } from "crypto";
 import type { BrandColors } from "./demo/fixtures";
 import { foliosteadColors } from "./demo/fixtures";
 import type { Row, Sql } from "./db";
+import { readBookDesign, type BookDesign } from "./brochure-designs";
+import { readBookFormat, type BookFormat } from "./brochure-formats";
 import { allowedPhotoSrc, pagesFromStored, readPages, type EditorPage } from "./editor-pages";
 import { isFlipKind } from "./flip-link";
 import { isBlockedSource, readHttpUrl } from "./source-blocklist";
@@ -46,6 +48,8 @@ export type DraftBrand = {
 
 export type DraftStyle = {
   layout: "portrait" | "wide" | "cinematic";
+  format: BookFormat;
+  design: BookDesign;
   theater: boolean;
   links: boolean;
   wide: boolean;
@@ -124,6 +128,8 @@ export const emptyBrand: DraftBrand = {
 
 export const defaultStyle: DraftStyle = {
   layout: "wide",
+  format: "flipbook",
+  design: "editorial",
   theater: true,
   links: true,
   wide: true,
@@ -275,6 +281,8 @@ export function readStyle(value: unknown): DraftStyle {
     typeof row[key] === "boolean" ? (row[key] as boolean) : fallback;
   return {
     layout,
+    format: readBookFormat(row.format),
+    design: readBookDesign(row.design),
     theater: flag("theater", true),
     links: flag("links", true),
     wide: flag("wide", true),
