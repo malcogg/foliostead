@@ -94,13 +94,16 @@ export function BrochureOrderCard() {
           </tr>
         </tbody>
       </table>
-      <p className="px-[18px] pb-3.5 text-[12.5px] leading-[1.45] text-muted">A pack is a one-time purchase.</p>
+      <p className="px-[18px] pb-2 text-[12.5px] leading-[1.45] text-muted">
+        1–3 brochures are $25 each. From 4 brochures, the 7-pack is $100. A pack is a one-time purchase. No subscription.
+      </p>
+      <p className="px-[18px] pb-3.5 text-[12.5px] leading-[1.45] text-muted">Michael makes each brochure personally right now. There is no public checkout for a starter pack.</p>
       <div className="mt-auto px-[18px] pb-[18px]">
         <a
           href="/?lead=1"
           className="inline-flex h-11 w-full items-center justify-center rounded-full bg-accent text-[14px] font-semibold text-white no-underline"
         >
-          Book a demo
+          Request a brochure
         </a>
       </div>
     </div>

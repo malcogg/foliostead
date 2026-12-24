@@ -70,10 +70,7 @@ test("pricing and capture-guide auth links open the auth pages", async ({ page }
   await page.getByRole("link", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/sign-in/);
   await page.goto("/pricing");
-  await page.locator("#screen").getByRole("link", { name: "Start free" }).first().click();
-  await expect(page).toHaveURL(/\/sign-up/);
-  await page.goto("/pricing");
-  await page.locator("#screen").getByRole("link", { name: "Start free" }).nth(1).click();
+  await page.locator("#screen").getByRole("link", { name: "Start free" }).click();
   await expect(page).toHaveURL(/\/sign-up/);
   await page.goto("/pricing");
   await page.getByRole("link", { name: "Top up" }).click();

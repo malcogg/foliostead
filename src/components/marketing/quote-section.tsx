@@ -6,10 +6,10 @@ import { marketingType } from "./fonts";
 import { QuoteCalculator } from "./quote-calculator";
 
 const digital = [
-  ["1–6 brochures", "Each", "$25", "$25.00", false],
-  ["7 brochures", "7-pack", "$100", "$14.29", false],
-  ["20 brochures", "20-pack", "$250", "$12.50", false],
-  ["50 brochures", "50-pack", "$500", "$10.00", true],
+  ["1–3 brochures", "Each", "$25", "$25.00", false],
+  ["4–7 brochures", "7-pack", "$100", "about $14.29", false],
+  ["8–20 brochures", "20-pack", "$250", "$12.50", false],
+  ["21–50 brochures", "50-pack", "$500", "$10.00", true],
   ["50+", "Each additional", "$10", "$10.00", false],
 ] as const;
 
@@ -35,9 +35,9 @@ function dollars(cents: number) {
 export function QuoteSection() {
   const cards = tenPageQuotes();
   const examples = [
-    ["Agent writes the copy", cards.agentWrites, "Discover + import 25 · 10 pages 150 · hosting 30"],
-    ["Standard", cards.standard, "The $2.05 book, plus basic copy 10 and nearby places 66"],
-    ["Premium", cards.premium, "Standard, plus premium template 50, 3D 40, and premium copy 30"],
+    ["Agent writes the copy", cards.agentWrites, "Discover 9 credits + import 16 credits · 10 pages 150 credits · hosting 30 credits"],
+    ["Standard", cards.standard, "The $2.05 book, plus basic copy 10 credits and nearby places 66 credits"],
+    ["Premium", cards.premium, "Standard, plus premium template 50 credits, 3D 40 credits, and premium copy 30 credits"],
   ] as const;
   return (
     <section id="quote" className={cn(marketingType, "border-t border-line bg-paper px-5 pt-12 pb-16 text-ink")}>
@@ -49,7 +49,7 @@ export function QuoteSection() {
         </p>
 
         <h3 className="mt-8 font-serif text-[28px] font-[350]">A 10-page credit quote</h3>
-        <p className="mt-2 max-w-[680px] text-[14px] text-muted">Same prices as the old pricing page. 1 credit = 1 cent. Nothing here is charged.</p>
+        <p className="mt-2 max-w-[680px] text-[14px] text-muted">Upcoming do-it-yourself path. 1 credit = 1 cent. Nothing here is charged.</p>
         <div className="mt-4 grid gap-4 min-[761px]:grid-cols-3">
           {examples.map(([title, credits, detail]) => (
             <div key={title} className="rounded-card border border-line bg-card p-5">
@@ -65,7 +65,7 @@ export function QuoteSection() {
 
         <h3 className="mt-10 font-serif text-[28px] font-[350]">Digital brochure packs</h3>
         <p className="mt-2 mb-4 max-w-[680px] text-muted">
-          One brochure per property: print-ready PDF and a shareable flipbook, branded, any length. Packs can be mixed. At 4+ properties a 7-pack is the same price or cheaper than paying $25 each — and you keep the extras for the next listing.
+          One brochure per property: print-ready PDF and a shareable flipbook, branded, any length. 1–3 brochures are $25 each. From 4 brochures, the 7-pack at $100 is the better price. Packs can be mixed.
         </p>
         <Sheet>
           <tr>
