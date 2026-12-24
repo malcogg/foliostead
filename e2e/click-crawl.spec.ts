@@ -417,10 +417,14 @@ async function crawl(page: Page, path: string, allow: Allow[]) {
     try {
       await target.click({ timeout: 1500 });
     } catch {
-      await page.evaluate(() => {
-        const el = document.querySelector("[data-qa]");
-        el?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window }));
-      });
+      try {
+        await page.evaluate(() => {
+          const el = document.querySelector("[data-qa]");
+          el?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window }));
+        });
+      } catch {
+        // The click already left the page.
+      }
     }
     await page.waitForTimeout(350);
     let navigated = !sameUrl(page.url(), urlBefore);
