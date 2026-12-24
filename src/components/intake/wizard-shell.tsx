@@ -1,57 +1,24 @@
 "use client";
 
-import {
-  Box,
-  Check,
-  CreditCard,
-  Eye,
-  FileText,
-  Link2,
-  Palette,
-  Send,
-  Sparkles,
-  Image as ImageIcon,
-  User,
-} from "lucide-react";
+import { Check, Image as ImageIcon, Link2, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { appButtonClass } from "@/components/app/chrome";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { IntakeHint } from "./hint";
 
-export type IntakeStep =
-  | "source"
-  | "import"
-  | "details"
-  | "photos"
-  | "branding"
-  | "style"
-  | "addons"
-  | "preview"
-  | "account"
-  | "checkout"
-  | "publish";
+export type IntakeStep = "source" | "details" | "style";
 
 const steps: { id: IntakeStep; label: string; icon: typeof Link2; n: number }[] = [
-  { id: "source", label: "Source", icon: Link2, n: 1 },
-  { id: "import", label: "Import", icon: FileText, n: 2 },
-  { id: "details", label: "Details", icon: FileText, n: 3 },
-  { id: "photos", label: "Photos", icon: ImageIcon, n: 4 },
-  { id: "branding", label: "Branding", icon: Palette, n: 5 },
-  { id: "style", label: "Style", icon: Sparkles, n: 6 },
-  { id: "addons", label: "Add-ons", icon: Box, n: 7 },
-  { id: "preview", label: "Preview", icon: Eye, n: 8 },
-  { id: "account", label: "Account", icon: User, n: 9 },
-  { id: "checkout", label: "Checkout", icon: CreditCard, n: 10 },
-  { id: "publish", label: "Publish", icon: Send, n: 11 },
+  { id: "source", label: "Start", icon: Link2, n: 1 },
+  { id: "details", label: "Details & Photos", icon: ImageIcon, n: 2 },
+  { id: "style", label: "Format & Style", icon: Sparkles, n: 3 },
 ];
 
 function hrefFor(step: IntakeStep, draftId: string | null) {
   if (step === "source") return "/new";
   if (!draftId) return null;
-  if (step === "details" || step === "photos" || step === "branding" || step === "style" || step === "preview") {
-    return `/new/${draftId}/${step}`;
-  }
+  if (step === "details" || step === "style") return `/new/${draftId}/${step}`;
   return null;
 }
 
@@ -70,7 +37,7 @@ export function WizardShell({
 }) {
   const toast = useToast();
   const current = steps.find((item) => item.id === step) ?? steps[0];
-  const progress = `${Math.round((current.n / 11) * 100)}%`;
+  const progress = `${Math.round((current.n / 3) * 100)}%`;
 
   return (
     <div className="min-h-dvh bg-paper font-dm text-[15px] leading-normal text-ink" data-intake-ready="true">
@@ -80,7 +47,7 @@ export function WizardShell({
         </Link>
         <div className="min-w-0 flex-1">
           <div className="text-[12px] text-muted">
-            {current.n}/11 · {current.label}
+            {current.n}/3 · {current.label}
           </div>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-paper-2">
             <i className="block h-full bg-ink" style={{ width: progress }} />
@@ -103,7 +70,7 @@ export function WizardShell({
           </Link>
           {steps.map((item) => {
             const href = hrefFor(item.id, draftId);
-            const done = item.n < current.n && item.id !== "import";
+            const done = item.n < current.n;
             const currentStep = item.id === step;
             const Icon = item.icon;
             const className = cn(

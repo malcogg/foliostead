@@ -1,11 +1,6 @@
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { PhotoChapters } from "@/components/intake/photo-chapters";
 import { loadIntakeDraft } from "@/lib/brochure-page";
-
-export const metadata: Metadata = {
-  title: "Photos · Foliostead",
-};
 
 export default function PhotosPage({ params }: { params: Promise<{ draftId: string }> }) {
   return (
@@ -17,6 +12,7 @@ export default function PhotosPage({ params }: { params: Promise<{ draftId: stri
 
 async function PhotosBody({ params }: { params: Promise<{ draftId: string }> }) {
   const { draftId } = await params;
-  const session = await loadIntakeDraft(draftId);
-  return <PhotoChapters persist={session.persist} draft={session.draft} />;
+  await loadIntakeDraft(draftId);
+  redirect(`/new/${draftId}/details`);
+  return null;
 }

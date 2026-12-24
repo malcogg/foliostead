@@ -13,6 +13,7 @@ export type TenantBrochure = {
   status: "draft" | "live" | "archived";
   pages: number;
   photo: string;
+  flipSlug: string | null;
 };
 
 export type TenantLead = {
@@ -166,7 +167,7 @@ function whenLabel(value: unknown) {
 /** Brochures owned by this Clerk user. Public sample rows have a null owner and stay out. */
 export async function listBrochures(sql: Sql, clerkUserId: string): Promise<TenantBrochure[]> {
   const rows = await sql`
-    select id, street_address, city, price, kind, status, pages, photos, facts, brand
+    select id, street_address, city, price, kind, status, pages, photos, facts, brand, flip_slug
     from brochure
     where clerk_user_id = ${clerkUserId}
     order by created_at desc
@@ -192,6 +193,7 @@ export async function listBrochures(sql: Sql, clerkUserId: string): Promise<Tena
       status: status === "live" || status === "archived" ? status : "draft",
       pages: media.pages,
       photo: media.photo,
+      flipSlug: text(row, "flip_slug") || null,
     };
   });
 }

@@ -1,11 +1,6 @@
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { PreviewStep } from "@/components/intake/preview-step";
 import { loadIntakeDraft } from "@/lib/brochure-page";
-
-export const metadata: Metadata = {
-  title: "Preview · Foliostead",
-};
 
 export default function PreviewPage({ params }: { params: Promise<{ draftId: string }> }) {
   return (
@@ -18,5 +13,6 @@ export default function PreviewPage({ params }: { params: Promise<{ draftId: str
 async function PreviewBody({ params }: { params: Promise<{ draftId: string }> }) {
   const { draftId } = await params;
   const session = await loadIntakeDraft(draftId);
-  return <PreviewStep persist={session.persist} draft={session.draft} />;
+  redirect(`/app/brochures/${session.draft.id}/edit`);
+  return null;
 }

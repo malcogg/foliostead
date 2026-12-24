@@ -300,10 +300,12 @@ export function SourceStart({
               <li>360° / walk capture (optional)</li>
             </ul>
           </div>
-          <SampleBookButton className="flex items-center gap-2.5 rounded-card border border-line bg-card p-3.5 text-left">
-            <Play aria-hidden size={16} strokeWidth={1.8} />
-            <b className="flex-1 text-[13px]">Try the sample · Lake Shore #1008</b>
-          </SampleBookButton>
+          {signedIn ? null : (
+            <SampleBookButton className="flex items-center gap-2.5 rounded-card border border-line bg-card p-3.5 text-left">
+              <Play aria-hidden size={16} strokeWidth={1.8} />
+              <b className="flex-1 text-[13px]">Try the sample · Lake Shore #1008</b>
+            </SampleBookButton>
+          )}
           {signedIn ? null : (
             <div className="flex items-center gap-2 text-[13px]">
               <span className="text-muted">Have an account?</span>

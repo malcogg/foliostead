@@ -47,6 +47,7 @@ async function SignedInBrochures() {
         pages: row.pages,
         status: row.status,
         photo: row.photo,
+        flipSlug: row.flipSlug,
       }));
     } catch {
       books = [];

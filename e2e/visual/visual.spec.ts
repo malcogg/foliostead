@@ -192,11 +192,8 @@ test("app brochures drawer", async ({ page }, info) => {
 const intakeShots = [
   { path: "/new", name: "new-start", ready: "Where should we start?" },
   { path: "/new?state=failed", name: "new-start-failed", ready: "We couldn’t import that link." },
-  { path: "/new/local/details", name: "new-details", ready: "Check the facts" },
-  { path: "/new/local/photos", name: "new-photos", ready: "Your book, in chapters" },
-  { path: "/new/local/branding", name: "new-branding", ready: "Make it yours" },
-  { path: "/new/local/style", name: "new-style", ready: "How should it feel?" },
-  { path: "/new/local/preview", name: "new-preview", ready: "Turn the pages" },
+  { path: "/new/local/details", name: "new-details", ready: "Details & Photos" },
+  { path: "/new/local/style", name: "new-style", ready: "Format & Style" },
 ] as const;
 
 for (const shot of intakeShots) {

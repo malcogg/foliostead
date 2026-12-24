@@ -42,7 +42,7 @@ function StyleFields({ persist, draft }: { persist: boolean; draft: BrochureDraf
     try {
       await saveDraft(persist, draft, { style });
       toast(persist ? "Draft saved" : "Kept on this device");
-      if (next) router.push(`/new/${draft.id}/preview`);
+      if (next) router.push(`/app/brochures/${draft.id}/edit`);
     } catch {
       toast("The draft was not saved.");
     }
@@ -50,7 +50,7 @@ function StyleFields({ persist, draft }: { persist: boolean; draft: BrochureDraf
 
   return (
     <WizardShell step="style" draftId={draft.id} persist={persist} onSave={() => void save()}>
-      <StepHeading n={6} title="How should it feel?" extra={<Pill tone="ok">All included, Free too</Pill>} />
+      <StepHeading n={3} title="Format & Style" extra={<Pill tone="ok">All included, Free too</Pill>} />
       <div className="mt-6 rounded-card border border-line bg-card p-5">
         <h3 className="font-serif text-[19px] font-[450]">Layout</h3>
         <div className="mt-3 flex flex-wrap gap-2">
@@ -83,9 +83,9 @@ function StyleFields({ persist, draft }: { persist: boolean; draft: BrochureDraf
           ))}
         </div>
       </div>
-      <WizardFoot backHref={`/new/${draft.id}/branding`}>
+      <WizardFoot backHref={`/new/${draft.id}/details`}>
         <button type="button" className={appButtonClass("dark")} onClick={() => void save(true)}>
-          Preview
+          Open in Editor
         </button>
       </WizardFoot>
     </WizardShell>

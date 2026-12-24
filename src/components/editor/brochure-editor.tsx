@@ -53,6 +53,8 @@ import {
 } from "@/lib/editor-pages";
 import { uploadBrochurePhoto } from "@/lib/photo-upload-client";
 import { PageCanvas } from "./page-canvas";
+import { ShareModal } from "./share-modal";
+import { sharePageUrl } from "@/lib/brochure-og";
 
 type History = { pages: EditorPage[]; brand: BrochureDraft["brand"]; style: BrochureDraft["style"]; status: BrochureDraft["status"] };
 
@@ -119,6 +121,11 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
   const [cropping, setCropping] = useState(false);
   const [layoutOpen, setLayoutOpen] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [publishedUrl, setPublishedUrl] = useState<string | null>(
+    initial.flipSlug ? sharePageUrl(initial.flipSlug) : null,
+  );
+  const liveUrl = publishedUrl ?? (draft.flipSlug ? sharePageUrl(draft.flipSlug) : null);
   const page = pages[index] ?? pages[0];
   const rewriteLabel = `Rewrite · ${formatCredits(3).label}`;
 
@@ -278,16 +285,8 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
         return;
       }
       setDraft(body.draft);
-      let copied = false;
-      try {
-        if (navigator.clipboard?.writeText) {
-          await navigator.clipboard.writeText(body.url);
-          copied = true;
-        }
-      } catch {
-        copied = false;
-      }
-      toast(copied ? "This brochure is live. Link copied." : "This brochure is live.");
+      setPublishedUrl(body.url);
+      setShareOpen(true);
     } catch {
       toast("The brochure was not published.");
     }
@@ -674,7 +673,7 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
         <IconButton label="Preview flipbook" onClick={() => toast("Preview is not connected yet.")}>
           <Eye aria-hidden size={18} strokeWidth={1.8} />
         </IconButton>
-        <IconButton label="Share · link, QR, embed" onClick={() => toast("Share is not connected yet.")}>
+        <IconButton label="Share · link, QR, embed" onClick={() => setShareOpen(true)}>
           <Share2 aria-hidden size={18} strokeWidth={1.8} />
         </IconButton>
         <button type="button" className={appButtonClass("accent", "sm")} onClick={() => void publishBook()}>
@@ -867,10 +866,10 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
           <Link href={`/new/${intake}/details`} aria-label="Facts · price, beds, HOA" title="Facts · price, beds, HOA" className="inline-grid size-[34px] place-items-center rounded-control text-ink-soft hover:bg-paper-2">
             <FileText aria-hidden size={18} strokeWidth={1.8} />
           </Link>
-          <Link href={`/new/${intake}/photos`} aria-label="Photos + chapters" title="Photos + chapters" className="inline-grid size-[34px] place-items-center rounded-control text-ink-soft hover:bg-paper-2">
+          <Link href={`/new/${intake}/details`} aria-label="Photos + chapters" title="Photos + chapters" className="inline-grid size-[34px] place-items-center rounded-control text-ink-soft hover:bg-paper-2">
             <ImageIcon aria-hidden size={18} strokeWidth={1.8} />
           </Link>
-          <Link href={`/new/${intake}/branding`} aria-label="Brand · colors, logo, contact" title="Brand · colors, logo, contact" className="inline-grid size-[34px] place-items-center rounded-control text-ink-soft hover:bg-paper-2">
+          <Link href="/app/brand" aria-label="Brand · colors, logo, contact" title="Brand · colors, logo, contact" className="inline-grid size-[34px] place-items-center rounded-control text-ink-soft hover:bg-paper-2">
             <Palette aria-hidden size={18} strokeWidth={1.8} />
           </Link>
           <Link href={`/new/${intake}/style`} aria-label="Style · theater, light, drag" title="Style · theater, light, drag" className="inline-grid size-[34px] place-items-center rounded-control text-ink-soft hover:bg-paper-2">
@@ -940,6 +939,14 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
           ) : null}
         </>
       )}
+      <ShareModal
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        live={draft.status === "live" && Boolean(liveUrl)}
+        url={liveUrl}
+        persist={persist}
+        onPublish={() => void publishBook()}
+      />
     </div>
   );
 }

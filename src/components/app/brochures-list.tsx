@@ -4,9 +4,12 @@ import { Ellipsis, Search } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { SideScroll } from "@/components/app/side-scroll";
+import { appButtonClass } from "@/components/app/chrome";
+import { ShareModal } from "@/components/editor/share-modal";
 import { IconButton } from "@/components/ui/icon-button";
 import { Pill } from "@/components/ui/pill";
 import { useToast } from "@/components/ui/toast";
+import { sharePageUrl } from "@/lib/brochure-og";
 import { cn } from "@/lib/cn";
 import { sampleBrochure } from "@/lib/demo/fixtures";
 
@@ -27,6 +30,7 @@ export type BrochureCard = {
   pages: number;
   status: "live" | "draft" | "archived";
   photo: string;
+  flipSlug?: string | null;
 };
 
 const sampleBooks: BrochureCard[] = [sampleBrochure];
@@ -46,6 +50,8 @@ export function BrochuresList({ books = sampleBooks }: { books?: BrochureCard[] 
   const [tab, setTab] = useState<TabId>("all");
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [shareBook, setShareBook] = useState<BrochureCard | null>(null);
+  const shareUrl = shareBook?.flipSlug ? sharePageUrl(shareBook.flipSlug) : null;
 
   const counts = {
     all: books.length,
@@ -140,7 +146,24 @@ export function BrochuresList({ books = sampleBooks }: { books?: BrochureCard[] 
                     </div>
                   </div>
                 </Link>
-                <div className="flex justify-end px-3.5 pb-3">
+                <div className="flex items-center justify-end gap-2 px-3.5 pb-3">
+                  {book.status === "live" ? (
+                    <>
+                      {book.flipSlug ? (
+                        <a
+                          href={sharePageUrl(book.flipSlug)}
+                          target="_blank"
+                          rel="noreferrer"
+                          className={appButtonClass("light", "sm")}
+                        >
+                          Open live
+                        </a>
+                      ) : null}
+                      <button type="button" className={appButtonClass("light", "sm")} onClick={() => setShareBook(book)}>
+                        Share
+                      </button>
+                    </>
+                  ) : null}
                   <Link
                     href={editHref(book.id)}
                     aria-label="More"
@@ -197,6 +220,15 @@ export function BrochuresList({ books = sampleBooks }: { books?: BrochureCard[] 
           </SideScroll>
         </>
       )}
+      <ShareModal
+        open={Boolean(shareBook)}
+        onOpenChange={(open) => {
+          if (!open) setShareBook(null);
+        }}
+        live={shareBook?.status === "live" && Boolean(shareUrl)}
+        url={shareUrl}
+        persist={Boolean(shareBook?.flipSlug)}
+      />
     </div>
   );
 }

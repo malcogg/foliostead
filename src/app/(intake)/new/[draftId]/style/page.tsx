@@ -4,7 +4,7 @@ import { StyleStep } from "@/components/intake/style-step";
 import { loadIntakeDraft } from "@/lib/brochure-page";
 
 export const metadata: Metadata = {
-  title: "Style · Foliostead",
+  title: "Format & Style · Foliostead",
 };
 
 export default function StylePage({ params }: { params: Promise<{ draftId: string }> }) {

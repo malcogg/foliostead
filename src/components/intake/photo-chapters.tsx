@@ -76,7 +76,7 @@ function PhotoChaptersFields({ persist, draft }: { persist: boolean; draft: Broc
   }
 
   return (
-    <WizardShell step="photos" draftId={draft.id} persist={persist} onSave={() => void save()}>
+    <WizardShell step="details" draftId={draft.id} persist={persist} onSave={() => void save()}>
       <StepHeading
         n={4}
         title="Your book, in chapters"

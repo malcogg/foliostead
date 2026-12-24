@@ -36,7 +36,7 @@ export function PreviewStep({ persist, draft: initial }: { persist: boolean; dra
   }
 
   return (
-    <WizardShell step="preview" draftId={draft.id} persist={persist} onSave={() => void create()}>
+    <WizardShell step="style" draftId={draft.id} persist={persist} onSave={() => void create()}>
       <StepHeading n={8} title="Turn the pages" />
       <div className="mt-4 flex flex-wrap gap-2">
         <Pill>{draft.photos.length} photos used</Pill>
