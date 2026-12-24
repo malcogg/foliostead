@@ -8,6 +8,8 @@ import { appButtonClass } from "@/components/app/chrome";
 import { ShareModal } from "@/components/editor/share-modal";
 import { IconButton } from "@/components/ui/icon-button";
 import { Pill } from "@/components/ui/pill";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
 import { sharePageUrl } from "@/lib/brochure-og";
 import { cn } from "@/lib/cn";
@@ -45,34 +47,63 @@ function statusLabel(status: BrochureCard["status"]) {
   return "Archived";
 }
 
+function pageCountLabel(pages: number) {
+  return pages === 1 ? "1 page" : `${pages} pages`;
+}
+
 export function BrochuresList({ books = sampleBooks }: { books?: BrochureCard[] }) {
   const toast = useToast();
+  const [rows, setRows] = useState(books);
   const [tab, setTab] = useState<TabId>("all");
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [shareBook, setShareBook] = useState<BrochureCard | null>(null);
+  const [menuId, setMenuId] = useState<string | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<BrochureCard | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const shareUrl = shareBook?.flipSlug ? sharePageUrl(shareBook.flipSlug) : null;
 
   const counts = {
-    all: books.length,
-    live: books.filter((book) => book.status === "live").length,
-    drafts: books.filter((book) => book.status === "draft").length,
-    archived: books.filter((book) => book.status === "archived").length,
+    all: rows.length,
+    live: rows.filter((book) => book.status === "live").length,
+    drafts: rows.filter((book) => book.status === "draft").length,
+    archived: rows.filter((book) => book.status === "archived").length,
   };
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return books.filter((book) => {
+    return rows.filter((book) => {
       const statusOk = tab === "all" || (tab === "live" && book.status === "live") || (tab === "drafts" && book.status === "draft") || (tab === "archived" && book.status === "archived");
       if (!statusOk) return false;
       if (!needle) return true;
       return `${book.address} ${book.city} ${book.price}`.toLowerCase().includes(needle);
     });
-  }, [books, query, tab]);
+  }, [rows, query, tab]);
 
   function select(next: TabId) {
     if (next === tab) toast("Already selected");
     else setTab(next);
+  }
+
+  async function confirmDelete() {
+    if (!pendingDelete || deleting) return;
+    setDeleting(true);
+    try {
+      const response = await fetch(`/api/brochures/${pendingDelete.id}`, { method: "DELETE" });
+      if (!response.ok) {
+        toast(response.status === 503 ? "Delete is not connected yet." : "The brochure was not deleted.");
+        return;
+      }
+      const gone = pendingDelete.id;
+      setRows((current) => current.filter((book) => book.id !== gone));
+      setPendingDelete(null);
+      if (shareBook?.id === gone) setShareBook(null);
+      toast("Brochure deleted.");
+    } catch {
+      toast("The brochure was not deleted.");
+    } finally {
+      setDeleting(false);
+    }
   }
 
   const emptyCopy = query.trim()
@@ -142,7 +173,7 @@ export function BrochuresList({ books = sampleBooks }: { books?: BrochureCard[] 
                   <div className="px-3.5 py-3">
                     <b>{book.address}</b>
                     <div className="text-[12px] text-muted">
-                      {[book.city, book.price, `${book.pages} pages`].filter(Boolean).join(" · ")}
+                      {[book.city, book.price, pageCountLabel(book.pages)].filter(Boolean).join(" · ")}
                     </div>
                   </div>
                 </Link>
@@ -164,14 +195,30 @@ export function BrochuresList({ books = sampleBooks }: { books?: BrochureCard[] 
                       </button>
                     </>
                   ) : null}
-                  <Link
-                    href={editHref(book.id)}
-                    aria-label="More"
-                    title="More"
-                    className="inline-grid size-[34px] place-items-center rounded-control text-ink-soft hover:bg-paper-2"
-                  >
-                    <Ellipsis aria-hidden size={18} strokeWidth={1.8} />
-                  </Link>
+                  <Popover open={menuId === book.id} onOpenChange={(open) => setMenuId(open ? book.id : null)}>
+                    <PopoverTrigger asChild>
+                      <button
+                        type="button"
+                        aria-label="More"
+                        title="More"
+                        className="inline-grid size-[34px] place-items-center rounded-control border-0 bg-transparent p-0 text-ink-soft hover:bg-paper-2"
+                      >
+                        <Ellipsis aria-hidden size={18} strokeWidth={1.8} />
+                      </button>
+                    </PopoverTrigger>
+                    <PopoverContent align="end" className="w-40 p-1.5">
+                      <button
+                        type="button"
+                        className="flex h-9 w-full items-center rounded-[8px] px-2.5 text-left text-[13.5px] font-semibold text-err hover:bg-err-soft"
+                        onClick={() => {
+                          setMenuId(null);
+                          setPendingDelete(book);
+                        }}
+                      >
+                        Delete
+                      </button>
+                    </PopoverContent>
+                  </Popover>
                 </div>
               </article>
             ))}
@@ -229,6 +276,46 @@ export function BrochuresList({ books = sampleBooks }: { books?: BrochureCard[] 
         url={shareUrl}
         persist={Boolean(shareBook?.flipSlug)}
       />
+      <Sheet
+        open={Boolean(pendingDelete)}
+        onOpenChange={(open) => {
+          if (!open && !deleting) setPendingDelete(null);
+        }}
+      >
+        <SheetContent aria-labelledby="delete-brochure-title">
+          <SheetTitle id="delete-brochure-title" className="font-serif text-[24px] font-[350]">
+            {pendingDelete?.address ?? "Delete brochure"}
+          </SheetTitle>
+          <p className="mt-3 text-[14px] text-muted">
+            {pendingDelete?.status === "live"
+              ? "This brochure is live. Deleting it will stop its live /b/ link from working."
+              : "This removes the brochure from your account."}
+          </p>
+          {pendingDelete?.status === "live" && pendingDelete.flipSlug ? (
+            <p className="mt-2 break-all text-[13px] font-medium text-ink">
+              {sharePageUrl(pendingDelete.flipSlug)}
+            </p>
+          ) : null}
+          <div className="mt-5 flex flex-wrap justify-end gap-2">
+            <button
+              type="button"
+              className={appButtonClass("light")}
+              disabled={deleting}
+              onClick={() => setPendingDelete(null)}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="inline-flex h-10 items-center justify-center rounded-full border border-err bg-err px-[18px] text-[14px] font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
+              disabled={deleting}
+              onClick={() => void confirmDelete()}
+            >
+              Delete brochure
+            </button>
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

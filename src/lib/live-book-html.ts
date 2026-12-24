@@ -70,20 +70,61 @@ function faceHtml(page: string | null, side: "front" | "back") {
   return `<div class="face ${side}"><div class="pg-fit">${page}</div></div>`;
 }
 
-/** Pair pages as turning leaves: cover on leaf 0 front, then back/front spreads. */
+/** Pair pages as turning leaves: leaf k is pages[2k] on the front and pages[2k+1] on the back. */
 export function leavesHtml(pages: string[]) {
   if (!pages.length) return "";
-  const sheets: [string | null, string | null][] = [[null, pages[0] ?? null]];
-  for (let i = 1; i < pages.length; i += 2) {
-    sheets.push([pages[i] ?? null, pages[i + 1] ?? null]);
+  const leaves: [string | null, string | null][] = [];
+  for (let i = 0; i < pages.length; i += 2) {
+    leaves.push([pages[i] ?? null, pages[i + 1] ?? null]);
   }
-  return sheets
-    .map((sheet, index) => {
-      const back = index === 0 ? (sheets[1]?.[0] ?? null) : sheet[0];
-      const front = sheet[1];
-      return `<div class="leaf" style="z-index:${sheets.length - index}">${faceHtml(front, "front")}${faceHtml(back, "back")}</div>`;
+  return leaves
+    .map((leaf, index) => {
+      const front = leaf[0];
+      const back = leaf[1];
+      return `<div class="leaf" style="z-index:${leaves.length - index}">${faceHtml(front, "front")}${faceHtml(back, "back")}</div>`;
     })
     .join("");
+}
+
+export function lastTurnIndex(pageCount: number) {
+  const leaves = Math.ceil(pageCount / 2);
+  return pageCount % 2 === 0 ? leaves : Math.max(0, leaves - 1);
+}
+
+function escapeJsonLd(value: string) {
+  return value
+    .replaceAll("<", "\\u003c")
+    .replaceAll(">", "\\u003e")
+    .replaceAll("&", "\\u0026")
+    .replaceAll("\u2028", "\\u2028")
+    .replaceAll("\u2029", "\\u2029");
+}
+
+function jsonLdHtml(book: LiveBook) {
+  const { draft, slug } = book;
+  const name = draft.streetAddress || "Brochure";
+  const data: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": ["RealEstateListing", "CreativeWork"],
+    name,
+    url: `https://www.foliostead.app/b/${encodeURIComponent(slug)}`,
+  };
+  if (draft.facts.description) data.description = draft.facts.description;
+  if (draft.city || draft.streetAddress) {
+    data.contentLocation = {
+      "@type": "Place",
+      ...(draft.streetAddress ? { name: draft.streetAddress } : {}),
+      ...(draft.city ? { address: draft.city } : {}),
+    };
+  }
+  if (draft.price) data.offers = { "@type": "Offer", price: draft.price };
+  const facts = [draft.facts.beds && `${draft.facts.beds} beds`, draft.facts.baths && `${draft.facts.baths} baths`, draft.facts.sqft && `${draft.facts.sqft} sq ft`]
+    .filter(Boolean)
+    .join(" · ");
+  if (facts) data.disambiguatingDescription = facts;
+  const agent = draft.brand.contactName || draft.brand.companyName;
+  if (agent) data.creator = { "@type": "Person", name: agent };
+  return `<script type="application/ld+json">${escapeJsonLd(JSON.stringify(data))}</script>`;
 }
 
 const PAGE_CSS = `
@@ -139,6 +180,7 @@ const book=document.getElementById('book');
 const stage=document.querySelector('.stage');
 const leaves=[...book.querySelectorAll('.leaf')];
 const pages=${"PAGES"};
+const last=${"LAST"};
 let at=0;const count=document.getElementById('count');
 function fit(){
   const face=book.querySelector('.face');
@@ -159,7 +201,7 @@ function draw(){
   else if(at>=leaves.length)count.textContent=pages+' / '+pages;
   else{const left=at*2;const right=left+1;count.textContent=(right<=pages?left+'-'+right:left)+' / '+pages;}
 }
-function next(){if(at<leaves.length){at++;draw()}}
+function next(){if(at<last){at++;draw()}}
 function prev(){if(at>0){at--;draw()}}
 document.getElementById('next').onclick=next;
 document.getElementById('prev').onclick=prev;
@@ -183,11 +225,11 @@ fit();draw();
 export function liveBookHtml(book: LiveBook) {
   const { draft, pages } = book;
   const rendered = pages.map((page, index) => pageHtml(page, draft, index + 1, pages.length));
-  const title = escapeHtml(draft.streetAddress || "Brochure");
+  const title = `${escapeHtml(draft.streetAddress || "Brochure")} — Foliostead`;
   const accent = escapeHtml(draft.brand.colors.accent);
   const reader = rendered.map((page) => `<div class="fit">${page}</div>`).join("");
-  const script = TURN_JS.replace("PAGES", String(pages.length));
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>:root{--accent:${accent}}${PAGE_CSS}</style><link rel="stylesheet" href="/assets/viewer-chrome.css"></head><body>
+  const script = TURN_JS.replace("PAGES", String(pages.length)).replace("LAST", String(lastTurnIndex(pages.length)));
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><title>${title}</title>${jsonLdHtml(book)}<style>:root{--accent:${accent}}${PAGE_CSS}</style><link rel="stylesheet" href="/assets/viewer-chrome.css"></head><body>
 ${whoHtml(draft)}
 <div class="stage"><div class="book closed" id="book">${leavesHtml(rendered)}</div></div>
 <div class="ctrl desk"><button class="arrow" id="prev" aria-label="Previous">←</button><span class="count" id="count"></span><button class="arrow" id="next" aria-label="Next">→</button></div>
