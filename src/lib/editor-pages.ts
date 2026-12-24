@@ -1,7 +1,7 @@
 import type { BrochureDraft, DraftPhoto } from "./brochure-draft";
 import { sampleBrochure } from "./demo/fixtures";
 
-export const MAX_PAGES = 40;
+export const MAX_PAGES = 200;
 export const MIN_PAGES = 1;
 
 export type PageLayout = "split" | "bleed" | "text";
@@ -49,7 +49,16 @@ export type EditorPage = {
 
 const PAGE_ID = /^[a-zA-Z0-9_-]{1,40}$/;
 const PHOTO_ID = /^[a-zA-Z0-9_-]{1,80}$/;
-const PHOTO_SRC = /^\/assets\/listings\/[a-z0-9-]+\/[a-z0-9._-]+\.webp$/;
+const LISTING_PHOTO_SRC = /^\/assets\/listings\/[a-z0-9-]+\/[a-z0-9._-]+\.webp$/;
+const BLOB_PHOTO_SRC = /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\/[A-Za-z0-9._\/-]+$/;
+
+/** Listing WebP paths and public Vercel Blob URLs only. Rejects other hosts, `@`, and `..`. */
+export function allowedPhotoSrc(src: string) {
+  if (!src || src.includes("..") || src.includes("@") || src.includes("\\") || src.includes("?") || src.includes("#")) {
+    return false;
+  }
+  return LISTING_PHOTO_SRC.test(src) || BLOB_PHOTO_SRC.test(src);
+}
 const LAYOUTS = new Set<PageLayout>(["split", "bleed", "text"]);
 const ALIGNS = new Set<SlotAlign>(["left", "center"]);
 const COLORS = new Set<SlotColor>(["ink", "accent", "muted", "orange"]);
@@ -141,7 +150,7 @@ function readPhoto(value: unknown): EditorPhoto | null {
   const photoId = typeof row.photoId === "string" ? row.photoId.trim() : "";
   if (photoId && !PHOTO_ID.test(photoId)) return null;
   const src = typeof row.src === "string" ? row.src.trim() : "";
-  if (src && !PHOTO_SRC.test(src)) return null;
+  if (src && !allowedPhotoSrc(src)) return null;
   const caption = readSlot(row.caption ?? "", LIMITS.caption);
   if (!caption) return null;
   return {
@@ -285,7 +294,7 @@ function photoPage(
     photos: [
       {
         photoId: photo.id,
-        src: "",
+        src: photo.src && allowedPhotoSrc(photo.src) ? photo.src : "",
         caption: emptySlot(photo.name),
         showCaption: true,
         cropX: 50,

@@ -7,6 +7,7 @@ import {
   readDraftCreate,
   readDraftPatch,
   readOwnedDraft,
+  readPhotos,
   type DraftBrand,
 } from "./brochure-draft";
 import { sampleEditorPages } from "./editor-pages";
@@ -212,6 +213,27 @@ describe("readDraftPatch", () => {
     const patch = readDraftPatch({ pages });
     expect(patch?.pages?.[0]?.heading.text).toBe("Hello there");
     expect(patch?.pages?.[0]?.heading.text.includes("<")).toBe(false);
+  });
+});
+
+describe("readPhotos", () => {
+  it("keeps an allowed Blob src and drops a foreign host", () => {
+    expect(
+      readPhotos([
+        {
+          id: "p1",
+          name: "Cover",
+          chapter: "Arrival",
+          cover: true,
+          src: "https://abc123.public.blob.vercel-storage.com/brochures/user/book/p1.webp",
+        },
+      ])[0]?.src,
+    ).toBe("https://abc123.public.blob.vercel-storage.com/brochures/user/book/p1.webp");
+    expect(
+      readPhotos([
+        { id: "p2", name: "Other", chapter: "Arrival", cover: false, src: "https://evil.example/photo.webp" },
+      ])[0]?.src,
+    ).toBeUndefined();
   });
 });
 

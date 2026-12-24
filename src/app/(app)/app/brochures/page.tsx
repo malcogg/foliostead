@@ -44,9 +44,9 @@ async function SignedInBrochures() {
         address: row.address,
         city: row.city,
         price: row.price,
-        pages: 0,
+        pages: row.pages,
         status: row.status,
-        photo: "",
+        photo: row.photo,
       }));
     } catch {
       books = [];
