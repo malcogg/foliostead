@@ -50,6 +50,7 @@ function DetailsPhotosFields({ persist, draft }: { persist: boolean; draft: Broc
   const router = useRouter();
   const toast = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
+  const planRef = useRef<HTMLInputElement>(null);
   const [streetAddress, setStreetAddress] = useState(draft.streetAddress === "Untitled draft" ? "" : draft.streetAddress);
   const [city, setCity] = useState(draft.city);
   const [price, setPrice] = useState(draft.price);
@@ -130,6 +131,34 @@ function DetailsPhotosFields({ persist, draft }: { persist: boolean; draft: Broc
     } finally {
       setBusy(false);
       if (fileRef.current) fileRef.current.value = "";
+    }
+  }
+
+  async function addPlan(files: FileList | null) {
+    const file = files?.[0];
+    if (!file) return;
+    if (!persist) {
+      toast("Photo files stay on this device.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const { response, payload } = await uploadBrochurePhoto(draft.id, file, "Floor plan");
+      if (response.status === 503) {
+        toast("Photo upload is not connected yet.");
+        return;
+      }
+      if (!response.ok || !payload.draft) {
+        toast("The floor plan was not saved.");
+        return;
+      }
+      setPhotos(payload.draft.photos);
+      toast("Floor plan saved.");
+    } catch {
+      toast("The floor plan was not saved.");
+    } finally {
+      setBusy(false);
+      if (planRef.current) planRef.current.value = "";
     }
   }
 
@@ -259,21 +288,49 @@ function DetailsPhotosFields({ persist, draft }: { persist: boolean; draft: Broc
             hidden
             onChange={(event) => void addFiles(event.target.files)}
           />
-          <button
-            type="button"
-            className={appButtonClass("light", "sm")}
-            disabled={busy}
-            onClick={() => {
-              if (!persist) {
-                toast("Photo files stay on this device.");
-                return;
-              }
-              fileRef.current?.click();
-            }}
-          >
-            Add photos
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className={appButtonClass("light", "sm")}
+              disabled={busy}
+              onClick={() => {
+                if (!persist) {
+                  toast("Photo files stay on this device.");
+                  return;
+                }
+                fileRef.current?.click();
+              }}
+            >
+              Add photos
+            </button>
+            <input
+              ref={planRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              hidden
+              onChange={(event) => void addPlan(event.target.files)}
+            />
+            <button
+              type="button"
+              className={appButtonClass("light", "sm")}
+              disabled={busy}
+              onClick={() => {
+                if (!persist) {
+                  toast("Photo files stay on this device.");
+                  return;
+                }
+                planRef.current?.click();
+              }}
+            >
+              Add floor plan
+            </button>
+          </div>
         </div>
+        {photos.some((photo) => /floor\s*plan|site\s*map/i.test(photo.chapter)) ? (
+          <p className="mt-3 text-[13px] text-muted">Floor plan file saved. The plan page uses that file only.</p>
+        ) : (
+          <p className="mt-3 text-[13px] text-muted">A floor plan page appears only after you upload a plan file.</p>
+        )}
         <div className="mt-3 flex flex-wrap gap-2">
           <Pill>{photos.length} placed</Pill>
           <Pill>{INTAKE_CHAPTERS.length} chapters</Pill>

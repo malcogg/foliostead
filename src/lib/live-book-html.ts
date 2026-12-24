@@ -1,4 +1,6 @@
 import type { BrochureDraft } from "./brochure-draft";
+import { designTokens } from "./brochure-designs";
+import { formatPanelCount, readBookFormat, type BookFormat } from "./brochure-formats";
 import { allowedPhotoSrc, type EditorPage, type EditorPhoto, type SlotColor, type TextSlot } from "./editor-pages";
 import type { LiveBook } from "./live-book";
 
@@ -49,10 +51,11 @@ function pageHtml(page: EditorPage, draft: BrochureDraft, pageNumber: number, pa
     )
     .join("");
   const body = page.body.map((slot) => slotHtml(slot, draft, "p", "pg-body")).join("");
-  return `<article class="pg" data-layout="${page.layout}">
+  const hidePhotos = page.layout === "text" || page.layout === "stats" || page.layout === "back";
+  return `<article class="pg" data-layout="${page.layout}" data-design="${draft.style.design}">
     <header class="pg-head">${slotHtml(page.headerLeft, draft, "span", "")}${slotHtml(page.headerMid, draft, "span", "")}${slotHtml(page.headerRight, draft, "span", "")}</header>
     <div class="pg-copy">${slotHtml(page.kicker, draft, "div", "pg-kicker")}${slotHtml(page.heading, draft, "h2", "pg-heading")}${body}</div>
-    ${page.layout === "text" ? "" : `<div class="pg-photos">${photos}</div>`}
+    ${hidePhotos ? "" : `<div class="pg-photos">${photos}</div>`}
     <div class="pg-stats">${stats}</div>
     <footer class="pg-foot"><b>${escapeHtml(page.headerLeft.text.split(" ")[0] || "Brochure")}</b><span>${escapeHtml(page.headerRight.text)}</span><span>${String(pageNumber).padStart(2, "0")} / ${String(pageCount).padStart(2, "0")}</span></footer>
   </article>`;
@@ -145,7 +148,24 @@ body{font-family:Inter,-apple-system,"Segoe UI",sans-serif;background:#ECEBE7;co
 .face.back{transform:rotateY(180deg);border-radius:12px 0 0 12px}
 .pg-fit{width:1056px;height:816px;transform-origin:top left}
 .pg{width:1056px;height:816px;display:grid;grid-template-columns:390fr 666fr;grid-template-rows:56px 1fr 112px 50px;gap:0 40px;padding:0 48px;background:#FAF8F3;color:#101B3A}
-.pg[data-layout=text]{grid-template-columns:1fr}
+.pg[data-layout=text],.pg[data-layout=stats],.pg[data-layout=back],.pg[data-layout=gallery],.pg[data-layout=plan]{grid-template-columns:1fr}
+.pg[data-design=minimal]{background:#fff;padding:0 56px}
+.pg[data-design=minimal] .pg-heading,.pg[data-design=minimal] .pg-foot b,.pg[data-design=minimal] .pg-stat-value{font-family:Inter,-apple-system,"Segoe UI",sans-serif}
+.pg[data-design=minimal] .pg-head,.pg[data-design=minimal] .pg-foot{border-color:rgba(16,27,58,.10)}
+.pg[data-design=heritage]{background:#F3EDE3;padding:0 44px}
+.pg[data-design=heritage] .pg-body{font-family:Georgia,serif}
+.pg[data-design=heritage] .pg-head,.pg[data-design=heritage] .pg-foot{border-width:2px;border-color:rgba(16,27,58,.22)}
+.pg[data-design=coastal]{background:#F4F7F6;padding:0 52px}
+.pg[data-design=coastal] .pg-heading,.pg[data-design=coastal] .pg-foot b,.pg[data-design=coastal] .pg-stat-value{font-family:Inter,-apple-system,"Segoe UI",sans-serif}
+.pg[data-design=coastal] .pg-head,.pg[data-design=coastal] .pg-foot{border-color:rgba(47,93,80,.18)}
+.pg[data-layout=cover] .pg-heading,.pg[data-layout=hero] .pg-heading,.pg[data-layout=back] .pg-heading{font-size:52px}
+.pg[data-layout=gallery] .pg-photos{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.pg[data-layout=plan] .pg-photos{grid-template-rows:1fr}
+.pg[data-layout=plan] .pg-photos img{object-fit:contain;background:#fff}
+.pg[data-layout=hero] .pg-copy,.pg[data-layout=cover] .pg-copy{margin-top:40px;align-self:start;border-radius:8px;background:rgba(250,248,243,.95);padding:28px}
+.pg[data-layout=hero] .pg-photos,.pg[data-layout=cover] .pg-photos{position:absolute;inset:56px 0 50px;grid-template-rows:1fr;padding:0}
+.pg[data-layout=hero] .pg-stats,.pg[data-layout=cover] .pg-stats{visibility:hidden}
+.pg[data-layout=editorial]{grid-template-columns:1fr 1fr}
 .pg-head,.pg-foot{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#6b7180}
 .pg-head{border-bottom:1px solid rgba(16,27,58,.14)}
 .pg-foot{border-top:1px solid rgba(16,27,58,.14);letter-spacing:0;text-transform:none;font-size:11px}
@@ -173,7 +193,89 @@ body{font-family:Inter,-apple-system,"Segoe UI",sans-serif;background:#ECEBE7;co
 .reader{display:none}
 @media (max-width:760px){.stage,.ctrl.desk{display:none}.reader{display:flex;flex-direction:column;gap:14px;padding:6px 14px 100px}.reader .fit{width:100%;aspect-ratio:1056/816;overflow:hidden;border-radius:12px;box-shadow:0 10px 30px -14px rgba(0,0,0,.4)}.reader .pg{margin:0}.ctrl.mob{position:fixed;left:0;right:0;bottom:0;background:rgba(236,235,231,.92);backdrop-filter:blur(10px);padding:12px;z-index:15}}
 @media (min-width:761px){.ctrl.mob{display:none}}
+.fold-stage{display:flex;justify-content:center;padding:12px 20px 0;perspective:2200px}
+.fold{display:flex;transform-style:preserve-3d;height:min(62vh,560px);width:min(1180px,94vw)}
+.fold .panel{flex:1;position:relative;height:100%;transform-style:preserve-3d;transition:transform .85s cubic-bezier(.3,.1,.2,1);background:#FAF8F3;box-shadow:0 18px 40px -22px rgba(0,0,0,.4);overflow:hidden}
+.fold .panel:before{content:"";position:absolute;inset:0 auto 0 0;width:14px;pointer-events:none;background:linear-gradient(90deg,rgba(22,16,12,.18),rgba(22,16,12,0));z-index:3}
+.fold .panel .pg-fit{width:1056px;height:816px;transform-origin:top left}
+.fold:not(.open){width:min(420px,86vw);position:relative}
+.fold:not(.open) .panel{position:absolute;inset:0;width:100%}
+.fold:not(.open) .panel:first-child{transform:none;z-index:5}
+.fold.trifold .panel:nth-child(1),.fold.gatefold .panel:nth-child(1),.fold.accordion .panel:nth-child(odd),.fold.double-gatefold .panel:nth-child(-n+2){transform-origin:right center}
+.fold.trifold .panel:nth-child(3),.fold.gatefold .panel:nth-child(3),.fold.accordion .panel:nth-child(even),.fold.double-parallel .panel,.fold.double-gatefold .panel:nth-child(n+4){transform-origin:left center}
+.fold:not(.open) .panel:nth-child(2){transform:rotateY(-16deg);z-index:4}
+.fold:not(.open) .panel:nth-child(3){transform:rotateY(16deg);z-index:3}
+.fold:not(.open) .panel:nth-child(4){transform:rotateY(-22deg);z-index:2}
+.fold:not(.open) .panel:nth-child(5){transform:rotateY(22deg);z-index:1}
+.fold.open{width:min(1180px,94vw)}
+.fold.open .panel{position:relative;transform:none}
+.fold.french.open{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;width:min(920px,92vw);height:min(72vh,680px)}
+.fold.french .panel:nth-child(1){transform-origin:right center}
+.fold.french .panel:nth-child(2){transform-origin:left center}
+.fold.french .panel:nth-child(3){transform-origin:center top}
+.fold.french .panel:nth-child(4){transform-origin:center top}
+.fold.french:not(.open) .panel:nth-child(2){transform:rotateY(-18deg)}
+.fold.french:not(.open) .panel:nth-child(3){transform:rotateX(-18deg)}
+.fold.french:not(.open) .panel:nth-child(4){transform:rotateX(-18deg) rotateY(-12deg)}
+.fold[hidden]{display:none!important}
+@media (max-width:760px){.fold-stage,.ctrl.fold-desk{display:none}}
 `;
+
+const FOLD_JS = `
+const folds=[...document.querySelectorAll('.fold')];
+let at=0;
+function current(){return folds[at]}
+function fit(){
+  document.querySelectorAll('.fold .panel').forEach(panel=>{
+    const page=panel.querySelector('.pg');
+    if(!page)return;
+    const s=panel.clientWidth/1056;
+    page.style.transformOrigin='top left';
+    page.style.transform='scale('+s+')';
+  });
+  document.querySelectorAll('.reader .fit').forEach(box=>{
+    const page=box.querySelector('.pg');
+    if(!page)return;
+    const s=box.clientWidth/1056;
+    page.style.transformOrigin='top left';
+    page.style.transform='scale('+s+')';
+  });
+}
+function show(){folds.forEach((fold,i)=>{fold.hidden=i!==at});fit()}
+function unfold(){current().classList.add('open');fit()}
+function refold(){current().classList.remove('open');fit()}
+function next(){if(at<folds.length-1){at++;show()}}
+function prev(){if(at>0){at--;show()}}
+document.getElementById('unfold').onclick=unfold;
+document.getElementById('refold').onclick=refold;
+const nextBtn=document.getElementById('fold-next');
+const prevBtn=document.getElementById('fold-prev');
+if(nextBtn)nextBtn.onclick=next;
+if(prevBtn)prevBtn.onclick=prev;
+addEventListener('resize',fit);
+show();
+`;
+
+function foldHtml(format: BookFormat, rendered: string[]) {
+  const size = formatPanelCount(format) || rendered.length || 1;
+  const sheets: string[][] = [];
+  for (let i = 0; i < rendered.length; i += size) sheets.push(rendered.slice(i, i + size));
+  if (!sheets.length) sheets.push([]);
+  return `<div class="fold-stage">${sheets
+    .map((sheet, index) => {
+      const panels = sheet.map((page) => `<div class="panel"><div class="pg-fit">${page}</div></div>`).join("");
+      return `<div class="fold ${format}" id="${index === 0 ? "fold" : `fold-${index}`}"${index ? " hidden" : ""}>${panels}</div>`;
+    })
+    .join("")}</div>`;
+}
+
+function headHtml(book: LiveBook, extraCss: string) {
+  const { draft } = book;
+  const title = `${escapeHtml(draft.streetAddress || "Brochure")} — Foliostead`;
+  const accent = escapeHtml(draft.brand.colors.accent);
+  const tokens = designTokens(draft.style.design);
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><title>${title}</title>${jsonLdHtml(book)}<style>:root{--accent:${accent};--paper:${tokens.paper}}${PAGE_CSS}${extraCss}</style><link rel="stylesheet" href="/assets/viewer-chrome.css"></head>`;
+}
 
 const TURN_JS = `
 const book=document.getElementById('book');
@@ -225,11 +327,19 @@ fit();draw();
 export function liveBookHtml(book: LiveBook) {
   const { draft, pages } = book;
   const rendered = pages.map((page, index) => pageHtml(page, draft, index + 1, pages.length));
-  const title = `${escapeHtml(draft.streetAddress || "Brochure")} — Foliostead`;
-  const accent = escapeHtml(draft.brand.colors.accent);
   const reader = rendered.map((page) => `<div class="fit">${page}</div>`).join("");
+  const format = readBookFormat(draft.style.format);
+  if (format !== "flipbook") {
+    return `${headHtml(book, "")}<body>
+${whoHtml(draft)}
+${foldHtml(format, rendered)}
+<div class="ctrl desk fold-desk"><button type="button" id="fold-prev">Previous sheet</button><button type="button" id="unfold">Unfold</button><button type="button" id="refold">Refold</button><button type="button" id="fold-next">Next sheet</button></div>
+<div class="reader">${reader}</div>
+<div class="ctrl mob"></div>
+<script>${FOLD_JS}</script><script src="/assets/qr.js"></script><script src="/assets/viewer-chrome.js"></script></body></html>`;
+  }
   const script = TURN_JS.replace("PAGES", String(pages.length)).replace("LAST", String(lastTurnIndex(pages.length)));
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><title>${title}</title>${jsonLdHtml(book)}<style>:root{--accent:${accent}}${PAGE_CSS}</style><link rel="stylesheet" href="/assets/viewer-chrome.css"></head><body>
+  return `${headHtml(book, "")}<body>
 ${whoHtml(draft)}
 <div class="stage"><div class="book closed" id="book">${leavesHtml(rendered)}</div></div>
 <div class="ctrl desk"><button class="arrow" id="prev" aria-label="Previous">←</button><span class="count" id="count"></span><button class="arrow" id="next" aria-label="Next">→</button></div>

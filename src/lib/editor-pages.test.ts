@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { cleanSlotText, pagesFromStored, readPages, sampleEditorPages } from "./editor-pages";
+import { emptyBrand, emptyFacts, type BrochureDraft } from "./brochure-draft";
+import { cleanSlotText, pagesFromDraft, pagesFromStored, readPages, sampleEditorPages } from "./editor-pages";
 
 describe("editor pages", () => {
   it("strips markup from slot text", () => {
@@ -18,5 +19,79 @@ describe("editor pages", () => {
 
   it("drops a stored document that is not a valid page list", () => {
     expect(pagesFromStored([{ id: "bad" }])).toEqual([]);
+  });
+
+  it("keeps split, bleed, and text readable and accepts the new layouts", () => {
+    const base = sampleEditorPages()[0];
+    for (const layout of ["split", "bleed", "text", "cover", "hero", "editorial", "gallery", "stats", "plan", "back"] as const) {
+      const photos =
+        layout === "gallery"
+          ? [...base.photos, ...base.photos, ...base.photos, ...base.photos].slice(0, 4)
+          : base.photos.slice(0, 2);
+      expect(readPages([{ ...base, id: `lay-${layout}`, layout, photos }])?.[0]?.layout).toBe(layout);
+    }
+  });
+
+  it("allows four photos on a gallery page and rejects a third photo on split", () => {
+    const base = sampleEditorPages()[5];
+    const four = [base.photos[0], base.photos[1], base.photos[0], base.photos[1]];
+    expect(readPages([{ ...base, layout: "gallery", photos: four }])?.[0]?.photos).toHaveLength(4);
+    expect(readPages([{ ...base, layout: "split", photos: four.slice(0, 3) }])).toBeNull();
+  });
+
+  it("adds a floor plan page only when a plan file was uploaded", () => {
+    const draft: BrochureDraft = {
+      id: "local",
+      streetAddress: "10 Owner Lane",
+      city: "Lake Park, FL",
+      price: "$100,000",
+      kind: "draft-local",
+      status: "draft",
+      sourceKind: "manual",
+      sourceUrl: "",
+      rightsConfirmed: true,
+      facts: { ...emptyFacts },
+      photos: [
+        {
+          id: "living",
+          name: "Living room",
+          chapter: "Arrival / Cover",
+          cover: true,
+          src: "/assets/listings/lake-shore-1008/living.webp",
+        },
+      ],
+      brand: { ...emptyBrand },
+      style: {
+        layout: "wide",
+        format: "flipbook",
+        design: "editorial",
+        theater: true,
+        links: true,
+        wide: true,
+        chapters: true,
+        readingLight: true,
+        dragTurn: true,
+        photoMotion: true,
+        matchingPdf: true,
+      },
+      pages: [],
+    };
+    expect(pagesFromDraft(draft).some((page) => page.layout === "plan")).toBe(false);
+    const withPlan = pagesFromDraft({
+      ...draft,
+      photos: [
+        ...draft.photos,
+        {
+          id: "plan",
+          name: "Floor plan",
+          chapter: "Floor plan",
+          cover: false,
+          src: "/assets/listings/lake-shore-1008/kitchen.webp",
+        },
+      ],
+    });
+    const plan = withPlan.find((page) => page.layout === "plan");
+    expect(plan?.photos[0]?.src).toBe("/assets/listings/lake-shore-1008/kitchen.webp");
+    expect(withPlan.filter((page) => page.layout === "bleed")).toHaveLength(1);
   });
 });

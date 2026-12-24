@@ -137,6 +137,8 @@ export function brochureCardMedia(row: {
         brand: readBrand(jsonValue(row.brand) ?? emptyBrand),
         style: {
           layout: "wide",
+          format: "flipbook",
+          design: "editorial",
           theater: true,
           links: true,
           wide: true,

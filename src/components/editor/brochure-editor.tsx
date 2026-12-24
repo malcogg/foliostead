@@ -45,13 +45,16 @@ import {
   allowedPhotoSrc,
   emptySlot,
   MAX_PAGES,
+  PAGE_LAYOUTS,
+  photoLimit,
+  planPhotoSrc,
   samplePhotoChoices,
   type EditorPage,
-  type PageLayout,
   type SlotColor,
   type TextSlot,
 } from "@/lib/editor-pages";
 import { uploadBrochurePhoto } from "@/lib/photo-upload-client";
+import { FormatPicker } from "./format-picker";
 import { PageCanvas } from "./page-canvas";
 import { ShareModal } from "./share-modal";
 import { sharePageUrl } from "@/lib/brochure-og";
@@ -120,6 +123,7 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
   const [swapOpen, setSwapOpen] = useState(false);
   const [cropping, setCropping] = useState(false);
   const [layoutOpen, setLayoutOpen] = useState(false);
+  const [bookStyleOpen, setBookStyleOpen] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [publishedUrl, setPublishedUrl] = useState<string | null>(
@@ -212,6 +216,7 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
         setFormat(null);
         setPhotoIndex(null);
         setLayoutOpen(false);
+        setBookStyleOpen(false);
         setStatusOpen(false);
         setCropping(false);
       }
@@ -519,14 +524,8 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
   );
 
   const layoutTools = (
-    <div className="flex gap-1.5">
-      {(
-        [
-          ["split", "Text + photos"],
-          ["bleed", "Full-bleed photo"],
-          ["text", "Text only"],
-        ] as [PageLayout, string][]
-      ).map(([layout, label]) => (
+    <div className="flex max-w-[720px] flex-wrap gap-1.5">
+      {PAGE_LAYOUTS.map(({ id: layout, label }) => (
         <button
           key={layout}
           type="button"
@@ -534,7 +533,46 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
           title={label}
           className={`flex w-[100px] flex-col items-center gap-1.5 rounded-[9px] border p-2 text-[11px] font-semibold ${page.layout === layout ? "border-accent shadow-[0_0_0_1px_#FF5A1F]" : "border-line"}`}
           onClick={() => {
-            updatePage((current) => ({ ...current, layout }));
+            if (layout === "plan") {
+              const src = planPhotoSrc(draft.photos);
+              if (!src) {
+                toast("Upload a floor plan file before using this layout.");
+                return;
+              }
+              updatePage((current) => ({
+                ...current,
+                layout,
+                photos: [
+                  {
+                    photoId: current.photos[0]?.photoId || "plan",
+                    src,
+                    caption: emptySlot("Floor plan"),
+                    showCaption: true,
+                    cropX: 50,
+                    cropY: 50,
+                    cropZoom: 1,
+                  },
+                ],
+              }));
+              setLayoutOpen(false);
+              return;
+            }
+            updatePage((current) => {
+              const photos = [...current.photos];
+              const limit = photoLimit(layout);
+              while (photos.length < (layout === "gallery" ? 2 : photos.length) && photos.length < limit) {
+                photos.push({
+                  photoId: "",
+                  src: "",
+                  caption: emptySlot(""),
+                  showCaption: true,
+                  cropX: 50,
+                  cropY: 50,
+                  cropZoom: 1,
+                });
+              }
+              return { ...current, layout, photos: photos.slice(0, limit) };
+            });
             setLayoutOpen(false);
           }}
         >
@@ -543,6 +581,25 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
         </button>
       ))}
     </div>
+  );
+
+  const bookStyleTools = (
+    <FormatPicker
+      format={draft.style.format}
+      design={draft.style.design}
+      onFormat={(format) => {
+        remember();
+        const style = { ...draft.style, format };
+        setDraft((current) => ({ ...current, style }));
+        void persistNow({ pages, brand: draft.brand, style, status: draft.status });
+      }}
+      onDesign={(design) => {
+        remember();
+        const style = { ...draft.style, design };
+        setDraft((current) => ({ ...current, style }));
+        void persistNow({ pages, brand: draft.brand, style, status: draft.status });
+      }}
+    />
   );
 
   const statusTools = (
@@ -743,6 +800,7 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
               pageNumber={index + 1}
               pageCount={pages.length}
               brand={draft.brand.colors}
+              design={draft.style.design}
               phone={phoneView}
               sample={!persist}
               selectedPhoto={photoIndex}
@@ -872,9 +930,9 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
           <Link href="/app/brand" aria-label="Brand · colors, logo, contact" title="Brand · colors, logo, contact" className="inline-grid size-[34px] place-items-center rounded-control text-ink-soft hover:bg-paper-2">
             <Palette aria-hidden size={18} strokeWidth={1.8} />
           </Link>
-          <Link href={`/new/${intake}/style`} aria-label="Style · theater, light, drag" title="Style · theater, light, drag" className="inline-grid size-[34px] place-items-center rounded-control text-ink-soft hover:bg-paper-2">
+          <IconButton label="Format and design" side="left" onClick={() => setBookStyleOpen(true)}>
             <Sparkles aria-hidden size={18} strokeWidth={1.8} />
-          </Link>
+          </IconButton>
           <Link href="/app/3d-jobs" aria-label="Add-ons · 360°, 3D walk" title="Add-ons · 360°, 3D walk" className="inline-grid size-[34px] place-items-center rounded-control text-ink-soft hover:bg-paper-2">
             <Box aria-hidden size={18} strokeWidth={1.8} />
           </Link>
@@ -917,6 +975,12 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
               {layoutTools}
             </SheetContent>
           </Sheet>
+          <Sheet open={bookStyleOpen} onOpenChange={setBookStyleOpen}>
+            <SheetContent>
+              <SheetTitle className="mb-3 text-[15px] font-semibold">Format and design</SheetTitle>
+              {bookStyleTools}
+            </SheetContent>
+          </Sheet>
           <Sheet open={statusOpen} onOpenChange={setStatusOpen}>
             <SheetContent>
               <SheetTitle className="mb-3 text-[15px] font-semibold">Brochure status</SheetTitle>
@@ -933,6 +997,9 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
           ) : null}
           {layoutOpen ? (
             <div className="fixed bottom-16 left-1/2 z-[70] -translate-x-1/2 rounded-pop border border-line bg-panel p-2 shadow-pop">{layoutTools}</div>
+          ) : null}
+          {bookStyleOpen ? (
+            <div className="fixed right-[62px] top-[180px] z-[70] w-[320px] rounded-pop border border-line bg-panel p-3 shadow-pop">{bookStyleTools}</div>
           ) : null}
           {statusOpen ? (
             <div className="fixed right-[62px] top-[250px] z-[70] w-[190px] rounded-pop border border-line bg-panel p-2 shadow-pop">{statusTools}</div>

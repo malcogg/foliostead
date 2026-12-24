@@ -25,6 +25,8 @@ const draft: BrochureDraft = {
     readingLight: true,
     dragTurn: true,
     photoMotion: true,
+    format: "flipbook",
+    design: "editorial",
     matchingPdf: true,
   },
   pages: [],
@@ -112,5 +114,39 @@ describe("live 3D flipbook HTML", () => {
       pages: sampleEditorPages().slice(0, 1),
     });
     expect(untitled).toContain("<title>Brochure — Foliostead</title>");
+  });
+
+  it("renders each fold format with unfold controls and the same SEO head", () => {
+    for (const format of ["trifold", "gatefold", "double-gatefold", "accordion", "double-parallel", "french"] as const) {
+      const html = liveBookHtml({
+        slug: "live-slug",
+        draft: { ...draft, style: { ...draft.style, format, design: "heritage" } },
+        pages: sampleEditorPages().slice(0, 5),
+      });
+      expect(html).toContain(`class="fold ${format}"`);
+      expect(html).toContain('id="unfold"');
+      expect(html).toContain('id="refold"');
+      expect(html).toContain('<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">');
+      expect(html).toContain("<title>10 Owner Lane — Foliostead</title>");
+      expect(html).toContain("RealEstateListing");
+      expect(html).toContain('data-design="heritage"');
+      expect(html).not.toContain('class="book closed"');
+    }
+  });
+
+  it("renders the new page layouts in the live book", () => {
+    const base = sampleEditorPages()[0];
+    const html = liveBookHtml({
+      slug: "live-slug",
+      draft,
+      pages: [
+        { ...base, id: "c1", layout: "cover" },
+        { ...base, id: "g1", layout: "gallery", photos: [...base.photos, ...base.photos].slice(0, 2) },
+        { ...base, id: "b1", layout: "back", photos: [] },
+      ],
+    });
+    expect(html).toContain('data-layout="cover"');
+    expect(html).toContain('data-layout="gallery"');
+    expect(html).toContain('data-layout="back"');
   });
 });

@@ -76,6 +76,8 @@ export function SourceStart({
           },
           style: {
             layout: "wide",
+            format: "flipbook",
+            design: "editorial",
             theater: true,
             links: true,
             wide: true,

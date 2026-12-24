@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { appButtonClass } from "@/components/app/chrome";
+import { FormatPicker } from "@/components/editor/format-picker";
 import { Pill } from "@/components/ui/pill";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/components/ui/toast";
@@ -17,7 +18,7 @@ const layouts: { id: DraftStyle["layout"]; label: string }[] = [
   { id: "cinematic", label: "Cinematic" },
 ];
 
-const toggles: { id: keyof Omit<DraftStyle, "layout">; label: string }[] = [
+const toggles: { id: Exclude<keyof DraftStyle, "layout" | "format" | "design">; label: string }[] = [
   { id: "theater", label: "Theater mode" },
   { id: "links", label: "Interactive links" },
   { id: "wide", label: "Wide format" },
@@ -52,7 +53,19 @@ function StyleFields({ persist, draft }: { persist: boolean; draft: BrochureDraf
     <WizardShell step="style" draftId={draft.id} persist={persist} onSave={() => void save()}>
       <StepHeading n={3} title="Format & Style" extra={<Pill tone="ok">All included, Free too</Pill>} />
       <div className="mt-6 rounded-card border border-line bg-card p-5">
-        <h3 className="font-serif text-[19px] font-[450]">Layout</h3>
+        <FormatPicker
+          format={style.format}
+          design={style.design}
+          onFormat={(format) => {
+            if (style.format === format) toast("This format is selected");
+            else setStyle((current) => ({ ...current, format }));
+          }}
+          onDesign={(design) => {
+            if (style.design === design) toast("This design is selected");
+            else setStyle((current) => ({ ...current, design }));
+          }}
+        />
+        <h3 className="mt-6 font-serif text-[19px] font-[450]">Layout</h3>
         <div className="mt-3 flex flex-wrap gap-2">
           {layouts.map((layout) => (
             <button

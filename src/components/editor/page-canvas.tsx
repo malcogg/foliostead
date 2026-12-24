@@ -1,15 +1,25 @@
 "use client";
 
+import { designTokens, type BookDesign } from "@/lib/brochure-designs";
 import type { BrandColors } from "@/lib/demo/fixtures";
-import type { EditorPage, EditorPhoto, TextSlot } from "@/lib/editor-pages";
+import type { EditorPage, EditorPhoto, PageLayout, TextSlot } from "@/lib/editor-pages";
 import { cn } from "@/lib/cn";
 import { Slot } from "./slot";
+
+function isBleedLike(layout: PageLayout) {
+  return layout === "bleed" || layout === "hero" || layout === "cover";
+}
+
+function isTextLike(layout: PageLayout) {
+  return layout === "text" || layout === "stats" || layout === "back";
+}
 
 export function PageCanvas({
   page,
   pageNumber,
   pageCount,
   brand,
+  design = "editorial",
   phone,
   sample,
   selectedPhoto,
@@ -23,6 +33,7 @@ export function PageCanvas({
   pageNumber: number;
   pageCount: number;
   brand: BrandColors;
+  design?: BookDesign;
   phone: boolean;
   sample: boolean;
   selectedPhoto: number | null;
@@ -34,31 +45,54 @@ export function PageCanvas({
 }) {
   const ink = brand.ink;
   const accent = brand.accent;
+  const tokens = designTokens(design);
+  const bleed = isBleedLike(page.layout);
+  const textOnly = isTextLike(page.layout);
+  const gallery = page.layout === "gallery";
+  const plan = page.layout === "plan";
   return (
     <div
       id="pg"
       data-layout={page.layout}
+      data-design={design}
       className={cn(
-        "relative overflow-hidden bg-[#FAF8F3] text-[#101B3A]",
+        "relative overflow-hidden",
         phone ? "h-[600px] w-[300px]" : "h-[816px] w-[1056px]",
-        page.layout === "text" ? "grid grid-cols-1" : "grid grid-cols-[390px_1fr]",
-        "grid-rows-[56px_1fr_112px_50px] gap-x-10 px-12",
+        textOnly || gallery || plan
+          ? "grid grid-cols-1"
+          : page.layout === "editorial"
+            ? "grid grid-cols-2"
+            : "grid grid-cols-[390px_1fr]",
+        "grid-rows-[56px_1fr_112px_50px] gap-x-10",
         page.hidden && "opacity-50",
       )}
       style={
         {
+          background: tokens.paper,
+          color: ink,
+          paddingLeft: tokens.padX,
+          paddingRight: tokens.padX,
           "--slot-ink": ink,
           "--slot-accent": accent,
           "--slot-muted": brand.muted,
         } as React.CSSProperties
       }
     >
-      <div className="col-span-full flex items-center justify-between border-b border-[rgba(16,27,58,0.14)] text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b7180]">
+      <div
+        className="col-span-full flex items-center justify-between text-[10px] font-semibold uppercase text-[#6b7180]"
+        style={{ borderBottom: tokens.rule, letterSpacing: tokens.tracking }}
+      >
         <Slot slot={page.headerLeft} kind="Header" onChange={(next) => onSlot("headerLeft", next)} onSelect={onSelect} />
         <Slot slot={page.headerMid} kind="Header" onChange={(next) => onSlot("headerMid", next)} onSelect={onSelect} />
         <Slot slot={page.headerRight} kind="Header" onChange={(next) => onSlot("headerRight", next)} onSelect={onSelect} />
       </div>
-      <div className={cn("relative z-[2] pt-10", page.layout === "bleed" && "mt-10 self-start rounded-lg bg-[rgba(250,248,243,0.95)] p-7")}>
+      <div
+        className={cn("relative z-[2]", bleed && "mt-10 self-start rounded-lg p-7")}
+        style={{
+          paddingTop: tokens.padY,
+          ...(bleed ? { background: "rgba(250,248,243,0.95)" } : {}),
+        }}
+      >
         <Slot
           slot={page.kicker}
           kind="Kicker"
@@ -70,7 +104,8 @@ export function PageCanvas({
           as="h2"
           slot={page.heading}
           kind="Heading"
-          className={cn("mb-[22px] mt-3.5 font-serif text-[46px] font-normal leading-[1.06] tracking-[-0.01em]", page.layout === "text" && "text-[60px]")}
+          className={cn("mb-[22px] mt-3.5 font-normal leading-[1.06] tracking-[-0.01em]", textOnly && "text-[60px]")}
+          style={{ fontFamily: tokens.heading, fontSize: textOnly ? "60px" : tokens.headingSize }}
           onChange={(next) => onSlot("heading", next)}
           onSelect={onSelect}
         />
@@ -81,18 +116,22 @@ export function PageCanvas({
             slot={slot}
             kind="Body"
             className="mb-3.5 text-[14.5px] leading-[1.65] text-[#2b3350]"
+            style={{ fontFamily: tokens.body }}
             onChange={(next) => onSlot(`body.${index}`, next)}
             onSelect={onSelect}
           />
         ))}
       </div>
-      {page.layout === "text" ? (
+      {textOnly ? (
         <div />
       ) : (
         <div
           className={cn(
-            "grid min-h-0 grid-rows-2 gap-3.5 pt-[26px]",
-            page.layout === "bleed" && "absolute inset-x-0 bottom-[50px] top-14 z-[1] grid-rows-1 p-0",
+            "grid min-h-0 gap-3.5 pt-[26px]",
+            bleed && "absolute inset-x-0 bottom-[50px] top-14 z-[1] grid-rows-1 p-0",
+            gallery && "grid-cols-2 grid-rows-2",
+            plan && "grid-rows-1",
+            !bleed && !gallery && !plan && "grid-rows-2",
           )}
         >
           {page.photos.map((photo, index) => (
@@ -101,7 +140,8 @@ export function PageCanvas({
               photo={photo}
               selected={selectedPhoto === index}
               cropping={cropping && selectedPhoto === index}
-              hideSecond={page.layout === "bleed" && index === 1}
+              hideSecond={bleed && index === 1}
+              contain={plan}
               onOpen={() => onPhoto(index)}
               onCaption={(next) => onSlot(`photos.${index}.caption`, next)}
               onSelect={onSelect}
@@ -110,9 +150,9 @@ export function PageCanvas({
           ))}
         </div>
       )}
-      <div className={cn("col-span-full grid grid-cols-5 items-end gap-6 pb-4", page.layout === "bleed" && "invisible")}>
+      <div className={cn("col-span-full grid grid-cols-5 items-end gap-6 pb-4", bleed && "invisible")}>
         {page.stats.map((stat, index) => (
-          <div key={`${page.id}-stat-${index}`} className="flex flex-col items-start gap-1.5 border-t-2 pt-3" style={{ borderColor: ink }}>
+          <div key={`${page.id}-stat-${index}`} className="flex flex-col items-start gap-1.5 pt-3" style={{ borderTop: `2px solid ${ink}` }}>
             <Slot
               as="b"
               slot={stat.value}
@@ -131,8 +171,11 @@ export function PageCanvas({
           </div>
         ))}
       </div>
-      <div className="col-span-full flex items-center justify-between border-t border-[rgba(16,27,58,0.14)] text-[11px] text-[#6b7180]">
-        <b className="font-serif text-[14px] font-medium" style={{ color: ink }}>
+      <div
+        className="col-span-full flex items-center justify-between text-[11px] text-[#6b7180]"
+        style={{ borderTop: tokens.rule }}
+      >
+        <b className="text-[14px] font-medium" style={{ color: ink, fontFamily: tokens.heading }}>
           {page.headerLeft.text.split(" ")[0] || "Brochure"}
         </b>
         <span>
@@ -152,6 +195,7 @@ function PhotoFigure({
   selected,
   cropping,
   hideSecond,
+  contain,
   onOpen,
   onCaption,
   onSelect,
@@ -161,6 +205,7 @@ function PhotoFigure({
   selected: boolean;
   cropping: boolean;
   hideSecond: boolean;
+  contain: boolean;
   onOpen: () => void;
   onCaption: (next: TextSlot) => void;
   onSelect: (kind: string, node: HTMLElement) => void;
@@ -201,7 +246,7 @@ function PhotoFigure({
         <img
           src={photo.src}
           alt=""
-          className="h-full w-full object-cover"
+          className={cn("h-full w-full", contain ? "object-contain bg-white" : "object-cover")}
           style={{
             objectPosition: `${photo.cropX}% ${photo.cropY}%`,
             transform: `scale(${photo.cropZoom})`,

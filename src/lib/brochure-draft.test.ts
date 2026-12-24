@@ -8,6 +8,7 @@ import {
   readDraftPatch,
   readOwnedDraft,
   readPhotos,
+  readStyle,
   type DraftBrand,
 } from "./brochure-draft";
 import { sampleEditorPages } from "./editor-pages";
@@ -234,6 +235,20 @@ describe("readPhotos", () => {
         { id: "p2", name: "Other", chapter: "Arrival", cover: false, src: "https://evil.example/photo.webp" },
       ])[0]?.src,
     ).toBeUndefined();
+  });
+});
+
+describe("readStyle", () => {
+  it("defaults missing format and design so existing books stay flipbooks", () => {
+    const style = readStyle({});
+    expect(style.format).toBe("flipbook");
+    expect(style.design).toBe("editorial");
+  });
+
+  it("keeps a stored fold format and design", () => {
+    const style = readStyle({ format: "french", design: "coastal" });
+    expect(style.format).toBe("french");
+    expect(style.design).toBe("coastal");
   });
 });
 

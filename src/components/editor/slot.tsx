@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import type { SlotColor, TextSlot } from "@/lib/editor-pages";
 import { cn } from "@/lib/cn";
 
@@ -14,6 +15,7 @@ export function Slot({
   slot,
   kind,
   className,
+  style,
   as: Tag = "span",
   onChange,
   onSelect,
@@ -21,6 +23,7 @@ export function Slot({
   slot: TextSlot;
   kind: string;
   className?: string;
+  style?: CSSProperties;
   as?: "span" | "h2" | "p" | "b" | "figcaption";
   onChange: (next: TextSlot) => void;
   onSelect: (kind: string, node: HTMLElement) => void;
@@ -41,6 +44,7 @@ export function Slot({
         fontStyle: slot.italic ? "italic" : undefined,
         color: COLORS[slot.color],
         fontSize: slot.size ? `${1 + slot.size * 0.12}em` : undefined,
+        ...style,
       }}
       onFocus={(event) => onSelect(kind, event.currentTarget)}
       onMouseUp={(event) => onSelect(kind, event.currentTarget)}
