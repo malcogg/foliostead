@@ -43,7 +43,15 @@ function seed(id: string, kind: string, owner: string | null): Book {
     source_url: "",
     rights_confirmed: true,
     facts: { ...emptyFacts, beds: "3" },
-    photos: [],
+    photos: [
+      {
+        id: "cover",
+        name: "Arrival / Cover",
+        chapter: "Arrival / Cover",
+        cover: true,
+        src: "/assets/listings/lake-shore-1008/living.webp",
+      },
+    ],
     brand: { ...emptyBrand, contactName: "Ada", companyName: "Owner Co" },
     style: {},
     pages: sampleEditorPages().slice(0, 2),
@@ -126,6 +134,19 @@ describe("owner publish", () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(readFlipLink(result.slug)).toBe("hastings");
+  });
+
+  it("blocks publish when preflight fails", async () => {
+    const unfinished = seed(DRAFT_ID, `draft-${DRAFT_ID}`, OWNER);
+    unfinished.street_address = "Untitled draft";
+    unfinished.photos = [];
+    const db = memorySql([unfinished]);
+    const result = await publishOwnedBrochure(db.sql, DRAFT_ID, OWNER);
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.status).toBe(400);
+    expect(result.error).toBe("preflight");
+    expect(db.rows.get(DRAFT_ID)?.status).toBe("draft");
   });
 
   it("hides another owner's book", async () => {

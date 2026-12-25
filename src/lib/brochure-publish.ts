@@ -1,3 +1,4 @@
+import { fillEmptyBrandFromProfile } from "./brochure-brand";
 import {
   claimOwnedFlipSlug,
   isDraftId,
@@ -8,8 +9,9 @@ import {
   readOwnedFlipSlug,
   type BrochureDraft,
 } from "./brochure-draft";
+import { pagesFromDraft } from "./editor-pages";
+import { preflightBrochure, type PreflightError } from "./brochure-preflight";
 import type { Sql } from "./db";
-import { resolveEditorPages } from "./editor-pages";
 import { isFlipKind, mintDraftFlipLink, mintFlipLink } from "./flip-link";
 import { sharePageUrl } from "./brochure-og";
 
@@ -20,11 +22,11 @@ export type PublishOk = {
   url: string;
   draft: BrochureDraft;
 };
-export type PublishFail = { ok: false; status: number; error: string };
+export type PublishFail = { ok: false; status: number; error: string; errors?: PreflightError[] };
 export type PublishResult = PublishOk | PublishFail;
 
-function fail(status: number, error: string): PublishFail {
-  return { ok: false, status, error };
+function fail(status: number, error: string, errors?: PreflightError[]): PublishFail {
+  return errors ? { ok: false, status, error, errors } : { ok: false, status, error };
 }
 
 function mintOwnedSlug(kind: string) {
@@ -51,12 +53,19 @@ export async function publishOwnedBrochure(
   if (!isDraftId(brochureId)) return fail(404, "not_found");
   let current = await readOwnedDraft(sql, brochureId, userId);
   if (!current) return fail(404, "not_found");
-  const pages = resolveEditorPages(current);
+  current = await fillEmptyBrandFromProfile(sql, current, userId);
+  const selfServe = isDraftKind(current.kind);
+  if (selfServe) {
+    const preview = current.pages.length ? current.pages : pagesFromDraft(current);
+    const check = preflightBrochure(current, preview);
+    if (!check.ok) return fail(400, "preflight", check.errors);
+  }
+  const pages = current.pages.length ? current.pages : pagesFromDraft(current);
   if (!pages.some((page) => !page.hidden)) {
     return fail(400, "empty_book");
   }
   if (!current.pages.length) {
-    const saved = await patchOwnedDraft(sql, brochureId, userId, { pages });
+    const saved = await patchOwnedDraft(sql, brochureId, userId, { pages, brand: current.brand });
     if (!saved) return fail(404, "not_found");
     current = saved;
   }

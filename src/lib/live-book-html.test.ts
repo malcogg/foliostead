@@ -113,7 +113,8 @@ describe("live 3D flipbook HTML", () => {
       draft: { ...draft, streetAddress: "" },
       pages: sampleEditorPages().slice(0, 1),
     });
-    expect(untitled).toContain("<title>Brochure — Foliostead</title>");
+    expect(untitled).toContain("<title>Foliostead</title>");
+    expect(untitled).not.toContain("Brochure");
   });
 
   it("renders each fold format with unfold controls and the same SEO head", () => {
@@ -148,5 +149,25 @@ describe("live 3D flipbook HTML", () => {
     expect(html).toContain('data-layout="cover"');
     expect(html).toContain('data-layout="gallery"');
     expect(html).toContain('data-layout="back"');
+  });
+
+  it("prints the full company name and keeps bleed to the first photo", () => {
+    const base = sampleEditorPages()[0]!;
+    const pages = [
+      {
+        ...base,
+        layout: "bleed" as const,
+        headerLeft: { ...base.headerLeft, text: "Active Life Properties" },
+        photos: [
+          base.photos[0]!,
+          { ...base.photos[0]!, src: "/assets/listings/lake-shore-1008/kitchen.webp" },
+        ],
+      },
+    ];
+    const html = liveBookHtml({ slug: "live-slug", draft, pages });
+    expect(html).toContain("<b>Active Life Properties</b>");
+    expect(html).not.toContain(">Brochure<");
+    expect(html).toContain("/assets/listings/lake-shore-1008/living.webp");
+    expect(html).not.toContain("/assets/listings/lake-shore-1008/kitchen.webp");
   });
 });

@@ -1,6 +1,7 @@
 import { auth } from "@clerk/nextjs/server";
 import { notFound, redirect } from "next/navigation";
 import { readAccountProfile } from "./account";
+import { brandFromProfileOrEmpty } from "./brochure-brand";
 import {
   emptyBrand,
   isDraftId,
@@ -10,6 +11,7 @@ import {
   type BrochureDraft,
   type DraftBrand,
 } from "./brochure-draft";
+import { brandIsEmpty } from "./brochure-facts";
 import { getSql } from "./db";
 import { resolveEditorPages, sampleEditorDraft } from "./editor-pages";
 import { finishedBook, finishedBookPages } from "./finished-book";
@@ -37,21 +39,12 @@ export async function loadIntakeDraft(draftId: string): Promise<IntakeSession> {
   try {
     draft = await readOwnedDraft(sql, draftId, userId);
     const profile = await readAccountProfile(sql, userId);
-    if (profile) {
-      brand = {
-        companyName: profile.companyName,
-        contactName: profile.contactName,
-        contactPhone: profile.contactPhone,
-        contactEmail: profile.contactEmail,
-        colors: profile.colors,
-      };
-    }
+    brand = brandFromProfileOrEmpty(profile);
   } catch {
     draft = null;
   }
   if (!draft) notFound();
-  const filledBrand =
-    draft.brand.companyName || draft.brand.contactName ? draft.brand : { ...brand, colors: brand.colors };
+  const filledBrand = brandIsEmpty(draft.brand) ? { ...brand, colors: brand.colors } : draft.brand;
   return { persist: true, draft: { ...draft, brand: filledBrand }, brand };
 }
 

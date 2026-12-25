@@ -48,7 +48,7 @@ export async function POST(request: Request, context: RouteContext) {
     const photoId = randomUUID();
     const src = await storeListingPhoto(`brochures/${gate.userId}/${id}/${photoId}.webp`, webp);
     const chapter = readPhotoChapter(form.get("chapter"));
-    const name = file.name.replace(/[\r\n]+/g, " ").trim().slice(0, 180) || "Photo";
+    const name = chapter;
     const photos = [
       ...draft.photos,
       { id: photoId, name, chapter, cover: draft.photos.length === 0, src },

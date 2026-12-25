@@ -61,6 +61,8 @@ async function SignedInBrand() {
     colors: saved?.colors ?? foliosteadColors,
     lockBrand: saved?.lockBrand ?? true,
     agentsEditContact: saved?.agentsEditContact ?? true,
+    logoSrc: saved?.logoSrc ?? "",
+    headshotSrc: saved?.headshotSrc ?? "",
   };
   return (
     <BrandKitProvider profile={profile}>

@@ -1,5 +1,6 @@
 import { readAccountProfile } from "@/lib/account";
-import { createOwnedDraft, emptyBrand, readDraftCreate } from "@/lib/brochure-draft";
+import { brandFromProfileOrEmpty } from "@/lib/brochure-brand";
+import { createOwnedDraft, readDraftCreate } from "@/lib/brochure-draft";
 import { brochureJson, brochureUser } from "@/lib/brochure-route";
 import { getSql } from "@/lib/db";
 
@@ -18,15 +19,7 @@ export async function POST(request: Request) {
   if (!sql) return brochureJson({ ok: false, error: "not_connected" }, 503);
   try {
     const profile = await readAccountProfile(sql, gate.userId);
-    const brand = profile
-      ? {
-          companyName: profile.companyName,
-          contactName: profile.contactName,
-          contactPhone: profile.contactPhone,
-          contactEmail: profile.contactEmail,
-          colors: profile.colors,
-        }
-      : emptyBrand;
+    const brand = brandFromProfileOrEmpty(profile);
     const draft = await createOwnedDraft(sql, gate.userId, input, brand);
     return brochureJson({ ok: true, id: draft.id, draft }, 200);
   } catch {

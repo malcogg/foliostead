@@ -2,6 +2,7 @@
 
 import { designTokens, type BookDesign } from "@/lib/brochure-designs";
 import type { BrandColors } from "@/lib/demo/fixtures";
+import { realFact } from "@/lib/brochure-facts";
 import type { EditorPage, EditorPhoto, PageLayout, TextSlot } from "@/lib/editor-pages";
 import { cn } from "@/lib/cn";
 import { Slot } from "./slot";
@@ -11,7 +12,7 @@ function isBleedLike(layout: PageLayout) {
 }
 
 function isTextLike(layout: PageLayout) {
-  return layout === "text" || layout === "stats" || layout === "back";
+  return layout === "text" || layout === "stats";
 }
 
 export function PageCanvas({
@@ -55,6 +56,7 @@ export function PageCanvas({
       id="pg"
       data-layout={page.layout}
       data-design={design}
+      data-photos={String(page.photos.filter((photo) => photo.src).length)}
       className={cn(
         "relative overflow-hidden",
         phone ? "h-[600px] w-[300px]" : "h-[816px] w-[1056px]",
@@ -79,7 +81,7 @@ export function PageCanvas({
       }
     >
       <div
-        className="col-span-full flex items-center justify-between text-[10px] font-semibold uppercase text-[#6b7180]"
+        className="col-span-full flex items-center justify-between text-[10px] font-semibold uppercase text-[#5E6B66]"
         style={{ borderBottom: tokens.rule, letterSpacing: tokens.tracking }}
       >
         <Slot slot={page.headerLeft} kind="Header" onChange={(next) => onSlot("headerLeft", next)} onSelect={onSelect} />
@@ -129,7 +131,9 @@ export function PageCanvas({
           className={cn(
             "grid min-h-0 gap-3.5 pt-[26px]",
             bleed && "absolute inset-x-0 bottom-[50px] top-14 z-[1] grid-rows-1 p-0",
-            gallery && "grid-cols-2 grid-rows-2",
+            gallery && page.photos.filter((photo) => photo.src).length <= 1 && "grid-cols-1 grid-rows-1",
+            gallery && page.photos.filter((photo) => photo.src).length === 2 && "grid-cols-2 grid-rows-1",
+            gallery && page.photos.filter((photo) => photo.src).length >= 3 && "grid-cols-2 grid-rows-2",
             plan && "grid-rows-1",
             !bleed && !gallery && !plan && "grid-rows-2",
           )}
@@ -151,7 +155,7 @@ export function PageCanvas({
         </div>
       )}
       <div className={cn("col-span-full grid grid-cols-5 items-end gap-6 pb-4", bleed && "invisible")}>
-        {page.stats.map((stat, index) => (
+        {page.stats.filter((stat) => realFact(stat.value.text)).map((stat, index) => (
           <div key={`${page.id}-stat-${index}`} className="flex flex-col items-start gap-1.5 pt-3" style={{ borderTop: `2px solid ${ink}` }}>
             <Slot
               as="b"
@@ -164,7 +168,7 @@ export function PageCanvas({
             <Slot
               slot={stat.label}
               kind="Label"
-              className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#6b7180]"
+              className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#5E6B66]"
               onChange={(next) => onSlot(`stats.${index}.label`, next)}
               onSelect={onSelect}
             />
@@ -172,11 +176,11 @@ export function PageCanvas({
         ))}
       </div>
       <div
-        className="col-span-full flex items-center justify-between text-[11px] text-[#6b7180]"
+        className="col-span-full flex items-center justify-between text-[11px] text-[#5E6B66]"
         style={{ borderTop: tokens.rule }}
       >
         <b className="text-[14px] font-medium" style={{ color: ink, fontFamily: tokens.heading }}>
-          {page.headerLeft.text.split(" ")[0] || "Brochure"}
+          {page.headerLeft.text}
         </b>
         <span>
           {sample ? "Sample · " : ""}
@@ -253,7 +257,7 @@ function PhotoFigure({
           }}
         />
       ) : (
-        <div className="grid h-full place-items-center text-[13px] font-semibold text-[#6b7180]">Add photo</div>
+        <div className="grid h-full place-items-center text-[13px] font-semibold text-[#5E6B66]">Add photo</div>
       )}
       {photo.showCaption ? (
         <Slot

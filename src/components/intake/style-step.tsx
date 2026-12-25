@@ -9,7 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/components/ui/toast";
 import type { BrochureDraft, DraftStyle } from "@/lib/brochure-draft";
 import { cn } from "@/lib/cn";
-import { saveDraft, useIntakeDraft } from "./draft-client";
+import { generateDraftPages, saveDraft, useIntakeDraft } from "./draft-client";
 import { StepHeading, WizardFoot, WizardShell } from "./wizard-shell";
 
 const layouts: { id: DraftStyle["layout"]; label: string }[] = [
@@ -38,10 +38,20 @@ function StyleFields({ persist, draft }: { persist: boolean; draft: BrochureDraf
   const router = useRouter();
   const toast = useToast();
   const [style, setStyle] = useState<DraftStyle>(draft.style);
+  const [preflight, setPreflight] = useState("");
 
   async function save(next = false) {
     try {
       await saveDraft(persist, draft, { style });
+      if (next) {
+        const generated = await generateDraftPages(persist, draft.id);
+        if (!generated.ok) {
+          setPreflight(generated.message);
+          toast(generated.message);
+          return;
+        }
+        setPreflight("");
+      }
       toast(persist ? "Draft saved" : "Kept on this device");
       if (next) router.push(`/app/brochures/${draft.id}/edit`);
     } catch {
@@ -52,6 +62,7 @@ function StyleFields({ persist, draft }: { persist: boolean; draft: BrochureDraf
   return (
     <WizardShell step="style" draftId={draft.id} persist={persist} onSave={() => void save()}>
       <StepHeading n={3} title="Format & Style" extra={<Pill tone="ok">All included, Free too</Pill>} />
+      {preflight ? <p className="mt-3 text-[13px] text-warn">{preflight}</p> : null}
       <div className="mt-6 rounded-card border border-line bg-card p-5">
         <FormatPicker
           format={style.format}

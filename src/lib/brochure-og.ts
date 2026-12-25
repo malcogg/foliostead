@@ -1,4 +1,5 @@
 import type { BrochureDraft } from "./brochure-draft";
+import { cleanCity, identityName, realFact } from "./brochure-facts";
 import { allowedPhotoSrc, resolveEditorPages } from "./editor-pages";
 import type { FlipKind } from "./flip-link";
 
@@ -111,10 +112,13 @@ function joinFacts(parts: string[]) {
 /** Magazine Desk card from a live self-serve book. Uses only stored facts and allowed photos. */
 export function brochureOgCardFromDraft(draft: BrochureDraft): BrochureOgCard {
   const pages = resolveEditorPages(draft).filter((page) => !page.hidden);
-  const title = draft.streetAddress || "Brochure";
-  const specs = joinFacts([draft.facts.beds, draft.facts.baths, draft.facts.sqft ? `${draft.facts.sqft} sq ft` : ""]);
-  const detail = joinFacts([draft.price, draft.city, specs]);
-  const byline = joinFacts([draft.brand.contactName, draft.brand.companyName]);
+  const title = draft.streetAddress.trim();
+  const beds = realFact(draft.facts.beds);
+  const baths = realFact(draft.facts.baths);
+  const sqft = realFact(draft.facts.sqft);
+  const specs = joinFacts([beds, baths, sqft ? `${sqft} sq ft` : ""]);
+  const detail = joinFacts([draft.price, cleanCity(draft.city), specs]);
+  const byline = joinFacts([draft.brand.contactName, draft.brand.companyName].map((part) => part.trim()).filter(Boolean)) || identityName(draft.brand);
   const description = joinFacts([title, detail, byline.replaceAll(" · ", ", ")]);
   return {
     kind: draft.kind,

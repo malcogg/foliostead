@@ -14,7 +14,9 @@ export async function POST(_request: Request, context: RouteContext) {
   if (!sql) return brochureJson({ ok: false, error: "not_connected" }, 503);
   try {
     const result = await publishOwnedBrochure(sql, id, gate.userId);
-    if (!result.ok) return brochureJson({ ok: false, error: result.error }, result.status);
+    if (!result.ok) {
+      return brochureJson({ ok: false, error: result.error, errors: result.errors ?? [] }, result.status);
+    }
     return brochureJson(
       { ok: true, slug: result.slug, path: result.path, url: result.url, draft: result.draft },
       200,

@@ -1,8 +1,13 @@
 import type { BrochureDraft } from "./brochure-draft";
 import { designTokens } from "./brochure-designs";
+import { cleanCity, identityName, realFact } from "./brochure-facts";
 import { formatPanelCount, readBookFormat, type BookFormat } from "./brochure-formats";
-import { allowedPhotoSrc, type EditorPage, type EditorPhoto, type SlotColor, type TextSlot } from "./editor-pages";
+import { allowedPhotoSrc, type EditorPage, type EditorPhoto, type PageLayout, type SlotColor, type TextSlot } from "./editor-pages";
 import type { LiveBook } from "./live-book";
+
+function isBleedLike(layout: PageLayout) {
+  return layout === "bleed" || layout === "hero" || layout === "cover";
+}
 
 export function escapeHtml(value: string) {
   return value
@@ -43,28 +48,32 @@ function photoHtml(photo: EditorPhoto) {
 }
 
 function pageHtml(page: EditorPage, draft: BrochureDraft, pageNumber: number, pageCount: number) {
-  const photos = page.photos.map(photoHtml).filter(Boolean).join("");
+  const visiblePhotos = isBleedLike(page.layout) ? page.photos.slice(0, 1) : page.photos;
+  const photos = visiblePhotos.map(photoHtml).filter(Boolean).join("");
   const stats = page.stats
+    .filter((stat) => realFact(stat.value.text))
     .map(
       (stat) =>
         `<div class="pg-stat">${slotHtml(stat.value, draft, "b", "pg-stat-value")}${slotHtml(stat.label, draft, "span", "pg-stat-label")}</div>`,
     )
     .join("");
   const body = page.body.map((slot) => slotHtml(slot, draft, "p", "pg-body")).join("");
-  const hidePhotos = page.layout === "text" || page.layout === "stats" || page.layout === "back";
-  return `<article class="pg" data-layout="${page.layout}" data-design="${draft.style.design}">
+  const hidePhotos = page.layout === "text" || page.layout === "stats";
+  const photoCount = visiblePhotos.filter((photo) => photo.src && allowedPhotoSrc(photo.src)).length;
+  return `<article class="pg" data-layout="${page.layout}" data-design="${draft.style.design}" data-photos="${photoCount}">
     <header class="pg-head">${slotHtml(page.headerLeft, draft, "span", "")}${slotHtml(page.headerMid, draft, "span", "")}${slotHtml(page.headerRight, draft, "span", "")}</header>
     <div class="pg-copy">${slotHtml(page.kicker, draft, "div", "pg-kicker")}${slotHtml(page.heading, draft, "h2", "pg-heading")}${body}</div>
     ${hidePhotos ? "" : `<div class="pg-photos">${photos}</div>`}
     <div class="pg-stats">${stats}</div>
-    <footer class="pg-foot"><b>${escapeHtml(page.headerLeft.text.split(" ")[0] || "Brochure")}</b><span>${escapeHtml(page.headerRight.text)}</span><span>${String(pageNumber).padStart(2, "0")} / ${String(pageCount).padStart(2, "0")}</span></footer>
+    <footer class="pg-foot"><b>${escapeHtml(page.headerLeft.text)}</b><span>${escapeHtml(page.headerRight.text)}</span><span>${String(pageNumber).padStart(2, "0")} / ${String(pageCount).padStart(2, "0")}</span></footer>
   </article>`;
 }
 
 function whoHtml(draft: BrochureDraft) {
-  const name = draft.brand.contactName || draft.brand.companyName || "Brochure";
+  const name = identityName(draft.brand);
+  if (!name) return `<div class="top"></div>`;
   const addr = [draft.streetAddress, draft.price].filter(Boolean).join(" · ");
-  const mark = escapeHtml((name.trim()[0] || "B").toUpperCase());
+  const mark = escapeHtml(name.trim()[0]!.toUpperCase());
   return `<div class="top"><div class="who" id="who"><button type="button" class="who-btn who-mark" aria-expanded="false" aria-controls="whoCard" aria-label="${escapeHtml(name)}">${mark}</button><div class="who-card" id="whoCard" hidden><div class="who-copy"><b>${escapeHtml(name)}</b><span class="who-addr">${escapeHtml(addr)}</span></div></div></div></div>`;
 }
 
@@ -105,27 +114,31 @@ function escapeJsonLd(value: string) {
 
 function jsonLdHtml(book: LiveBook) {
   const { draft, slug } = book;
-  const name = draft.streetAddress || "Brochure";
+  const name = draft.streetAddress.trim();
+  const city = cleanCity(draft.city);
   const data: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": ["RealEstateListing", "CreativeWork"],
-    name,
+    name: name || "Foliostead",
     url: `https://www.foliostead.app/b/${encodeURIComponent(slug)}`,
   };
   if (draft.facts.description) data.description = draft.facts.description;
-  if (draft.city || draft.streetAddress) {
+  if (city || draft.streetAddress) {
     data.contentLocation = {
       "@type": "Place",
       ...(draft.streetAddress ? { name: draft.streetAddress } : {}),
-      ...(draft.city ? { address: draft.city } : {}),
+      ...(city ? { address: city } : {}),
     };
   }
   if (draft.price) data.offers = { "@type": "Offer", price: draft.price };
-  const facts = [draft.facts.beds && `${draft.facts.beds} beds`, draft.facts.baths && `${draft.facts.baths} baths`, draft.facts.sqft && `${draft.facts.sqft} sq ft`]
+  const beds = realFact(draft.facts.beds);
+  const baths = realFact(draft.facts.baths);
+  const sqft = realFact(draft.facts.sqft);
+  const facts = [beds && `${beds} beds`, baths && `${baths} baths`, sqft && `${sqft} sq ft`]
     .filter(Boolean)
     .join(" · ");
   if (facts) data.disambiguatingDescription = facts;
-  const agent = draft.brand.contactName || draft.brand.companyName;
+  const agent = identityName(draft.brand);
   if (agent) data.creator = { "@type": "Person", name: agent };
   return `<script type="application/ld+json">${escapeJsonLd(JSON.stringify(data))}</script>`;
 }
@@ -160,13 +173,17 @@ body{font-family:Inter,-apple-system,"Segoe UI",sans-serif;background:#ECEBE7;co
 .pg[data-design=coastal] .pg-head,.pg[data-design=coastal] .pg-foot{border-color:rgba(47,93,80,.18)}
 .pg[data-layout=cover] .pg-heading,.pg[data-layout=hero] .pg-heading,.pg[data-layout=back] .pg-heading{font-size:52px}
 .pg[data-layout=gallery] .pg-photos{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.pg[data-layout=gallery][data-photos="1"] .pg-photos{grid-template-columns:1fr;grid-template-rows:1fr}
+.pg[data-layout=gallery][data-photos="2"] .pg-photos{grid-template-columns:1fr 1fr;grid-template-rows:1fr}
+.pg[data-layout=gallery][data-photos="3"] .pg-photos{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.pg[data-layout=gallery][data-photos="3"] .pg-photos figure:first-child{grid-row:span 2}
 .pg[data-layout=plan] .pg-photos{grid-template-rows:1fr}
 .pg[data-layout=plan] .pg-photos img{object-fit:contain;background:#fff}
 .pg[data-layout=hero] .pg-copy,.pg[data-layout=cover] .pg-copy{margin-top:40px;align-self:start;border-radius:8px;background:rgba(250,248,243,.95);padding:28px}
 .pg[data-layout=hero] .pg-photos,.pg[data-layout=cover] .pg-photos{position:absolute;inset:56px 0 50px;grid-template-rows:1fr;padding:0}
 .pg[data-layout=hero] .pg-stats,.pg[data-layout=cover] .pg-stats{visibility:hidden}
 .pg[data-layout=editorial]{grid-template-columns:1fr 1fr}
-.pg-head,.pg-foot{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#6b7180}
+.pg-head,.pg-foot{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#5E6B66}
 .pg-head{border-bottom:1px solid rgba(16,27,58,.14)}
 .pg-foot{border-top:1px solid rgba(16,27,58,.14);letter-spacing:0;text-transform:none;font-size:11px}
 .pg-foot b{font-family:Georgia,serif;font-size:14px;font-weight:500}
@@ -185,7 +202,7 @@ body{font-family:Inter,-apple-system,"Segoe UI",sans-serif;background:#ECEBE7;co
 .pg[data-layout=bleed] .pg-stats{visibility:hidden}
 .pg-stat{display:flex;flex-direction:column;gap:4px;border-top:2px solid currentColor;padding-top:12px}
 .pg-stat-value{font-family:Georgia,serif;font-size:30px;font-weight:400;line-height:1}
-.pg-stat-label{font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#6b7180}
+.pg-stat-label{font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#5E6B66}
 .ctrl{display:flex;gap:10px;justify-content:center;align-items:center;padding:22px;flex-wrap:wrap}
 .ctrl button,.ctrl a{height:44px;border-radius:999px;border:1px solid #d4d3ce;background:#fff;padding:0 18px;font:600 14px Inter,sans-serif;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
 .ctrl .arrow{width:44px;padding:0;justify-content:center}
@@ -271,7 +288,9 @@ function foldHtml(format: BookFormat, rendered: string[]) {
 
 function headHtml(book: LiveBook, extraCss: string) {
   const { draft } = book;
-  const title = `${escapeHtml(draft.streetAddress || "Brochure")} — Foliostead`;
+  const title = draft.streetAddress.trim()
+    ? `${escapeHtml(draft.streetAddress.trim())} — Foliostead`
+    : "Foliostead";
   const accent = escapeHtml(draft.brand.colors.accent);
   const tokens = designTokens(draft.style.design);
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><title>${title}</title>${jsonLdHtml(book)}<style>:root{--accent:${accent};--paper:${tokens.paper}}${PAGE_CSS}${extraCss}</style><link rel="stylesheet" href="/assets/viewer-chrome.css"></head>`;

@@ -92,6 +92,64 @@ describe("editor pages", () => {
     });
     const plan = withPlan.find((page) => page.layout === "plan");
     expect(plan?.photos[0]?.src).toBe("/assets/listings/lake-shore-1008/kitchen.webp");
-    expect(withPlan.filter((page) => page.layout === "bleed")).toHaveLength(1);
+    expect(withPlan.filter((page) => page.layout === "bleed")).toHaveLength(0);
+    expect(withPlan[0]?.photos[0]?.src).toBe("/assets/listings/lake-shore-1008/living.webp");
+    expect(withPlan.some((page) => page.layout === "back")).toBe(true);
+  });
+
+  it("never uses a filename heading, a zero stat, a ZIP city, or Brochure", () => {
+    const draft: BrochureDraft = {
+      id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      streetAddress: "10 Owner Lane",
+      city: "23889",
+      price: "$100,000",
+      kind: "draft-bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      status: "draft",
+      sourceKind: "manual",
+      sourceUrl: "",
+      rightsConfirmed: true,
+      facts: { ...emptyFacts, beds: "0", baths: "2", description: "A quiet street." },
+      photos: [
+        {
+          id: "cover",
+          name: "HarvestMoon Fun Farm.jpg",
+          chapter: "Arrival / Cover",
+          cover: true,
+          src: "/assets/listings/lake-shore-1008/living.webp",
+        },
+        {
+          id: "kitchen",
+          name: "Kitchen.png",
+          chapter: "Gallery",
+          cover: false,
+          src: "/assets/listings/lake-shore-1008/kitchen.webp",
+        },
+      ],
+      brand: { ...emptyBrand, companyName: "Active Life Properties" },
+      style: {
+        layout: "wide",
+        format: "flipbook",
+        design: "editorial",
+        theater: true,
+        links: true,
+        wide: true,
+        chapters: true,
+        readingLight: true,
+        dragTurn: true,
+        photoMotion: true,
+        matchingPdf: true,
+      },
+      pages: [],
+    };
+    const pages = pagesFromDraft(draft);
+    expect(pages[0]?.headerLeft.text).toBe("Active Life Properties");
+    expect(pages[0]?.headerMid.text).toBe("");
+    expect(pages.some((page) => page.heading.text.includes(".jpg") || page.heading.text.includes(".png"))).toBe(false);
+    expect(pages.flatMap((page) => page.photos.map((photo) => photo.src))).toEqual([
+      "/assets/listings/lake-shore-1008/living.webp",
+      "/assets/listings/lake-shore-1008/kitchen.webp",
+    ]);
+    expect(pages.find((page) => page.layout === "stats")?.stats.map((stat) => stat.value.text)).toEqual(["2"]);
+    expect(pages.some((page) => page.headerLeft.text === "Brochure")).toBe(false);
   });
 });
