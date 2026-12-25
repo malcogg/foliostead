@@ -5,7 +5,6 @@ import { useState } from "react";
 import { appButtonClass } from "@/components/app/chrome";
 import { FormatPicker } from "@/components/editor/format-picker";
 import { Pill } from "@/components/ui/pill";
-import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/components/ui/toast";
 import type { BrochureDraft, DraftStyle } from "@/lib/brochure-draft";
 import { cn } from "@/lib/cn";
@@ -16,17 +15,6 @@ const layouts: { id: DraftStyle["layout"]; label: string }[] = [
   { id: "portrait", label: "Portrait" },
   { id: "wide", label: "Wide story" },
   { id: "cinematic", label: "Cinematic" },
-];
-
-const toggles: { id: Exclude<keyof DraftStyle, "layout" | "format" | "design">; label: string }[] = [
-  { id: "theater", label: "Theater mode" },
-  { id: "links", label: "Interactive links" },
-  { id: "wide", label: "Wide format" },
-  { id: "chapters", label: "Story chapters" },
-  { id: "readingLight", label: "Reading light" },
-  { id: "dragTurn", label: "Drag-to-turn" },
-  { id: "photoMotion", label: "Photo motion" },
-  { id: "matchingPdf", label: "Matching PDF" },
 ];
 
 export function StyleStep({ persist, draft: initial }: { persist: boolean; draft: BrochureDraft }) {
@@ -93,17 +81,6 @@ function StyleFields({ persist, draft }: { persist: boolean; draft: BrochureDraf
             >
               {layout.label}
             </button>
-          ))}
-        </div>
-        <h3 className="mt-6 font-serif text-[19px] font-[450]">Presentation</h3>
-        <div className="mt-3 grid gap-3 min-[761px]:grid-cols-2">
-          {toggles.map((toggle) => (
-            <Switch
-              key={toggle.id}
-              label={toggle.label}
-              checked={style[toggle.id]}
-              onCheckedChange={(checked) => setStyle((current) => ({ ...current, [toggle.id]: checked }))}
-            />
           ))}
         </div>
       </div>

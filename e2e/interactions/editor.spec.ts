@@ -40,8 +40,9 @@ test("editor interactions", async ({ page }, info) => {
   await expect(page.getByTestId("toast")).toContainText("Publish is not connected yet.");
 
   await page.getByRole("button", { name: "Share · link, QR, embed" }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByRole("complementary", { name: "Share" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Share" })).toBeVisible();
+  await expect(page.locator("#pg")).toBeVisible();
   await page.getByRole("button", { name: "Publish now" }).click();
   await expect(page.getByTestId("toast")).toContainText("Publish is not connected yet.");
 });

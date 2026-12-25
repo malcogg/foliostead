@@ -171,7 +171,7 @@ export function BrochuresList({ books = sampleBooks }: { books?: BrochureCard[] 
                     </span>
                   </div>
                   <div className="px-3.5 py-3">
-                    <b>{book.address}</b>
+                    <b className="font-serif text-[17px] font-[450]">{book.address}</b>
                     <div className="text-[12px] text-muted">
                       {[book.city, book.price, pageCountLabel(book.pages)].filter(Boolean).join(" · ")}
                     </div>

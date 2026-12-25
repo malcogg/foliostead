@@ -1,11 +1,11 @@
 export const BOOK_FORMATS = [
-  { id: "flipbook", label: "Multi-page 3D Flipbook" },
-  { id: "trifold", label: "Letter tri-fold" },
-  { id: "gatefold", label: "Gatefold" },
-  { id: "double-gatefold", label: "Double gatefold" },
-  { id: "accordion", label: "Accordion (Z)" },
-  { id: "double-parallel", label: "Double parallel" },
-  { id: "french", label: "French fold" },
+  { id: "flipbook", label: "Multi-page 3D Flipbook", preview: "Buyers turn portrait pages on a phone or desktop, then open the same book as a live link." },
+  { id: "trifold", label: "Letter tri-fold", preview: "A letter sheet with two folds that opens into three panels a buyer can hold." },
+  { id: "gatefold", label: "Gatefold", preview: "Two outer panels swing open to a wide center spread." },
+  { id: "double-gatefold", label: "Double gatefold", preview: "Four outer panels open onto a wide interior story." },
+  { id: "accordion", label: "Accordion (Z)", preview: "A zigzag fold that opens panel by panel like a short brochure walk." },
+  { id: "double-parallel", label: "Double parallel", preview: "Two parallel folds that open into four even panels." },
+  { id: "french", label: "French fold", preview: "A sheet folded in half both ways, opening as a four-panel card." },
 ] as const;
 
 export type BookFormat = (typeof BOOK_FORMATS)[number]["id"];

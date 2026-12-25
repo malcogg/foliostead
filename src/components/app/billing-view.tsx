@@ -20,7 +20,44 @@ import { sampleActivity, sampleBalance, sampleReceipts } from "@/lib/demo/fixtur
 import { formatCredits, type CreditAccount } from "@/lib/credits";
 import { PACKS, PLANS } from "@/lib/pricing";
 
-export function BillingView({ live }: { live?: CreditAccount }) {
+export type FirecrawlUsageCard = {
+  remainingCredits: number | null;
+  planCredits: number | null;
+  accountCredits: number | null;
+  estimatedUsd: string | null;
+  fallback: string | null;
+};
+
+function FirecrawlUsage({ usage }: { usage: FirecrawlUsageCard }) {
+  return (
+    <section className="mt-4 rounded-card border border-line bg-card p-5">
+      <h3 className="font-serif text-[19px] font-[450]">Firecrawl usage</h3>
+      {usage.fallback ? <p className="mt-2 text-[13px] text-muted">{usage.fallback}</p> : null}
+      <div className="mt-4 grid gap-4 min-[761px]:grid-cols-3">
+        <div>
+          <div className="font-serif text-[28px] font-[350] leading-none">
+            {usage.remainingCredits == null ? "—" : usage.remainingCredits.toLocaleString("en-US")}
+          </div>
+          <div className="mt-1.5 text-[12.5px] text-muted">
+            Team remaining{usage.planCredits == null ? "" : ` · ${usage.planCredits.toLocaleString("en-US")} plan`}
+          </div>
+        </div>
+        <div>
+          <div className="font-serif text-[28px] font-[350] leading-none">
+            {usage.accountCredits == null ? "—" : usage.accountCredits.toLocaleString("en-US")}
+          </div>
+          <div className="mt-1.5 text-[12.5px] text-muted">Credits used by this account</div>
+        </div>
+        <div>
+          <div className="font-serif text-[28px] font-[350] leading-none">{usage.estimatedUsd ?? "—"}</div>
+          <div className="mt-1.5 text-[12.5px] text-muted">Estimated cost · $0.002 / credit</div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function BillingView({ live, firecrawl }: { live?: CreditAccount; firecrawl?: FirecrawlUsageCard }) {
   const toast = useToast();
   const [tab, setTab] = useState<"activity" | "receipts">("activity");
   const [refill, setRefill] = useState(false);
@@ -44,25 +81,28 @@ export function BillingView({ live }: { live?: CreditAccount }) {
           ? "Stripe is confirming this payment. Credits appear here after it is paid."
           : null;
     return (
-      <LiveCredits
-        live={live}
-        notice={notice}
-        tab={tab}
-        selected={selected}
-        refill={refill}
-        pending={pending}
-        onTab={chooseTab}
-        onRefill={(next) => {
-          setRefill(next);
-          toast("Auto-refill isn't on. Nothing is charged.");
-        }}
-        onPack={(usd) => setPackUsd(usd)}
-        onCheckout={() => {
-          if (pending) return;
-          setPending(true);
-          void startCheckout(selected.usd, toast).finally(() => setPending(false));
-        }}
-      />
+      <>
+        <LiveCredits
+          live={live}
+          notice={notice}
+          tab={tab}
+          selected={selected}
+          refill={refill}
+          pending={pending}
+          onTab={chooseTab}
+          onRefill={(next) => {
+            setRefill(next);
+            toast("Auto-refill isn't on. Nothing is charged.");
+          }}
+          onPack={(usd) => setPackUsd(usd)}
+          onCheckout={() => {
+            if (pending) return;
+            setPending(true);
+            void startCheckout(selected.usd, toast).finally(() => setPending(false));
+          }}
+        />
+        {firecrawl ? <FirecrawlUsage usage={firecrawl} /> : null}
+      </>
     );
   }
 

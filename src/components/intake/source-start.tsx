@@ -9,9 +9,11 @@ import { Pill } from "@/components/ui/pill";
 import { useToast } from "@/components/ui/toast";
 import { emptyFacts, LOCAL_DRAFT_ID, type BrochureDraft } from "@/lib/brochure-draft";
 import { cn } from "@/lib/cn";
+import type { ImportReview } from "@/lib/firecrawl-parse";
 import { isBlockedSource, readHttpUrl } from "@/lib/source-blocklist";
 import { writeLocalDraft } from "./draft-client";
 import { IntakeHint } from "./hint";
+import { ImportReviewCard } from "./import-review";
 import { SampleBookButton } from "./sample-book-button";
 import { StepHeading, WizardFoot, WizardShell } from "./wizard-shell";
 
@@ -41,6 +43,8 @@ export function SourceStart({
   const [baths, setBaths] = useState("");
   const [busy, setBusy] = useState(false);
   const [failUrl, setFailUrl] = useState(failed ? "https://www.zillow.com/homedetails/…" : "");
+  const [blockedUrl, setBlockedUrl] = useState("");
+  const [review, setReview] = useState<ImportReview | null>(null);
   const blocked = useMemo(() => isBlockedSource(url), [url]);
 
   async function create(sourceKind: "manual" | "upload", street = address) {
@@ -122,7 +126,7 @@ export function SourceStart({
     }
   }
 
-  function importLink() {
+  async function importLink() {
     if (!rights) {
       toast("Confirm you have rights to the photos and facts.");
       return;
@@ -132,8 +136,88 @@ export function SourceStart({
       toast("Paste a page link.");
       return;
     }
-    setFailUrl(parsed);
-    router.push("/new?state=failed");
+    if (isBlockedSource(parsed)) {
+      setBlockedUrl(parsed);
+      return;
+    }
+    if (!persist) {
+      setFailUrl(parsed);
+      router.push("/new?state=failed");
+      return;
+    }
+    setBusy(true);
+    try {
+      const response = await fetch("/api/brochures/import", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ url: parsed, rightsConfirmed: true }),
+      });
+      const body = (await response.json()) as { ok?: boolean; review?: ImportReview; message?: string; error?: string };
+      if (response.status === 401) {
+        router.push("/sign-in");
+        return;
+      }
+      if (response.status === 400 && body.error === "blocked_host") {
+        setBlockedUrl(parsed);
+        return;
+      }
+      if (!response.ok || !body.review) {
+        toast(body.message || "We couldn't import that link.");
+        setFailUrl(parsed);
+        return;
+      }
+      setReview(body.review);
+    } catch {
+      toast("We couldn't import that link.");
+      setFailUrl(parsed);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (review) {
+    return (
+      <ImportReviewCard
+        persist={persist}
+        review={review}
+        onBack={() => setReview(null)}
+        onCreated={(id, skippedPhotos) => {
+          if (skippedPhotos) toast(`${skippedPhotos} photo${skippedPhotos === 1 ? "" : "s"} could not be downloaded.`);
+          router.push(`/new/${id}/details`);
+        }}
+      />
+    );
+  }
+
+  if (blockedUrl) {
+    return (
+      <WizardShell step="source" draftId={null} persist={persist} onSave={() => toast(persist ? "Add a source to start the draft." : "Kept on this device")}>
+        <StepHeading n={1} title="That host cannot be imported." />
+        <div className="mt-6 rounded-card border border-line bg-card p-5">
+          <p className="text-[14px] leading-relaxed">
+            Zillow, Realtor.com, Redfin, and Homes.com cannot be imported. Upload photos or enter the details instead.
+          </p>
+          <input
+            className="mt-3 h-[42px] w-full rounded-[10px] border border-line-strong bg-paper px-3 text-[14.5px] font-medium"
+            value={blockedUrl}
+            readOnly
+            aria-label="Link"
+          />
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button type="button" className={appButtonClass("light", "sm")} onClick={() => setBlockedUrl("")}>
+              Paste another link
+            </button>
+            <Link href="/new?tab=upload" className={appButtonClass("light", "sm")}>
+              <Upload aria-hidden size={15} strokeWidth={1.8} /> Upload photos
+            </Link>
+            <Link href="/new?tab=manual" className={appButtonClass("dark", "sm")}>
+              Enter details
+            </Link>
+          </div>
+        </div>
+        <WizardFoot backHref="/new" />
+      </WizardShell>
+    );
   }
 
   if (failUrl || failed) {
@@ -237,7 +321,7 @@ export function SourceStart({
                   onChange={(event) => setUrl(event.target.value)}
                   aria-label="Listing page link"
                 />
-                <button type="button" className={appButtonClass("dark")} onClick={importLink}>
+                <button type="button" className={appButtonClass("dark")} disabled={busy} onClick={() => void importLink()}>
                   Import
                 </button>
               </div>
@@ -325,7 +409,7 @@ export function SourceStart({
           type="button"
           className={appButtonClass("dark")}
           disabled={busy}
-          onClick={() => (tab === "manual" ? void create("manual") : tab === "upload" ? void create("upload") : importLink())}
+          onClick={() => (tab === "manual" ? void create("manual") : tab === "upload" ? void create("upload") : void importLink())}
         >
           {tab === "manual" ? "Continue" : "Import"}
         </button>

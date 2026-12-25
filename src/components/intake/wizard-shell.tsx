@@ -128,7 +128,7 @@ export function WizardShell({
             </IntakeHint>
           </div>
         </aside>
-        <main className="mx-auto w-full max-w-[1180px] px-4 py-5 min-[761px]:px-10 min-[761px]:py-8 min-[761px]:pb-12">
+        <main className="mx-auto w-full max-w-[1180px] px-4 py-6 min-[761px]:px-10 min-[761px]:py-9 min-[761px]:pb-12">
           {children}
         </main>
       </div>

@@ -153,6 +153,21 @@ describe("live 3D flipbook HTML", () => {
     expect(html).toContain('data-layout="back"');
   });
 
+  it("prints slot size and design tokens on the live page", () => {
+    const pages = sampleEditorPages().slice(0, 1).map((page) => ({
+      ...page,
+      heading: { ...page.heading, size: 2 },
+    }));
+    const html = liveBookHtml({
+      slug: "live-slug",
+      draft: { ...draft, style: { ...draft.style, design: "minimal" } },
+      pages,
+    });
+    expect(html).toContain("font-size:1.24em");
+    expect(html).toContain("background:#FFFFFF");
+    expect(html).toContain("font-size:40px");
+  });
+
   it("prints the full company name and keeps bleed to the first photo", () => {
     const base = sampleEditorPages()[0]!;
     const pages = [
