@@ -24,9 +24,29 @@ function ipv4Private(ip: string) {
   return false;
 }
 
+function mappedIpv4(ip: string) {
+  const value = ip.toLowerCase();
+  const dotted = value.match(/^(?:(?:0:){5}|::)ffff:(\d+\.\d+\.\d+\.\d+)$/);
+  if (dotted?.[1]) return dotted[1];
+  const hex = value.match(/^(?:(?:0:){5}|::)ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+  if (!hex?.[1] || !hex[2]) return null;
+  const hi = Number.parseInt(hex[1], 16);
+  const lo = Number.parseInt(hex[2], 16);
+  return `${(hi >> 8) & 255}.${hi & 255}.${(lo >> 8) & 255}.${lo & 255}`;
+}
+
 function ipv6Private(ip: string) {
   const value = ip.toLowerCase();
-  return value === "::1" || value === "::" || value.startsWith("fc") || value.startsWith("fd") || value.startsWith("fe80");
+  if (value === "::1" || value === "::") return true;
+  const mapped = mappedIpv4(value);
+  if (mapped) return ipv4Private(mapped);
+  const first = value.split(":")[0] ?? "";
+  if (/^[0-9a-f]{1,4}$/.test(first)) {
+    const head = Number.parseInt(first, 16);
+    if (head >= 0xfe80 && head <= 0xfebf) return true;
+    if (head >= 0xfc00 && head <= 0xfdff) return true;
+  }
+  return value.startsWith("fc") || value.startsWith("fd");
 }
 
 export function isPrivateAddress(ip: string) {

@@ -1,3 +1,7 @@
+import { getSql } from "@/lib/db";
+import { clientIp, hashIp, honeypotFilled } from "@/lib/guard";
+import { claimSlot } from "@/lib/outbound";
+
 const CATEGORIES = [
   "Real estate and builders",
   "Products and catalogs",
@@ -36,6 +40,7 @@ export async function POST(request: Request) {
   } catch {
     return json({ ok: false, error: "invalid" }, 400);
   }
+  if (honeypotFilled(body)) return json({ ok: false, error: "invalid" }, 400);
   const raw = body && typeof body === "object" ? (body as Record<string, unknown>) : {};
   const name = text(raw.name, 80);
   const contact = text(raw.contact, 120);
@@ -56,12 +61,11 @@ export async function POST(request: Request) {
     return json({ ok: false, error: "invalid" }, 400);
   }
 
-  const fields = { name, contact, url, category, notes, file };
+  const sql = getSql();
   const key = process.env.RESEND_API_KEY;
-  if (!key) {
-    console.info("brochure request not sent", fields);
-    return json({ ok: false, error: "not_connected" }, 503);
-  }
+  if (!sql || !key) return json({ ok: false, error: "not_connected" }, 503);
+  const slot = await claimSlot(sql, hashIp(clientIp(request)));
+  if (slot === "rate_limit" || slot === "daily_limit") return json({ ok: false, error: slot }, 429);
 
   const lines = [
     ["Name", name],

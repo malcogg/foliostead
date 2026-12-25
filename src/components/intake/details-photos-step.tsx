@@ -34,18 +34,35 @@ function editorHref(id: string) {
   return `/app/brochures/${id}/edit`;
 }
 
-export function DetailsPhotosStep({ persist, draft: initial }: { persist: boolean; draft: BrochureDraft }) {
+export function DetailsPhotosStep({
+  persist,
+  draft: initial,
+  skippedPhotos = 0,
+}: {
+  persist: boolean;
+  draft: BrochureDraft;
+  skippedPhotos?: number;
+}) {
   const draft = useIntakeDraft(persist, initial);
   return (
     <DetailsPhotosFields
       key={`${draft.streetAddress}|${draft.price}|${draft.photos.map((photo) => photo.id).join("|")}`}
       persist={persist}
       draft={draft}
+      skippedPhotos={skippedPhotos}
     />
   );
 }
 
-function DetailsPhotosFields({ persist, draft }: { persist: boolean; draft: BrochureDraft }) {
+function DetailsPhotosFields({
+  persist,
+  draft,
+  skippedPhotos,
+}: {
+  persist: boolean;
+  draft: BrochureDraft;
+  skippedPhotos: number;
+}) {
   const router = useRouter();
   const toast = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -205,6 +222,11 @@ function DetailsPhotosFields({ persist, draft }: { persist: boolean; draft: Broc
           </div>
         }
       />
+      {skippedPhotos ? (
+        <p className="mt-3 text-[13px] text-warn" role="status">
+          {skippedPhotos} photo{skippedPhotos === 1 ? "" : "s"} could not be downloaded.
+        </p>
+      ) : null}
       {preflight ? <p className="mt-3 text-[13px] text-warn">{preflight}</p> : null}
       <div className="mt-6 grid items-start gap-4 min-[761px]:grid-cols-[1.5fr_1fr]">
         <div className="flex flex-col gap-4">

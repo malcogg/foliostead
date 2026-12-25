@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import sharp from "sharp";
 import { allowedPhotoSrc } from "./editor-pages";
-import { compressListingPhoto, photoFileError, readPhotoChapter } from "./photo-upload";
+import { compressListingPhoto, photoFileError, readPhotoChapter, uploadBodyTooLarge } from "./photo-upload";
 
 describe("photo src allowlist", () => {
   it("accepts listing webp paths and public Blob URLs", () => {
@@ -24,6 +24,11 @@ describe("photo upload checks", () => {
     expect(photoFileError({ type: "image/jpeg", size: 1200 })).toBeNull();
     expect(photoFileError({ type: "image/gif", size: 1200 })).toBe("bad_type");
     expect(photoFileError({ type: "image/png", size: 13 * 1024 * 1024 })).toBe("too_large");
+  });
+
+  it("rejects a huge content-length before the body is read", () => {
+    expect(uploadBodyTooLarge(new Request("http://localhost/upload", { headers: { "content-length": "20000000" } }))).toBe(true);
+    expect(uploadBodyTooLarge(new Request("http://localhost/upload", { headers: { "content-length": "1200" } }))).toBe(false);
   });
 
   it("falls back to Arrival when the chapter is empty", () => {

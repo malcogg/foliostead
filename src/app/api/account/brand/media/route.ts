@@ -3,7 +3,7 @@ import { saveBrandMedia } from "@/lib/account";
 import { blobConfigured } from "@/lib/blob";
 import { getSql } from "@/lib/db";
 import { allowedPhotoSrc } from "@/lib/editor-pages";
-import { compressListingPhoto, photoFileError, storeListingPhoto } from "@/lib/photo-upload";
+import { compressListingPhoto, photoFileError, storeListingPhoto, uploadBodyTooLarge } from "@/lib/photo-upload";
 
 function readKind(value: unknown): "logo" | "headshot" | null {
   return value === "logo" || value === "headshot" ? value : null;
@@ -15,6 +15,7 @@ export async function POST(request: Request) {
   if (!blobConfigured()) return accountJson({ ok: false, error: "not_connected" }, 503);
   const sql = getSql();
   if (!sql) return accountJson({ ok: false, error: "not_connected" }, 503);
+  if (uploadBodyTooLarge(request)) return accountJson({ ok: false, error: "too_large" }, 400);
 
   let form: FormData;
   try {

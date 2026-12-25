@@ -9,6 +9,7 @@ import {
   photoFileError,
   readPhotoChapter,
   storeListingPhoto,
+  uploadBodyTooLarge,
 } from "@/lib/photo-upload";
 
 type RouteContext = { params: Promise<{ id: string }> };
@@ -30,6 +31,7 @@ export async function POST(request: Request, context: RouteContext) {
   }
   if (!draft) return brochureJson({ ok: false, error: "not_found" }, 404);
   if (draft.photos.length >= MAX_PHOTOS) return brochureJson({ ok: false, error: "too_many" }, 400);
+  if (uploadBodyTooLarge(request)) return brochureJson({ ok: false, error: "too_large" }, 400);
 
   let form: FormData;
   try {
