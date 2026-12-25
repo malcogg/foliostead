@@ -178,6 +178,11 @@ export function BrochuresList({ books = sampleBooks }: { books?: BrochureCard[] 
                   </div>
                 </Link>
                 <div className="flex items-center justify-end gap-2 px-3.5 pb-3">
+                  {book.status !== "live" ? (
+                    <Link href={editHref(book.id)} className={appButtonClass("light", "sm")}>
+                      Continue editing
+                    </Link>
+                  ) : null}
                   {book.status === "live" ? (
                     <>
                       {book.flipSlug ? (
@@ -206,7 +211,26 @@ export function BrochuresList({ books = sampleBooks }: { books?: BrochureCard[] 
                         <Ellipsis aria-hidden size={18} strokeWidth={1.8} />
                       </button>
                     </PopoverTrigger>
-                    <PopoverContent align="end" className="w-40 p-1.5">
+                    <PopoverContent align="end" className="w-44 p-1.5">
+                      <Link
+                        href={editHref(book.id)}
+                        className="flex h-9 w-full items-center rounded-[8px] px-2.5 text-left text-[13.5px] font-semibold text-ink no-underline hover:bg-paper-2"
+                        onClick={() => setMenuId(null)}
+                      >
+                        Continue editing
+                      </Link>
+                      {book.status === "live" && book.flipSlug ? (
+                        <button
+                          type="button"
+                          className="flex h-9 w-full items-center rounded-[8px] px-2.5 text-left text-[13.5px] font-semibold text-ink hover:bg-paper-2"
+                          onClick={() => {
+                            setMenuId(null);
+                            setShareBook(book);
+                          }}
+                        >
+                          Copy link
+                        </button>
+                      ) : null}
                       <button
                         type="button"
                         className="flex h-9 w-full items-center rounded-[8px] px-2.5 text-left text-[13.5px] font-semibold text-err hover:bg-err-soft"

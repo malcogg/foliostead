@@ -165,6 +165,54 @@ function foldHtml(format: BookFormat, rendered: string[]) {
     .join("")}</div>`;
 }
 
+function flagAttr(on: boolean) {
+  return on ? "1" : "0";
+}
+
+function viewerBodyAttrs(draft: BrochureDraft) {
+  const style = draft.style;
+  return ` data-wide="${flagAttr(style.wide)}" data-theater="${flagAttr(style.theater)}" data-reading-light="${flagAttr(style.readingLight)}" data-chapters="${flagAttr(style.chapters)}" data-drag-turn="${flagAttr(style.dragTurn)}" data-photo-motion="${flagAttr(style.photoMotion)}" data-matching-pdf="${flagAttr(style.matchingPdf)}"`;
+}
+
+const PREMIUM_CSS = `
+body[data-theater="1"]{background:#111318;color:#F5F3EE}
+body[data-theater="1"] .top,body[data-theater="1"] .ctrl{color:#F5F3EE}
+body[data-wide="0"] .book{width:min(920px,88vw)}
+body[data-photo-motion="1"] .pg img{animation:folio-ken 18s ease-in-out infinite alternate}
+@keyframes folio-ken{from{transform:scale(1)}to{transform:scale(1.04)}}
+body[data-reading-light="1"] .folio-light{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 40%,rgba(255,236,196,.18),transparent 55%);z-index:4}
+.folio-chapters{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px 16px}
+.folio-chapters button{height:28px;border-radius:999px;border:1px solid #d4d3ce;background:#fff;padding:0 10px;font:600 12px Inter,sans-serif}
+`;
+
+const PREMIUM_JS = `
+(function(){
+  var body=document.body;
+  if(body.dataset.readingLight==='1'&&!document.querySelector('.folio-light')){
+    var light=document.createElement('div');
+    light.className='folio-light';
+    body.appendChild(light);
+  }
+  if(body.dataset.chapters==='1'&&!document.querySelector('.folio-chapters')){
+    var nav=document.createElement('div');
+    nav.className='folio-chapters';
+    nav.setAttribute('aria-label','Story chapters');
+    document.querySelectorAll('.reader .pg, .face.front .pg').forEach(function(page,i){
+      var btn=document.createElement('button');
+      btn.type='button';
+      btn.textContent=String(i+1);
+      btn.addEventListener('click',function(){
+        var fit=document.querySelectorAll('.reader .fit')[i];
+        if(fit)fit.scrollIntoView({behavior:'smooth',block:'start'});
+      });
+      nav.appendChild(btn);
+    });
+    var top=document.querySelector('.top');
+    if(top)top.after(nav);
+  }
+})();
+`;
+
 function headHtml(book: LiveBook, extraCss: string) {
   const { draft } = book;
   const title = draft.streetAddress.trim()
@@ -175,7 +223,7 @@ function headHtml(book: LiveBook, extraCss: string) {
   const small = escapeHtml(readableOn(tokens.small, tokens.paper));
   const body = escapeHtml(readableOn("#2b3350", tokens.paper));
   const designCss = `.pg:not(.dark),.pg[data-design]:not(.dark){background:${tokens.paper}}.pg-heading{font-family:${tokens.heading}}.pg-body{font-family:${tokens.body};color:${body}}.pg-foot b,.pg-stat-value{font-family:${tokens.heading}}.pg-head{letter-spacing:${tokens.tracking}}.pg:not(.dark) .pg-head,.pg:not(.dark) .pg-foot,.pg:not(.dark) .pg-stat-label{color:${small}}`;
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><title>${title}</title>${jsonLdHtml(book)}<style>:root{--accent:${accent};--paper:${tokens.paper}}${PAGE_CSS}${FLAGSHIP_PAGE_CSS}${designCss}${extraCss}</style><link rel="stylesheet" href="/assets/viewer-chrome.css"></head>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><title>${title}</title>${jsonLdHtml(book)}<style>:root{--accent:${accent};--paper:${tokens.paper}}${PAGE_CSS}${FLAGSHIP_PAGE_CSS}${designCss}${PREMIUM_CSS}${extraCss}</style><link rel="stylesheet" href="/assets/viewer-chrome.css"></head>`;
 }
 
 const TURN_JS = `
@@ -194,6 +242,8 @@ function fit(){
     const s=Math.min(box.clientWidth/816,box.clientHeight/1056);
     page.style.transformOrigin='top left';
     page.style.transform='scale('+s+')';
+    page.style.marginLeft=Math.max(0,(box.clientWidth-816*s)/2)+'px';
+    page.style.marginTop=Math.max(0,(box.clientHeight-1056*s)/2)+'px';
   });
 }
 function draw(){
@@ -221,6 +271,7 @@ document.getElementById('next').onclick=next;
 document.getElementById('prev').onclick=prev;
 addEventListener('keydown',e=>{if(e.key==='ArrowRight')next();if(e.key==='ArrowLeft')prev()});
 let x0=null,moved=false;
+if(document.body.dataset.dragTurn!=='0'){
 stage.addEventListener('pointerdown',e=>{x0=e.clientX;moved=false});
 stage.addEventListener('pointermove',e=>{if(x0!=null&&Math.abs(e.clientX-x0)>8)moved=true});
 stage.addEventListener('pointerup',e=>{
@@ -231,6 +282,7 @@ stage.addEventListener('pointerup',e=>{
   const box=book.getBoundingClientRect();
   if(e.clientX>box.left+box.width/2)next();else prev();
 });
+}
 addEventListener('resize',fit);
 fit();draw();
 document.querySelectorAll('.back-qr').forEach(card=>{
@@ -247,20 +299,20 @@ export function liveBookHtml(book: LiveBook) {
   const reader = rendered.map((page) => `<div class="fit">${page}</div>`).join("");
   const format = readBookFormat(draft.style.format);
   if (format !== "flipbook") {
-    return `${headHtml(book, "")}<body>
+    return `${headHtml(book, "")}<body${viewerBodyAttrs(draft)}>
 ${whoHtml(draft)}
 ${foldHtml(format, rendered)}
 <div class="ctrl desk fold-desk"><button type="button" id="fold-prev">Previous sheet</button><button type="button" id="unfold">Unfold</button><button type="button" id="refold">Refold</button><button type="button" id="fold-next">Next sheet</button></div>
 <div class="reader">${reader}</div>
 <div class="ctrl mob"></div>
-<script>${FOLD_JS}</script><script src="/assets/qr.js"></script><script src="/assets/viewer-chrome.js"></script></body></html>`;
+<script>${FOLD_JS}</script><script>${PREMIUM_JS}</script><script src="/assets/qr.js"></script><script src="/assets/viewer-chrome.js"></script></body></html>`;
   }
   const script = TURN_JS.replace("PAGES", String(pages.length)).replace("LAST", String(lastTurnIndex(pages.length)));
-  return `${headHtml(book, "")}<body>
+  return `${headHtml(book, "")}<body${viewerBodyAttrs(draft)}>
 ${whoHtml(draft)}
 <div class="stage"><div class="book closed" id="book">${leavesHtml(rendered)}</div></div>
 <div class="ctrl desk"><button class="arrow" id="prev" aria-label="Previous">←</button><span class="count" id="count"></span><button class="arrow" id="next" aria-label="Next">→</button></div>
 <div class="reader">${reader}</div>
 <div class="ctrl mob"></div>
-<script>${script}</script><script src="/assets/qr.js"></script><script src="/assets/viewer-chrome.js"></script></body></html>`;
+<script>${script}</script><script>${PREMIUM_JS}</script><script src="/assets/qr.js"></script><script src="/assets/viewer-chrome.js"></script></body></html>`;
 }

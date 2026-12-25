@@ -1,9 +1,11 @@
 "use client";
 
-import { Check, Link2, Pencil, Play, Upload, X } from "lucide-react";
+import { Check, Link2, Pencil, Play, Sparkles, Upload, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
+import { IntakeLoader } from "./intake-loader";
+import { readStoredCreateIntent, subscribeCreateIntent } from "@/lib/create-intent";
 import { appButtonClass } from "@/components/app/chrome";
 import { Pill } from "@/components/ui/pill";
 import { useToast } from "@/components/ui/toast";
@@ -17,7 +19,7 @@ import { ImportReviewCard } from "./import-review";
 import { SampleBookButton } from "./sample-book-button";
 import { StepHeading, WizardFoot, WizardShell } from "./wizard-shell";
 
-type Tab = "link" | "upload" | "manual";
+type Tab = "link" | "upload" | "manual" | "folio";
 
 const sampleUrl = "https://www.activelifeproperties.com/listing/220-lake-shore-dr-1008";
 
@@ -26,16 +28,25 @@ export function SourceStart({
   signedIn,
   failed,
   startTab = "link",
+  startQuery = "",
 }: {
   persist: boolean;
   signedIn: boolean;
   failed: boolean;
   startTab?: Tab;
+  startQuery?: string;
 }) {
   const router = useRouter();
   const toast = useToast();
-  const [tab, setTab] = useState<Tab>(startTab);
-  const [url, setUrl] = useState(persist ? "" : sampleUrl);
+  const stored = useSyncExternalStore(subscribeCreateIntent, readStoredCreateIntent, () => null);
+  const storedTab: Tab | null =
+    stored?.kind === "url" ? "link" : stored?.kind === "files" ? "upload" : stored?.text ? "folio" : null;
+  const [tabState, setTab] = useState<Tab | null>(null);
+  const [urlState, setUrl] = useState<string | null>(null);
+  const [folioState, setFolioAsk] = useState<string | null>(null);
+  const tab = tabState ?? storedTab ?? startTab;
+  const url = urlState ?? (stored?.kind === "url" ? stored.text : startQuery && startTab === "link" ? startQuery : persist ? "" : sampleUrl);
+  const folioAsk = folioState ?? (stored?.kind === "ask" ? stored.text : startTab === "folio" ? startQuery : "");
   const [rights, setRights] = useState(true);
   const [address, setAddress] = useState("");
   const [price, setPrice] = useState("");
@@ -290,6 +301,7 @@ export function SourceStart({
                 ["link", "Paste a link", Link2],
                 ["upload", "Upload", Upload],
                 ["manual", "Enter manually", Pencil],
+                ["folio", "Ask Folio", Sparkles],
               ] as const
             ).map(([id, label, Icon]) => (
               <button
@@ -352,6 +364,31 @@ export function SourceStart({
               </button>
             </div>
           ) : null}
+          {tab === "folio" ? (
+            <div className="mt-4">
+              <textarea
+                className="min-h-[96px] w-full rounded-[10px] border border-line-strong px-3 py-2 text-[14.5px] font-medium"
+                value={folioAsk}
+                onChange={(event) => setFolioAsk(event.target.value)}
+                placeholder="Tell Folio what you're showcasing, paste a URL, or drop photos / a PDF…"
+                aria-label="Ask Folio"
+              />
+              <button
+                type="button"
+                className={`${appButtonClass("accent", "sm")} mt-3`}
+                onClick={() => {
+                  if (/^https?:\/\//i.test(folioAsk.trim())) {
+                    setUrl(folioAsk.trim());
+                    setTab("link");
+                    return;
+                  }
+                  void create("manual", folioAsk.trim() || "Untitled draft");
+                }}
+              >
+                Ask Folio
+              </button>
+            </div>
+          ) : null}
           {tab === "manual" ? (
             <div className="mt-4 grid gap-3 min-[761px]:grid-cols-2">
               <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">
@@ -403,14 +440,21 @@ export function SourceStart({
           )}
         </div>
       </div>
+      <IntakeLoader active={busy} />
       <WizardFoot backHref="/" note="Charged only at publish">
         <button
           type="button"
           className={appButtonClass("dark")}
           disabled={busy}
-          onClick={() => (tab === "manual" ? void create("manual") : tab === "upload" ? void create("upload") : void importLink())}
+          onClick={() =>
+            tab === "manual" || tab === "folio"
+              ? void create("manual", tab === "folio" ? folioAsk.trim() || "Untitled draft" : address)
+              : tab === "upload"
+                ? void create("upload")
+                : void importLink()
+          }
         >
-          {tab === "manual" ? "Continue" : "Import"}
+          {tab === "manual" ? "Continue" : tab === "folio" ? "Ask Folio" : "Import"}
         </button>
       </WizardFoot>
     </WizardShell>

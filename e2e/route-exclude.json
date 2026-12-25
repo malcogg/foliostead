@@ -38,5 +38,13 @@
   {
     "path": "/walk/a1a-122-ai",
     "reason": "WebGL walkthrough demo. Smoke covers the labeled rooms and splat files. Click-crawl and visual baselines skip the canvas."
+  },
+  {
+    "path": "/c/[slug]",
+    "reason": "Public company pages 404 until a saved slug exists. Smoke covers the unknown-slug 404."
+  },
+  {
+    "path": "/c/[slug]/[agent]",
+    "reason": "Public agent pages 404 until a saved slug exists. Unknown slugs stay 404."
   }
 ]

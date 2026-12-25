@@ -239,6 +239,14 @@ html.js .rv.from-l.in,html.js .rv.from-r.in{transform:none}
 a:hover>.arrow-r,button:hover>.arrow-r,.m-link:hover .arrow-r{transform:translateX(4px)}
 .m-link{font-weight:600;font-size:14px;display:inline-flex;gap:6px;align-items:center;text-decoration:none}
 /* hero */
+.h-comp{display:flex;align-items:center;gap:8px;max-width:720px;margin:28px auto 0;padding:8px 8px 8px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;box-shadow:0 18px 40px -24px rgba(12,13,15,.35)}
+.h-comp input{flex:1;min-width:0;height:44px;border:0;background:transparent;font:500 15px Inter,system-ui,sans-serif;color:var(--ink)}
+.h-plus,.h-spark{display:inline-flex;align-items:center;justify-content:center;height:36px;border:0;background:transparent;color:var(--muted);cursor:pointer}
+.h-spark{gap:6px;padding:0 8px;font:600 12.5px Inter,system-ui,sans-serif;color:var(--ink)}
+.h-offer{display:inline-flex;align-items:center;gap:10px;margin-top:16px;padding:7px 14px;border-radius:999px;background:rgba(255,90,31,.07);border:1px solid rgba(255,90,31,.18);color:#2D2E30;font-size:13px}
+.h-offer b{font-weight:700}
+.h-offer .tag{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#FF5A1F}
+@media(max-width:720px){.h-comp{flex-wrap:wrap;border-radius:22px;padding:12px}.h-comp input{width:100%;flex:1 1 100%}.h-comp .btn{width:100%}}
 .m-hero{position:relative;padding:72px 0 0;overflow:hidden}
 @media(min-width:768px){.m-hero{padding-top:104px}}
 .m-hero::before{content:"";position:absolute;left:50%;top:-10%;width:1100px;height:700px;margin-left:-550px;background:radial-gradient(closest-side,rgba(255,90,31,.14),transparent 70%);pointer-events:none;animation:glow 9s ease-in-out infinite alternate}
@@ -721,11 +729,14 @@ body.lw-nofab-mobile .lw-fab{--m:1}
     <div class="eyebrow rv">For real estate agents and home builders</div>
     <h1 class="m-h1 rv" style="--d:80ms">Turn any listing<br>into a <span class="tw-word" id="twHero" aria-live="off">brochure</span><span class="tw-caret" aria-hidden="true"></span></h1>
     <p class="mx-auto mt-6 text-[18px] md:text-[21px] leading-relaxed muted max-w-2xl rv" style="--d:160ms">A magazine-quality brochure, an interactive flipbook, and the buyer leads that follow. One listing in, one share link out.</p>
-    <div class="flex flex-col sm:flex-row gap-3 justify-center mt-9 rv" style="--d:240ms">
-      <a href="/sign-up" class="btn btn-accent shine">Start free <span class="arrow-r">→</span></a>
-      <a href="#demos" class="btn btn-ghost">See demos</a>
-    </div>
-    <p class="text-[13px] muted mt-4 rv" style="--d:300ms">Launch pricing: packs from $25 per brochure, down to $10.</p>
+    <form class="h-comp rv" id="heroCreate" style="--d:240ms">
+      <button type="button" class="h-plus" id="heroPlus" title="Drop photos or a PDF" aria-label="Add photos or PDF">+</button>
+      <input id="heroInput" name="q" placeholder="Paste a listing URL, drop photos, or ask Folio" autocomplete="off">
+      <span class="h-spark" aria-hidden="true">Ask Folio</span>
+      <button class="btn btn-accent shine" type="submit">Create brochure <span class="arrow-r">→</span></button>
+    </form>
+    <input id="heroFiles" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" multiple hidden>
+    <p class="h-offer rv" style="--d:300ms"><span class="tag">Launch offer</span><span>Sign up with email · <b>1 free live preview draft</b> · Packs from $25 per brochure, down to $10.</span></p>
   </div>
   <div class="m-visual rv" style="--d:320ms" aria-label="The 1660 S Highway A1A #122 brochure: cover and photo spread">
     <div class="m-vp a" data-par="0.10" style="--r:-7deg"><img src="brochure-demo/out/web/a1a-122/p1.jpg" alt="Brochure cover: 1660 S Highway A1A #122, Jupiter" width="380" height="492"></div>
@@ -1740,6 +1751,41 @@ if(hash==='#agent'||hash==='#demos-agent'||Q.get('tab')==='agent'||Q.get('demo')
   // ?lead=1 opens it; ?lead=date opens with the date field focused (used for screenshots)
   var lq=new URLSearchParams(location.search).get('lead');
   if(lq==='1'||lq==='date')setTimeout(function(){window.openLead({focus:lq==='date'?'date':''})},60);
+})();
+</script>
+<script>
+(function(){
+  var KEY='fs-create-intent';
+  var form=document.getElementById('heroCreate');
+  var input=document.getElementById('heroInput');
+  var plus=document.getElementById('heroPlus');
+  var files=document.getElementById('heroFiles');
+  if(!form||!input)return;
+  var picked=[];
+  function kind(text,count){
+    if(count)return 'files';
+    if(/^https?:\/\//i.test((text||'').trim()))return 'url';
+    return 'ask';
+  }
+  function save(){
+    var text=(input.value||'').trim();
+    var names=picked.map(function(file){return file.name}).slice(0,24);
+    if(!text&&!names.length){sessionStorage.removeItem(KEY);return}
+    sessionStorage.setItem(KEY,JSON.stringify({text:text,kind:kind(text,names.length),fileNames:names,sections:{nearby:true,specs:true,floorPlan:false,walk:true}}));
+  }
+  plus.addEventListener('click',function(){files.click()});
+  files.addEventListener('change',function(){picked=[].slice.call(files.files||[]);save()});
+  form.addEventListener('dragover',function(e){e.preventDefault()});
+  form.addEventListener('drop',function(e){e.preventDefault();picked=[].slice.call(e.dataTransfer&&e.dataTransfer.files||[]);save()});
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    save();
+    fetch('/api/session',{credentials:'same-origin'}).then(function(res){return res.json()}).then(function(data){
+      location.href=data&&data.signedIn?'/app/brochures':'/sign-up?redirect_url='+encodeURIComponent('/app/brochures');
+    }).catch(function(){
+      location.href='/sign-up?redirect_url='+encodeURIComponent('/app/brochures');
+    });
+  });
 })();
 </script>
 <script src="assets/flip-links.js"></script>

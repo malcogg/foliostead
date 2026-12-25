@@ -128,7 +128,7 @@ export function WizardShell({
             </IntakeHint>
           </div>
         </aside>
-        <main className="mx-auto w-full max-w-[1180px] px-4 py-6 min-[761px]:px-10 min-[761px]:py-9 min-[761px]:pb-12">
+        <main className="mx-auto w-full max-w-[1180px] px-4 py-6 min-[761px]:px-10 min-[761px]:py-9 min-[761px]:pb-24">
           {children}
         </main>
       </div>
@@ -146,7 +146,7 @@ export function WizardFoot({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="mt-7 flex items-center justify-between gap-3 border-t border-line pt-[18px]">
+    <div className="mt-7 flex items-center justify-between gap-3 border-t border-line pt-[18px] min-[761px]:fixed min-[761px]:bottom-0 min-[761px]:left-[248px] min-[761px]:right-0 min-[761px]:z-20 min-[761px]:mt-0 min-[761px]:border-t min-[761px]:bg-white/95 min-[761px]:px-10 min-[761px]:py-3">
       <Link href={backHref} className={appButtonClass("light")}>
         Back
       </Link>

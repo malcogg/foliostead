@@ -299,6 +299,13 @@ function DetailsPhotosFields({
             <b>{draft.brand.contactName || "Your name"}</b>
             <div className="text-[12px] text-muted">{draft.brand.companyName || "Your company"}</div>
             <label className="mt-3 flex flex-col gap-1.5 text-[12.5px] font-semibold">
+              Brand kit
+              <select className="h-[42px] rounded-[10px] border border-line-strong bg-white px-3 font-medium" defaultValue="account">
+                <option value="account">{draft.brand.companyName || "Account brand kit"}</option>
+                <option value="default">Foliostead default</option>
+              </select>
+            </label>
+            <label className="mt-3 flex flex-col gap-1.5 text-[12.5px] font-semibold">
               Phone
               <input
                 className="h-[42px] rounded-[10px] border border-line-strong px-3 font-medium"

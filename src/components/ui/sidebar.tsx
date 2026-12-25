@@ -26,6 +26,7 @@ type SidebarProps = {
   groups: SideGroup[];
   footer?: SideItem[];
   account?: React.ReactNode;
+  create?: React.ReactNode;
   currentId: string;
   preferCollapsed?: boolean;
   open: boolean;
@@ -34,7 +35,7 @@ type SidebarProps = {
 
 const STORAGE_KEY = "fs-side";
 
-export function Sidebar({ groups, footer = [], account = null, currentId, preferCollapsed = false, open, onOpenChange }: SidebarProps) {
+export function Sidebar({ groups, footer = [], account = null, create = null, currentId, preferCollapsed = false, open, onOpenChange }: SidebarProps) {
   const toast = useToast();
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
@@ -177,6 +178,7 @@ export function Sidebar({ groups, footer = [], account = null, currentId, prefer
           )}
         </div>
       </div>
+      {create && !(collapsed && !mobile) ? create : null}
       <nav className="flex flex-1 flex-col gap-0.5">
         {groups.map((group) => (
           <div key={group.label || "main"}>

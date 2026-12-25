@@ -1,12 +1,12 @@
 import type { LucideIcon } from "lucide-react";
-import { BarChart3, Bell, Box, CreditCard, Files, Inbox, Palette, Plus, Settings } from "lucide-react";
+import { BarChart3, Bell, Box, Building2, CreditCard, Files, Inbox, Palette, Plus, Settings, UserRound } from "lucide-react";
 
 export type DemoNavItem = {
   id: string;
   label: string;
   href: string;
   ready: boolean;
-  group: "workspace" | "account";
+  group: "workspace" | "public" | "account";
 };
 
 /**
@@ -22,6 +22,8 @@ export const demoNav = [
   { id: "analytics", label: "Analytics", href: "/app/analytics", ready: true, group: "workspace" },
   { id: "brand", label: "Brand kit", href: "/app/brand", ready: true, group: "workspace" },
   { id: "addons", label: "3D & add-ons", href: "/app/3d-jobs", ready: true, group: "workspace" },
+  { id: "company", label: "Company Page", href: "/app/company", ready: true, group: "public" },
+  { id: "agent", label: "Agent Page", href: "/app/agent", ready: true, group: "public" },
   { id: "billing", label: "Billing", href: "/app/billing", ready: true, group: "account" },
   { id: "settings", label: "Settings", href: "/app/settings", ready: true, group: "account" },
   { id: "api", label: "API / MCP", href: "/app/settings?tab=api", ready: false, group: "account" },
@@ -37,6 +39,8 @@ const icons: Record<(typeof demoNav)[number]["id"], LucideIcon | null> = {
   analytics: BarChart3,
   brand: Palette,
   addons: Box,
+  company: Building2,
+  agent: UserRound,
   billing: CreditCard,
   settings: Settings,
   api: null,
