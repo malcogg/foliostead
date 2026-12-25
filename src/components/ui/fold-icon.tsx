@@ -49,6 +49,14 @@ export function FoldIcon({ format, className }: { format: BookFormat; className?
       </svg>
     );
   }
+  if (format === "single") {
+    return (
+      <svg viewBox="0 0 72 48" className={className} aria-hidden {...stroke}>
+        <rect x="24" y="3" width="24" height="42" rx="3" />
+        <path d="M29 12h14M29 18h14M29 24h9" />
+      </svg>
+    );
+  }
   if (format === "french") {
     return (
       <svg viewBox="0 0 72 48" className={className} aria-hidden {...stroke}>

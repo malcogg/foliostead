@@ -2,9 +2,10 @@
 
 import { Ellipsis, Search } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SideScroll } from "@/components/app/side-scroll";
 import { appButtonClass } from "@/components/app/chrome";
+import { BROCHURE_SEARCH_EVENT } from "@/components/app/mobile-app-chrome";
 import { ShareModal } from "@/components/editor/share-modal";
 import { IconButton } from "@/components/ui/icon-button";
 import { Pill } from "@/components/ui/pill";
@@ -69,6 +70,16 @@ export function BrochuresList({ books = sampleBooks }: { books?: BrochureCard[] 
     drafts: rows.filter((book) => book.status === "draft").length,
     archived: rows.filter((book) => book.status === "archived").length,
   };
+
+  useEffect(() => {
+    function onSearch(event: Event) {
+      const value = (event as CustomEvent<string>).detail ?? "";
+      setSearchOpen(Boolean(value) || searchOpen);
+      setQuery(value);
+    }
+    window.addEventListener(BROCHURE_SEARCH_EVENT, onSearch);
+    return () => window.removeEventListener(BROCHURE_SEARCH_EVENT, onSearch);
+  }, [searchOpen]);
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -135,7 +146,7 @@ export function BrochuresList({ books = sampleBooks }: { books?: BrochureCard[] 
             </button>
           ))}
         </div>
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-1 max-[768px]:hidden">
           {searchOpen ? (
             <input
               type="search"
@@ -156,7 +167,7 @@ export function BrochuresList({ books = sampleBooks }: { books?: BrochureCard[] 
         <div className="mt-4 rounded-card border border-line bg-card px-5 py-6 text-center text-muted">{emptyCopy}</div>
       ) : (
         <>
-          <div className="mt-4 grid gap-4 min-[761px]:grid-cols-3">
+          <div className="mt-4 hidden gap-4 min-[769px]:grid min-[769px]:grid-cols-3">
             {visible.map((book) => (
               <article key={book.id} className="overflow-hidden rounded-card border border-line bg-card">
                 <Link href={editHref(book.id)} className="block text-ink no-underline">
@@ -247,6 +258,25 @@ export function BrochuresList({ books = sampleBooks }: { books?: BrochureCard[] 
               </article>
             ))}
           </div>
+          <div className="mt-4 flex flex-col gap-2 min-[769px]:hidden">
+            {visible.map((book) => (
+              <article key={`m-${book.id}`} className="grid grid-cols-[64px_1fr_auto] items-center gap-3 rounded-[14px] border border-line bg-card p-2">
+                <Link href={editHref(book.id)} className="relative block h-16 w-16 overflow-hidden rounded-[10px] bg-paper-2">
+                  {book.photo ? <img src={book.photo} alt="" className="h-full w-full object-cover" /> : null}
+                </Link>
+                <Link href={editHref(book.id)} className="min-w-0 text-ink no-underline">
+                  <b className="block truncate text-[15px]">{book.address}</b>
+                  <div className="truncate text-[12px] text-muted">{[book.city, book.price, pageCountLabel(book.pages)].filter(Boolean).join(" · ")}</div>
+                </Link>
+                <div className="flex items-center">
+                  <Link href={editHref(book.id)} aria-label="Continue editing" title="Continue editing" className="inline-grid size-[34px] place-items-center rounded-full text-ink-soft">
+                    <Ellipsis aria-hidden size={18} strokeWidth={1.8} />
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+          <div className="max-[768px]:hidden">
           <SideScroll cue="Swipe sideways for status, views, and leads.">
             <table className="w-full min-w-[560px] border-collapse text-[14px]">
               <thead>
@@ -289,6 +319,7 @@ export function BrochuresList({ books = sampleBooks }: { books?: BrochureCard[] 
               </tbody>
             </table>
           </SideScroll>
+          </div>
         </>
       )}
       <ShareModal

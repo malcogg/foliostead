@@ -40,27 +40,27 @@ export function WizardShell({
   const progress = `${Math.round((current.n / 3) * 100)}%`;
 
   return (
-    <div className="min-h-dvh bg-paper font-dm text-[15px] leading-normal text-ink" data-intake-ready="true">
-      <div className="flex h-[54px] items-center gap-2.5 border-b border-line bg-white px-4 min-[761px]:hidden">
-        <Link href="/" className="grid size-5 place-items-center rounded-[5px] bg-ink" aria-label="Foliostead">
+    <div className="min-h-dvh bg-[#09090B] font-dm text-[15px] leading-normal text-ink min-[769px]:bg-paper" data-intake-ready="true">
+      <div className="flex h-[52px] items-center gap-2.5 bg-[#09090B] px-3 text-[#EDEDEF] min-[769px]:hidden">
+        <Link href="/app/brochures" className="grid size-9 place-items-center rounded-full" aria-label="Home">
           <span className="block h-[3px] w-2.5 bg-accent" />
         </Link>
         <div className="min-w-0 flex-1">
-          <div className="text-[12px] text-muted">
+          <div className="text-[12px] text-white/60">
             {current.n}/3 · {current.label}
           </div>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-paper-2">
-            <i className="block h-full bg-ink" style={{ width: progress }} />
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
+            <i className="block h-full bg-white" style={{ width: progress }} />
           </div>
         </div>
-        <button type="button" className={appButtonClass("light", "sm")} onClick={onSave}>
+        <button type="button" className="h-8 rounded-full bg-[#F4F4F5] px-3 text-[13px] font-semibold text-[#0A0A0C]" onClick={onSave}>
           Save
         </button>
       </div>
-      <div className="grid min-h-dvh min-[761px]:grid-cols-[248px_1fr]">
+      <div className="grid min-h-dvh min-[769px]:grid-cols-[248px_1fr] max-[768px]:rounded-t-[20px] max-[768px]:bg-paper">
         <aside
           data-ready="true"
-          className="sticky top-0 hidden h-dvh flex-col gap-1 border-r border-line bg-white px-[18px] py-[22px] min-[761px]:flex"
+          className="sticky top-0 hidden h-dvh flex-col gap-1 border-r border-line bg-white px-[18px] py-[22px] min-[769px]:flex"
         >
           <Link href="/" className="mb-[18px] ml-1.5 flex items-center gap-2 text-[16px] font-bold no-underline">
             <span className="relative inline-block h-[22px] w-5 rounded-[5px] bg-ink">
@@ -128,7 +128,7 @@ export function WizardShell({
             </IntakeHint>
           </div>
         </aside>
-        <main className="mx-auto w-full max-w-[1180px] px-4 py-6 min-[761px]:px-10 min-[761px]:py-9 min-[761px]:pb-24">
+        <main className="mx-auto w-full max-w-[1180px] px-4 py-6 min-[769px]:px-10 min-[769px]:py-9 min-[769px]:pb-24">
           {children}
         </main>
       </div>

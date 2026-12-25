@@ -5,8 +5,11 @@ import type { BrochureDraft } from "./brochure-draft";
 import { readableOn } from "./brochure-contrast";
 import { designTokens } from "./brochure-designs";
 import { cleanCity, identityName, realFact } from "./brochure-facts";
-import { formatPanelCount, readBookFormat, type BookFormat } from "./brochure-formats";
+import { isFoldFormat, readBookFormat } from "./brochure-formats";
 import { FLAGSHIP_PAGE_CSS } from "./flagship-css";
+import { FORMAT_CSS } from "./format-css";
+import { formatSheetHtml } from "./format-html";
+import { formatLayout } from "./format-layouts";
 import { PAGE_CSS } from "./brochure-page-css";
 import { allowedPhotoSrc, type EditorPage } from "./editor-pages";
 import type { LiveBook } from "./live-book";
@@ -112,57 +115,65 @@ function jsonLdHtml(book: LiveBook) {
   return `<script type="application/ld+json">${escapeJsonLd(JSON.stringify(data))}</script>`;
 }
 
-const FOLD_JS = `
-const folds=[...document.querySelectorAll('.fold')];
-let at=0;
-function current(){return folds[at]}
-function fitBox(box,page){
-  const s=Math.min(box.clientWidth/816,box.clientHeight/1056);
-  page.style.transformOrigin='top left';
-  page.style.transform='scale('+s+')';
-  page.style.marginLeft=Math.max(0,(box.clientWidth-816*s)/2)+'px';
-  page.style.marginTop=Math.max(0,(box.clientHeight-1056*s)/2)+'px';
-}
+const FORMAT_JS = `
+const stage=document.querySelector('.format-stage');
+const sheet=document.querySelector('.format-desk')||document.querySelector('.format-sheet');
+const desk=document.querySelector('.format-desk');
+const mob=document.querySelector('.format-mob');
 function fit(){
-  document.querySelectorAll('.fold .panel').forEach(panel=>{
-    const page=panel.querySelector('.pg-fit');
-    if(!page)return;
-    fitBox(panel,page);
-  });
-  document.querySelectorAll('.reader .fit').forEach(box=>{
-    const page=box.querySelector('.pg');
-    if(!page)return;
-    fitBox(box,page);
-  });
+  if(!stage||!sheet)return;
+  const w=Number(sheet.dataset.w||816);
+  const h=Number(sheet.dataset.h||1056);
+  const mobile=window.matchMedia('(max-width:640px)').matches;
+  if(mob)mob.hidden=!mobile;
+  if(desk)desk.hidden=mobile;
+  if(mobile&&mob)return;
+  const box=stage.getBoundingClientRect();
+  const s=Math.min((box.width-32)/w,(box.height-32)/h,1);
+  sheet.style.transformOrigin='top left';
+  sheet.style.transform='scale('+s+')';
+  sheet.style.width=w+'px';
+  sheet.style.height=h+'px';
+  const fitBox=sheet.parentElement;
+  if(fitBox&&fitBox.classList.contains('format-fit')){
+    fitBox.style.width=(w*s)+'px';
+    fitBox.style.height=(h*s)+'px';
+  }
 }
-function show(){folds.forEach((fold,i)=>{fold.hidden=i!==at});fit()}
-function unfold(){current().classList.add('open');fit()}
-function refold(){current().classList.remove('open');fit()}
-function next(){if(at<folds.length-1){at++;show()}}
-function prev(){if(at>0){at--;show()}}
-document.getElementById('unfold').onclick=unfold;
-document.getElementById('refold').onclick=refold;
-const nextBtn=document.getElementById('fold-next');
-const prevBtn=document.getElementById('fold-prev');
-if(nextBtn)nextBtn.onclick=next;
-if(prevBtn)prevBtn.onclick=prev;
+function show(side){
+  document.querySelectorAll('[data-sheet-side]').forEach(el=>{el.hidden=el.getAttribute('data-sheet-side')!==side});
+  document.querySelectorAll('[data-side-btn]').forEach(btn=>btn.setAttribute('aria-pressed', btn.getAttribute('data-side-btn')===side?'true':'false'));
+  fit();
+}
+document.querySelectorAll('[data-side-btn]').forEach(btn=>{
+  btn.addEventListener('click',()=>show(btn.getAttribute('data-side-btn')));
+});
 addEventListener('resize',fit);
-show();
+show('outside');
 `;
 
-function foldHtml(format: BookFormat, rendered: string[]) {
-  const size = formatPanelCount(format) || rendered.length || 1;
-  const sheets: string[][] = [];
-  for (let i = 0; i < rendered.length; i += size) sheets.push(rendered.slice(i, i + size));
-  if (!sheets.length) sheets.push([]);
-  return `<div class="fold-stage">${sheets
-    .map((sheet, index) => {
-      const panels = sheet
-        .map((page, panelIndex) => `<div class="panel"${index === 0 && panelIndex === 0 ? ' data-cover="true"' : ""}><div class="pg-fit">${page}</div></div>`)
-        .join("");
-      return `<div class="fold ${format}" id="${index === 0 ? "fold" : `fold-${index}`}"${index ? " hidden" : ""}>${panels}</div>`;
-    })
-    .join("")}</div>`;
+function formatBookHtml(book: LiveBook, format: ReturnType<typeof readBookFormat>) {
+  const { draft, pages } = book;
+  const layout = formatLayout(format);
+  if (format === "single") {
+    return `${headHtml(book, FORMAT_CSS)}<body${viewerBodyAttrs(draft)}>
+${whoHtml(draft)}
+<div class="format-stage">
+  <div class="format-fit"><div class="format-sheet format-desk" data-w="${layout.w}" data-h="${layout.h}">${formatSheetHtml(draft, pages, "single", "outside", "desktop")}</div></div>
+  <div class="format-mob" hidden>${formatSheetHtml(draft, pages, "single", "outside", "mobile")}</div>
+</div>
+<script>${FORMAT_JS}</script><script>${PREMIUM_JS}</script><script src="/assets/qr.js"></script><script src="/assets/viewer-chrome.js"></script></body></html>`;
+  }
+  return `${headHtml(book, FORMAT_CSS)}<body${viewerBodyAttrs(draft)}>
+${whoHtml(draft)}
+<div class="format-stage">
+  <div class="format-fit"><div class="format-sheet" data-w="${layout.w}" data-h="${layout.h}">
+    <div data-sheet-side="outside">${formatSheetHtml(draft, pages, format, "outside")}</div>
+    <div data-sheet-side="inside" hidden>${formatSheetHtml(draft, pages, format, "inside")}</div>
+  </div></div>
+</div>
+<div class="ctrl format-ctrl"><button type="button" data-side-btn="outside" aria-pressed="true">Outside</button><button type="button" data-side-btn="inside" aria-pressed="false">Inside</button></div>
+<script>${FORMAT_JS}</script><script>${PREMIUM_JS}</script><script src="/assets/qr.js"></script><script src="/assets/viewer-chrome.js"></script></body></html>`;
 }
 
 function flagAttr(on: boolean) {
@@ -298,14 +309,8 @@ export function liveBookHtml(book: LiveBook) {
   const rendered = pages.map((page, index) => pageHtml(page, draft, index + 1, pages.length));
   const reader = rendered.map((page) => `<div class="fit">${page}</div>`).join("");
   const format = readBookFormat(draft.style.format);
-  if (format !== "flipbook") {
-    return `${headHtml(book, "")}<body${viewerBodyAttrs(draft)}>
-${whoHtml(draft)}
-${foldHtml(format, rendered)}
-<div class="ctrl desk fold-desk"><button type="button" id="fold-prev">Previous sheet</button><button type="button" id="unfold">Unfold</button><button type="button" id="refold">Refold</button><button type="button" id="fold-next">Next sheet</button></div>
-<div class="reader">${reader}</div>
-<div class="ctrl mob"></div>
-<script>${FOLD_JS}</script><script>${PREMIUM_JS}</script><script src="/assets/qr.js"></script><script src="/assets/viewer-chrome.js"></script></body></html>`;
+  if (format === "single" || isFoldFormat(format)) {
+    return formatBookHtml(book, format);
   }
   const script = TURN_JS.replace("PAGES", String(pages.length)).replace("LAST", String(lastTurnIndex(pages.length)));
   return `${headHtml(book, "")}<body${viewerBodyAttrs(draft)}>

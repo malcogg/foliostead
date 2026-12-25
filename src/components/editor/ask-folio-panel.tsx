@@ -11,18 +11,20 @@ export function AskFolioPanel({
   onAsk,
   onUndo,
   canUndo,
+  embedded = false,
 }: {
   open: boolean;
   onClose: () => void;
   onAsk: (prompt: string) => void;
   onUndo: () => void;
   canUndo: boolean;
+  embedded?: boolean;
 }) {
   const toast = useToast();
   const [prompt, setPrompt] = useState("");
   if (!open) return null;
   return (
-    <aside className="flex w-[280px] shrink-0 flex-col border-l border-white/10 bg-[#141518] text-white max-[980px]:hidden" aria-label="Ask Folio">
+    <aside className={embedded ? "flex min-h-0 flex-1 flex-col bg-[#141518] text-white" : "flex w-[280px] shrink-0 flex-col border-l border-white/10 bg-[#141518] text-white max-[980px]:hidden"} aria-label="Ask Folio">
       <div className="flex h-12 items-center gap-2 px-3">
         <Sparkles aria-hidden size={15} />
         <b className="text-[13px]">Ask Folio</b>

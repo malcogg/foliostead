@@ -1,5 +1,6 @@
 export const BOOK_FORMATS = [
   { id: "flipbook", label: "Multi-page 3D Flipbook", preview: "Buyers turn portrait pages on a phone or desktop, then open the same book as a live link." },
+  { id: "single", label: "Single page", preview: "An 8.5 × 11 inch feature sheet on desktop, and a native 390px page on a phone." },
   { id: "trifold", label: "Letter tri-fold", preview: "A letter sheet with two folds that opens into three panels a buyer can hold." },
   { id: "gatefold", label: "Gatefold", preview: "Two outer panels swing open to a wide center spread." },
   { id: "double-gatefold", label: "Double gatefold", preview: "Four outer panels open onto a wide interior story." },
@@ -24,10 +25,13 @@ export function formatLabel(format: BookFormat) {
   return BOOK_FORMATS.find((item) => item.id === format)?.label ?? "Multi-page 3D Flipbook";
 }
 
+export function isFoldFormat(format: BookFormat) {
+  return format !== "flipbook" && format !== "single";
+}
+
 /** Panel count on one printed sheet. Extra pages continue on the next sheet. */
 export function formatPanelCount(format: BookFormat) {
   if (format === "trifold" || format === "gatefold") return 3;
-  if (format === "double-gatefold") return 5;
-  if (format === "accordion" || format === "double-parallel" || format === "french") return 4;
+  if (format === "double-gatefold" || format === "accordion" || format === "double-parallel" || format === "french") return 4;
   return 0;
 }

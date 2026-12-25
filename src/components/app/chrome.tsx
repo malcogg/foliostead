@@ -13,14 +13,14 @@ export function appButtonClass(kind: "light" | "dark" | "accent" = "light", size
   );
 }
 
-export const mainClass = "flex-1 px-7 py-7 max-[760px]:px-4 max-[760px]:pb-10 max-[760px]:pt-5";
+export const mainClass = "flex-1 px-7 py-7 max-[768px]:px-4 max-[768px]:pb-10 max-[768px]:pt-5";
 
 const titleClass =
   "font-serif text-[28px] font-[350] leading-[1.15] tracking-[-0.015em] max-[760px]:text-[23px]";
 
 export function PageHeader({ title, action }: { title: string; action?: React.ReactNode }) {
   return (
-    <header className="sticky top-0 z-20 hidden h-14 items-center gap-3 border-b border-line bg-paper px-7 min-[761px]:flex">
+    <header className="sticky top-0 z-20 hidden h-14 items-center gap-3 border-b border-line bg-paper px-7 min-[769px]:flex">
       <b className="text-[15px]">{title}</b>
       <span className="flex-1" />
       {action}
@@ -30,7 +30,7 @@ export function PageHeader({ title, action }: { title: string; action?: React.Re
 
 export function MobileTitle({ title, action }: { title: string; action?: React.ReactNode }) {
   return (
-    <div className="mb-3.5 flex flex-wrap items-center gap-2 min-[761px]:hidden">
+    <div className="mb-3.5 flex flex-wrap items-center gap-2 min-[769px]:hidden">
       <h2 className={titleClass}>{title}</h2>
       {action ? <span className="ml-auto">{action}</span> : null}
     </div>

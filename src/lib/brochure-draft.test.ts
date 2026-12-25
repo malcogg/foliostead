@@ -248,6 +248,7 @@ describe("readStyle", () => {
   it("keeps a stored fold format and design", () => {
     const style = readStyle({ format: "french", design: "coastal" });
     expect(style.format).toBe("french");
+    expect(readStyle({ format: "single" }).format).toBe("single");
     expect(style.design).toBe("coastal");
   });
 });

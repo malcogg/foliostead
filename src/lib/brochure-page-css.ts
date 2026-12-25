@@ -50,4 +50,10 @@ body{font-family:Inter,-apple-system,"Segoe UI",sans-serif;background:#ECEBE7;co
 .fold.french:not(.open) .panel:nth-child(4){transform:rotateX(-10deg) rotateY(-8deg) translateZ(-24px);z-index:2}
 .fold[hidden]{display:none!important}
 @media (max-width:760px){.fold-stage,.ctrl.fold-desk{display:none}}
+.format-stage{display:flex;justify-content:center;align-items:center;min-height:calc(100vh - 140px);padding:16px;overflow:hidden}
+.format-fit{position:relative;overflow:hidden}
+.format-sheet{transform-origin:top left}
+.format-mob{width:100%;max-width:390px;margin:0 auto}
+.format-ctrl{display:flex}
+@media (max-width:640px){.format-desk{display:none!important}.format-mob{display:block!important}}
 `;

@@ -31,11 +31,12 @@ type SidebarProps = {
   preferCollapsed?: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  className?: string;
 };
 
 const STORAGE_KEY = "fs-side";
 
-export function Sidebar({ groups, footer = [], account = null, create = null, currentId, preferCollapsed = false, open, onOpenChange }: SidebarProps) {
+export function Sidebar({ groups, footer = [], account = null, create = null, currentId, preferCollapsed = false, open, onOpenChange, className }: SidebarProps) {
   const toast = useToast();
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
@@ -45,7 +46,7 @@ export function Sidebar({ groups, footer = [], account = null, create = null, cu
 
   useEffect(() => {
     const stored = localStorage.getItem(STORAGE_KEY);
-    const query = window.matchMedia("(max-width: 760px)");
+    const query = window.matchMedia("(max-width: 768px)");
     const apply = () => setMobile(query.matches);
     // Server HTML stays expanded. Storage and the viewport are applied after paint.
     // eslint-disable-next-line react-hooks/set-state-in-effect -- must not read localStorage during render
@@ -126,7 +127,7 @@ export function Sidebar({ groups, footer = [], account = null, create = null, cu
         type="button"
         aria-label="Dismiss menu"
         data-backdrop="true"
-        className="fixed inset-0 z-20 bg-ink/45 min-[761px]:hidden"
+        className="fixed inset-0 z-20 bg-ink/45 min-[769px]:hidden"
         onClick={() => onOpenChange(false)}
       />
     ) : null}
@@ -142,12 +143,13 @@ export function Sidebar({ groups, footer = [], account = null, create = null, cu
       hidden={hidden ? true : undefined}
       className={cn(
         "fs-side flex w-[216px] flex-col gap-0.5 border-r border-line bg-panel px-2.5 py-3 motion-reduce:transition-none",
-        "min-[761px]:sticky min-[761px]:top-0 min-[761px]:h-screen",
-        "max-[760px]:fixed max-[760px]:inset-y-0 max-[760px]:left-0 max-[760px]:z-30 max-[760px]:shadow-float",
-        collapsed && "min-[761px]:w-[62px]",
+        "min-[769px]:sticky min-[769px]:top-0 min-[769px]:h-screen",
+        "max-[768px]:fixed max-[768px]:inset-y-0 max-[768px]:left-0 max-[768px]:z-30 max-[768px]:shadow-float",
+        collapsed && "min-[769px]:w-[62px]",
+        className,
       )}
     >
-      <div className={cn("mb-3 flex min-h-[34px] items-center justify-between", collapsed && "min-[761px]:flex-col min-[761px]:gap-2")}>
+      <div className={cn("mb-3 flex min-h-[34px] items-center justify-between", collapsed && "min-[769px]:flex-col min-[769px]:gap-2")}>
         <button
           type="button"
           className="px-1.5 text-[16px] font-bold"
@@ -186,10 +188,10 @@ export function Sidebar({ groups, footer = [], account = null, create = null, cu
               <div
                 className={cn(
                   "px-2.5 pb-1.5 pt-3.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted",
-                  collapsed && "min-[761px]:mx-2 min-[761px]:my-2.5 min-[761px]:h-px min-[761px]:bg-line min-[761px]:p-0",
+                  collapsed && "min-[769px]:mx-2 min-[769px]:my-2.5 min-[769px]:h-px min-[769px]:bg-line min-[769px]:p-0",
                 )}
               >
-                <span className={cn(collapsed && "min-[761px]:sr-only")}>{group.label}</span>
+                <span className={cn(collapsed && "min-[769px]:sr-only")}>{group.label}</span>
               </div>
             ) : null}
             {group.items.map((item) => (
