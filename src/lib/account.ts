@@ -2,6 +2,7 @@ import type { BrandColors } from "./demo/fixtures";
 import { foliosteadColors } from "./demo/fixtures";
 import { notifyPrefs } from "./demo/leads";
 import type { Row, Sql } from "./db";
+import { allowedPhotoSrc } from "./editor-pages";
 import { oneEmail } from "./guard";
 
 export const NOTIFY_IDS = notifyPrefs.map((row) => row.id);
@@ -21,6 +22,8 @@ export type AccountProfile = {
   timezone: string;
   customDomain: string;
   colors: BrandColors;
+  logoSrc: string;
+  headshotSrc: string;
   lockBrand: boolean;
   agentsEditContact: boolean;
   notify: NotifyPref[];
@@ -215,6 +218,11 @@ export function readSettingsWrite(body: unknown): SettingsWrite | null {
   return { companyName, industry, timezone: zone, customDomain, notify };
 }
 
+function profileSrc(row: Row | undefined, key: string) {
+  const src = text(row, key).trim();
+  return src && allowedPhotoSrc(src) ? src : "";
+}
+
 function fromRow(row: Row | undefined): AccountProfile | null {
   if (!row) return null;
   const notify = readNotify(row.notify) ?? defaultNotify();
@@ -232,6 +240,8 @@ function fromRow(row: Row | undefined): AccountProfile | null {
       accent: text(row, "color_accent") || foliosteadColors.accent,
       muted: text(row, "color_muted") || foliosteadColors.muted,
     },
+    logoSrc: profileSrc(row, "logo_src"),
+    headshotSrc: profileSrc(row, "headshot_src"),
     lockBrand: flag(row, "lock_brand", true),
     agentsEditContact: flag(row, "agents_edit_contact", true),
     notify,
@@ -242,7 +252,7 @@ function fromRow(row: Row | undefined): AccountProfile | null {
 export async function readAccountProfile(sql: Sql, clerkUserId: string): Promise<AccountProfile | null> {
   const rows = await sql`
     select company_name, contact_name, contact_email, contact_phone, industry, timezone, custom_domain,
-           color_paper, color_ink, color_accent, color_muted, lock_brand, agents_edit_contact, notify
+           color_paper, color_ink, color_accent, color_muted, logo_src, headshot_src, lock_brand, agents_edit_contact, notify
     from account_profile
     where clerk_user_id = ${clerkUserId}
     limit 1
@@ -300,6 +310,35 @@ export async function saveBrand(sql: Sql, clerkUserId: string, input: BrandWrite
     where account_profile.clerk_user_id = ${clerkUserId}
   `;
   await syncCompanyName(sql, clerkUserId, input.companyName);
+}
+
+export async function saveBrandMedia(
+  sql: Sql,
+  clerkUserId: string,
+  kind: "logo" | "headshot",
+  src: string,
+) {
+  if (!clerkUserId) throw new Error("missing user");
+  if (!allowedPhotoSrc(src)) throw new Error("bad_url");
+  if (kind === "logo") {
+    await sql`
+      insert into account_profile (clerk_user_id, logo_src, updated_at)
+      values (${clerkUserId}, ${src}, now())
+      on conflict (clerk_user_id) do update set
+        logo_src = excluded.logo_src,
+        updated_at = now()
+      where account_profile.clerk_user_id = ${clerkUserId}
+    `;
+    return;
+  }
+  await sql`
+    insert into account_profile (clerk_user_id, headshot_src, updated_at)
+    values (${clerkUserId}, ${src}, now())
+    on conflict (clerk_user_id) do update set
+      headshot_src = excluded.headshot_src,
+      updated_at = now()
+    where account_profile.clerk_user_id = ${clerkUserId}
+  `;
 }
 
 export async function saveSettings(sql: Sql, clerkUserId: string, input: SettingsWrite) {

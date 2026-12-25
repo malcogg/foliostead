@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { appButtonClass } from "@/components/app/chrome";
@@ -10,7 +9,7 @@ import type { BrochureDraft, DraftFacts, DraftPhoto } from "@/lib/brochure-draft
 import { cn } from "@/lib/cn";
 import { allowedPhotoSrc } from "@/lib/editor-pages";
 import { uploadBrochurePhoto } from "@/lib/photo-upload-client";
-import { saveDraft, useIntakeDraft } from "./draft-client";
+import { generateDraftPages, saveDraft, useIntakeDraft } from "./draft-client";
 import { IntakeHint } from "./hint";
 import { StepHeading, WizardFoot, WizardShell } from "./wizard-shell";
 
@@ -59,6 +58,7 @@ function DetailsPhotosFields({ persist, draft }: { persist: boolean; draft: Broc
   const [confirm, setConfirm] = useState(draft.rightsConfirmed);
   const [photos, setPhotos] = useState<DraftPhoto[]>(draft.photos);
   const [busy, setBusy] = useState(false);
+  const [preflight, setPreflight] = useState("");
   const missing = useMemo(() => {
     let count = 0;
     if (!streetAddress.trim()) count += 1;
@@ -97,6 +97,37 @@ function DetailsPhotosFields({ persist, draft }: { persist: boolean; draft: Broc
       });
       toast(persist ? "Draft saved" : "Kept on this device");
       if (next) router.push(`/new/${draft.id}/style`);
+    } catch {
+      toast("The draft was not saved.");
+    }
+  }
+
+  async function openEditor() {
+    if (!persist) {
+      router.push(editorHref(draft.id));
+      return;
+    }
+    if (!confirm) {
+      toast("Confirm these facts and photo rights.");
+      return;
+    }
+    try {
+      await saveDraft(persist, draft, {
+        streetAddress,
+        city,
+        price,
+        rightsConfirmed: confirm,
+        facts,
+        photos,
+      });
+      const generated = await generateDraftPages(persist, draft.id);
+      if (!generated.ok) {
+        setPreflight(generated.message);
+        toast(generated.message);
+        return;
+      }
+      setPreflight("");
+      router.push(editorHref(draft.id));
     } catch {
       toast("The draft was not saved.");
     }
@@ -174,6 +205,7 @@ function DetailsPhotosFields({ persist, draft }: { persist: boolean; draft: Broc
           </div>
         }
       />
+      {preflight ? <p className="mt-3 text-[13px] text-warn">{preflight}</p> : null}
       <div className="mt-6 grid items-start gap-4 min-[761px]:grid-cols-[1.5fr_1fr]">
         <div className="flex flex-col gap-4">
           <div className="rounded-card border border-line bg-card p-5">
@@ -372,9 +404,9 @@ function DetailsPhotosFields({ persist, draft }: { persist: boolean; draft: Broc
 
       <WizardFoot backHref="/new">
         <div className="flex flex-wrap gap-2">
-          <Link href={editorHref(draft.id)} className={appButtonClass("light")}>
+          <button type="button" className={appButtonClass("light")} onClick={() => void openEditor()}>
             Open in Editor
-          </Link>
+          </button>
           <button type="button" className={appButtonClass("dark")} onClick={() => void save(true)}>
             Format & Style
           </button>

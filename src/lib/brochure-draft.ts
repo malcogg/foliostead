@@ -43,6 +43,8 @@ export type DraftBrand = {
   contactName: string;
   contactPhone: string;
   contactEmail: string;
+  logoSrc?: string;
+  headshotSrc?: string;
   colors: BrandColors;
 };
 
@@ -123,6 +125,8 @@ export const emptyBrand: DraftBrand = {
   contactName: "",
   contactPhone: "",
   contactEmail: "",
+  logoSrc: "",
+  headshotSrc: "",
   colors: { ...foliosteadColors },
 };
 
@@ -263,6 +267,12 @@ export function readPhotos(value: unknown): DraftPhoto[] {
   return photos;
 }
 
+function brandSrc(value: unknown) {
+  if (typeof value !== "string") return "";
+  const src = value.trim();
+  return src && allowedPhotoSrc(src) ? src : "";
+}
+
 export function readBrand(value: unknown): DraftBrand {
   const row = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
   return {
@@ -270,6 +280,8 @@ export function readBrand(value: unknown): DraftBrand {
     contactName: clip(row.contactName, 120) ?? "",
     contactPhone: clip(row.contactPhone, 40) ?? "",
     contactEmail: clip(row.contactEmail, 120) ?? "",
+    logoSrc: brandSrc(row.logoSrc),
+    headshotSrc: brandSrc(row.headshotSrc),
     colors: colors(row.colors) ?? { ...foliosteadColors },
   };
 }
@@ -358,7 +370,7 @@ export function readDraftCreate(body: unknown): DraftCreate | null {
   if (typeof row.beds === "string") facts.beds = clip(row.beds, 40) ?? facts.beds;
   if (typeof row.baths === "string") facts.baths = clip(row.baths, 40) ?? facts.baths;
   return {
-    streetAddress: streetAddress || "Untitled draft",
+    streetAddress,
     city,
     price,
     sourceKind,
@@ -375,7 +387,7 @@ export function readDraftPatch(body: unknown): DraftPatch | null {
   if ("streetAddress" in row) {
     const streetAddress = clip(row.streetAddress, 180);
     if (streetAddress == null) return null;
-    patch.streetAddress = streetAddress || "Untitled draft";
+    patch.streetAddress = streetAddress;
   }
   if ("city" in row) {
     const city = clip(row.city, 120);
@@ -445,7 +457,7 @@ async function ensureAgent(
     insert into agent (company_id, name, email, phone, slug, clerk_user_id)
     values (
       ${companyId},
-      ${brand.contactName || "Agent"},
+      ${brand.contactName || brand.companyName || ""},
       ${brand.contactEmail},
       ${brand.contactPhone},
       ${ownerSlug(clerkUserId)},

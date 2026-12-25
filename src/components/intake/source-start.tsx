@@ -72,6 +72,8 @@ export function SourceStart({
             contactName: "",
             contactPhone: "",
             contactEmail: "",
+            logoSrc: "",
+            headshotSrc: "",
             colors: { paper: "#F6F5F1", ink: "#0C0D0F", accent: "#FF5A1F", muted: "#6B6E73" },
           },
           style: {

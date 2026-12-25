@@ -1,4 +1,5 @@
 import type { BrochureDraft, DraftPhoto } from "./brochure-draft";
+import { cleanCity, identityName, photoLabel, realFact } from "./brochure-facts";
 import { sampleBrochure } from "./demo/fixtures";
 
 export const MAX_PAGES = 200;
@@ -280,52 +281,102 @@ export function pagesFromStored(value: unknown): EditorPage[] {
   return readPages(value.slice(0, MAX_PAGES)) ?? [];
 }
 
+function listingPhotos(draft: BrochureDraft) {
+  return draft.photos.filter((photo) => !isPlanChapter(photo.chapter) && photo.src && allowedPhotoSrc(photo.src));
+}
+
+function editorPhoto(photo: DraftPhoto, caption: string, showCaption: boolean): EditorPhoto {
+  return {
+    photoId: photo.id,
+    src: photo.src && allowedPhotoSrc(photo.src) ? photo.src : "",
+    caption: emptySlot(caption),
+    showCaption,
+    cropX: 50,
+    cropY: 50,
+    cropZoom: 1,
+  };
+}
+
+function pageChrome(identity: string, mid: string, address: string) {
+  return {
+    headerLeft: emptySlot(identity),
+    headerMid: emptySlot(mid),
+    headerRight: emptySlot(address),
+  };
+}
+
 export function pagesFromDraft(draft: BrochureDraft): EditorPage[] {
-  const company = draft.brand.companyName || "Brochure";
-  const address = draft.streetAddress || "Untitled draft";
+  const identity = identityName(draft.brand);
+  const address = draft.streetAddress.trim();
+  const city = cleanCity(draft.city);
+  const photos = listingPhotos(draft);
+  const cover = photos.find((photo) => photo.cover) ?? photos[0];
+  const rest = photos.filter((photo) => photo.id !== cover?.id);
   const pages: EditorPage[] = [
     {
       id: "cover",
       hidden: false,
       layout: "cover",
-      headerLeft: emptySlot(company),
-      headerMid: emptySlot(draft.city),
-      headerRight: emptySlot(address),
-      kicker: emptySlot(draft.city, { color: "accent" }),
+      ...pageChrome(identity, city, address),
+      kicker: emptySlot(city, { color: "accent" }),
       heading: emptySlot(address),
       body: [emptySlot(draft.facts.description), emptySlot(draft.price)].filter((slot) => slot.text),
-      photos: coverPhoto(draft),
+      photos: cover ? [editorPhoto(cover, photoLabel(cover), false)] : [],
       stats: [],
     },
   ];
-  const photos = draft.photos.filter((photo) => !isPlanChapter(photo.chapter)).slice(0, MAX_PAGES - 1);
-  for (const [index, photo] of photos.entries()) {
-    pages.push(photoPage(photo, index + 2, company, address, draft));
+  let unused = rest;
+  if (draft.facts.description.trim() && pages.length < MAX_PAGES) {
+    const splitPhoto = unused[0];
+    unused = splitPhoto ? unused.slice(1) : unused;
+    pages.push({
+      id: "editorial",
+      hidden: false,
+      layout: splitPhoto ? "editorial" : "text",
+      ...pageChrome(identity, "The residence", address),
+      kicker: emptySlot("The residence", { color: "accent" }),
+      heading: emptySlot(address),
+      body: [emptySlot(draft.facts.description)].filter((slot) => slot.text),
+      photos: splitPhoto ? [editorPhoto(splitPhoto, photoLabel(splitPhoto), true)] : [],
+      stats: [],
+    });
   }
-  if (pages.length === 1 && (draft.facts.beds || draft.facts.baths || draft.facts.sqft)) {
-    pages.push(factsPage(draft, company, address));
+  for (let index = 0; index < unused.length && pages.length < MAX_PAGES - 1; index += 4) {
+    const chunk = unused.slice(index, index + 4);
+    pages.push({
+      id: `gallery-${index + 1}`,
+      hidden: false,
+      layout: "gallery",
+      ...pageChrome(identity, photoLabel(chunk[0]!), address),
+      kicker: emptySlot(photoLabel(chunk[0]!), { color: "accent" }),
+      heading: emptySlot(photoLabel(chunk[0]!)),
+      body: [],
+      photos: chunk.map((photo) => editorPhoto(photo, photoLabel(photo), true)),
+      stats: [],
+    });
+  }
+  const stats = draftStats(draft);
+  if (stats.length && pages.length < MAX_PAGES - 1) {
+    pages.push({
+      id: "facts",
+      hidden: false,
+      layout: "stats",
+      ...pageChrome(identity, "Highlights", address),
+      kicker: emptySlot("Highlights", { color: "accent" }),
+      heading: emptySlot(address),
+      body: [],
+      photos: [],
+      stats,
+    });
   }
   const planSrc = planPhotoSrc(draft.photos);
-  if (planSrc && pages.length < MAX_PAGES) {
-    pages.push(planPage(planSrc, company, address));
+  if (planSrc && pages.length < MAX_PAGES - 1) {
+    pages.push(planPage(planSrc, identity, address));
+  }
+  if (pages.length < MAX_PAGES) {
+    pages.push(backPage(draft, identity, address));
   }
   return pages.slice(0, MAX_PAGES);
-}
-
-function coverPhoto(draft: BrochureDraft): EditorPhoto[] {
-  const photo = draft.photos.find((item) => item.cover && item.src && allowedPhotoSrc(item.src) && !isPlanChapter(item.chapter));
-  if (!photo?.src) return [];
-  return [
-    {
-      photoId: photo.id,
-      src: photo.src,
-      caption: emptySlot(photo.name),
-      showCaption: false,
-      cropX: 50,
-      cropY: 50,
-      cropZoom: 1,
-    },
-  ];
 }
 
 function planPage(src: string, company: string, address: string): EditorPage {
@@ -333,9 +384,7 @@ function planPage(src: string, company: string, address: string): EditorPage {
     id: "plan",
     hidden: false,
     layout: "plan",
-    headerLeft: emptySlot(company),
-    headerMid: emptySlot("Floor plan"),
-    headerRight: emptySlot(address),
+    ...pageChrome(company, "Floor plan", address),
     kicker: emptySlot("Floor plan", { color: "accent" }),
     heading: emptySlot("Floor plan / site map"),
     body: [],
@@ -354,61 +403,56 @@ function planPage(src: string, company: string, address: string): EditorPage {
   };
 }
 
-function photoPage(
-  photo: DraftPhoto,
-  n: number,
-  company: string,
-  address: string,
-  draft: BrochureDraft,
-): EditorPage {
+function backPage(draft: BrochureDraft, identity: string, address: string): EditorPage {
+  const name = draft.brand.contactName.trim() || identity;
+  const lines = [draft.brand.companyName, draft.brand.contactPhone, draft.brand.contactEmail, draft.facts.phone, draft.facts.email]
+    .map((value) => value.trim())
+    .filter(Boolean);
+  const photos: EditorPhoto[] = [];
+  const headshot = draft.brand.headshotSrc && allowedPhotoSrc(draft.brand.headshotSrc) ? draft.brand.headshotSrc : "";
+  const logo = draft.brand.logoSrc && allowedPhotoSrc(draft.brand.logoSrc) ? draft.brand.logoSrc : "";
+  if (headshot) {
+    photos.push({
+      photoId: "headshot",
+      src: headshot,
+      caption: emptySlot(name),
+      showCaption: false,
+      cropX: 50,
+      cropY: 50,
+      cropZoom: 1,
+    });
+  }
+  if (logo && photos.length < 2) {
+    photos.push({
+      photoId: "logo",
+      src: logo,
+      caption: emptySlot(draft.brand.companyName),
+      showCaption: false,
+      cropX: 50,
+      cropY: 50,
+      cropZoom: 1,
+    });
+  }
   return {
-    id: `photo-${photo.id}`.slice(0, 40),
+    id: "back",
     hidden: false,
-    layout: "bleed",
-    headerLeft: emptySlot(company),
-    headerMid: emptySlot(photo.chapter),
-    headerRight: emptySlot(address),
-    kicker: emptySlot(photo.chapter, { color: "accent" }),
-    heading: emptySlot(photo.name),
-    body: [],
-    photos: [
-      {
-        photoId: photo.id,
-        src: photo.src && allowedPhotoSrc(photo.src) ? photo.src : "",
-        caption: emptySlot(photo.name),
-        showCaption: true,
-        cropX: 50,
-        cropY: 50,
-        cropZoom: 1,
-      },
-    ],
-    stats: n === 2 ? draftStats(draft) : [],
-  };
-}
-
-function factsPage(draft: BrochureDraft, company: string, address: string): EditorPage {
-  return {
-    id: "facts",
-    hidden: false,
-    layout: "split",
-    headerLeft: emptySlot(company),
-    headerMid: emptySlot("The residence"),
-    headerRight: emptySlot(address),
-    kicker: emptySlot("The residence", { color: "accent" }),
-    heading: emptySlot(address),
-    body: [emptySlot(draft.facts.description)].filter((slot) => slot.text),
-    photos: [],
-    stats: draftStats(draft),
+    layout: "back",
+    ...pageChrome(identity, name, address),
+    kicker: emptySlot(draft.brand.companyName, { color: "accent" }),
+    heading: emptySlot(name),
+    body: lines.map((line) => emptySlot(line)),
+    photos,
+    stats: [],
   };
 }
 
 function draftStats(draft: BrochureDraft): EditorStat[] {
   const rows: [string, string][] = [
-    [draft.facts.beds, "Bedrooms"],
-    [draft.facts.baths, "Baths"],
-    [draft.facts.sqft, "Square feet"],
-    [draft.facts.built, "Built"],
-    [draft.facts.pricePerSqft, "Per sq ft"],
+    [realFact(draft.facts.beds), "Bedrooms"],
+    [realFact(draft.facts.baths), "Baths"],
+    [realFact(draft.facts.sqft), "Square feet"],
+    [realFact(draft.facts.built), "Built"],
+    [realFact(draft.facts.pricePerSqft), "Per sq ft"],
   ];
   return rows
     .filter(([value]) => value)
@@ -558,6 +602,8 @@ export function sampleEditorDraft(): BrochureDraft {
       contactName: "",
       contactPhone: "",
       contactEmail: "",
+      logoSrc: "",
+      headshotSrc: "",
       colors: { paper: "#FBFAF7", ink: "#101B3A", accent: "#B08D4C", muted: "#5E6B66" },
     },
     style: {

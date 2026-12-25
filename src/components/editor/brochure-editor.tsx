@@ -266,6 +266,36 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
     if (!persist) toast("Sign in to keep this brochure on your account.");
   }
 
+  async function rebuildPages() {
+    if (!persist) {
+      toast("Rebuild is not connected yet.");
+      return;
+    }
+    try {
+      const response = await fetch(`/api/brochures/${draft.id}/rebuild`, { method: "POST" });
+      const body = (await response.json()) as {
+        ok?: boolean;
+        draft?: BrochureDraft;
+        errors?: { message: string }[];
+      };
+      if (response.status === 503) {
+        toast("Rebuild is not connected yet.");
+        return;
+      }
+      if (!response.ok || !body.ok || !body.draft) {
+        toast(body.errors?.map((error) => error.message).join(" ") || "The pages were not rebuilt.");
+        return;
+      }
+      remember();
+      setDraft(body.draft);
+      setPages(body.draft.pages);
+      setIndex(0);
+      toast("Pages rebuilt from the listing.");
+    } catch {
+      toast("The pages were not rebuilt.");
+    }
+  }
+
   async function publishBook() {
     if (!persist) {
       toast("Publish is not connected yet.");
@@ -280,13 +310,18 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
       });
       if (!saved) return;
       const response = await fetch(`/api/brochures/${draft.id}/publish`, { method: "POST" });
-      const body = (await response.json()) as { ok?: boolean; url?: string; draft?: BrochureDraft };
+      const body = (await response.json()) as {
+        ok?: boolean;
+        url?: string;
+        draft?: BrochureDraft;
+        errors?: { message: string }[];
+      };
       if (response.status === 503) {
         toast("Publish is not connected yet.");
         return;
       }
       if (!response.ok || !body.ok || !body.url || !body.draft) {
-        toast("The brochure was not published.");
+        toast(body.errors?.map((error) => error.message).join(" ") || "The brochure was not published.");
         return;
       }
       setDraft(body.draft);
@@ -733,6 +768,9 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
         <IconButton label="Share · link, QR, embed" onClick={() => setShareOpen(true)}>
           <Share2 aria-hidden size={18} strokeWidth={1.8} />
         </IconButton>
+        <button type="button" className={appButtonClass("light", "sm")} onClick={() => void rebuildPages()}>
+          Rebuild pages from listing
+        </button>
         <button type="button" className={appButtonClass("accent", "sm")} onClick={() => void publishBook()}>
           <Send aria-hidden size={14} strokeWidth={1.8} /> Publish
         </button>

@@ -57,3 +57,20 @@ export async function saveDraft(persist: boolean, draft: BrochureDraft, patch: D
   if (!response.ok || !body.draft) throw new Error("not_saved");
   return body.draft;
 }
+
+export async function generateDraftPages(persist: boolean, draftId: string) {
+  if (!persist) return { ok: true as const };
+  const response = await fetch(`/api/brochures/${draftId}/generate`, { method: "POST" });
+  const body = (await response.json()) as {
+    ok?: boolean;
+    error?: string;
+    errors?: { message: string }[];
+    draft?: BrochureDraft;
+  };
+  if (response.status === 503) return { ok: false as const, message: "Page generation is not connected yet." };
+  if (!response.ok || !body.ok) {
+    const message = body.errors?.map((error) => error.message).join(" ") || "The pages were not generated.";
+    return { ok: false as const, message };
+  }
+  return { ok: true as const, draft: body.draft };
+}

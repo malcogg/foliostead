@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useContext, useMemo, useState } from "react";
+import { createContext, useContext, useMemo, useRef, useState } from "react";
+import { allowedPhotoSrc } from "@/lib/editor-pages";
 import { appButtonClass } from "@/components/app/chrome";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
@@ -31,6 +32,8 @@ export type BrandProfile = {
   colors?: BrandColors;
   lockBrand?: boolean;
   agentsEditContact?: boolean;
+  logoSrc?: string;
+  headshotSrc?: string;
 };
 
 const sampleProfile: BrandProfile = {
@@ -49,6 +52,8 @@ type BrandDraft = {
   colors: BrandColors;
   lock: boolean;
   ownContact: boolean;
+  logoSrc: string;
+  headshotSrc: string;
 };
 
 const BrandDraftContext = createContext<{
@@ -79,6 +84,8 @@ export function BrandKitProvider({
     colors: profile.colors ?? (profile.sample ? activeLifeColors : foliosteadColors),
     lock: profile.lockBrand ?? true,
     ownContact: profile.agentsEditContact ?? true,
+    logoSrc: profile.logoSrc ?? "",
+    headshotSrc: profile.headshotSrc ?? "",
   });
   const value = useMemo(() => ({ persist, draft, setDraft }), [persist, draft]);
   return <BrandDraftContext.Provider value={value}>{children}</BrandDraftContext.Provider>;
@@ -166,27 +173,7 @@ export function BrandKitEditor({ profile = sampleProfile }: { profile?: BrandPro
               onChange={(email) => setDraft((current) => ({ ...current, email }))}
             />
           </div>
-          {profile.sample ? (
-            <div className="mt-4 flex flex-wrap items-center gap-3.5">
-              <img
-                src={sampleAgent.photo}
-                alt=""
-                className="size-[52px] rounded-full object-cover object-[center_18%]"
-              />
-              <div className="rounded-[10px] bg-navy px-3 py-2">
-                <img src={sampleAgent.logo} alt="Active Life Properties" className="h-8 w-auto" />
-              </div>
-              <button type="button" className={appButtonClass("light", "sm")} onClick={() => toast("Nothing was stored.")}>
-                Upload
-              </button>
-            </div>
-          ) : (
-            <div className="mt-4">
-              <button type="button" className={appButtonClass("light", "sm")} onClick={() => toast("Nothing was stored.")}>
-                Upload
-              </button>
-            </div>
-          )}
+          <BrandMediaUploads sample={profile.sample} persist={persist} />
         </section>
 
         <section className="rounded-card border border-line bg-card p-5">
@@ -278,6 +265,100 @@ export function BrandKitEditor({ profile = sampleProfile }: { profile?: BrandPro
           </div>
         </section>
       </div>
+    </div>
+  );
+}
+
+function BrandMediaUploads({ sample, persist }: { sample: boolean; persist: boolean }) {
+  const toast = useToast();
+  const { draft, setDraft } = useBrandDraft();
+  const logoRef = useRef<HTMLInputElement>(null);
+  const headshotRef = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function upload(kind: "logo" | "headshot", file: File | undefined) {
+    if (!file) return;
+    if (!persist) {
+      toast("Nothing was stored.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const body = new FormData();
+      body.set("kind", kind);
+      body.set("file", file);
+      const response = await fetch("/api/account/brand/media", { method: "POST", body });
+      const payload = (await response.json()) as { ok?: boolean; src?: string };
+      if (response.status === 503) {
+        toast("Upload is not connected yet.");
+        return;
+      }
+      if (!response.ok || !payload.ok || !payload.src || !allowedPhotoSrc(payload.src)) {
+        toast("The image was not saved.");
+        return;
+      }
+      setDraft((current) =>
+        kind === "logo" ? { ...current, logoSrc: payload.src! } : { ...current, headshotSrc: payload.src! },
+      );
+      toast("Saved");
+    } catch {
+      toast("The image was not saved.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const headshot = sample ? sampleAgent.photo : draft.headshotSrc;
+  const logo = sample ? sampleAgent.logo : draft.logoSrc;
+
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-3.5">
+      {headshot && (sample || allowedPhotoSrc(headshot)) ? (
+        <img src={headshot} alt="" className="size-[52px] rounded-full object-cover object-[center_18%]" />
+      ) : null}
+      {logo && (sample || allowedPhotoSrc(logo)) ? (
+        <div className="rounded-[10px] bg-navy px-3 py-2">
+          <img src={logo} alt="" className="h-8 w-auto" />
+        </div>
+      ) : null}
+      <input
+        ref={headshotRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        hidden
+        onChange={(event) => void upload("headshot", event.target.files?.[0])}
+      />
+      <input
+        ref={logoRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        hidden
+        onChange={(event) => void upload("logo", event.target.files?.[0])}
+      />
+      {sample || !persist ? (
+        <button type="button" className={appButtonClass("light", "sm")} onClick={() => toast("Nothing was stored.")}>
+          Upload
+        </button>
+      ) : (
+        <>
+          <button
+            type="button"
+            className={appButtonClass("light", "sm")}
+            disabled={busy}
+            onClick={() => headshotRef.current?.click()}
+          >
+            Upload headshot
+          </button>
+          <button
+            type="button"
+            className={appButtonClass("light", "sm")}
+            disabled={busy}
+            onClick={() => logoRef.current?.click()}
+          >
+            Upload logo
+          </button>
+        </>
+      )}
     </div>
   );
 }

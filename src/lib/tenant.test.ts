@@ -135,7 +135,7 @@ describe("tenant reads", () => {
         price: "$100,000",
         kind: "custom",
         status: "draft",
-        pages: 1,
+        pages: 2,
         photo: "",
         flipSlug: null,
       },

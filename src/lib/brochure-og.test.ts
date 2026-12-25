@@ -58,6 +58,43 @@ describe("brochure OG cards", () => {
     expect(card.cover).toContain("/assets/listings/lake-shore-1008/");
     expect(card.peek).toContain("/assets/listings/lake-shore-1008/");
   });
+
+  it("drops Brochure, a ZIP-only city, and zero facts from a self-serve card", () => {
+    const draft: BrochureDraft = {
+      id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      streetAddress: "10 Owner Lane",
+      city: "23889",
+      price: "$100,000",
+      kind: "draft-bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      status: "live",
+      sourceKind: "manual",
+      sourceUrl: "",
+      rightsConfirmed: true,
+      facts: { ...emptyFacts, beds: "0", baths: "0", sqft: "1200" },
+      photos: [],
+      brand: { ...emptyBrand, contactName: "Ada", companyName: "Owner Co" },
+      style: {
+        layout: "wide",
+        theater: true,
+        links: true,
+        wide: true,
+        chapters: true,
+        readingLight: true,
+        dragTurn: true,
+        photoMotion: true,
+        format: "flipbook",
+        design: "editorial",
+        matchingPdf: true,
+      },
+      pages: sampleEditorPages().slice(0, 2),
+    };
+    const card = brochureOgCardFromDraft(draft);
+    expect(card.title).toBe("10 Owner Lane");
+    expect(card.detail).toContain("1200 sq ft");
+    expect(card.detail).not.toContain("23889");
+    expect(card.detail).not.toMatch(/\b0\b/);
+    expect(card.title).not.toBe("Brochure");
+  });
 });
 
 describe("withShareMeta", () => {

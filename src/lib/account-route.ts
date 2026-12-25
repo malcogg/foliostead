@@ -1,7 +1,7 @@
 import { auth } from "@clerk/nextjs/server";
 import { clerkConfigured } from "./payments";
 
-export function accountJson(body: { ok: false; error: string } | { ok: true }, status: number) {
+export function accountJson(body: unknown, status: number) {
   return Response.json(body, { status, headers: { "cache-control": "no-store" } });
 }
 
