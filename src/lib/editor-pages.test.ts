@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { emptyBrand, emptyFacts, type BrochureDraft } from "./brochure-draft";
-import { cleanSlotText, pagesFromDraft, pagesFromStored, readPages, sampleEditorPages } from "./editor-pages";
+import {
+  applyLayoutAtomic,
+  cleanSlotText,
+  deletePageAtomic,
+  pagesFromDraft,
+  pagesFromStored,
+  readPages,
+  sampleEditorPages,
+} from "./editor-pages";
 
 describe("editor pages", () => {
   it("strips markup from slot text", () => {
@@ -33,8 +41,8 @@ describe("editor pages", () => {
   });
 
   it("allows four photos on a gallery page and rejects a third photo on split", () => {
-    const base = sampleEditorPages()[5];
-    const four = [base.photos[0], base.photos[1], base.photos[0], base.photos[1]];
+    const base = sampleEditorPages()[3]!;
+    const four = [base.photos[0]!, base.photos[1]!, base.photos[0]!, base.photos[1]!];
     expect(readPages([{ ...base, layout: "gallery", photos: four }])?.[0]?.photos).toHaveLength(4);
     expect(readPages([{ ...base, layout: "split", photos: four.slice(0, 3) }])).toBeNull();
   });
@@ -95,7 +103,9 @@ describe("editor pages", () => {
     expect(withPlan.filter((page) => page.layout === "bleed")).toHaveLength(0);
     expect(withPlan[0]?.photos[0]?.src).toBe("/assets/listings/lake-shore-1008/living.webp");
     expect(withPlan.some((page) => page.layout === "back")).toBe(true);
-    expect(withPlan.find((page) => page.layout === "back")?.photos).toEqual([]);
+    expect(withPlan.find((page) => page.layout === "back")?.photos[0]?.src).toBe(
+      "/assets/listings/lake-shore-1008/living.webp",
+    );
     const branded = pagesFromDraft({
       ...draft,
       brand: {
@@ -108,6 +118,7 @@ describe("editor pages", () => {
     });
     expect(branded.find((page) => page.layout === "back")?.photos.map((photo) => photo.src)).toEqual([
       "/assets/listings/lake-shore-1008/living.webp",
+      "/assets/listings/lake-shore-1008/living.webp",
       "/assets/listings/lake-shore-1008/kitchen.webp",
     ]);
     const rejected = pagesFromDraft({
@@ -118,7 +129,7 @@ describe("editor pages", () => {
         headshotSrc: "/assets/agents/matthew.webp",
       },
     });
-    expect(rejected.find((page) => page.layout === "back")?.photos).toEqual([]);
+    expect(rejected.find((page) => page.layout === "back")?.photos.map((photo) => photo.photoId)).toEqual(["living"]);
   });
 
   it("never uses a filename heading, a zero stat, a ZIP city, or Brochure", () => {
@@ -172,8 +183,30 @@ describe("editor pages", () => {
     expect(pages.flatMap((page) => page.photos.map((photo) => photo.src))).toEqual([
       "/assets/listings/lake-shore-1008/living.webp",
       "/assets/listings/lake-shore-1008/kitchen.webp",
+      "/assets/listings/lake-shore-1008/kitchen.webp",
+      "/assets/listings/lake-shore-1008/living.webp",
     ]);
-    expect(pages.find((page) => page.layout === "stats")?.stats.map((stat) => stat.value.text)).toEqual(["2"]);
+    expect(pages.find((page) => page.layout === "residence" || page.layout === "text")?.stats.map((stat) => stat.value.text)).toEqual([
+      "2",
+    ]);
     expect(pages.some((page) => page.headerLeft.text === "Brochure")).toBe(false);
+    expect(pages.some((page) => page.photos.some((photo) => photo.caption.text === "Gallery"))).toBe(false);
+  });
+
+  it("keeps spread pairs atomic when changing layout or deleting a page", () => {
+    const pages = sampleEditorPages();
+    expect(pages[1]?.layout).toBe("spread");
+    expect(pages[2]?.layout).toBe("spread");
+    const opened = applyLayoutAtomic(pages, 1, "essay", pages[1]!.photos);
+    expect(opened[1]?.layout).toBe("essay");
+    expect(opened[2]?.layout).toBe("essay");
+    expect(opened.some((page) => page.layout === "spread" && page.spreadId === "s1")).toBe(false);
+    const paired = applyLayoutAtomic(opened, 1, "spread", opened[1]!.photos);
+    expect(paired[1]?.layout).toBe("spread");
+    expect(paired[2]?.layout).toBe("spread");
+    expect(paired[1]?.spreadId).toBe(paired[2]?.spreadId);
+    const trimmed = deletePageAtomic(paired, 1);
+    expect(trimmed).toHaveLength(pages.length - 2);
+    expect(trimmed[1]?.layout).not.toBe("spread");
   });
 });

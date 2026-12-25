@@ -8,7 +8,7 @@ test("editor interactions", async ({ page }, info) => {
     await expect(page.locator("aside[data-collapsed=true]")).toBeVisible();
   }
 
-  await page.locator("[data-kind=Heading]").click();
+  await page.getByRole("heading", { name: "The water is on the balcony." }).click();
   await expect(page.getByRole("toolbar", { name: "Text format" })).toBeVisible();
   await expect(page.getByRole("toolbar", { name: "Text format" })).toContainText("Heading");
   await page.getByRole("button", { name: "Italic (⌘I)" }).click();
@@ -24,8 +24,8 @@ test("editor interactions", async ({ page }, info) => {
   await expect(page.locator("#pg")).toHaveClass(/w-\[816px\]/);
 
   await page.getByRole("button", { name: "Page layout" }).click();
-  await page.getByRole("button", { name: "Full-bleed photo" }).click();
-  await expect(page.locator("#pg")).toHaveAttribute("data-layout", "bleed");
+  await page.getByRole("button", { name: "Essay" }).click();
+  await expect(page.locator("#pg")).toHaveAttribute("data-layout", "essay");
 
   await page.getByRole("button", { name: "Page 7" }).click();
   await expect(page.getByText("7 / 15", { exact: true })).toBeVisible();

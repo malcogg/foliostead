@@ -211,7 +211,7 @@ test("editor text toolbar", async ({ page }, info) => {
   await page.addInitScript(() => localStorage.setItem("fs-side", "collapsed"));
   await page.goto("/app/brochures/local/edit");
   await appReady(page, "/app/brochures/local/edit");
-  await page.locator("[data-kind=Heading]").click();
+  await page.getByRole("heading", { name: "The water is on the balcony." }).click();
   await expect(page.getByRole("toolbar", { name: "Text format" })).toBeVisible();
   await settle(page);
   await compare(page, "app-editor-text-toolbar.png", "/app/brochures/local/edit", "desktop");
@@ -235,7 +235,7 @@ test("editor layout popover", async ({ page }, info) => {
   await page.goto("/app/brochures/local/edit");
   await appReady(page, "/app/brochures/local/edit");
   await page.getByRole("button", { name: "Page layout" }).click();
-  await expect(page.getByRole("button", { name: "Full-bleed photo" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Residence" })).toBeVisible();
   await settle(page);
   await compare(page, "app-editor-layout-popover.png", "/app/brochures/local/edit", "desktop");
 });

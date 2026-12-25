@@ -1,15 +1,15 @@
+import { createElement } from "react";
+import { FlagshipPage } from "@/components/brochure/flagship-page";
+import { renderFlagshipHtml } from "./render-flagship-html";
 import type { BrochureDraft } from "./brochure-draft";
 import { readableOn } from "./brochure-contrast";
 import { designTokens } from "./brochure-designs";
 import { cleanCity, identityName, realFact } from "./brochure-facts";
 import { formatPanelCount, readBookFormat, type BookFormat } from "./brochure-formats";
+import { FLAGSHIP_PAGE_CSS } from "./flagship-css";
 import { PAGE_CSS } from "./brochure-page-css";
-import { allowedPhotoSrc, type EditorPage, type EditorPhoto, type PageLayout, type SlotColor, type TextSlot } from "./editor-pages";
+import { allowedPhotoSrc, type EditorPage } from "./editor-pages";
 import type { LiveBook } from "./live-book";
-
-function isBleedLike(layout: PageLayout) {
-  return layout === "bleed" || layout === "hero" || layout === "cover";
-}
 
 export function escapeHtml(value: string) {
   return value
@@ -20,57 +20,16 @@ export function escapeHtml(value: string) {
     .replaceAll("'", "&#39;");
 }
 
-function slotColor(color: SlotColor, draft: BrochureDraft) {
-  const paper = designTokens(draft.style.design).paper;
-  if (color === "accent") return readableOn(draft.brand.colors.accent, paper);
-  if (color === "muted") return readableOn(draft.brand.colors.muted, paper);
-  if (color === "orange") return readableOn("#FF5A1F", paper);
-  return readableOn(draft.brand.colors.ink, paper);
-}
-
-function slotHtml(slot: TextSlot, draft: BrochureDraft, tag: string, className: string) {
-  if (!slot.text) return "";
-  const style = [
-    `color:${escapeHtml(slotColor(slot.color, draft))}`,
-    slot.bold ? "font-weight:700" : "",
-    slot.italic ? "font-style:italic" : "",
-    slot.align === "center" ? "text-align:center" : "",
-    slot.size ? `font-size:${1 + slot.size * 0.12}em` : "",
-  ]
-    .filter(Boolean)
-    .join(";");
-  return `<${tag} class="${className}" style="${style}">${escapeHtml(slot.text)}</${tag}>`;
-}
-
-function photoHtml(photo: EditorPhoto) {
-  if (!photo.src || !allowedPhotoSrc(photo.src)) return "";
-  const caption =
-    photo.showCaption && photo.caption.text
-      ? `<figcaption>${escapeHtml(photo.caption.text)}</figcaption>`
-      : "";
-  return `<figure><img src="${escapeHtml(photo.src)}" alt="" style="object-position:${photo.cropX}% ${photo.cropY}%;transform:scale(${photo.cropZoom})">${caption}</figure>`;
-}
-
 function pageHtml(page: EditorPage, draft: BrochureDraft, pageNumber: number, pageCount: number) {
-  const visiblePhotos = isBleedLike(page.layout) ? page.photos.slice(0, 1) : page.photos;
-  const photos = visiblePhotos.map(photoHtml).filter(Boolean).join("");
-  const stats = page.stats
-    .filter((stat) => realFact(stat.value.text))
-    .map(
-      (stat) =>
-        `<div class="pg-stat">${slotHtml(stat.value, draft, "b", "pg-stat-value")}${slotHtml(stat.label, draft, "span", "pg-stat-label")}</div>`,
-    )
-    .join("");
-  const body = page.body.map((slot) => slotHtml(slot, draft, "p", "pg-body")).join("");
-  const hidePhotos = page.layout === "text" || page.layout === "stats" || !photos;
-  const photoCount = visiblePhotos.filter((photo) => photo.src && allowedPhotoSrc(photo.src)).length;
-  return `<article class="pg" data-layout="${page.layout}" data-design="${draft.style.design}" data-photos="${photoCount}">
-    <header class="pg-head">${slotHtml(page.headerLeft, draft, "span", "")}${slotHtml(page.headerMid, draft, "span", "")}${slotHtml(page.headerRight, draft, "span", "")}</header>
-    <div class="pg-copy">${slotHtml(page.kicker, draft, "div", "pg-kicker")}${slotHtml(page.heading, draft, "h2", "pg-heading")}${body}</div>
-    ${hidePhotos ? "" : `<div class="pg-photos">${photos}</div>`}
-    <div class="pg-stats">${stats}</div>
-    <footer class="pg-foot"><b>${escapeHtml(page.headerLeft.text)}</b><span>${escapeHtml(page.headerRight.text)}</span><span>${String(pageNumber).padStart(2, "0")} / ${String(pageCount).padStart(2, "0")}</span></footer>
-  </article>`;
+  return renderFlagshipHtml(
+    createElement(FlagshipPage, {
+      page,
+      pageNumber,
+      pageCount,
+      draft,
+      sample: draft.id === "local" || draft.sourceKind === "sample",
+    }),
+  );
 }
 
 function whoHtml(draft: BrochureDraft) {
@@ -78,7 +37,13 @@ function whoHtml(draft: BrochureDraft) {
   if (!name) return `<div class="top"></div>`;
   const addr = [draft.streetAddress, draft.price].filter(Boolean).join(" · ");
   const mark = escapeHtml(name.trim()[0]!.toUpperCase());
-  return `<div class="top"><div class="who" id="who"><button type="button" class="who-btn who-mark" aria-expanded="false" aria-controls="whoCard" aria-label="${escapeHtml(name)}">${mark}</button><div class="who-card" id="whoCard" hidden><div class="who-copy"><b>${escapeHtml(name)}</b><span class="who-addr">${escapeHtml(addr)}</span></div></div></div></div>`;
+  const headshot = draft.brand.headshotSrc && allowedPhotoSrc(draft.brand.headshotSrc) ? draft.brand.headshotSrc : "";
+  const logo = draft.brand.logoSrc && allowedPhotoSrc(draft.brand.logoSrc) ? draft.brand.logoSrc : "";
+  const face = headshot
+    ? `<img src="${escapeHtml(headshot)}" alt="${escapeHtml(name)}">`
+    : mark;
+  const plate = logo ? `<span class="who-plate"><img src="${escapeHtml(logo)}" alt=""></span>` : "";
+  return `<div class="top"><div class="who" id="who"><button type="button" class="who-btn${headshot ? "" : " who-mark"}" aria-expanded="false" aria-controls="whoCard" aria-label="${escapeHtml(name)}">${face}</button><div class="who-card" id="whoCard" hidden>${plate}<div class="who-copy"><b>${escapeHtml(name)}</b><span class="who-addr">${escapeHtml(addr)}</span></div></div></div></div>`;
 }
 
 function faceHtml(page: string | null, side: "front" | "back") {
@@ -209,8 +174,8 @@ function headHtml(book: LiveBook, extraCss: string) {
   const tokens = designTokens(draft.style.design);
   const small = escapeHtml(readableOn(tokens.small, tokens.paper));
   const body = escapeHtml(readableOn("#2b3350", tokens.paper));
-  const designCss = `.pg,.pg[data-design]{background:${tokens.paper};padding:${tokens.padY} ${tokens.padX} 20px}.pg-heading{font-family:${tokens.heading};font-size:${tokens.headingSize}}.pg-body{font-family:${tokens.body};color:${body}}.pg-foot b,.pg-stat-value{font-family:${tokens.heading}}.pg-head{letter-spacing:${tokens.tracking};border-bottom:${tokens.rule}}.pg-head,.pg-foot,.pg-stat-label{color:${small}}.pg-photos figure{border-radius:${tokens.radius}}`;
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><title>${title}</title>${jsonLdHtml(book)}<style>:root{--accent:${accent};--paper:${tokens.paper}}${PAGE_CSS}${designCss}${extraCss}</style><link rel="stylesheet" href="/assets/viewer-chrome.css"></head>`;
+  const designCss = `.pg:not(.dark),.pg[data-design]:not(.dark){background:${tokens.paper}}.pg-heading{font-family:${tokens.heading}}.pg-body{font-family:${tokens.body};color:${body}}.pg-foot b,.pg-stat-value{font-family:${tokens.heading}}.pg-head{letter-spacing:${tokens.tracking}}.pg:not(.dark) .pg-head,.pg:not(.dark) .pg-foot,.pg:not(.dark) .pg-stat-label{color:${small}}`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><title>${title}</title>${jsonLdHtml(book)}<style>:root{--accent:${accent};--paper:${tokens.paper}}${PAGE_CSS}${FLAGSHIP_PAGE_CSS}${designCss}${extraCss}</style><link rel="stylesheet" href="/assets/viewer-chrome.css"></head>`;
 }
 
 const TURN_JS = `
@@ -239,8 +204,19 @@ function draw(){
   else if(at>=leaves.length)count.textContent=pages+' / '+pages;
   else{const left=at*2;const right=left+1;count.textContent=(right<=pages?left+'-'+right:left)+' / '+pages;}
 }
-function next(){if(at<last){at++;draw()}}
-function prev(){if(at>0){at--;draw()}}
+function turn(dir){
+  const leaf=leaves[dir>0?at:at-1];
+  if(!leaf)return;
+  leaves.forEach(l=>{l.classList.remove('turning','under')});
+  leaf.classList.add('turning');
+  const under=leaves[dir>0?at+1:at-2];
+  if(under)under.classList.add('under');
+  if(dir>0)at++;else at--;
+  draw();
+  setTimeout(()=>{leaves.forEach(l=>l.classList.remove('turning','under'))},1050);
+}
+function next(){if(at<last)turn(1)}
+function prev(){if(at>0)turn(-1)}
 document.getElementById('next').onclick=next;
 document.getElementById('prev').onclick=prev;
 addEventListener('keydown',e=>{if(e.key==='ArrowRight')next();if(e.key==='ArrowLeft')prev()});
@@ -257,6 +233,11 @@ stage.addEventListener('pointerup',e=>{
 });
 addEventListener('resize',fit);
 fit();draw();
+document.querySelectorAll('.back-qr').forEach(card=>{
+  if(!window.folioQr)return;
+  const box=card.querySelector('div');
+  if(box)box.innerHTML=window.folioQr.svg(location.href);
+});
 `;
 
 /** Public flipbook HTML for a live self-serve book. Every stored string is escaped. */

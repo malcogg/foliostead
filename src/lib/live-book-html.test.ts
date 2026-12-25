@@ -39,7 +39,9 @@ describe("live 3D flipbook HTML", () => {
     const html = liveBookHtml({ slug: "live-slug", draft, pages });
     expect(html).toContain("rotateY(-180deg)");
     expect(html).toContain("backface-visibility:hidden");
-    expect(html).toContain("aspect-ratio:1632/1056");
+    expect(html).toContain("aspect-ratio:17/11");
+    expect(html).toContain("Fraunces");
+    expect(html).not.toContain(".book::after");
     expect(html).toContain("width:816px;height:1056px");
     expect(html).toContain('class="book closed"');
     expect(html).toContain('class="face front"');
@@ -165,8 +167,8 @@ describe("live 3D flipbook HTML", () => {
     });
     expect(html).toContain("font-size:1.24em");
     expect(html).toContain("background:#FFFFFF");
-    expect(html).toContain("font-size:40px");
-    expect(html).toContain(".pg,.pg[data-design]{background:#FFFFFF;padding:36px 52px 20px}");
+    expect(html).toContain('data-design="minimal"');
+    expect(html).toContain(".pg[data-design=minimal]");
   });
 
   it("prints the full company name and keeps bleed to the first photo", () => {
