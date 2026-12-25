@@ -12,5 +12,5 @@ A self-serve book is one source of truth: Editor canvas, live `/b/[slug]`, OG/JS
 3. Never use a raw photo filename (`.jpg`, `.jpeg`, `.png`, `.webp`) as a heading or caption.
 4. Leave zero empty photo slots. Do not pad a short book. Cover stays on the front when folded.
 5. Small text must meet WCAG 4.5:1 on the page paper.
-6. Verify all 7 formats × 4 designs × 10 layouts before merge.
+6. Verify all 8 formats × 4 designs × 10 layouts before merge.
 7. Leave homepage `/`, version-1 samples, and the Hastings `/b/` book untouched. `/b/` slugs stay random. Unknown slugs 404.

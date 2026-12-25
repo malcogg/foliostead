@@ -124,22 +124,34 @@ describe("live 3D flipbook HTML", () => {
     expect(untitled).not.toContain("Brochure");
   });
 
-  it("renders each fold format with unfold controls and the same SEO head", () => {
+  it("renders each fold format as a print sheet with Outside and Inside", () => {
     for (const format of ["trifold", "gatefold", "double-gatefold", "accordion", "double-parallel", "french"] as const) {
       const html = liveBookHtml({
         slug: "live-slug",
         draft: { ...draft, style: { ...draft.style, format, design: "heritage" } },
         pages: sampleEditorPages().slice(0, 5),
       });
-      expect(html).toContain(`class="fold ${format}"`);
-      expect(html).toContain('id="unfold"');
-      expect(html).toContain('id="refold"');
+      expect(html).toContain(`data-format="${format}"`);
+      expect(html).toContain('data-side-btn="outside"');
+      expect(html).toContain('data-side-btn="inside"');
+      expect(html).toContain('data-cover="true"');
       expect(html).toContain('<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">');
       expect(html).toContain("<title>10 Owner Lane — Foliostead</title>");
       expect(html).toContain("RealEstateListing");
-      expect(html).toContain('data-design="heritage"');
       expect(html).not.toContain('class="book closed"');
     }
+  });
+
+  it("renders the single-page format as a desktop sheet and a native mobile page", () => {
+    const html = liveBookHtml({
+      slug: "live-slug",
+      draft: { ...draft, style: { ...draft.style, format: "single" } },
+      pages: sampleEditorPages(),
+    });
+    expect(html).toContain('data-format="single"');
+    expect(html).toContain('data-device="desktop"');
+    expect(html).toContain('data-device="mobile"');
+    expect(html).not.toContain('class="book closed"');
   });
 
   it("renders the new page layouts in the live book", () => {

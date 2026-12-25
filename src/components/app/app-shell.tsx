@@ -1,11 +1,11 @@
 "use client";
 
-import { CreditCard, Menu, Plus } from "lucide-react";
+import { CreditCard, Plus } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { appButtonClass } from "@/components/app/chrome";
-import { IconButton } from "@/components/ui/icon-button";
+import { MobileAppChrome } from "@/components/app/mobile-app-chrome";
 import { Sidebar, type SideGroup, type SideItem } from "@/components/ui/sidebar";
 import { formatCredits } from "@/lib/credits";
 import { sampleBalance } from "@/lib/demo/fixtures";
@@ -51,9 +51,14 @@ export function AppShell({
     { id: "credits", label: creditLabel ?? formatCredits(sampleBalance.credits).label, href: "/app/billing", icon: CreditCard },
   ];
 
+  if (editor) {
+    return <div className="flex h-dvh min-h-0 flex-col overflow-hidden bg-[#09090B] font-dm text-[15px] leading-normal text-ink">{children}</div>;
+  }
+
   return (
-    <div className="flex min-h-screen bg-paper font-dm text-[15px] leading-normal text-ink">
+    <div className="flex min-h-screen bg-[#09090B] font-dm text-[15px] leading-normal text-ink min-[769px]:bg-paper">
       <Sidebar
+        className="max-[768px]:hidden"
         groups={groups}
         footer={footer}
         account={account}
@@ -64,19 +69,12 @@ export function AppShell({
           </Link>
         }
         currentId={current?.id ?? ""}
-        preferCollapsed={editor}
         open={open}
         onOpenChange={setOpen}
       />
-      <div id="app-main" className={editor ? "flex h-dvh min-w-0 flex-1 flex-col overflow-hidden" : "flex min-w-0 flex-1 flex-col"}>
-        <header className="flex h-[54px] items-center gap-2.5 border-b border-line bg-white px-4 min-[761px]:hidden">
-          <IconButton label="Menu" aria-controls="app-menu" aria-expanded={open} onClick={() => setOpen(true)}>
-            <Menu aria-hidden size={18} strokeWidth={1.8} />
-          </IconButton>
-          <span className="text-[16px] font-bold">Foliostead</span>
-          {mobileAccount ? <div className="ml-auto">{mobileAccount}</div> : null}
-        </header>
-        {children}
+      <div id="app-main" className="flex min-w-0 flex-1 flex-col max-[768px]:pt-[52px]">
+        <MobileAppChrome account={mobileAccount} />
+        <div className="flex min-h-0 flex-1 flex-col bg-paper max-[768px]:rounded-t-[20px] max-[768px]:pb-24">{children}</div>
       </div>
     </div>
   );

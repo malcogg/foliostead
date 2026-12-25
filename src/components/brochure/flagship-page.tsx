@@ -213,7 +213,7 @@ function Cover({
   accent,
 }: {
   page: EditorPage;
-  draft: Pick<BrochureDraft, "brand" | "price">;
+  draft: Pick<BrochureDraft, "brand" | "price" | "streetAddress">;
   photos: EditorPhoto[];
   edit?: FlagshipEdit;
   accent: string;
@@ -223,6 +223,7 @@ function Cover({
   const agent = draft.brand.contactName.trim();
   const headshot = draft.brand.headshotSrc && allowedPhotoSrc(draft.brand.headshotSrc) ? draft.brand.headshotSrc : "";
   const price = page.price?.text || draft.price;
+  const heading = page.heading.text.trim() ? page.heading : { ...page.heading, text: draft.streetAddress.trim() || name };
   return (
     <div className="abs dark" style={{ inset: 0 }}>
       {name ? (
@@ -262,7 +263,7 @@ function Cover({
         <Text slot={page.kicker} path="kicker" kind="Kicker" edit={edit} />
       </div>
       <div className="abs d pg-heading" style={{ left: 56, top: 190, fontSize: 84, lineHeight: 0.98, width: 700 }}>
-        <Text slot={page.heading} path="heading" kind="Heading" as="h2" edit={edit} />
+        <Text slot={heading} path="heading" kind="Heading" as="h2" edit={edit} />
       </div>
       <div className="abs" style={{ left: 56, top: 300, font: "500 17px/1.4 var(--bt)", color: "rgba(245,243,238,.8)" }}>
         <Text slot={page.headerRight} path="headerRight" kind="Header" edit={edit} />

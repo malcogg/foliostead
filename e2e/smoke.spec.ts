@@ -44,10 +44,15 @@ test("sample mint stays open and a customer mint does not hand out a slug", asyn
   expect(denied.slug).toBeUndefined();
 });
 
-test("keyless editor sample opens and unknown ids 404", async ({ page, request }) => {
+test("keyless editor sample opens and unknown ids 404", async ({ page, request }, info) => {
   const sample = await page.goto("/app/brochures/local/edit");
   expect(sample?.status()).toBe(200);
-  await expect(page.getByText("The water is on the balcony.")).toBeVisible();
+  if (info.project.name === "mobile") {
+    await expect(page.locator("[data-format=single][data-device=mobile]")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "The water is on the balcony." })).toBeVisible();
+  } else {
+    await expect(page.locator("#pg").getByRole("heading", { name: "The water is on the balcony." })).toBeVisible();
+  }
   const missing = await page.goto("/app/brochures/not-a-uuid/edit");
   expect(missing?.status()).toBe(404);
   const api = await request.get("/api/brochures/not-a-uuid");

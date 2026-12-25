@@ -107,50 +107,23 @@ async function assertBook(page: Page) {
   expect(report, report.join("; ")).toEqual([]);
 }
 
-async function showFolds(page: Page) {
-  await page.addStyleTag({
-    content: ".fold-stage{display:flex!important}.ctrl.fold-desk{display:flex!important}",
-  });
-  await page.locator(".fold:not([hidden])").scrollIntoViewIfNeeded();
-  await page.evaluate(() => window.dispatchEvent(new Event("resize")));
-}
-
-async function assertUnfoldedSheet(page: Page, kind: string) {
-  const unfolded = await page.evaluate((format) => {
-    const fold = document.querySelector<HTMLElement>(".fold.open:not([hidden])");
-    if (!fold) return ["fold did not unfold"];
-    const issues: string[] = [];
-    const viewH = window.innerHeight;
-    const viewW = window.innerWidth;
-    for (const panel of fold.querySelectorAll<HTMLElement>(".panel")) {
-      const box = panel.getBoundingClientRect();
-      if (box.width < 8 || box.height < 8) issues.push("empty panel");
-      if (box.bottom > viewH + 1 || box.right > viewW + 1 || box.top < -1 || box.left < -1) {
-        issues.push("panel clipped");
-      }
-      const pageEl = panel.querySelector<HTMLElement>(".pg");
-      if (!pageEl) {
-        issues.push("blank panel");
-        continue;
-      }
-      const pageBox = pageEl.getBoundingClientRect();
-      if (pageBox.bottom > viewH + 1) issues.push("page clipped");
-      if (
-        (format === "gatefold" || format === "double-gatefold") &&
-        pageBox.height < box.height * 0.85
-      ) {
-        issues.push("dead vertical gap");
-      }
+async function assertFormatSheet(page: Page, format: string) {
+  const issues = await page.evaluate((kind) => {
+    const found: string[] = [];
+    if (document.documentElement.scrollWidth > document.documentElement.clientWidth + 1) found.push("horizontal overflow");
+    const sheet = document.querySelector<HTMLElement>(`[data-format="${kind}"]`);
+    if (!sheet) found.push("missing format sheet");
+    const cover = document.querySelector("[data-cover=true]");
+    if (kind !== "single" && kind !== "flipbook" && !cover) found.push("cover is not on the front");
+    for (const img of document.images) {
+      if (!img.getAttribute("src") || img.naturalWidth === 0) found.push(`broken image ${img.getAttribute("src")}`);
     }
-    if (format === "french" && fold.querySelectorAll(".panel").length === 4) {
-      const boxes = [...fold.querySelectorAll<HTMLElement>(".panel")].map((panel) => panel.getBoundingClientRect());
-      const top = Math.min(...boxes.map((box) => box.top));
-      const bottom = Math.max(...boxes.map((box) => box.bottom));
-      if (bottom - top > viewH) issues.push("french 2x2 taller than viewport");
+    for (const frame of document.querySelectorAll(".ps-ph")) {
+      if (!frame.querySelector("img")) found.push("empty photo frame");
     }
-    return issues;
-  }, kind);
-  expect(unfolded, unfolded.join("; ")).toEqual([]);
+    return found;
+  }, format);
+  expect(issues, issues.join("; ")).toEqual([]);
 }
 
 test.describe("brochure matrix", () => {
@@ -164,25 +137,14 @@ test.describe("brochure matrix", () => {
         await assertBook(page);
 
         if (format.id === "flipbook") return;
-
-        await showFolds(page);
-        const folded = await page.evaluate(() => {
-          const fold = document.querySelector<HTMLElement>(".fold:not([hidden])");
-          if (!fold) return "missing fold";
-          const box = fold.getBoundingClientRect();
-          const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-          return hit?.closest("[data-cover=true]") ? "" : "cover is not on top";
-        });
-        expect(folded).toBe("");
-
-        const sheets = await page.locator(".fold").count();
-        for (let sheet = 0; sheet < sheets; sheet += 1) {
-          if (sheet > 0) await page.locator("#fold-next").click();
-          await page.locator(".fold:not([hidden])").scrollIntoViewIfNeeded();
-          await page.locator("#unfold").click();
-          await page.evaluate(() => window.dispatchEvent(new Event("resize")));
-          await assertUnfoldedSheet(page, format.id);
-          await page.locator("#refold").click();
+        await assertFormatSheet(page, format.id);
+        if (format.id !== "single") {
+          await page.getByRole("button", { name: "Inside" }).click();
+          const inside = await page.evaluate((kind) => {
+            const sheet = document.querySelector(`[data-format="${kind}"][data-side="inside"]`);
+            return sheet ? "" : "inside sheet missing";
+          }, format.id);
+          expect(inside).toBe("");
         }
       });
     }

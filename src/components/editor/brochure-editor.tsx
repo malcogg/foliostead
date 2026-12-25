@@ -3,7 +3,6 @@
 import {
   AlignCenter,
   AlignLeft,
-  BarChart3,
   Bold,
   Check,
   ChevronLeft,
@@ -12,18 +11,14 @@ import {
   Crop,
   Eye,
   EyeOff,
-  FileText,
-  Image as ImageIcon,
   Italic,
   LayoutGrid,
   Link2,
   Minus,
   Monitor,
-  Palette,
   Plus,
   Redo2,
   Send,
-  Settings,
   Share2,
   Smartphone,
   Sparkles,
@@ -31,7 +26,6 @@ import {
   Type,
   Undo2,
   Upload,
-  Box,
   Star,
   ChevronUp,
   ChevronDown,
@@ -70,9 +64,14 @@ import { FormatPicker } from "./format-picker";
 import { FormatBar } from "./format-bar";
 import { PageCanvas } from "./page-canvas";
 import { ShareModal } from "./share-modal";
-import { PhotoLibrary } from "./photo-library";
-import { PremiumToggles } from "./premium-toggles";
-import { AskFolioPanel } from "./ask-folio-panel";
+import { FoldSheetStage } from "./fold-sheet-stage";
+import { PageThumb } from "./page-thumb";
+import { EditorMoreMenu } from "./editor-more-menu";
+import { StudioInspector, type InspectorTab } from "./studio-inspector";
+import { MobileEditorChrome } from "./mobile-editor-chrome";
+import { brochureDocument } from "@/lib/brochure-document";
+import { isFoldFormat } from "@/lib/brochure-formats";
+import type { FoldSide } from "@/lib/format-layouts";
 import { AccountButton } from "@/components/app/account-button";
 import { sharePageUrl } from "@/lib/brochure-og";
 import { mockFolioBrochurePatch } from "@/lib/folio-mock";
@@ -124,7 +123,7 @@ function setPath(page: EditorPage, path: string, slot: TextSlot): EditorPage {
 function usePhone() {
   const [phone, setPhone] = useState(false);
   useEffect(() => {
-    const query = window.matchMedia("(max-width: 760px)");
+    const query = window.matchMedia("(max-width: 768px)");
     const apply = () => setPhone(query.matches);
     apply();
     query.addEventListener("change", apply);
@@ -159,15 +158,22 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
   const [bookStyleOpen, setBookStyleOpen] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
-  const [inspector, setInspector] = useState<"style" | "photos" | "premium" | null>(null);
-  const [folioOpen, setFolioOpen] = useState(false);
+  const [inspectorTab, setInspectorTab] = useState<InspectorTab>("folio");
+  const [inspectorOpen, setInspectorOpen] = useState(false);
+  const [foldSide, setFoldSide] = useState<FoldSide>("outside");
+  const [guides, setGuides] = useState(false);
+  const [previewMode, setPreviewMode] = useState(false);
   const [folioUndo, setFolioUndo] = useState(false);
   const [publishedUrl, setPublishedUrl] = useState<string | null>(
     initial.flipSlug ? sharePageUrl(initial.flipSlug) : null,
   );
   const liveUrl = publishedUrl ?? (draft.flipSlug ? sharePageUrl(draft.flipSlug) : null);
   const page = pages[index] ?? pages[0];
-  const flipbook = draft.style.format === "flipbook" && spreadView && !phoneUi && !phoneView;
+  const canvasFormat = phoneUi && draft.style.format === "flipbook" ? "single" : draft.style.format;
+  const canvasDevice = phoneUi || phoneView ? "mobile" : "desktop";
+  const showFlipbook = canvasFormat === "flipbook" && spreadView && !phoneUi && !phoneView;
+  const flipbook = showFlipbook;
+  const formatDoc = brochureDocument({ ...draft, pages }, pages);
   const pair = editorFlipbookPair(pages, index);
   const leftIndex = flipbook ? pair.left : index;
   const rightIndex = flipbook ? pair.right : null;
@@ -246,6 +252,16 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
     observer.observe(stage);
     return () => observer.disconnect();
   }, [fit, phoneView, stageWidth, zoom]);
+
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 1024px)");
+    const apply = () => {
+      setInspectorOpen(query.matches);
+    };
+    apply();
+    query.addEventListener("change", apply);
+    return () => query.removeEventListener("change", apply);
+  }, []);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -396,7 +412,6 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
     commitPages(pages.map((item, i) => (i === index ? next : item)));
   }
 
-  const intake = persist ? draft.id : "local";
   const choices = useMemo(() => {
     if (persist) {
       return draft.photos
@@ -714,7 +729,7 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
   return (
     <div
       data-app-ready={ready ? "true" : undefined}
-      className="flex h-[calc(100dvh-54px)] min-h-0 flex-1 flex-col overflow-hidden bg-[#0D0D0F] min-[761px]:h-dvh"
+      className="relative flex h-dvh min-h-0 flex-1 flex-col overflow-hidden bg-[#0D0D0F]"
     >
       <input
         ref={uploadRef}
@@ -723,7 +738,7 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
         hidden
         onChange={(event) => void replaceUploadedPhoto(event.target.files?.[0])}
       />
-      <div className="flex h-[54px] shrink-0 items-center gap-1.5 overflow-x-auto border-b border-white/10 bg-[#141518] px-3 text-white">
+      <div className="flex h-[54px] shrink-0 items-center gap-1.5 overflow-x-auto border-b border-white/10 bg-[#141518] px-3 text-white max-[768px]:hidden">
         <Link href="/app/brochures" aria-label="Back to brochures" title="Back to brochures" className="inline-grid size-[34px] place-items-center rounded-control text-white/80 hover:bg-white/10">
           <ChevronLeft aria-hidden size={18} strokeWidth={1.8} />
         </Link>
@@ -736,18 +751,16 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
         </div>
         <FormatBar
           format={draft.style.format}
-          single={!spreadView || draft.style.format !== "flipbook"}
           phoneView={phoneView}
           onFormat={(format) => {
+            if (draft.style.format === format) {
+              toast("This format is selected");
+              return;
+            }
             remember();
             const style = { ...draft.style, format };
             setDraft((current) => ({ ...current, style }));
             void persistNow({ pages, brand: draft.brand, style, status: draft.status });
-          }}
-          onSingle={(single) => {
-            const nextSpread = !single;
-            if (spreadView === nextSpread) toast(single ? "Already on a single page" : "Already on the flipbook");
-            setSpreadView(nextSpread);
           }}
           onPhoneView={(phone) => {
             if (phoneView === phone) toast(phone ? "Already on the phone view" : "Already on the desktop page");
@@ -826,9 +839,15 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
         <IconButton label="Share · link, QR, embed" className="text-white/80 hover:bg-white/10 hover:text-white" onClick={() => setShareOpen(true)}>
           <Share2 aria-hidden size={18} strokeWidth={1.8} />
         </IconButton>
-        <button type="button" className={appButtonClass("light", "sm")} onClick={() => void rebuildPages()}>
-          Rebuild pages from listing
-        </button>
+        <EditorMoreMenu
+          onRebuild={() => void rebuildPages()}
+          onPrint={() => toast("Print PDF is not connected yet.")}
+          onShare={() => setShareOpen(true)}
+          onGuides={() => setGuides((value) => !value)}
+          onSide={() => setFoldSide((value) => (value === "outside" ? "inside" : "outside"))}
+          side={foldSide}
+          guides={guides}
+        />
         <button type="button" className={appButtonClass("accent", "sm")} onClick={() => void publishBook()}>
           <Send aria-hidden size={14} strokeWidth={1.8} /> Publish
         </button>
@@ -836,8 +855,8 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
       </div>
 
       <div className="flex min-h-0 flex-1 overflow-hidden">
-      <div className="grid min-h-0 min-w-0 flex-1 grid-cols-[104px_1fr_54px] overflow-hidden max-[760px]:grid-cols-[72px_1fr_44px]">
-        <div className="flex min-h-0 flex-col items-center gap-2 overflow-y-auto border-r border-line bg-white px-2.5 py-2.5 pb-5">
+      <div className="grid min-h-0 min-w-0 flex-1 grid-cols-[104px_1fr] overflow-hidden max-[768px]:grid-cols-1 max-[768px]:pt-[52px]">
+        <div className="flex min-h-0 flex-col items-center gap-2 overflow-y-auto border-r border-line bg-white px-2.5 py-2.5 pb-5 max-[768px]:hidden">
           <div className="self-start text-[10px] font-bold uppercase tracking-[0.1em] text-muted">Pages</div>
           {pages.map((item, i) => (
             <button
@@ -853,8 +872,8 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
                 setFormat(null);
               }}
             >
-              <span className={`block w-20 overflow-hidden rounded border-2 max-[760px]:w-14 ${i === index ? "border-accent" : "border-transparent"} bg-paper-2`}>
-                {item.photos[0]?.src ? <img src={item.photos[0].src} alt="" className="aspect-[816/1056] w-full object-cover" /> : <span className="block aspect-[816/1056] w-full" />}
+              <span className={`block overflow-hidden rounded border-2 ${i === index ? "border-accent" : "border-transparent"}`}>
+                <PageThumb page={item} pageNumber={i + 1} pageCount={pages.length} draft={{ ...draft, pages }} sample={!persist} />
               </span>
               <span>{i + 1}</span>
             </button>
@@ -888,8 +907,12 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
           </button>
         </div>
 
-        <div ref={canvasRef} className="relative min-h-0 overflow-hidden rounded-[18px] bg-[#E8E5DE]">
+        <div ref={canvasRef} className="relative min-h-0 overflow-hidden rounded-[18px] bg-[#E8E5DE] max-[768px]:rounded-t-[20px] max-[768px]:rounded-b-none">
           <style>{FLAGSHIP_PAGE_CSS}</style>
+          {canvasFormat !== "flipbook" ? (
+            <FoldSheetStage format={canvasFormat} doc={formatDoc} side={foldSide} device={canvasDevice} guides={guides && isFoldFormat(canvasFormat)} />
+          ) : (
+          <>
           <div
             className={`absolute origin-top-left ${phoneView ? "rounded-[12px]" : ""}`}
             style={{
@@ -991,7 +1014,9 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
               </button>
             </div>
           ) : null}
-          <div className="absolute bottom-3.5 left-1/2 z-[5] flex max-w-[calc(100%-16px)] -translate-x-1/2 flex-nowrap items-center gap-0.5 overflow-x-auto whitespace-nowrap rounded-xl border border-line bg-white px-1.5 py-1 shadow-[0_10px_30px_-10px_rgba(12,13,15,0.3)]">
+          </>
+          )}
+          <div className="absolute bottom-3.5 left-1/2 z-[5] flex max-w-[calc(100%-16px)] -translate-x-1/2 flex-nowrap items-center gap-0.5 overflow-x-auto whitespace-nowrap rounded-xl border border-line bg-white px-1.5 py-1 shadow-[0_10px_30px_-10px_rgba(12,13,15,0.3)] max-[768px]:hidden">
             <IconButton
               label="Previous page"
               side="top"
@@ -1037,7 +1062,7 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
             <IconButton label="Undo" side="top" onClick={undo}>
               <Undo2 aria-hidden size={18} strokeWidth={1.8} />
             </IconButton>
-            <IconButton label="Viewer features (7 standard)" side="top" onClick={() => setInspector("premium")}>
+            <IconButton label="Viewer features (7 standard)" side="top" onClick={() => { setInspectorTab("settings"); setInspectorOpen(true); }}>
               <Star aria-hidden size={18} strokeWidth={1.8} />
             </IconButton>
             <IconButton label="Page layout" side="top" onClick={() => setLayoutOpen(true)}>
@@ -1110,53 +1135,25 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
           </div>
         </div>
 
-        <div className="relative flex flex-col items-center gap-1 border-l border-line bg-white py-2.5">
-          <Link href={`/new/${intake}/details`} aria-label="Facts · price, beds, HOA" title="Facts · price, beds, HOA" className="inline-grid size-[34px] place-items-center rounded-control text-ink-soft hover:bg-paper-2">
-            <FileText aria-hidden size={18} strokeWidth={1.8} />
-          </Link>
-          <Link href={`/new/${intake}/details`} aria-label="Photos + chapters" title="Photos + chapters" className="inline-grid size-[34px] place-items-center rounded-control text-ink-soft hover:bg-paper-2">
-            <ImageIcon aria-hidden size={18} strokeWidth={1.8} />
-          </Link>
-          <Link href="/app/brand" aria-label="Brand · colors, logo, contact" title="Brand · colors, logo, contact" className="inline-grid size-[34px] place-items-center rounded-control text-ink-soft hover:bg-paper-2">
-            <Palette aria-hidden size={18} strokeWidth={1.8} />
-          </Link>
-          <IconButton label="Photos" side="left" onClick={() => setInspector("photos")}>
-            <ImageIcon aria-hidden size={18} strokeWidth={1.8} />
-          </IconButton>
-          <IconButton label="Format and design" side="left" onClick={() => setInspector("style")}>
-            <Sparkles aria-hidden size={18} strokeWidth={1.8} />
-          </IconButton>
-          <IconButton label="Ask Folio" side="left" onClick={() => setFolioOpen(true)}>
-            <Star aria-hidden size={18} strokeWidth={1.8} />
-          </IconButton>
-          <Link href="/app/3d-jobs" aria-label="Add-ons · 360°, 3D walk" title="Add-ons · 360°, 3D walk" className="inline-grid size-[34px] place-items-center rounded-control text-ink-soft hover:bg-paper-2">
-            <Box aria-hidden size={18} strokeWidth={1.8} />
-          </Link>
-          <i className="my-1 h-px w-6 bg-line" />
-          <Link href="/app/analytics" aria-label="Analytics" title="Analytics" className="inline-grid size-[34px] place-items-center rounded-control text-ink-soft hover:bg-paper-2">
-            <BarChart3 aria-hidden size={18} strokeWidth={1.8} />
-          </Link>
-          <IconButton label="Brochure status" side="left" onClick={() => setStatusOpen(true)}>
-            <Settings aria-hidden size={18} strokeWidth={1.8} />
-          </IconButton>
-          <IconButton
-            label="Accent color"
-            side="left"
-            onClick={() => {
-              remember();
-              const accent = draft.brand.colors.accent === "#B08D4C" ? "#FF5A1F" : "#B08D4C";
-              const brand = { ...draft.brand, colors: { ...draft.brand.colors, accent } };
-              setDraft((current) => ({ ...current, brand }));
-              void persistNow({ brand, pages, style: draft.style, status: draft.status });
-            }}
-          >
-            <span className="block size-3.5 rounded-full" style={{ background: draft.brand.colors.accent }} />
-          </IconButton>
-        </div>
       </div>
-      <AskFolioPanel
-        open={folioOpen}
-        onClose={() => setFolioOpen(false)}
+      <div className="max-[768px]:hidden">
+      <StudioInspector
+        open={inspectorOpen}
+        tab={inspectorTab}
+        onTab={(tab) => {
+          setInspectorTab(tab);
+          setInspectorOpen(true);
+        }}
+        onClose={() => setInspectorOpen(false)}
+        page={page}
+        draft={draft}
+        photos={choices.map((choice) => ({
+          id: choice.id,
+          name: choice.name,
+          src: choice.src,
+          uploaded: true,
+          placed: pages.some((item) => item.photos.some((photo) => photo.src === choice.src || photo.photoId === choice.id)),
+        }))}
         canUndo={folioUndo}
         onUndo={() => {
           undo();
@@ -1173,60 +1170,45 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
           setFolioUndo(true);
           toast(preview.summary);
         }}
+        onPickPhoto={(photo) => {
+          if (photoIndex == null && page.photos[0]) setPhotoIndex(0);
+          const target = photoIndex ?? 0;
+          updatePage((current) => ({
+            ...current,
+            photos: current.photos.map((item, i) =>
+              i === target ? { ...item, photoId: photo.id, src: persist ? item.src : photo.src, caption: emptySlot(photo.name) } : item,
+            ),
+          }));
+        }}
+        onFormat={(format) => {
+          remember();
+          const style = { ...draft.style, format };
+          setDraft((current) => ({ ...current, style }));
+          void persistNow({ pages, brand: draft.brand, style, status: draft.status });
+        }}
+        onDesign={(design) => {
+          remember();
+          const style = { ...draft.style, design };
+          setDraft((current) => ({ ...current, style }));
+          void persistNow({ pages, brand: draft.brand, style, status: draft.status });
+        }}
+        onStyle={(style) => {
+          remember();
+          setDraft((current) => ({ ...current, style }));
+          void persistNow({ pages, brand: draft.brand, style, status: draft.status });
+        }}
+        onStatus={(status) => {
+          if (status === "live") {
+            void publishBook();
+            return;
+          }
+          remember();
+          setDraft((current) => ({ ...current, status }));
+          void persistNow({ status, pages, brand: draft.brand, style: draft.style });
+        }}
       />
       </div>
-
-      {inspector ? (
-        <aside className="fixed bottom-16 right-[62px] z-40 w-[280px] rounded-[18px] border border-line bg-white p-3 shadow-float max-[760px]:hidden" aria-label="Inspector">
-          <div className="mb-3 flex gap-1">
-            {(["style", "photos", "premium"] as const).map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                className={`rounded-full px-2.5 py-1 text-[12px] font-semibold ${inspector === tab ? "bg-ink text-white" : "bg-paper-2"}`}
-                onClick={() => setInspector(tab)}
-              >
-                {tab === "style" ? "Style" : tab === "photos" ? "Photos" : "Premium"}
-              </button>
-            ))}
-            <button type="button" className="ml-auto text-[12px] font-semibold" onClick={() => setInspector(null)}>
-              Close
-            </button>
-          </div>
-          {inspector === "style" ? bookStyleTools : null}
-          {inspector === "photos" ? (
-            <PhotoLibrary
-              photos={choices.map((choice) => ({
-                id: choice.id,
-                name: choice.name,
-                src: choice.src,
-                uploaded: true,
-                placed: pages.some((item) => item.photos.some((photo) => photo.src === choice.src || photo.photoId === choice.id)),
-              }))}
-              onPick={(photo) => {
-                if (photoIndex == null && page.photos[0]) setPhotoIndex(0);
-                const target = photoIndex ?? 0;
-                updatePage((current) => ({
-                  ...current,
-                  photos: current.photos.map((item, i) =>
-                    i === target ? { ...item, photoId: photo.id, src: persist ? item.src : photo.src, caption: emptySlot(photo.name) } : item,
-                  ),
-                }));
-              }}
-            />
-          ) : null}
-          {inspector === "premium" ? (
-            <PremiumToggles
-              style={draft.style}
-              onChange={(style) => {
-                remember();
-                setDraft((current) => ({ ...current, style }));
-                void persistNow({ pages, brand: draft.brand, style, status: draft.status });
-              }}
-            />
-          ) : null}
-        </aside>
-      ) : null}
+      </div>
       {formatBar}
 
       {phoneUi ? (
@@ -1274,6 +1256,37 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
           ) : null}
         </>
       )}
+      <MobileEditorChrome
+        title={draft.streetAddress || "Untitled draft"}
+        format={canvasFormat}
+        preview={previewMode}
+        onPreview={setPreviewMode}
+        onPublish={() => void publishBook()}
+        onPrint={() => toast("Print PDF is not connected yet.")}
+        onShare={() => setShareOpen(true)}
+        onSide={() => setFoldSide((value) => (value === "outside" ? "inside" : "outside"))}
+        onGuides={() => setGuides((value) => !value)}
+        onFormat={(format) => {
+          remember();
+          const style = { ...draft.style, format };
+          setDraft((current) => ({ ...current, style }));
+          void persistNow({ pages, brand: draft.brand, style, status: draft.status });
+        }}
+        onPhotos={() => setPhotoIndex(0)}
+        onText={() => toast("Tap a heading on the page to edit it.")}
+        onAsk={(prompt) => {
+          remember();
+          const preview = mockFolioBrochurePatch(prompt, draft, pages);
+          if (preview.pages) commitPages(preview.pages);
+          if (preview.patch.facts) {
+            setDraft((current) => ({ ...current, facts: preview.patch.facts! }));
+            void persistNow({ facts: preview.patch.facts, pages: preview.pages ?? pages, brand: draft.brand, style: draft.style, status: draft.status });
+          }
+          setFolioUndo(true);
+          toast(preview.summary);
+        }}
+        photos={choices}
+      />
       <ShareModal
         open={shareOpen}
         onOpenChange={setShareOpen}

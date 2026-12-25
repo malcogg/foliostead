@@ -211,7 +211,7 @@ test("brochure search filters the sample row", async ({ page }) => {
   await expect(page.getByText("220 Lake Shore DR #1008")).toHaveCount(0);
   await expect(page.getByText("Nothing matches")).toBeVisible();
   await box.fill("Lake Shore");
-  await expect(page.getByText("220 Lake Shore DR #1008").first()).toBeVisible();
+  await expect(page.getByText("220 Lake Shore DR #1008").filter({ visible: true }).first()).toBeVisible();
   await box.fill("");
   await page.getByRole("tab", { name: "Drafts 0" }).click();
   await expect(page.getByText("Nothing in drafts")).toBeVisible();
@@ -272,9 +272,9 @@ test("phone app pages stay within the screen", async ({ page }, info) => {
     }
     const size = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
-      innerWidth: window.innerWidth,
+      clientWidth: document.documentElement.clientWidth,
     }));
-    expect(size.scrollWidth, path).toBeLessThanOrEqual(size.innerWidth);
+    expect(size.scrollWidth, path).toBeLessThanOrEqual(size.clientWidth);
   }
 });
 
@@ -303,24 +303,21 @@ test("sign-in lists the five capabilities", async ({ page }, info) => {
 });
 
 test("brochure table tells you to swipe", async ({ page }, info) => {
-  test.skip(info.project.name !== "mobile", "The swipe cue is the phone table.");
+  test.skip(info.project.name !== "mobile", "The phone list is compact brochure rows.");
   await page.goto("/app/brochures");
-  await expect(page.getByText("Swipe sideways for status, views, and leads.")).toBeVisible();
+  await expect(page.getByText("220 Lake Shore DR #1008").filter({ visible: true })).toBeVisible();
 });
 
 test("mobile drawer has a backdrop and no collapse control", async ({ page }, info) => {
-  test.skip(info.project.name !== "mobile", "The drawer is the mobile sidebar.");
+  test.skip(info.project.name !== "mobile", "The drawer is the mobile app menu.");
   await page.goto("/app/brochures");
-  await page.locator("aside[data-ready=true]").waitFor({ state: "attached" });
   await page.getByRole("button", { name: "Menu" }).click();
-  const menu = page.locator("aside[data-open=true]");
+  const menu = page.getByRole("dialog", { name: "App navigation" });
   await expect(menu).toBeVisible();
-  await expect(page.getByRole("button", { name: "Dismiss menu" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Collapse sidebar" })).toHaveCount(0);
-  await expect(menu.getByRole("button", { name: "Close menu" })).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(page.locator("aside[data-open=true]")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Menu" })).toBeFocused();
+  await expect(menu.getByRole("link", { name: "Company Page" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Agent Page" })).toBeVisible();
+  await page.getByRole("button", { name: "Close" }).click();
+  await expect(menu).toHaveCount(0);
 });
 
 test("add credits says nothing is charged", async ({ page, request }) => {
