@@ -96,13 +96,63 @@ function specFromText(text: string, pattern: RegExp) {
   return match?.[1]?.trim() ?? "";
 }
 
+function spacedSpecs(text: string) {
+  return text
+    .replace(/sleeps\s*(\d)\s*(\d{2,4})\s*(sq\.?\s*ft|square feet)/gi, " sleeps $1 $2 $3 ")
+    .replace(/sleeps\s*(\d+)/gi, " sleeps $1 ")
+    .replace(/([a-z])(\d)/gi, "$1 $2")
+    .replace(/(\d)([a-z])/gi, "$1 $2")
+    .replace(/(\d+)\s*(?:sq\.?\s*ft|square feet)/gi, " $1 sq ft ")
+    .replace(/(\d+)\s*(?:beds?|bd|br)\b/gi, " $1 bed ")
+    .replace(/(\d+)\s*(?:baths?|ba)\b/gi, " $1 bath ")
+    .replace(/\b((?:19|20)\d{2})\b/g, " $1 ");
+}
+
+function jsonLdFact(node: JsonLd | undefined, keys: string[]) {
+  if (!node) return "";
+  for (const key of keys) {
+    const value = node[key];
+    if (typeof value === "number" && Number.isFinite(value)) return String(value);
+    if (typeof value === "string" && value.trim()) return value.trim();
+    const nested = asRecord(value);
+    const nestedValue = asString(nested.value) || asString(nested.minValue);
+    if (nestedValue) return nestedValue;
+  }
+  const extra = node.additionalProperty;
+  const rows = Array.isArray(extra) ? extra : extra ? [extra] : [];
+  for (const row of rows) {
+    const item = asRecord(row);
+    const name = asString(item.name).toLowerCase();
+    if (keys.some((key) => name.includes(key.toLowerCase()))) {
+      const value = asString(item.value);
+      if (value) return value;
+    }
+  }
+  return "";
+}
+
 function markdownBullets(markdown: string) {
   return markdown
     .split("\n")
     .filter((line) => /^\s*[-*]\s+\S/.test(line))
     .map((line) => line.replace(/^\s*[-*]\s+/, "").trim())
     .filter((line) => line.length > 2 && line.length < 180)
-    .slice(0, 12);
+    .slice(0, 24);
+}
+
+function groupedFeatures(markdown: string) {
+  const groups = ["Layout", "Kitchen & bath", "Sale notes", "Location details"];
+  const items: string[] = [];
+  for (const group of groups) {
+    const pattern = new RegExp(`(?:^|\\n)#{2,3}\\s*${group.replace("&", "\\&")}\\s*\\n([\\s\\S]*?)(?=\\n#{2,3}\\s|$)`, "i");
+    const match = markdown.match(pattern);
+    if (!match?.[1]) continue;
+    for (const line of match[1].split("\n")) {
+      const bullet = line.replace(/^\s*[-*]\s+/, "").trim();
+      if (bullet && bullet !== line.trim() && bullet.length > 2 && bullet.length < 180) items.push(bullet);
+    }
+  }
+  return items.length ? items.slice(0, 24) : markdownBullets(markdown).filter((item) => !/^\d\/5$/.test(item)).slice(0, 12);
 }
 
 function aboutSection(markdown: string) {
@@ -137,7 +187,24 @@ function listingTokens(pageUrl: string) {
 }
 
 function looksLikeChrome(url: string) {
-  return /favicon|logo|sprite|icon|\/api\/og|avatar|placeholder/i.test(url);
+  return /favicon|logo|sprite|icon|\/api\/og|avatar|placeholder|openstreetmap|leaflet|marker-icon|marker-shadow/i.test(url);
+}
+
+function listingSlug(pageUrl: string) {
+  try {
+    return (new URL(pageUrl).pathname.toLowerCase().split("/").filter(Boolean).pop() ?? "").replace(/\/$/, "");
+  } catch {
+    return "";
+  }
+}
+
+function pathHasSlug(url: string, slug: string) {
+  if (!slug) return false;
+  try {
+    return new URL(url).pathname.toLowerCase().includes(slug);
+  } catch {
+    return url.toLowerCase().includes(slug);
+  }
 }
 
 function sameListing(url: string, tokens: string[], jsonLdImages: Set<string>) {
@@ -166,6 +233,7 @@ function collectImages(
   const markdownImages = [...markdown.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)].map((match) => match[1] ?? "");
   const htmlImages = [...html.matchAll(/<img[^>]+src=["']([^"']+)["']/gi)].map((match) => match[1] ?? "");
   const tokens = listingTokens(pageUrl);
+  const slug = listingSlug(pageUrl);
   const seen = new Set<string>();
   const photos: ImportPhotoCandidate[] = [];
   for (const raw of [...jsonLdImages, ...scrapeImages, ...markdownImages, ...htmlImages, ogImage]) {
@@ -180,6 +248,8 @@ function collectImages(
     photos.push({ url, alt: "" });
     if (photos.length >= 24) break;
   }
+  const slugHits = photos.filter((photo) => pathHasSlug(photo.url, slug)).length;
+  if (slugHits >= 2) return photos.filter((photo) => pathHasSlug(photo.url, slug) || jsonLdImages.has(photo.url));
   return photos;
 }
 
@@ -199,9 +269,11 @@ export function parseImportPage(input: {
     asString(metadata["og:title"]) ||
     asString(metadata.title).split("|")[0]?.trim() ||
     "";
+  const about = aboutSection(input.markdown);
+  const productDescription = asString(product?.description);
   const description =
-    asString(product?.description) ||
-    aboutSection(input.markdown) ||
+    (about.length > productDescription.length ? about : productDescription) ||
+    about ||
     asString(metadata.ogDescription) ||
     asString(metadata.description);
   const price = offerPrice(product) || moneyFromText(input.markdown) || moneyFromText(asString(metadata.title));
@@ -211,15 +283,23 @@ export function parseImportPage(input: {
     cityFromText(input.markdown) ||
     cityFromText(asString(metadata.title)) ||
     cityFromText(description);
-  const haystack = `${input.markdown}\n${description}`;
+  const haystack = spacedSpecs(`${input.markdown}\n${description}`);
   const facts: DraftFacts = {
     ...emptyFacts,
-    beds: specFromText(haystack, /(\d+(?:\.\d+)?)\s*(?:beds?|bd|br)\b/i),
-    baths: specFromText(haystack, /(\d+(?:\.\d+)?)\s*(?:baths?|ba)\b/i),
-    sqft: specFromText(haystack, /([\d,]+)\s*(?:sq\.?\s*ft|square feet)/i),
-    built: specFromText(haystack, /\b(?:built|year)\s*[:\-]?\s*((?:19|20)\d{2})\b/i),
+    beds:
+      jsonLdFact(product, ["numberOfBedrooms", "beds", "bedrooms"]) ||
+      specFromText(haystack, /(\d+(?:\.\d+)?)\s*(?:beds?|bd|br)\b/i),
+    baths:
+      jsonLdFact(product, ["numberOfBathroomsTotal", "baths", "bathrooms"]) ||
+      specFromText(haystack, /(\d+(?:\.\d+)?)\s*(?:baths?|ba)\b/i),
+    sqft:
+      jsonLdFact(product, ["floorSize", "square feet", "sqft"]) ||
+      specFromText(haystack, /([\d,]+)\s*(?:sq\.?\s*ft|square feet)/i),
+    built:
+      jsonLdFact(product, ["yearBuilt", "built"]) ||
+      specFromText(haystack, /\b(?:year\s+built|model\s+year|built(?:\s+in)?|constructed(?:\s+in)?)\s*[:\-]?\s*((?:19|20)\d{2})\b/i),
     description: clipMultiline(description, 4000),
-    features: markdownBullets(input.markdown).map((item) => clip(item, 180)),
+    features: groupedFeatures(input.markdown).map((item) => clip(item, 180)),
   };
   return {
     sourceUrl: input.sourceUrl,

@@ -20,7 +20,21 @@ function coverPhoto(draft: BrochureDraft) {
 }
 
 function layoutNeedsPhoto(layout: EditorPage["layout"]) {
-  return layout === "cover" || layout === "hero" || layout === "bleed" || layout === "editorial" || layout === "gallery" || layout === "split" || layout === "plan";
+  return (
+    layout === "cover" ||
+    layout === "hero" ||
+    layout === "bleed" ||
+    layout === "editorial" ||
+    layout === "gallery" ||
+    layout === "split" ||
+    layout === "plan" ||
+    layout === "spread" ||
+    layout === "residence" ||
+    layout === "features" ||
+    layout === "essay" ||
+    layout === "duo" ||
+    layout === "trio"
+  );
 }
 
 function pageErrors(pages: EditorPage[]): PreflightError[] {

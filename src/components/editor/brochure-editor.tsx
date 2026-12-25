@@ -42,17 +42,24 @@ import { useToast } from "@/components/ui/toast";
 import type { BrochureDraft, DraftPatch } from "@/lib/brochure-draft";
 import { formatCredits } from "@/lib/credits";
 import {
+  addPageAtomic,
   allowedPhotoSrc,
+  applyLayoutAtomic,
+  deletePageAtomic,
+  duplicatePageAtomic,
   emptySlot,
+  editorFlipbookPair,
+  hidePageAtomic,
+  layoutChoices,
   MAX_PAGES,
-  PAGE_LAYOUTS,
-  photoLimit,
   planPhotoSrc,
   samplePhotoChoices,
+  spreadPartnerIndex,
   type EditorPage,
   type SlotColor,
   type TextSlot,
 } from "@/lib/editor-pages";
+import { FLAGSHIP_PAGE_CSS } from "@/lib/flagship-css";
 import { uploadBrochurePhoto } from "@/lib/photo-upload-client";
 import { FormatPicker } from "./format-picker";
 import { PageCanvas } from "./page-canvas";
@@ -69,6 +76,20 @@ function setPath(page: EditorPage, path: string, slot: TextSlot): EditorPage {
   const next = clonePages([page])[0];
   if (path === "headerLeft" || path === "headerMid" || path === "headerRight" || path === "kicker" || path === "heading") {
     next[path] = slot;
+    return next;
+  }
+  if (path === "price") {
+    next.price = slot;
+    return next;
+  }
+  const listHeading = path.match(/^lists\.(\d+)\.heading$/);
+  if (listHeading && next.lists?.[Number(listHeading[1])]) {
+    next.lists[Number(listHeading[1])]!.heading = slot;
+    return next;
+  }
+  const listItem = path.match(/^lists\.(\d+)\.items\.(\d+)$/);
+  if (listItem && next.lists?.[Number(listItem[1])]?.items[Number(listItem[2])]) {
+    next.lists[Number(listItem[1])]!.items[Number(listItem[2])] = slot;
     return next;
   }
   const body = path.match(/^body\.(\d+)$/);
@@ -109,7 +130,8 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
   const [ready, setReady] = useState(false);
   const [draft, setDraft] = useState(initial);
   const [pages, setPages] = useState(initial.pages);
-  const [index, setIndex] = useState(initial.id === "local" ? 5 : 0);
+  const [index, setIndex] = useState(initial.id === "local" ? 3 : 0);
+  const [spreadView, setSpreadView] = useState(true);
   const [zoom, setZoom] = useState(1);
   const [fit, setFit] = useState(true);
   const [place, setPlace] = useState({ scale: 1, left: 0, top: 18 });
@@ -131,6 +153,11 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
   );
   const liveUrl = publishedUrl ?? (draft.flipSlug ? sharePageUrl(draft.flipSlug) : null);
   const page = pages[index] ?? pages[0];
+  const flipbook = draft.style.format === "flipbook" && spreadView && !phoneUi && !phoneView;
+  const pair = editorFlipbookPair(pages, index);
+  const leftIndex = flipbook ? pair.left : index;
+  const rightIndex = flipbook ? pair.right : null;
+  const stageWidth = rightIndex != null ? 1632 : 816;
   const rewriteLabel = `Rewrite · ${formatCredits(3).label}`;
 
   const snapshot = useCallback(
@@ -188,7 +215,7 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
     if (!stage) return;
     const apply = () => {
       const box = stage.getBoundingClientRect();
-      const width = 816;
+      const width = stageWidth;
       const height = 1056;
       const frame = phoneView ? Math.min(390, box.width - 32) : box.width - 64;
       const fitted = Math.min(frame / width, (box.height - 100) / height, 1);
@@ -204,7 +231,7 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
     const observer = new ResizeObserver(apply);
     observer.observe(stage);
     return () => observer.disconnect();
-  }, [fit, phoneView, zoom]);
+  }, [fit, phoneView, stageWidth, zoom]);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -256,8 +283,8 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
     commitPages(next);
   }
 
-  function onSlot(path: string, slot: TextSlot) {
-    const next = pages.map((item, i) => (i === index ? setPath(item, path, slot) : item));
+  function onSlot(path: string, slot: TextSlot, pageIndex = index) {
+    const next = pages.map((item, i) => (i === pageIndex ? setPath(item, path, slot) : item));
     setPages(next);
     setSaved(persist ? "Unsaved" : "Sample");
   }
@@ -560,14 +587,14 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
   );
 
   const layoutTools = (
-    <div className="flex max-w-[720px] flex-wrap gap-1.5">
-      {PAGE_LAYOUTS.map(({ id: layout, label }) => (
+    <div className="flex items-center gap-1 rounded-full border border-white/70 bg-white/70 px-1.5 py-1 shadow-[0_10px_30px_-16px_rgba(12,13,15,0.35)] backdrop-blur-xl">
+      {layoutChoices(page, pages, index).map(({ id: layout, label }) => (
         <button
           key={layout}
           type="button"
           aria-label={label}
           title={label}
-          className={`flex w-[100px] flex-col items-center gap-1.5 rounded-[9px] border p-2 text-[11px] font-semibold ${page.layout === layout ? "border-accent shadow-[0_0_0_1px_#FF5A1F]" : "border-line"}`}
+          className={`rounded-full px-3 py-1.5 text-[12px] font-semibold ${page.layout === layout ? "bg-ink text-white" : "text-ink-soft hover:bg-white"}`}
           onClick={() => {
             if (layout === "plan") {
               const src = planPhotoSrc(draft.photos);
@@ -575,45 +602,32 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
                 toast("Upload a floor plan file before using this layout.");
                 return;
               }
-              updatePage((current) => ({
-                ...current,
-                layout,
-                photos: [
-                  {
-                    photoId: current.photos[0]?.photoId || "plan",
-                    src,
-                    caption: emptySlot("Floor plan"),
-                    showCaption: true,
-                    cropX: 50,
-                    cropY: 50,
-                    cropZoom: 1,
-                  },
-                ],
-              }));
-              setLayoutOpen(false);
+            }
+            remember();
+            const photos =
+              layout === "plan"
+                ? [
+                    {
+                      photoId: page.photos[0]?.photoId || "plan",
+                      src: planPhotoSrc(draft.photos),
+                      caption: emptySlot("Floor plan"),
+                      showCaption: true,
+                      cropX: 50,
+                      cropY: 50,
+                      cropZoom: 1,
+                    },
+                  ]
+                : page.photos;
+            const next = applyLayoutAtomic(pages, index, layout, photos);
+            if (next === pages && layout === "spread") {
+              toast("A spread needs a facing page and a photo.");
               return;
             }
-            updatePage((current) => {
-              const photos = [...current.photos];
-              const limit = photoLimit(layout);
-              while (photos.length < (layout === "gallery" ? 2 : photos.length) && photos.length < limit) {
-                photos.push({
-                  photoId: "",
-                  src: "",
-                  caption: emptySlot(""),
-                  showCaption: true,
-                  cropX: 50,
-                  cropY: 50,
-                  cropZoom: 1,
-                });
-              }
-              return { ...current, layout, photos: photos.slice(0, limit) };
-            });
+            commitPages(next);
             setLayoutOpen(false);
           }}
         >
-          <i className="block h-[42px] w-14 rounded-[3px] border-[1.5px] border-ink" />
-          <span>{label}</span>
+          {label}
         </button>
       ))}
     </div>
@@ -811,14 +825,18 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
                 return;
               }
               remember();
+              const source = clonePages([page])[0]!;
               const added: EditorPage = {
-                ...clonePages([page])[0],
+                ...source,
                 id: `p-${Date.now().toString(36)}`,
                 heading: emptySlot("New page"),
+                layout: source.layout === "spread" || source.layout === "cover" || source.layout === "back" ? "essay" : source.layout,
+                spreadSide: undefined,
+                spreadId: undefined,
               };
-              const next = [...pages.slice(0, index + 1), added, ...pages.slice(index + 1)];
+              const next = addPageAtomic(pages, index, added);
               commitPages(next);
-              setIndex(index + 1);
+              setIndex(Math.min(next.length - 1, (spreadPartnerIndex(pages, index) ?? index) + 1));
             }}
           >
             <Plus aria-hidden size={16} strokeWidth={1.8} />
@@ -826,52 +844,92 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
         </div>
 
         <div ref={canvasRef} className="relative min-h-0 overflow-hidden bg-[#E8E5DE]">
+          <style>{FLAGSHIP_PAGE_CSS}</style>
           <div
-            className={`absolute origin-top-left shadow-[0_30px_70px_-20px_rgba(12,13,15,0.35)] ${phoneView ? "rounded-[12px]" : ""}`}
+            className={`absolute origin-top-left ${phoneView ? "rounded-[12px]" : ""}`}
             style={{
               transform: `scale(${place.scale})`,
               left: place.left,
               top: place.top,
+              perspective: flipbook ? 2600 : undefined,
             }}
           >
-            <PageCanvas
-              page={page}
-              pageNumber={index + 1}
-              pageCount={pages.length}
-              brand={draft.brand.colors}
-              design={draft.style.design}
-              phone={phoneView}
-              sample={!persist}
-              selectedPhoto={photoIndex}
-              cropping={cropping}
-              onSlot={onSlot}
-              onSelect={(kind, node) => setFormat({ kind, node })}
-              onPhoto={(next) => {
-                setPhotoIndex(next);
-                setSwapOpen(false);
-                setFormat(null);
+            <div
+              className="flex"
+              style={{
+                width: stageWidth,
+                height: 1056,
+                boxShadow: "0 30px 70px -20px rgba(12,13,15,0.35)",
+                transformStyle: "preserve-3d",
               }}
-              onCropMove={(photo, dx, dy) => {
-                setPages((current) =>
-                  current.map((item, i) =>
-                    i === index
-                      ? {
-                          ...item,
-                          photos: item.photos.map((entry, p) =>
-                            p === photo
+            >
+              {[leftIndex, rightIndex].filter((value): value is number => value != null).map((pageIndex) => {
+                const item = pages[pageIndex];
+                if (!item) return null;
+                return (
+                  <div
+                    key={item.id}
+                    className="relative"
+                    style={{
+                      width: 816,
+                      height: 1056,
+                      boxShadow:
+                        rightIndex != null
+                          ? pageIndex === leftIndex
+                            ? "inset -28px 0 28px -24px rgba(22,18,14,.075)"
+                            : "inset 28px 0 28px -24px rgba(22,18,14,.075)"
+                          : undefined,
+                    }}
+                    onMouseDown={() => setIndex(pageIndex)}
+                  >
+                    <PageCanvas
+                      page={item}
+                      pageNumber={pageIndex + 1}
+                      pageCount={pages.length}
+                      brand={draft.brand.colors}
+                      design={draft.style.design}
+                      phone={phoneView}
+                      sample={!persist}
+                      active={pageIndex === index}
+                      selectedPhoto={pageIndex === index ? photoIndex : null}
+                      cropping={cropping && pageIndex === index}
+                      draft={draft}
+                      onSlot={(path, slot) => onSlot(path, slot, pageIndex)}
+                      onSelect={(kind, node) => {
+                        setIndex(pageIndex);
+                        setFormat({ kind, node });
+                      }}
+                      onPhoto={(next) => {
+                        setIndex(pageIndex);
+                        setPhotoIndex(next);
+                        setSwapOpen(false);
+                        setFormat(null);
+                      }}
+                      onCropMove={(photo, dx, dy) => {
+                        setPages((current) =>
+                          current.map((entry, i) =>
+                            i === pageIndex
                               ? {
                                   ...entry,
-                                  cropX: Math.max(0, Math.min(100, entry.cropX + dx / 4)),
-                                  cropY: Math.max(0, Math.min(100, entry.cropY + dy / 4)),
+                                  photos: entry.photos.map((shot, p) =>
+                                    p === photo
+                                      ? {
+                                          ...shot,
+                                          cropX: Math.max(0, Math.min(100, shot.cropX + dx / 4)),
+                                          cropY: Math.max(0, Math.min(100, shot.cropY + dy / 4)),
+                                        }
+                                      : shot,
+                                  ),
                                 }
                               : entry,
                           ),
-                        }
-                      : item,
-                  ),
+                        );
+                      }}
+                    />
+                  </div>
                 );
-              }}
-            />
+              })}
+            </div>
           </div>
           {cropping ? (
             <div className="absolute left-1/2 top-4 z-[6] flex -translate-x-1/2 items-center gap-3 rounded-xl bg-white py-1.5 pl-3.5 pr-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.25)]">
@@ -913,6 +971,15 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
               <ChevronRight aria-hidden size={18} strokeWidth={1.8} />
             </IconButton>
             <i className="mx-1 h-5 w-px bg-line" />
+            {draft.style.format === "flipbook" && !phoneUi ? (
+              <button
+                type="button"
+                className="rounded-full px-2.5 py-1 text-[11px] font-semibold text-ink-soft hover:bg-paper-2"
+                onClick={() => setSpreadView((value) => !value)}
+              >
+                {spreadView ? "Flipbook" : "Single page"}
+              </button>
+            ) : null}
             <IconButton label="Page layout" side="top" onClick={() => setLayoutOpen(true)}>
               <FileText aria-hidden size={18} strokeWidth={1.8} />
             </IconButton>
@@ -920,15 +987,15 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
               label="Duplicate page"
               side="top"
               onClick={() => {
-                if (pages.length >= MAX_PAGES) {
+                const partner = spreadPartnerIndex(pages, index);
+                if (pages.length + (partner != null ? 2 : 1) > MAX_PAGES) {
                   toast("This book is at the page limit.");
                   return;
                 }
                 remember();
-                const copy = { ...clonePages([page])[0], id: `p-${Date.now().toString(36)}` };
-                const next = [...pages.slice(0, index + 1), copy, ...pages.slice(index + 1)];
+                const next = duplicatePageAtomic(pages, index, `p-${Date.now().toString(36)}`);
                 commitPages(next);
-                setIndex(index + 1);
+                setIndex(index + (partner != null ? 2 : 1));
               }}
             >
               <Copy aria-hidden size={18} strokeWidth={1.8} />
@@ -936,7 +1003,10 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
             <IconButton
               label="Hide page in book"
               side="top"
-              onClick={() => updatePage((current) => ({ ...current, hidden: !current.hidden }))}
+              onClick={() => {
+                remember();
+                commitPages(hidePageAtomic(pages, index));
+              }}
             >
               {page.hidden ? <Eye aria-hidden size={18} strokeWidth={1.8} /> : <EyeOff aria-hidden size={18} strokeWidth={1.8} />}
             </IconButton>
@@ -944,14 +1014,15 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
               label="Delete page"
               side="top"
               onClick={() => {
-                if (pages.length <= 1) {
+                const partner = spreadPartnerIndex(pages, index);
+                if (pages.length - (partner != null ? 2 : 1) < 1) {
                   toast("A book needs at least one page.");
                   return;
                 }
                 remember();
-                const next = pages.filter((_, i) => i !== index);
+                const next = deletePageAtomic(pages, index);
                 commitPages(next);
-                setIndex(Math.max(0, index - 1));
+                setIndex(Math.max(0, Math.min(index, next.length - 1)));
               }}
             >
               <Trash2 aria-hidden size={18} strokeWidth={1.8} />
@@ -1010,7 +1081,7 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
           </Sheet>
           <Sheet open={layoutOpen} onOpenChange={setLayoutOpen}>
             <SheetContent>
-              <SheetTitle className="mb-3 text-[15px] font-semibold">Page layout</SheetTitle>
+              <SheetTitle className="mb-3 text-[15px] font-semibold">Layout</SheetTitle>
               {layoutTools}
             </SheetContent>
           </Sheet>

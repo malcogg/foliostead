@@ -1,6 +1,7 @@
 import type { DraftBrand, DraftPhoto } from "./brochure-draft";
 
 const RAW_FILENAME = /\.(jpe?g|png|webp)$/i;
+const BUCKET_CHAPTER = /^(gallery|overview|arrival\s*\/\s*cover|photos?|details\s*&\s*contact|highlights)$/i;
 const ZERO_FACT = /^\$?0+([.,]0+)?$/;
 const PLACEHOLDER_ADDRESS = /^(untitled draft|test\s*#?\s*\d+)$/i;
 const FAKE_IDENTITY = /^(brochure|b|agent|workspace)$/i;
@@ -51,12 +52,12 @@ export function brandIsEmpty(brand: DraftBrand) {
   );
 }
 
-/** Chapter or a cleaned label. Never a raw filename. */
+/** Chapter or a cleaned label. Never a raw filename or a bucket name such as Gallery. */
 export function photoLabel(photo: Pick<DraftPhoto, "name" | "chapter">) {
-  const chapter = photo.chapter.trim();
-  if (chapter && !isRawFilename(chapter)) return chapter;
   const name = photo.name.trim();
-  if (name && !isRawFilename(name)) return name;
+  if (name && !isRawFilename(name) && !BUCKET_CHAPTER.test(name)) return name;
+  const chapter = photo.chapter.trim();
+  if (chapter && !isRawFilename(chapter) && !BUCKET_CHAPTER.test(chapter)) return chapter;
   return "Photo";
 }
 
