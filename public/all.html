@@ -1160,6 +1160,7 @@ body.lw-nofab-mobile .lw-fab{--m:1}
         </select>
         <textarea class="field" name="notes" maxlength="2000" placeholder="Notes" aria-label="Notes" rows="4"></textarea>
         <input class="field" name="file" type="text" maxlength="300" placeholder="Logo or file link, optional" aria-label="Logo or file link">
+        <input name="company" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
         <button class="btn btn-accent shine" type="submit">Get your first preview <span class="arrow-r">→</span></button>
         <p id="requestErr" class="hidden text-[13px]" style="color:#ffb089" role="alert"></p>
       </form>
@@ -1490,7 +1491,7 @@ $('#requestForm').addEventListener('submit',async e=>{
   let data={ok:false,error:'not_connected'};
   try{
     const res=await fetch('/api/request-brochure',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({
-      name,contact,url:fd.get('url')||'',category:fd.get('category')||'',notes:fd.get('notes')||'',file:fd.get('file')||''
+      name,contact,url:fd.get('url')||'',category:fd.get('category')||'',notes:fd.get('notes')||'',file:fd.get('file')||'',company:fd.get('company')||''
     })});
     data=await res.json();
   }catch(_){data={ok:false,error:'not_connected'}}

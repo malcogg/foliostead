@@ -7,16 +7,31 @@ export const metadata: Metadata = {
   title: "Details & Photos · Foliostead",
 };
 
-export default function DetailsPage({ params }: { params: Promise<{ draftId: string }> }) {
+export default function DetailsPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ draftId: string }>;
+  searchParams: Promise<{ skipped?: string }>;
+}) {
   return (
     <Suspense fallback={<p className="p-6 text-[13px] text-muted">Loading details</p>}>
-      <DetailsBody params={params} />
+      <DetailsBody params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function DetailsBody({ params }: { params: Promise<{ draftId: string }> }) {
+async function DetailsBody({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ draftId: string }>;
+  searchParams: Promise<{ skipped?: string }>;
+}) {
   const { draftId } = await params;
+  const query = await searchParams;
+  const skipped = Number(query.skipped);
+  const skippedPhotos = Number.isInteger(skipped) && skipped > 0 && skipped <= 24 ? skipped : 0;
   const session = await loadIntakeDraft(draftId);
-  return <DetailsPhotosStep persist={session.persist} draft={session.draft} />;
+  return <DetailsPhotosStep persist={session.persist} draft={session.draft} skippedPhotos={skippedPhotos} />;
 }

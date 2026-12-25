@@ -7,6 +7,12 @@ describe("import photo safety", () => {
     expect(isPrivateAddress("10.0.0.4")).toBe(true);
     expect(isPrivateAddress("192.168.1.9")).toBe(true);
     expect(isPrivateAddress("8.8.8.8")).toBe(false);
+    expect(isPrivateAddress("::ffff:127.0.0.1")).toBe(true);
+    expect(isPrivateAddress("::ffff:7f00:1")).toBe(true);
+    expect(isPrivateAddress("fe80::1")).toBe(true);
+    expect(isPrivateAddress("febf::1")).toBe(true);
+    expect(isPrivateAddress("fec0::1")).toBe(false);
+    expect(isPrivateAddress("2001:4860:4860::8888")).toBe(false);
     expect(await assertPublicHttpsUrl("http://example.com/photo.jpg")).toBeNull();
     expect(await assertPublicHttpsUrl("https://127.0.0.1/photo.jpg")).toBeNull();
   });

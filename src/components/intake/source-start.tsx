@@ -182,8 +182,7 @@ export function SourceStart({
         review={review}
         onBack={() => setReview(null)}
         onCreated={(id, skippedPhotos) => {
-          if (skippedPhotos) toast(`${skippedPhotos} photo${skippedPhotos === 1 ? "" : "s"} could not be downloaded.`);
-          router.push(`/new/${id}/details`);
+          router.push(skippedPhotos ? `/new/${id}/details?skipped=${skippedPhotos}` : `/new/${id}/details`);
         }}
       />
     );

@@ -3,9 +3,16 @@ import sharp from "sharp";
 import { allowedPhotoSrc } from "./editor-pages";
 
 export const MAX_UPLOAD_BYTES = 12 * 1024 * 1024;
+export const MAX_UPLOAD_BODY_BYTES = MAX_UPLOAD_BYTES + 256 * 1024;
 export const MAX_PHOTOS = 80;
+export const MAX_INPUT_PIXELS = 40_000_000;
 const MAX_EDGE = 2400;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+export function uploadBodyTooLarge(request: Request) {
+  const length = Number(request.headers.get("content-length") ?? "");
+  return Number.isFinite(length) && length > MAX_UPLOAD_BODY_BYTES;
+}
 
 export type PhotoUploadError = "bad_type" | "too_large" | "bad_image" | "too_many";
 
@@ -32,7 +39,7 @@ function looksLikeImage(bytes: Buffer) {
 /** Re-encode to WebP so stored photos stay small enough for the Blob free tier. */
 export async function compressListingPhoto(bytes: Buffer) {
   if (!looksLikeImage(bytes)) throw new Error("bad_image");
-  const image = sharp(bytes, { failOn: "truncated", animated: false }).rotate();
+  const image = sharp(bytes, { failOn: "truncated", animated: false, limitInputPixels: MAX_INPUT_PIXELS }).rotate();
   const meta = await image.metadata();
   if (!meta.width || !meta.height) throw new Error("bad_image");
   return image

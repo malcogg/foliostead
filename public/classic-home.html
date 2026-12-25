@@ -564,14 +564,15 @@ details[open] .plus{transform:rotate(45deg)}
       <form id="wl" class="mt-8 max-w-xl mx-auto grid sm:grid-cols-[1fr_auto] gap-2 text-left" novalidate>
         <input class="field" type="email" id="wlEmail" placeholder="you@company.com" required aria-label="Email" autocomplete="email">
         <select class="field sm:w-[200px]" id="wlRole" aria-label="I am a"><option>Tiny home builder</option><option>Dealer</option><option>Real estate agent</option><option>Brokerage</option></select>
+        <input name="company" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
         <button class="btn btn-accent sm:col-span-2" type="submit">Join the waitlist</button>
-        <p class="text-[12px] muted sm:col-span-2">Placeholder form — nothing is sent or stored yet. We’ll hook this up when the waitlist goes live.</p>
+        <p class="text-[12px] muted sm:col-span-2">We’ll save your email and follow up when a seat opens.</p>
         <p id="wlErr" class="hidden text-[13px] sm:col-span-2" style="color:#c2410c">Enter a valid email.</p>
       </form>
       <div id="wlThanks" class="hidden mt-8" role="status" aria-live="polite">
         <div class="mx-auto w-12 h-12 rounded-full grid place-items-center text-[22px]" style="background:var(--accent);color:#fff">✓</div>
         <div class="font-semibold text-[18px] mt-4">You’re on the list.</div>
-        <p class="muted text-[14px] mt-1">This is a placeholder confirmation. Nothing was sent or stored.</p>
+        <p class="muted text-[14px] mt-1">We’ll follow up when your account is ready.</p>
       </div>
     </div>
   </div>
@@ -680,7 +681,7 @@ $('#fontSel').addEventListener('change',e=>{kit.font=e.target.value;drawKit()});
 
 /* FAQ */
 const FAQ=[
- ["Is this live?","We're preparing to launch. The demos on this page work in your browser. The waitlist form is a placeholder — nothing is sent or stored yet."],
+ ["Is this live?","The waitlist form saves your request. The sample books on this page still run in your browser."],
  ["Is there a page limit?","Up to 20 pages, enough for every photo, feature and detail, laid out like a professional print piece. The brochure grows to fit the listing, and we curate photos to fit the cap. There is no add-on for extra pages."],
  ["Do you scrape Zillow or Realtor.com?","No. Their terms prohibit automated collection. You paste a page you own or have rights to, or you enter the facts. MLS data would come later through your broker's licensed feed."],
  ["How is it pixel-perfect if AI is involved?","AI never touches the layout. It fills a facts file and writes copy inside hard character limits. A code-locked print template does the design, and a proof checks overflow, fonts, and photo resolution."],
@@ -692,10 +693,21 @@ const FAQ=[
 ];
 $('#faqList').innerHTML=FAQ.map(f=>`<details class="card px-6 py-5"><summary class="flex justify-between items-center gap-4 font-semibold text-[16px]">${f[0]}<span class="plus text-[22px] leading-none muted">+</span></summary><p class="muted text-[15px] mt-3 leading-relaxed">${f[1]}</p></details>`).join('');
 
-/* waitlist placeholder */
-$('#wl').addEventListener('submit',e=>{e.preventDefault();const v=$('#wlEmail').value.trim();
+/* waitlist */
+$('#wl').addEventListener('submit',async e=>{e.preventDefault();const v=$('#wlEmail').value.trim();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){$('#wlErr').classList.remove('hidden');$('#wlEmail').focus();return}
-  $('#wlErr').classList.add('hidden');$('#wl').classList.add('hidden');$('#wl').setAttribute('aria-hidden','true');$('#wlThanks').classList.remove('hidden');
+  $('#wlErr').classList.add('hidden');
+  const btn=$('#wl button[type=submit]'); btn.disabled=true;
+  let data={ok:false,error:'not_connected'};
+  try{
+    const res=await fetch('/api/site-leads',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({
+      kind:'waitlist',email:v,role:$('#wlRole').value,sourcePath:location.pathname,company:($('#wl input[name=company]')||{}).value||''
+    })});
+    data=await res.json();
+  }catch(_){data={ok:false,error:'not_connected'}}
+  btn.disabled=false;
+  if(!data.ok){$('#wlErr').textContent=data.error==='rate_limit'?'Too many requests from this network. Try again in an hour.':'Nothing was stored. Try again in a bit.';$('#wlErr').classList.remove('hidden');return}
+  $('#wl').classList.add('hidden');$('#wl').setAttribute('aria-hidden','true');$('#wlThanks').classList.remove('hidden');
 });
 
 const BOOKS={

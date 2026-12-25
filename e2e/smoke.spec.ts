@@ -60,21 +60,34 @@ test("keyless editor sample opens and unknown ids 404", async ({ page, request }
   expect(publish.status()).toBe(503);
   const imported = await request.post("/api/brochures/import", { data: { url: "https://example.com", rightsConfirmed: true } });
   expect(imported.status()).toBe(503);
+  const siteLead = await request.post("/api/site-leads", { data: { kind: "waitlist", email: "ada@example.com", sourcePath: "/" } });
+  expect(siteLead.status()).toBe(503);
+});
+
+test("security headers cover the app and leave brochure books embeddable", async ({ request }) => {
+  const home = await request.get("/");
+  expect(home.headers()["x-content-type-options"]).toBe("nosniff");
+  expect(home.headers()["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+  expect(home.headers()["permissions-policy"]).toContain("camera=()");
+  const app = await request.get("/app/brochures");
+  expect(app.headers()["x-frame-options"]).toBe("DENY");
+  expect(app.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
+  const intake = await request.get("/new");
+  expect(intake.headers()["x-frame-options"]).toBe("DENY");
+  const minted = await request.post("/api/flipbook", { data: { kind: "a1a3d" } });
+  expect(minted.ok(), await minted.text()).toBeTruthy();
+  const book = await request.get(((await minted.json()) as { path: string }).path);
+  expect(book.headers()["x-frame-options"] ?? "").not.toBe("DENY");
 });
 
 test("homepage Sign in and Start free open the auth pages", async ({ page }, info) => {
   await page.goto("/");
   await expect(page.getByText("Create your account")).toHaveCount(0);
+  await expect(page.locator("header").getByRole("link", { name: "Start free" })).toHaveCount(0);
   if (info.project.name === "desktop") {
     await page.locator(".nav-account").getByRole("link", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/\/sign-in/);
-    await page.goto("/");
-    await page.locator(".nav-account").getByRole("link", { name: "Start free" }).click();
-    await expect(page).toHaveURL(/\/sign-up/);
   } else {
-    await page.locator(".nav-end").getByRole("link", { name: "Start free" }).click();
-    await expect(page).toHaveURL(/\/sign-up/);
-    await page.goto("/");
     await page.getByRole("button", { name: "Open menu" }).click();
     await page.locator("#navPanel").getByRole("link", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/\/sign-in/);

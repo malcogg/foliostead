@@ -166,6 +166,7 @@ describe("live 3D flipbook HTML", () => {
     expect(html).toContain("font-size:1.24em");
     expect(html).toContain("background:#FFFFFF");
     expect(html).toContain("font-size:40px");
+    expect(html).toContain(".pg,.pg[data-design]{background:#FFFFFF;padding:36px 52px 20px}");
   });
 
   it("prints the full company name and keeps bleed to the first photo", () => {
