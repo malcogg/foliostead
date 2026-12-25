@@ -18,6 +18,18 @@ const designs: { id: BookDesign; label: string; color: string }[] = [
   { id: "coastal", label: "Coastal", color: "#2F5D50" },
 ];
 
+const accentNames: Record<string, string> = {
+  "#B08D4C": "gold",
+  "#FF5A1F": "orange",
+  "#101B3A": "navy",
+  "#6B4F2A": "umber",
+  "#2F5D50": "green",
+};
+
+function accentLabel(accent: string) {
+  return accentNames[accent.trim().toUpperCase()] ?? "";
+}
+
 const layouts: { id: PageLayout; label: string; art: React.ReactNode }[] = [
   {
     id: "residence",
@@ -86,19 +98,18 @@ export function InspectorStyle({
   return (
     <div>
       <div className="flex items-center gap-1.5 py-3 text-[12.5px] font-semibold text-[#F2F2F3]">Page style</div>
-      <div className="grid min-h-9 grid-cols-[92px_1fr] items-center gap-2">
+      <div className="grid min-h-9 grid-cols-[72px_minmax(0,1fr)] items-center gap-2">
         <label className="text-[12.5px] text-[#A1A1A8]">Background</label>
-        <div className="flex h-7 items-center gap-2 rounded-[7px] border border-white/[0.06] bg-[#1C1C1F] px-2 text-[12.5px]">
-          <span className="size-4 rounded-[4px] border border-white/20" style={{ background: paper }} />
-          {paper}
-          <span className="ml-auto flex gap-1.5">
+        <div className="flex h-7 min-w-0 items-center gap-1.5 overflow-hidden rounded-[7px] border border-white/[0.06] bg-[#1C1C1F] px-2 text-[12.5px]">
+          <span className="size-4 shrink-0 rounded-[4px] border border-white/20" style={{ background: paper }} />
+          <span className="min-w-0 truncate">{paper}</span>
+          <span className="ml-auto flex shrink-0 gap-1">
             {papers.map((item) => (
               <button
                 key={item.id}
                 type="button"
-                title={item.id}
                 aria-label={`${item.id} paper`}
-                className={cn("size-[18px] rounded-[5px] border border-white/15", design === item.id && "shadow-[0_0_0_2px_#111113,0_0_0_3.5px_#F2F2F3]")}
+                className={cn("size-[16px] rounded-[4px] border border-white/15", design === item.id && "shadow-[0_0_0_2px_#111113,0_0_0_3.5px_#F2F2F3]")}
                 style={{ background: item.color }}
                 onClick={() => onDesign(item.id)}
               />
@@ -106,9 +117,9 @@ export function InspectorStyle({
           </span>
         </div>
       </div>
-      <div className="grid min-h-9 grid-cols-[92px_1fr] items-center gap-2">
+      <div className="grid min-h-9 grid-cols-[72px_minmax(0,1fr)] items-center gap-2">
         <label className="text-[12.5px] text-[#A1A1A8]">Size</label>
-        <div className="grid h-7 grid-cols-2 overflow-hidden rounded-[7px] border border-white/[0.06] bg-[#1C1C1F] text-[12.5px]">
+        <div className="grid h-7 min-w-0 grid-cols-2 overflow-hidden rounded-[7px] border border-white/[0.06] bg-[#1C1C1F] text-[12.5px]">
           <span className="flex items-center px-2">
             816 <span className="ml-auto text-[11.5px] text-[#7A7A82]">w</span>
           </span>
@@ -117,25 +128,25 @@ export function InspectorStyle({
           </span>
         </div>
       </div>
-      <div className="grid min-h-9 grid-cols-[92px_1fr] items-center gap-2">
+      <div className="grid min-h-9 grid-cols-[72px_minmax(0,1fr)] items-center gap-2">
         <label className="text-[12.5px] text-[#A1A1A8]">Margins</label>
-        <div className="flex h-7 items-center rounded-[7px] border border-white/[0.06] bg-[#1C1C1F] px-2 text-[12.5px]">
+        <div className="flex h-7 min-w-0 items-center rounded-[7px] border border-white/[0.06] bg-[#1C1C1F] px-2 text-[12.5px]">
           56<span className="ml-auto text-[11.5px] text-[#7A7A82]">px · sides</span>
         </div>
       </div>
-      <div className="grid min-h-9 grid-cols-[92px_1fr] items-center gap-2">
+      <div className="grid min-h-9 grid-cols-[72px_minmax(0,1fr)] items-center gap-2">
         <label className="text-[12.5px] text-[#A1A1A8]">Typography</label>
-        <div className="flex h-7 items-center gap-1.5 rounded-[7px] border border-white/[0.06] bg-[#1C1C1F] px-2 text-[12.5px]">
+        <div className="flex h-7 min-w-0 items-center gap-1.5 overflow-hidden rounded-[7px] border border-white/[0.06] bg-[#1C1C1F] px-2 text-[12.5px]">
           <span className="font-serif text-[14px]">Fraunces</span>
           <span className="text-[#7A7A82]">+</span> DM Sans
         </div>
       </div>
-      <div className="grid min-h-9 grid-cols-[92px_1fr] items-center gap-2">
+      <div className="grid min-h-9 grid-cols-[72px_minmax(0,1fr)] items-center gap-2">
         <label className="text-[12.5px] text-[#A1A1A8]">Accent</label>
-        <div className="flex h-7 items-center gap-2 rounded-[7px] border border-white/[0.06] bg-[#1C1C1F] px-2 text-[12.5px]">
-          <span className="size-4 rounded-[4px] border border-white/20" style={{ background: accent }} />
-          {accent}
-          <span className="ml-auto text-[11.5px] text-[#7A7A82]">gold</span>
+        <div className="flex h-7 min-w-0 items-center gap-2 overflow-hidden rounded-[7px] border border-white/[0.06] bg-[#1C1C1F] px-2 text-[12.5px]">
+          <span className="size-4 shrink-0 rounded-[4px] border border-white/20" style={{ background: accent }} />
+          <span className="min-w-0 truncate">{accent}</span>
+          {accentLabel(accent) ? <span className="ml-auto shrink-0 text-[11.5px] text-[#7A7A82]">{accentLabel(accent)}</span> : null}
         </div>
       </div>
       <div className="mt-2.5 border-t border-white/[0.06]">
@@ -181,7 +192,7 @@ export function InspectorStyle({
         <button type="button" className="hover:text-white" onClick={onEditTheme}>
           Edit theme
         </button>
-        <button type="button" className="flex items-center gap-1.5 hover:text-white" onClick={onPageCss} title="Flagship stylesheet">
+        <button type="button" className="flex items-center gap-1.5 hover:text-white" onClick={onPageCss} aria-label="Flagship stylesheet">
           Page CSS{" "}
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
             <path d="m9 8-4 4 4 4m6-8 4 4-4 4" />

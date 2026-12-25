@@ -39,7 +39,7 @@ export function PhotoLibrary({
   return (
     <div>
       <div className="flex items-center gap-1.5 py-3 text-[12.5px] font-semibold text-[#F2F2F3]">Project Photo Library</div>
-      <div className="mb-2.5 flex items-center gap-2 rounded-[9px] border border-white/[0.06] bg-[#1A1A1D] px-2.5 py-2 text-[12px] text-[#A1A1A8]">
+      <div className="mb-2.5 flex items-center gap-2 rounded-[9px] border border-white/[0.06] bg-[#1C1C1F] px-2.5 py-2 text-[12px] text-[#A1A1A8]">
         <span className="size-[26px] shrink-0 overflow-hidden rounded-[5px] bg-[#111113]">
           {slotSrc ? <img src={slotSrc} alt="" className="h-full w-full object-cover" /> : null}
         </span>
@@ -56,8 +56,8 @@ export function PhotoLibrary({
             aria-selected={folder === id}
             onClick={() => setFolder(id)}
             className={cn(
-              "inline-flex h-[26px] items-center gap-1 rounded-full border px-2.5 text-[11.5px] font-medium",
-              folder === id ? "border-[#F2F2F3] bg-[#F2F2F3] text-[#111113]" : "border-white/[0.05] bg-[#1A1A1D] text-[#A1A1A8]",
+              "inline-flex h-[26px] items-center gap-1 whitespace-nowrap rounded-full border px-2.5 text-[11.5px] font-medium",
+              folder === id ? "border-transparent bg-[#2A2A2E] text-white" : "border-white/[0.05] bg-[#1C1C1F] text-[#A1A1A8]",
             )}
           >
             {id} <span className="text-[10.5px] opacity-55">{counts[id]}</span>
@@ -73,10 +73,9 @@ export function PhotoLibrary({
               key={photo.id}
               type="button"
               aria-label={`Use ${photo.name}`}
-              title={photo.name}
               className={cn(
-                "relative aspect-square overflow-hidden rounded-[8px] border border-white/[0.06] bg-[#1A1A1D]",
-                photo.src && photo.src === slotSrc && "shadow-[0_0_0_2px_#111113,0_0_0_4px_#B08D4C]",
+                "relative aspect-square overflow-hidden rounded-[8px] border border-white/[0.06] bg-[#1C1C1F]",
+                photo.src && photo.src === slotSrc && "shadow-[0_0_0_2px_#111113,0_0_0_3.5px_#F2F2F3]",
               )}
               onClick={() => onPick(photo)}
             >
@@ -94,7 +93,7 @@ export function PhotoLibrary({
       <div className="mt-2.5 flex gap-1.5">
         <button
           type="button"
-          className="flex h-8 flex-1 items-center justify-center gap-1.5 rounded-[8px] border border-white/[0.07] bg-[#1C1C1F] text-[12px] font-medium text-[#E8E8EA] hover:bg-[#242428]"
+          className="flex h-8 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] border border-white/[0.07] bg-[#1C1C1F] text-[12px] font-medium text-[#E8E8EA] hover:bg-[#242428]"
           onClick={onUpload}
         >
           <Plus aria-hidden size={13} strokeWidth={1.9} />
@@ -102,7 +101,7 @@ export function PhotoLibrary({
         </button>
         <button
           type="button"
-          className="flex h-8 flex-1 items-center justify-center rounded-[8px] border border-white/[0.07] bg-[#1C1C1F] text-[12px] font-medium text-[#E8E8EA] hover:bg-[#242428]"
+          className="flex h-8 flex-1 items-center justify-center whitespace-nowrap rounded-[8px] border border-white/[0.07] bg-[#1C1C1F] text-[12px] font-medium text-[#E8E8EA] hover:bg-[#242428]"
           onClick={onDrop}
         >
           Drop photos

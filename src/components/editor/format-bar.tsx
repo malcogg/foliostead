@@ -2,6 +2,7 @@
 
 import { Monitor, Smartphone } from "lucide-react";
 import { FoldIcon } from "@/components/ui/fold-icon";
+import { Tooltip } from "@/components/ui/tooltip";
 import { BOOK_FORMATS, type BookFormat } from "@/lib/brochure-formats";
 import { cn } from "@/lib/cn";
 
@@ -30,56 +31,58 @@ export function FormatBar({
   return (
     <div className="flex items-center rounded-full border border-white/[0.08] bg-white/[0.05] p-[3px] backdrop-blur-[12px]" role="tablist" aria-label="Brochure format">
       {BOOK_FORMATS.map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          role="tab"
-          aria-selected={format === item.id}
-          aria-label={tips[item.id]}
-          title={tips[item.id]}
-          onClick={() => onFormat(item.id)}
-          className={cn(
-            "grid h-6 place-items-center rounded-full px-2 outline-none focus-visible:outline-none",
-            format === item.id ? "bg-[#2A2A2E] text-white shadow-[0_1px_2px_rgba(0,0,0,.4),inset_0_0_0_1px_rgba(255,255,255,.06)]" : "text-[#A1A1A8] hover:text-white",
-          )}
-        >
-          {item.id === "flipbook" ? (
-            <svg viewBox="0 0 72 48" className="h-[18px] w-[27px]" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8">
-              <path d="M36 10c-6-4-16-4-24-1v29c8-3 18-3 24 1 6-4 16-4 24-1V9c-8-3-18-3-24 1z" />
-              <path d="M36 10v29" />
-            </svg>
-          ) : item.id === "single" ? (
-            <svg viewBox="0 0 72 48" className="h-[18px] w-[27px]" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8">
-              <rect x="24" y="3" width="24" height="42" rx="3" />
-              <path d="M29 12h14M29 18h14M29 24h9" />
-            </svg>
-          ) : (
-            <FoldIcon format={item.id} className="h-[18px] w-[27px]" />
-          )}
-        </button>
+        <Tooltip key={item.id} label={tips[item.id]} side="bottom">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={format === item.id}
+            aria-label={tips[item.id]}
+            onClick={() => onFormat(item.id)}
+            className={cn(
+              "grid h-6 place-items-center rounded-full px-2 outline-none focus-visible:outline-none",
+              format === item.id ? "bg-[#2A2A2E] text-white shadow-[0_1px_2px_rgba(0,0,0,.4),inset_0_0_0_1px_rgba(255,255,255,.06)]" : "text-[#A1A1A8] hover:text-white",
+            )}
+          >
+            {item.id === "flipbook" ? (
+              <svg viewBox="0 0 72 48" className="h-[18px] w-[27px]" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8">
+                <path d="M36 10c-6-4-16-4-24-1v29c8-3 18-3 24 1 6-4 16-4 24-1V9c-8-3-18-3-24 1z" />
+                <path d="M36 10v29" />
+              </svg>
+            ) : item.id === "single" ? (
+              <svg viewBox="0 0 72 48" className="h-[18px] w-[27px]" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8">
+                <rect x="24" y="3" width="24" height="42" rx="3" />
+                <path d="M29 12h14M29 18h14M29 24h9" />
+              </svg>
+            ) : (
+              <FoldIcon format={item.id} className="h-[18px] w-[27px]" />
+            )}
+          </button>
+        </Tooltip>
       ))}
       {format === "single" ? (
         <span className="ml-0.5 flex items-center gap-0.5 border-l border-white/10 pl-1" role="group" aria-label="Single page device">
-          <button
-            type="button"
-            aria-label="Desktop single page"
-            title="Desktop single page"
-            aria-pressed={!phoneView}
-            className={cn("grid size-6 place-items-center rounded-full", !phoneView ? "bg-[#2A2A2E] text-white" : "text-[#A1A1A8]")}
-            onClick={() => onPhoneView(false)}
-          >
-            <Monitor aria-hidden size={15} strokeWidth={1.8} />
-          </button>
-          <button
-            type="button"
-            aria-label="Mobile single page"
-            title="Mobile single page"
-            aria-pressed={phoneView}
-            className={cn("grid size-6 place-items-center rounded-full", phoneView ? "bg-[#2A2A2E] text-white" : "text-[#A1A1A8]")}
-            onClick={() => onPhoneView(true)}
-          >
-            <Smartphone aria-hidden size={15} strokeWidth={1.8} />
-          </button>
+          <Tooltip label="Desktop single page" side="bottom">
+            <button
+              type="button"
+              aria-label="Desktop single page"
+              aria-pressed={!phoneView}
+              className={cn("grid size-6 place-items-center rounded-full", !phoneView ? "bg-[#2A2A2E] text-white" : "text-[#A1A1A8]")}
+              onClick={() => onPhoneView(false)}
+            >
+              <Monitor aria-hidden size={15} strokeWidth={1.8} />
+            </button>
+          </Tooltip>
+          <Tooltip label="Mobile single page" side="bottom">
+            <button
+              type="button"
+              aria-label="Mobile single page"
+              aria-pressed={phoneView}
+              className={cn("grid size-6 place-items-center rounded-full", phoneView ? "bg-[#2A2A2E] text-white" : "text-[#A1A1A8]")}
+              onClick={() => onPhoneView(true)}
+            >
+              <Smartphone aria-hidden size={15} strokeWidth={1.8} />
+            </button>
+          </Tooltip>
         </span>
       ) : null}
     </div>

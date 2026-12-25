@@ -32,6 +32,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { appButtonClass } from "@/components/app/chrome";
 import { IconButton } from "@/components/ui/icon-button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { Tooltip } from "@/components/ui/tooltip";
 import { useToast } from "@/components/ui/toast";
 import type { BrochureDraft, DraftPatch } from "@/lib/brochure-draft";
 import { formatCredits } from "@/lib/credits";
@@ -178,6 +179,7 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
   const rewriteLabel = `Rewrite · ${formatCredits(3).label}`;
   const inspectorReserve = !phoneUi && inspectorOpen ? 308 : 16;
   const toolsReserve = phoneUi ? 16 : 62;
+  const canvasCenter = `calc(${toolsReserve}px + (100% - ${toolsReserve + inspectorReserve}px) / 2)`;
 
   const snapshot = useCallback(
     (): History => ({
@@ -716,15 +718,16 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
             <Check aria-hidden size={13} strokeWidth={2} />
             {saved === "Saved" || saved === "Sample" ? "Saved" : saved}
           </button>
-          <IconButton label="Undo (⌘Z)" className="size-[30px] text-[#C9C9CE] hover:bg-white/5 hover:text-white" onClick={undo}>
+          <IconButton label="Undo (⌘Z)" side="bottom" className="size-[30px] text-[#C9C9CE] hover:bg-white/5 hover:text-white" onClick={undo}>
             <Undo2 aria-hidden size={15} strokeWidth={1.8} />
           </IconButton>
-          <IconButton label="Redo (⇧⌘Z)" className="size-[30px] text-[#C9C9CE] hover:bg-white/5 hover:text-white" onClick={redo}>
+          <IconButton label="Redo (⇧⌘Z)" side="bottom" className="size-[30px] text-[#C9C9CE] hover:bg-white/5 hover:text-white" onClick={redo}>
             <Redo2 aria-hidden size={15} strokeWidth={1.8} />
           </IconButton>
           <span className="flex items-center">
             <IconButton
               label="Zoom out"
+              side="bottom"
               className="size-[30px] text-[#C9C9CE] hover:bg-white/5 hover:text-white"
               onClick={() => {
                 setFit(false);
@@ -733,20 +736,22 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
             >
               <Minus aria-hidden size={15} strokeWidth={1.8} />
             </IconButton>
-            <button
-              type="button"
-              aria-label="Fit to screen"
-              title="Fit to screen"
-              className="h-[30px] rounded-[8px] px-2 text-[12.5px] font-medium text-[#C9C9CE] hover:bg-white/5 hover:text-white"
-              onClick={() => {
-                if (fit) toast("Already fit");
-                setFit(true);
-              }}
-            >
-              Fit
-            </button>
+            <Tooltip label="Fit to screen" side="bottom">
+              <button
+                type="button"
+                aria-label="Fit to screen"
+                className="h-[30px] rounded-[8px] px-2 text-[12.5px] font-medium text-[#C9C9CE] hover:bg-white/5 hover:text-white"
+                onClick={() => {
+                  if (fit) toast("Already fit");
+                  setFit(true);
+                }}
+              >
+                Fit
+              </button>
+            </Tooltip>
             <IconButton
               label="Zoom in"
+              side="bottom"
               className="size-[30px] text-[#C9C9CE] hover:bg-white/5 hover:text-white"
               onClick={() => {
                 setFit(false);
@@ -758,6 +763,7 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
           </span>
           <IconButton
             label="Desktop page"
+            side="bottom"
             className="size-[30px] text-[#C9C9CE] hover:bg-white/5 hover:text-white"
             pressed={!phoneView}
             onClick={() => {
@@ -769,6 +775,7 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
           </IconButton>
           <IconButton
             label="Phone view"
+            side="bottom"
             className="size-[30px] text-[#C9C9CE] hover:bg-white/5 hover:text-white"
             pressed={phoneView}
             onClick={() => {
@@ -778,14 +785,14 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
           >
             <Smartphone aria-hidden size={15} strokeWidth={1.8} />
           </IconButton>
-          <IconButton label="Preview flipbook" className="size-[30px] text-[#C9C9CE] hover:bg-white/5 hover:text-white" onClick={() => toast("Preview is not connected yet.")}>
+          <IconButton label="Preview flipbook" side="bottom" className="size-[30px] text-[#C9C9CE] hover:bg-white/5 hover:text-white" onClick={() => toast("Preview is not connected yet.")}>
             <Eye aria-hidden size={15} strokeWidth={1.8} />
           </IconButton>
           <button type="button" aria-label="Share · link, QR, embed" className="h-[30px] rounded-[8px] px-2.5 text-[12.5px] font-medium text-[#C9C9CE] hover:bg-white/5 hover:text-white" onClick={() => setShareOpen(true)}>
             Share
           </button>
-          <button type="button" className="h-[30px] rounded-[8px] px-2.5 text-[12.5px] font-medium text-[#C9C9CE] hover:bg-white/5 hover:text-white" onClick={() => void rebuildPages()}>
-            Rebuild pages from listing
+          <button type="button" aria-label="Rebuild pages from listing" className="h-[30px] whitespace-nowrap rounded-[8px] px-2.5 text-[12.5px] font-medium text-[#C9C9CE] hover:bg-white/5 hover:text-white" onClick={() => void rebuildPages()}>
+            Rebuild pages
           </button>
           <button
             type="button"
@@ -820,9 +827,9 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
           <style>{FLAGSHIP_PAGE_CSS}</style>
           {draft.style.chapters && !phoneUi ? (
             <div
-              className="absolute top-3.5 z-[8] flex -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-full border border-[#DCD8CC] bg-white/70 p-1 shadow-[0_1px_2px_rgba(16,27,58,.04)]"
+              className="absolute top-3.5 z-[8] flex -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-full border border-white/[0.08] bg-[#18181B] p-1 shadow-[0_8px_20px_-12px_rgba(0,0,0,.55)]"
               style={{
-                left: `calc(50% - ${inspectorReserve / 2}px)`,
+                left: canvasCenter,
                 maxWidth: `calc(100% - ${toolsReserve + inspectorReserve + 16}px)`,
               }}
             >
@@ -830,7 +837,7 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
                 <button
                   key={chapter.label}
                   type="button"
-                  className={`flex h-6 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[11.5px] font-medium ${index === chapter.index || (rightIndex != null && chapter.index === rightIndex) ? "bg-[#101B3A] text-[#F5F3EE]" : "text-[#5E6B66]"}`}
+                  className={`flex h-6 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[11.5px] font-medium ${index === chapter.index || (rightIndex != null && chapter.index === rightIndex) ? "bg-[#F2F2F3] text-[#0D0D0F]" : "text-[#A1A1A8] hover:text-[#F2F2F3]"}`}
                   onClick={() => setIndex(chapter.index)}
                 >
                   <i className="not-italic text-[10px] tabular-nums opacity-60">{String(i + 1).padStart(2, "0")}</i>
@@ -961,43 +968,49 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
           )}
 
           <div className="absolute left-3.5 top-1/2 z-[30] flex -translate-y-1/2 flex-col gap-0.5 rounded-[14px] border border-white/[0.08] bg-[#161618] p-[5px] shadow-[0_14px_30px_-14px_rgba(0,0,0,.55)] max-[768px]:hidden" role="toolbar" aria-label="Editor tools">
-            <button type="button" aria-label="Text" title="Text" className="grid size-[34px] place-items-center rounded-[10px] text-[#B9B9C0] hover:bg-white/5 hover:text-white" onClick={() => toast("Click a heading on the page to edit it.")}>
-              <Type aria-hidden size={16} strokeWidth={1.9} />
-            </button>
-            <button
-              type="button"
-              aria-label="Photos"
-              title="Photos"
-              className="grid size-[34px] place-items-center rounded-[10px] text-[#B9B9C0] hover:bg-white/5 hover:text-white"
-              onClick={() => {
-                setInspectorTab("photos");
-                setInspectorOpen(true);
-              }}
-            >
-              <ImageIcon aria-hidden size={16} strokeWidth={1.8} />
-            </button>
-            <button
-              type="button"
-              aria-label="Layout"
-              title="Layout"
-              className="grid size-[34px] place-items-center rounded-[10px] text-[#B9B9C0] hover:bg-white/5 hover:text-white"
-              onClick={() => {
-                setInspectorTab("style");
-                setInspectorOpen(true);
-              }}
-            >
-              <LayoutGrid aria-hidden size={16} strokeWidth={1.8} />
-            </button>
+            <Tooltip label="Text" side="right">
+              <button type="button" aria-label="Text" className="grid size-[34px] place-items-center rounded-[10px] text-[#B9B9C0] hover:bg-white/5 hover:text-white" onClick={() => toast("Click a heading on the page to edit it.")}>
+                <Type aria-hidden size={16} strokeWidth={1.9} />
+              </button>
+            </Tooltip>
+            <Tooltip label="Photos" side="right">
+              <button
+                type="button"
+                aria-label="Photos"
+                className="grid size-[34px] place-items-center rounded-[10px] text-[#B9B9C0] hover:bg-white/5 hover:text-white"
+                onClick={() => {
+                  setInspectorTab("photos");
+                  setInspectorOpen(true);
+                }}
+              >
+                <ImageIcon aria-hidden size={16} strokeWidth={1.8} />
+              </button>
+            </Tooltip>
+            <Tooltip label="Layout" side="right">
+              <button
+                type="button"
+                aria-label="Layout"
+                className="grid size-[34px] place-items-center rounded-[10px] text-[#B9B9C0] hover:bg-white/5 hover:text-white"
+                onClick={() => {
+                  setInspectorTab("style");
+                  setInspectorOpen(true);
+                }}
+              >
+                <LayoutGrid aria-hidden size={16} strokeWidth={1.8} />
+              </button>
+            </Tooltip>
             <i className="mx-1.5 my-0.5 h-px bg-white/[0.08]" />
-            <button type="button" aria-label="Add spread" title="Add spread" className="grid size-[34px] place-items-center rounded-[10px] text-[#B9B9C0] hover:bg-white/5 hover:text-white" onClick={addSpread}>
-              <Plus aria-hidden size={16} strokeWidth={1.9} />
-            </button>
+            <Tooltip label="Add spread" side="right">
+              <button type="button" aria-label="Add spread" className="grid size-[34px] place-items-center rounded-[10px] text-[#B9B9C0] hover:bg-white/5 hover:text-white" onClick={addSpread}>
+                <Plus aria-hidden size={16} strokeWidth={1.9} />
+              </button>
+            </Tooltip>
           </div>
 
           <div
             className="absolute bottom-[18px] z-[20] flex -translate-x-1/2 items-center gap-0.5 overflow-x-auto rounded-full border border-white/[0.08] bg-[rgba(17,17,19,.92)] px-1 py-1 text-[#E8E8EA] shadow-[0_12px_30px_-14px_rgba(0,0,0,.55)] backdrop-blur-[12px] max-[768px]:hidden"
             style={{
-              left: `calc(50% - ${inspectorReserve / 2}px)`,
+              left: canvasCenter,
               maxWidth: `calc(100% - ${toolsReserve + inspectorReserve + 16}px)`,
             }}
           >
@@ -1025,20 +1038,21 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
               <ChevronRight aria-hidden size={14} strokeWidth={2} />
             </IconButton>
             <i className="mx-1 h-4 w-px bg-white/10" />
-            <button
-              type="button"
-              aria-label="Viewer features (7 standard)"
-              title="Viewer features (7 standard)"
-              className="inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[12.5px] text-[#D4D4D8] hover:bg-white/10 hover:text-white"
-              onClick={() => {
-                setInspectorTab("premium");
-                setInspectorOpen(true);
-              }}
-            >
-              <span className="size-1.5 rounded-full bg-[#B08D4C]" />
-              <Star aria-hidden size={14} strokeWidth={1.9} />
-              <b className="font-semibold text-white">{premiumOnCount(draft.style)}</b>
-            </button>
+            <Tooltip label="Viewer features (7 standard)" side="top">
+              <button
+                type="button"
+                aria-label="Viewer features (7 standard)"
+                className="inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[12.5px] text-[#D4D4D8] hover:bg-white/10 hover:text-white"
+                onClick={() => {
+                  setInspectorTab("premium");
+                  setInspectorOpen(true);
+                }}
+              >
+                <span className="size-1.5 rounded-full bg-[#F2F2F3]" />
+                <Star aria-hidden size={14} strokeWidth={1.9} />
+                <b className="font-semibold text-white">{premiumOnCount(draft.style)}</b>
+              </button>
+            </Tooltip>
             <i className="mx-1 h-4 w-px bg-white/10" />
             <IconButton label="Page grid" side="top" className="size-7 text-[#D4D4D8] hover:bg-white/10 hover:text-white" onClick={() => setPageGridOpen((open) => !open)}>
               <LayoutGrid aria-hidden size={15} strokeWidth={1.8} />

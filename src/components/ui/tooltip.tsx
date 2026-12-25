@@ -22,8 +22,9 @@ export function Tooltip({ label, side = "top", children }: TooltipProps) {
       <TooltipPrimitive.Portal>
         <TooltipPrimitive.Content
           side={side}
-          sideOffset={8}
-          className="z-[90] rounded-[7px] bg-ink px-[9px] py-1.5 text-[12px] font-medium leading-[1.35] text-white shadow-tip"
+          sideOffset={10}
+          collisionPadding={8}
+          className="z-[100] rounded-[7px] bg-ink px-[9px] py-1.5 text-[12px] font-medium leading-[1.35] text-white shadow-tip"
         >
           {label}
         </TooltipPrimitive.Content>

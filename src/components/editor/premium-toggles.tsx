@@ -26,7 +26,7 @@ export function PremiumToggles({
   const on = premiumOnCount(style);
   return (
     <div>
-      <div className="mt-2 rounded-[10px] border border-white/[0.05] bg-[#1A1A1D] px-2.5 py-2.5 text-[11.5px] leading-[1.45] text-[#9A9AA2]">
+      <div className="mt-2 rounded-[10px] border border-white/[0.05] bg-[#1C1C1F] px-2.5 py-2.5 text-[11.5px] leading-[1.45] text-[#9A9AA2]">
         <b className="block text-[12.5px] font-semibold text-[#F2F2F3]">Standard on every new brochure</b>
         All 7 viewer features are included for every brochure Folio makes — not an add-on and no extra credits. Switch any off if you prefer.
       </div>
@@ -50,15 +50,15 @@ export function PremiumToggles({
               role="switch"
               aria-checked={checked}
               aria-label={row.label}
-              className={`relative h-5 w-[34px] shrink-0 rounded-full border border-white/[0.06] ${checked ? "bg-[#B08D4C]" : "bg-[#2E2E33]"}`}
+              className={`relative h-5 w-[34px] shrink-0 rounded-full border border-white/[0.06] ${checked ? "bg-[#F2F2F3]" : "bg-[#2E2E33]"}`}
               onClick={() => onChange({ ...style, [row.key]: !checked })}
             >
-              <span className={`absolute top-0.5 size-3.5 rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,.4)] transition-transform ${checked ? "translate-x-[16px]" : "translate-x-0.5"}`} />
+              <span className={`absolute top-0.5 size-3.5 rounded-full shadow-[0_1px_2px_rgba(0,0,0,.4)] transition-transform ${checked ? "translate-x-[16px] bg-[#0D0D0F]" : "translate-x-0.5 bg-white"}`} />
             </button>
           </div>
         );
       })}
-      <p className="mt-3 rounded-[10px] border border-white/[0.05] bg-[#1A1A1D] px-2.5 py-2.5 text-[11.5px] leading-[1.45] text-[#9A9AA2]">
+      <p className="mt-3 rounded-[10px] border border-white/[0.05] bg-[#1C1C1F] px-2.5 py-2.5 text-[11.5px] leading-[1.45] text-[#9A9AA2]">
         These buyer-facing viewer features are standard on every new brochure and appear on the published /b/ flipbook. Toggle them here to preview exactly what buyers see.
       </p>
     </div>
