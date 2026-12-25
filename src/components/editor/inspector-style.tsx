@@ -1,0 +1,193 @@
+"use client";
+
+import type { BookDesign } from "@/lib/brochure-designs";
+import type { PageLayout } from "@/lib/editor-pages";
+import { cn } from "@/lib/cn";
+
+const papers: { id: BookDesign; color: string }[] = [
+  { id: "editorial", color: "#FBFAF7" },
+  { id: "minimal", color: "#FFFFFF" },
+  { id: "heritage", color: "#F3EEE4" },
+  { id: "coastal", color: "#F4F7F6" },
+];
+
+const designs: { id: BookDesign; label: string; color: string }[] = [
+  { id: "editorial", label: "Editorial", color: "#B08D4C" },
+  { id: "minimal", label: "Minimal", color: "#101B3A" },
+  { id: "heritage", label: "Heritage", color: "#6B4F2A" },
+  { id: "coastal", label: "Coastal", color: "#2F5D50" },
+];
+
+const layouts: { id: PageLayout; label: string; art: React.ReactNode }[] = [
+  {
+    id: "residence",
+    label: "Residence",
+    art: (
+      <>
+        <em className="absolute left-[10%] top-[12%] h-[3%] w-[22%] rounded-[1px] bg-[#B08D4C]" />
+        <i className="absolute left-[10%] top-[22%] h-[6%] w-[70%] rounded-[1px] bg-[#101B3A] opacity-85" />
+        <i className="absolute left-[10%] top-[31%] h-[6%] w-[55%] rounded-[1px] bg-[#101B3A] opacity-85" />
+        <u className="absolute left-[10%] top-[70%] h-[2%] w-[80%] rounded-[1px] bg-[#C9C3B4] no-underline" />
+      </>
+    ),
+  },
+  {
+    id: "bleed",
+    label: "Full bleed",
+    art: <u className="absolute inset-0 rounded-[4px] bg-[#8f9aa8] no-underline" />,
+  },
+  {
+    id: "features",
+    label: "Features",
+    art: (
+      <>
+        <i className="absolute left-[10%] top-[12%] h-[6%] w-[60%] rounded-[1px] bg-[#101B3A] opacity-85" />
+        <u className="absolute left-[10%] top-[30%] h-[22%] w-[22%] rounded-[1px] bg-[#C9C3B4] no-underline" />
+        <u className="absolute left-[39%] top-[30%] h-[22%] w-[22%] rounded-[1px] bg-[#C9C3B4] no-underline" />
+        <u className="absolute left-[68%] top-[30%] h-[22%] w-[22%] rounded-[1px] bg-[#C9C3B4] no-underline" />
+        <u className="absolute left-[10%] top-[60%] h-[26%] w-[80%] rounded-[1px] bg-[#C9C3B4] no-underline" />
+      </>
+    ),
+  },
+  {
+    id: "duo",
+    label: "2-up",
+    art: (
+      <>
+        <i className="absolute left-[10%] top-[12%] h-[6%] w-[60%] rounded-[1px] bg-[#101B3A] opacity-85" />
+        <u className="absolute left-[10%] top-[28%] h-[60%] w-[37%] rounded-[1px] bg-[#C9C3B4] no-underline" />
+        <u className="absolute left-[53%] top-[28%] h-[60%] w-[37%] rounded-[1px] bg-[#C9C3B4] no-underline" />
+      </>
+    ),
+  },
+];
+
+export function InspectorStyle({
+  design,
+  layout,
+  chapter,
+  paper,
+  accent,
+  onDesign,
+  onLayout,
+  onEditTheme,
+  onPageCss,
+}: {
+  design: BookDesign;
+  layout: PageLayout;
+  chapter: string;
+  paper: string;
+  accent: string;
+  onDesign: (design: BookDesign) => void;
+  onLayout: (layout: PageLayout) => void;
+  onEditTheme: () => void;
+  onPageCss: () => void;
+}) {
+  return (
+    <div>
+      <div className="flex items-center gap-1.5 py-3 text-[12.5px] font-semibold text-[#F2F2F3]">Page style</div>
+      <div className="grid min-h-9 grid-cols-[92px_1fr] items-center gap-2">
+        <label className="text-[12.5px] text-[#A1A1A8]">Background</label>
+        <div className="flex h-7 items-center gap-2 rounded-[7px] border border-white/[0.06] bg-[#1C1C1F] px-2 text-[12.5px]">
+          <span className="size-4 rounded-[4px] border border-white/20" style={{ background: paper }} />
+          {paper}
+          <span className="ml-auto flex gap-1.5">
+            {papers.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                title={item.id}
+                aria-label={`${item.id} paper`}
+                className={cn("size-[18px] rounded-[5px] border border-white/15", design === item.id && "shadow-[0_0_0_2px_#111113,0_0_0_3.5px_#F2F2F3]")}
+                style={{ background: item.color }}
+                onClick={() => onDesign(item.id)}
+              />
+            ))}
+          </span>
+        </div>
+      </div>
+      <div className="grid min-h-9 grid-cols-[92px_1fr] items-center gap-2">
+        <label className="text-[12.5px] text-[#A1A1A8]">Size</label>
+        <div className="grid h-7 grid-cols-2 overflow-hidden rounded-[7px] border border-white/[0.06] bg-[#1C1C1F] text-[12.5px]">
+          <span className="flex items-center px-2">
+            816 <span className="ml-auto text-[11.5px] text-[#7A7A82]">w</span>
+          </span>
+          <span className="flex items-center border-l border-white/[0.06] px-2">
+            1056 <span className="ml-auto text-[11.5px] text-[#7A7A82]">h</span>
+          </span>
+        </div>
+      </div>
+      <div className="grid min-h-9 grid-cols-[92px_1fr] items-center gap-2">
+        <label className="text-[12.5px] text-[#A1A1A8]">Margins</label>
+        <div className="flex h-7 items-center rounded-[7px] border border-white/[0.06] bg-[#1C1C1F] px-2 text-[12.5px]">
+          56<span className="ml-auto text-[11.5px] text-[#7A7A82]">px · sides</span>
+        </div>
+      </div>
+      <div className="grid min-h-9 grid-cols-[92px_1fr] items-center gap-2">
+        <label className="text-[12.5px] text-[#A1A1A8]">Typography</label>
+        <div className="flex h-7 items-center gap-1.5 rounded-[7px] border border-white/[0.06] bg-[#1C1C1F] px-2 text-[12.5px]">
+          <span className="font-serif text-[14px]">Fraunces</span>
+          <span className="text-[#7A7A82]">+</span> DM Sans
+        </div>
+      </div>
+      <div className="grid min-h-9 grid-cols-[92px_1fr] items-center gap-2">
+        <label className="text-[12.5px] text-[#A1A1A8]">Accent</label>
+        <div className="flex h-7 items-center gap-2 rounded-[7px] border border-white/[0.06] bg-[#1C1C1F] px-2 text-[12.5px]">
+          <span className="size-4 rounded-[4px] border border-white/20" style={{ background: accent }} />
+          {accent}
+          <span className="ml-auto text-[11.5px] text-[#7A7A82]">gold</span>
+        </div>
+      </div>
+      <div className="mt-2.5 border-t border-white/[0.06]">
+        <div className="py-3 text-[12.5px] font-semibold text-[#F2F2F3]">Layout · {chapter}</div>
+        <div className="grid grid-cols-4 gap-1.5">
+          {layouts.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-label={item.label}
+              className={cn(
+                "flex flex-col items-stretch gap-1 rounded-[9px] border bg-[#1A1A1D] px-1.5 pb-1.5 pt-1.5 text-[10.5px] text-[#B9B9C0]",
+                layout === item.id ? "border-[#F2F2F3] text-white" : "border-white/[0.06]",
+              )}
+              onClick={() => onLayout(item.id)}
+            >
+              <span className="relative aspect-[17/22] overflow-hidden rounded-[4px] bg-[#FBFAF7]">{item.art}</span>
+              {item.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="mt-2.5 border-t border-white/[0.06]">
+        <div className="py-3 text-[12.5px] font-semibold text-[#F2F2F3]">Design</div>
+        <div className="grid grid-cols-2 gap-1.5">
+          {designs.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={cn(
+                "flex h-8 items-center gap-1.5 rounded-[8px] border bg-[#1A1A1D] px-2 text-[12px] text-[#C9C9CE]",
+                design === item.id ? "border-[#F2F2F3] text-white" : "border-white/[0.06]",
+              )}
+              onClick={() => onDesign(item.id)}
+            >
+              <i className="size-3 rounded-full border border-white/20" style={{ background: item.color }} />
+              {item.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="-mx-3.5 mt-3.5 flex items-center justify-between border-t border-white/[0.06] px-3.5 py-2.5 text-[12.5px] text-[#C9C9CE]">
+        <button type="button" className="hover:text-white" onClick={onEditTheme}>
+          Edit theme
+        </button>
+        <button type="button" className="flex items-center gap-1.5 hover:text-white" onClick={onPageCss} title="Flagship stylesheet">
+          Page CSS{" "}
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+            <path d="m9 8-4 4 4 4m6-8 4 4-4 4" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Paperclip, Sparkles } from "lucide-react";
+import { Link2, Paperclip, Sparkles, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { appButtonClass } from "@/components/app/chrome";
@@ -91,9 +91,26 @@ export function FolioComposer({
             }}
           />
         </label>
+        <button
+          type="button"
+          className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line-strong bg-white px-3 text-[12.5px] font-semibold"
+          onClick={() => persist("https://", files, sections)}
+        >
+          <Link2 aria-hidden size={14} />
+          Paste URL
+        </button>
+        <button
+          type="button"
+          className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line-strong bg-white px-3 text-[12.5px] font-semibold"
+          onClick={() => persist(text, files.length ? files : ["preview-drop"], sections)}
+        >
+          <Upload aria-hidden size={14} />
+          Preview photo drop
+        </button>
+        <span className="inline-flex h-8 items-center rounded-full border border-dashed border-line-strong px-3 text-[12.5px] text-muted">Flipbook · Editorial</span>
         <span className="flex-1" />
         <button type="button" className={appButtonClass("accent", "sm")} onClick={go}>
-          {action}
+          {action} →
         </button>
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
@@ -111,7 +128,7 @@ export function FolioComposer({
               }}
               className={cn(
                 "inline-flex h-7 items-center rounded-full px-2.5 text-[12px] font-semibold",
-                on ? "bg-ink text-white" : "bg-paper-2 text-ink-soft",
+                on ? "border border-ink bg-white text-ink" : "border border-line bg-paper-2 text-ink-soft",
               )}
             >
               {pill.label}

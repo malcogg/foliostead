@@ -224,7 +224,7 @@ test("editor photo popover", async ({ page }, info) => {
   await page.goto("/app/brochures/local/edit");
   await appReady(page, "/app/brochures/local/edit");
   await page.getByLabel(/Photo: Lake Park Harbor Marina/).click();
-  await page.getByRole("button", { name: "Swap photo" }).click();
+  await expect(page.getByRole("tab", { name: "Photos" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("button", { name: "Use Primary bath" })).toBeVisible();
   await settle(page);
   await compare(page, "app-editor-photo-popover.png", "/app/brochures/local/edit", "desktop");
@@ -234,8 +234,8 @@ test("editor layout popover", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "The layout popover shot is the desktop editor.");
   await page.goto("/app/brochures/local/edit");
   await appReady(page, "/app/brochures/local/edit");
-  await page.getByRole("button", { name: "Page layout" }).click();
-  await expect(page.getByRole("button", { name: "Residence" })).toBeVisible();
+  await page.getByRole("tab", { name: "Style" }).click();
+  await expect(page.getByRole("button", { name: "Residence", exact: true })).toBeVisible();
   await settle(page);
   await compare(page, "app-editor-layout-popover.png", "/app/brochures/local/edit", "desktop");
 });

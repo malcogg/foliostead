@@ -1,7 +1,13 @@
 import type { BrochureDocument } from "@/lib/brochure-document";
 import { sheetVars } from "./format-sheet";
 
-export function SinglePageMobile({ doc }: { doc: BrochureDocument }) {
+export function SinglePageMobile({
+  doc,
+  onSelect,
+}: {
+  doc: BrochureDocument;
+  onSelect?: (kind: string, node: HTMLElement) => void;
+}) {
   const gallery = doc.photos.gallery.slice(0, 6);
   return (
     <div className="mob-page" data-format="single" data-device="mobile" style={sheetVars(doc)}>
@@ -29,7 +35,16 @@ export function SinglePageMobile({ doc }: { doc: BrochureDocument }) {
       ) : null}
       <div className="mob-sec">
         {doc.storyEyebrow ? <div className="eb">{doc.storyEyebrow}</div> : null}
-        {doc.storyTitle ? <h2>{doc.storyTitle}</h2> : null}
+        {doc.storyTitle ? (
+          <h2
+            contentEditable={Boolean(onSelect)}
+            suppressContentEditableWarning
+            onFocus={(event) => onSelect?.("Heading", event.currentTarget)}
+            onMouseUp={(event) => onSelect?.("Heading", event.currentTarget)}
+          >
+            {doc.storyTitle}
+          </h2>
+        ) : null}
         {doc.story.map((line) => (
           <p key={line}>{line}</p>
         ))}

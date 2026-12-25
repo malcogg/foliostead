@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "text": "Editor",
+    "reason": "The studio rail Editor control is the current page."
+  },
+  {
+    "text": "Outside",
+    "reason": "The fold sheet is already on the outside."
+  },
+  {
+    "text": "Photos + chapters",
+    "reason": "The inspector Photos tab is already open from an earlier crawl click."
+  }
+]

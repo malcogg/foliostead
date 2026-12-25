@@ -368,7 +368,7 @@ async function crawl(page: Page, path: string, allow: Allow[]) {
 
   async function load() {
     await page.goto(path, { waitUntil: "load" });
-    if ((await page.locator("aside").count()) > 0) {
+    if ((await page.locator("aside[data-ready]").count()) > 0) {
       await page.locator("aside[data-ready=true]").waitFor({ state: "attached" });
     }
     if (path.includes("state=empty")) {

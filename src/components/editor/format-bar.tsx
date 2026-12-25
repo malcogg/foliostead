@@ -2,12 +2,11 @@
 
 import { Monitor, Smartphone } from "lucide-react";
 import { FoldIcon } from "@/components/ui/fold-icon";
-import { IconButton } from "@/components/ui/icon-button";
 import { BOOK_FORMATS, type BookFormat } from "@/lib/brochure-formats";
 import { cn } from "@/lib/cn";
 
 const tips: Record<BookFormat, string> = {
-  flipbook: "Flipbook",
+  flipbook: "Flipbook · 2-page spread",
   single: "Single page",
   trifold: "Letter tri-fold",
   gatefold: "Gatefold",
@@ -29,7 +28,7 @@ export function FormatBar({
   onPhoneView: (phone: boolean) => void;
 }) {
   return (
-    <div className="flex items-center gap-0.5" role="tablist" aria-label="Brochure format">
+    <div className="flex items-center rounded-full border border-white/[0.08] bg-white/[0.05] p-[3px] backdrop-blur-[12px]" role="tablist" aria-label="Brochure format">
       {BOOK_FORMATS.map((item) => (
         <button
           key={item.id}
@@ -39,7 +38,10 @@ export function FormatBar({
           aria-label={tips[item.id]}
           title={tips[item.id]}
           onClick={() => onFormat(item.id)}
-          className={cn("grid h-8 w-10 place-items-center rounded-[8px]", format === item.id ? "bg-white text-ink" : "text-white/75 hover:bg-white/10")}
+          className={cn(
+            "grid h-6 place-items-center rounded-full px-2 outline-none focus-visible:outline-none",
+            format === item.id ? "bg-[#2A2A2E] text-white shadow-[0_1px_2px_rgba(0,0,0,.4),inset_0_0_0_1px_rgba(255,255,255,.06)]" : "text-[#A1A1A8] hover:text-white",
+          )}
         >
           {item.id === "flipbook" ? (
             <svg viewBox="0 0 72 48" className="h-[18px] w-[27px]" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -57,13 +59,27 @@ export function FormatBar({
         </button>
       ))}
       {format === "single" ? (
-        <span className="ml-1 flex items-center gap-0.5" role="group" aria-label="Single page device">
-          <IconButton label="Desktop single page" className="text-white/80 hover:bg-white/10 hover:text-white" pressed={!phoneView} onClick={() => onPhoneView(false)}>
-            <Monitor aria-hidden size={16} strokeWidth={1.8} />
-          </IconButton>
-          <IconButton label="Mobile single page" className="text-white/80 hover:bg-white/10 hover:text-white" pressed={phoneView} onClick={() => onPhoneView(true)}>
-            <Smartphone aria-hidden size={16} strokeWidth={1.8} />
-          </IconButton>
+        <span className="ml-0.5 flex items-center gap-0.5 border-l border-white/10 pl-1" role="group" aria-label="Single page device">
+          <button
+            type="button"
+            aria-label="Desktop single page"
+            title="Desktop single page"
+            aria-pressed={!phoneView}
+            className={cn("grid size-6 place-items-center rounded-full", !phoneView ? "bg-[#2A2A2E] text-white" : "text-[#A1A1A8]")}
+            onClick={() => onPhoneView(false)}
+          >
+            <Monitor aria-hidden size={15} strokeWidth={1.8} />
+          </button>
+          <button
+            type="button"
+            aria-label="Mobile single page"
+            title="Mobile single page"
+            aria-pressed={phoneView}
+            className={cn("grid size-6 place-items-center rounded-full", phoneView ? "bg-[#2A2A2E] text-white" : "text-[#A1A1A8]")}
+            onClick={() => onPhoneView(true)}
+          >
+            <Smartphone aria-hidden size={15} strokeWidth={1.8} />
+          </button>
         </span>
       ) : null}
     </div>
