@@ -6,6 +6,7 @@ import {
   canMakeSpread,
   cleanSlotText,
   deletePageAtomic,
+  editorFlipbookPair,
   layoutChoices,
   pagesFromDraft,
   pagesFromStored,
@@ -253,5 +254,21 @@ describe("editor pages", () => {
     expect(read?.[1]?.spreadSide).toBeUndefined();
     expect(read?.[2]?.layout).toBe("essay");
     expect(read?.some((page) => page.layout === "spread" && page.spreadId === "s1")).toBe(false);
+  });
+
+  it("keeps the selected page in the flipbook pair after adding a page after the cover", () => {
+    const pages = sampleEditorPages();
+    const added = addPageAtomic(pages, 0, {
+      ...pages[3]!,
+      id: "after-cover",
+      layout: "essay",
+      heading: { ...pages[3]!.heading, text: "New page" },
+    });
+    expect(added[1]?.id).toBe("after-cover");
+    for (let index = 0; index < added.length; index += 1) {
+      const pair = editorFlipbookPair(added, index);
+      expect([pair.left, pair.right].filter((value) => value != null)).toContain(index);
+    }
+    expect(editorFlipbookPair(added, 1)).toEqual({ left: 1, right: null });
   });
 });

@@ -187,15 +187,12 @@ export function editorFlipbookPair(pages: EditorPage[], index: number) {
   const pair = facingSpreadIndexes(index);
   const left = pair[0] ?? index;
   const right = pair[1] != null && pages[pair[1]] ? pair[1] : null;
-  const leftPartner = spreadPartnerIndex(pages, left);
-  if (leftPartner != null && leftPartner !== right) {
-    return editorFlipbookPair(pages, left);
+  if (pages[index]?.layout !== "spread") {
+    const neighbor = index === left ? right : left;
+    if (neighbor == null || pages[neighbor]?.layout === "spread") return { left: index, right: null };
+    return { left, right };
   }
-  const rightPartner = right != null ? spreadPartnerIndex(pages, right) : null;
-  if (right != null && rightPartner != null && rightPartner !== left) {
-    return editorFlipbookPair(pages, right);
-  }
-  return { left, right };
+  return { left: index, right: null };
 }
 
 function spreadLayoutPair(pages: EditorPage[], index: number): [number, number] | null {
@@ -251,7 +248,7 @@ function snapInsertOutsideSpread(pages: EditorPage[], insertAt: number) {
 function normalizeSpreadPages(pages: EditorPage[]): EditorPage[] {
   const next = pages.map((page) => ({ ...page, photos: page.photos.map(clonePhoto), body: page.body.map((slot) => ({ ...slot })) }));
   const paired = new Set<number>();
-  for (let i = 1; i < next.length - 2; i += 1) {
+  for (let i = 1; i < next.length - 1; i += 1) {
     const left = next[i];
     const right = next[i + 1];
     if (
