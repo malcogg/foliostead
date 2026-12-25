@@ -145,7 +145,7 @@ async function appReady(page: Page, path: string) {
                   ? page.getByRole("button", { name: "Generate with Folio" })
                   : path.includes("/agent")
                     ? page.getByRole("button", { name: "Auto-fill with Folio" })
-                    : page.getByText("220 Lake Shore DR #1008").first();
+                    : page.getByText("220 Lake Shore DR #1008").filter({ visible: true }).first();
     await expect(marker).toBeVisible();
   }
   await settle(page);
