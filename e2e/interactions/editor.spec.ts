@@ -21,6 +21,7 @@ test("editor interactions", async ({ page }, info) => {
   await page.getByRole("button", { name: "Swap photo" }).click();
   await page.getByRole("button", { name: "Use Primary bath" }).click();
   await expect(page.locator("#pg img").nth(1)).toHaveAttribute("src", /bath\.webp/);
+  await expect(page.locator("#pg")).toHaveClass(/w-\[816px\]/);
 
   await page.getByRole("button", { name: "Page layout" }).click();
   await page.getByRole("button", { name: "Full-bleed photo" }).click();
@@ -32,7 +33,8 @@ test("editor interactions", async ({ page }, info) => {
   await expect(page.getByText("8 / 15", { exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Phone view" }).click();
-  await expect(page.locator("#pg")).toHaveClass(/w-\[300px\]/);
+  await expect(page.locator("#pg")).toHaveAttribute("data-phone", "true");
+  await expect(page.locator("#pg")).toHaveClass(/w-\[816px\]/);
 
   await page.getByRole("button", { name: "Publish" }).click();
   await expect(page.getByTestId("toast")).toContainText("Publish is not connected yet.");

@@ -25,11 +25,13 @@ export type DesignTokens = {
   paper: string;
   heading: string;
   body: string;
+  small: string;
   rule: string;
   padX: string;
   padY: string;
   headingSize: string;
   tracking: string;
+  radius: string;
 };
 
 /** Type, paper, rules, and spacing. Brand ink / accent / muted still paint the slots. */
@@ -39,11 +41,13 @@ export function designTokens(design: BookDesign): DesignTokens {
       paper: "#FFFFFF",
       heading: 'Inter,-apple-system,"Segoe UI",sans-serif',
       body: 'Inter,-apple-system,"Segoe UI",sans-serif',
+      small: "#3F4654",
       rule: "1px solid rgba(16,27,58,.10)",
-      padX: "56px",
-      padY: "48px",
-      headingSize: "42px",
+      padX: "52px",
+      padY: "36px",
+      headingSize: "40px",
       tracking: ".12em",
+      radius: "2px",
     };
   }
   if (design === "heritage") {
@@ -51,11 +55,13 @@ export function designTokens(design: BookDesign): DesignTokens {
       paper: "#F3EDE3",
       heading: "Georgia,\"Times New Roman\",serif",
       body: "Georgia,\"Times New Roman\",serif",
+      small: "#3E4A45",
       rule: "2px solid rgba(16,27,58,.22)",
-      padX: "44px",
-      padY: "36px",
-      headingSize: "44px",
+      padX: "40px",
+      padY: "28px",
+      headingSize: "42px",
       tracking: ".18em",
+      radius: "0px",
     };
   }
   if (design === "coastal") {
@@ -63,21 +69,25 @@ export function designTokens(design: BookDesign): DesignTokens {
       paper: "#F4F7F6",
       heading: 'Inter,-apple-system,"Segoe UI",sans-serif',
       body: 'Inter,-apple-system,"Segoe UI",sans-serif',
-      rule: "1px solid rgba(47,93,80,.18)",
-      padX: "52px",
-      padY: "44px",
-      headingSize: "44px",
+      small: "#2F5D50",
+      rule: "1px solid rgba(47,93,80,.22)",
+      padX: "44px",
+      padY: "32px",
+      headingSize: "42px",
       tracking: ".16em",
+      radius: "10px",
     };
   }
   return {
     paper: "#FAF8F3",
     heading: "Georgia,\"Times New Roman\",serif",
     body: 'Inter,-apple-system,"Segoe UI",sans-serif',
+    small: "#3D4454",
     rule: "1px solid rgba(16,27,58,.14)",
-    padX: "48px",
-    padY: "40px",
-    headingSize: "46px",
+    padX: "44px",
+    padY: "32px",
+    headingSize: "44px",
     tracking: ".2em",
+    radius: "6px",
   };
 }

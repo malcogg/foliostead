@@ -39,6 +39,8 @@ describe("live 3D flipbook HTML", () => {
     const html = liveBookHtml({ slug: "live-slug", draft, pages });
     expect(html).toContain("rotateY(-180deg)");
     expect(html).toContain("backface-visibility:hidden");
+    expect(html).toContain("aspect-ratio:1632/1056");
+    expect(html).toContain("width:816px;height:1056px");
     expect(html).toContain('class="book closed"');
     expect(html).toContain('class="face front"');
     expect(html).toContain('class="face back"');

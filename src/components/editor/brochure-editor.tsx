@@ -188,8 +188,8 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
     if (!stage) return;
     const apply = () => {
       const box = stage.getBoundingClientRect();
-      const width = phoneView ? 300 : 1056;
-      const height = phoneView ? 600 : 816;
+      const width = 816;
+      const height = 1056;
       const fitted = Math.min((box.width - 64) / width, (box.height - 100) / height, 1);
       const next = fit ? Math.max(0.2, fitted) : zoom;
       setPlace({
@@ -794,7 +794,7 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
               }}
             >
               <span className={`block w-20 overflow-hidden rounded border-2 max-[760px]:w-14 ${i === index ? "border-accent" : "border-transparent"} bg-paper-2`}>
-                {item.photos[0]?.src ? <img src={item.photos[0].src} alt="" className="aspect-[792/612] w-full object-cover" /> : <span className="block aspect-[792/612] w-full" />}
+                {item.photos[0]?.src ? <img src={item.photos[0].src} alt="" className="aspect-[816/1056] w-full object-cover" /> : <span className="block aspect-[816/1056] w-full" />}
               </span>
               <span>{i + 1}</span>
             </button>
