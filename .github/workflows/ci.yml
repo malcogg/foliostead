@@ -51,7 +51,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run build
-      - run: npx playwright test e2e/click-crawl.spec.ts e2e/smoke.spec.ts e2e/kit.spec.ts e2e/route-coverage.spec.ts e2e/redirects.spec.ts e2e/interactions/editor.spec.ts
+      - run: npx playwright test e2e/click-crawl.spec.ts e2e/smoke.spec.ts e2e/kit.spec.ts e2e/route-coverage.spec.ts e2e/redirects.spec.ts e2e/interactions/editor.spec.ts e2e/brochure-matrix.spec.ts
       - uses: actions/upload-artifact@v4
         if: always()
         with:

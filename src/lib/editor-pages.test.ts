@@ -95,6 +95,30 @@ describe("editor pages", () => {
     expect(withPlan.filter((page) => page.layout === "bleed")).toHaveLength(0);
     expect(withPlan[0]?.photos[0]?.src).toBe("/assets/listings/lake-shore-1008/living.webp");
     expect(withPlan.some((page) => page.layout === "back")).toBe(true);
+    expect(withPlan.find((page) => page.layout === "back")?.photos).toEqual([]);
+    const branded = pagesFromDraft({
+      ...draft,
+      brand: {
+        ...draft.brand,
+        companyName: "Active Life Properties",
+        contactName: "Matthew Pfohl",
+        logoSrc: "/assets/listings/lake-shore-1008/kitchen.webp",
+        headshotSrc: "/assets/listings/lake-shore-1008/living.webp",
+      },
+    });
+    expect(branded.find((page) => page.layout === "back")?.photos.map((photo) => photo.src)).toEqual([
+      "/assets/listings/lake-shore-1008/living.webp",
+      "/assets/listings/lake-shore-1008/kitchen.webp",
+    ]);
+    const rejected = pagesFromDraft({
+      ...draft,
+      brand: {
+        ...draft.brand,
+        logoSrc: "/assets/brand/active-life.webp",
+        headshotSrc: "/assets/agents/matthew.webp",
+      },
+    });
+    expect(rejected.find((page) => page.layout === "back")?.photos).toEqual([]);
   });
 
   it("never uses a filename heading, a zero stat, a ZIP city, or Brochure", () => {

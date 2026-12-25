@@ -17,6 +17,17 @@ import { resolveEditorPages, sampleEditorDraft } from "./editor-pages";
 import { finishedBook, finishedBookPages } from "./finished-book";
 import { clerkConfigured } from "./payments";
 
+/** Flagship portrait page, matching A1A, Lake Shore, and Hastings. */
+export const PAGE_WIDTH = 816;
+export const PAGE_HEIGHT = 1056;
+export const SPREAD_WIDTH = PAGE_WIDTH * 2;
+export const PAGE_MIN_PHOTO = 120;
+
+export function fitPageScale(boxWidth: number, boxHeight: number) {
+  if (boxWidth <= 0 || boxHeight <= 0) return 0;
+  return Math.min(boxWidth / PAGE_WIDTH, boxHeight / PAGE_HEIGHT);
+}
+
 export type IntakeSession = {
   persist: boolean;
   draft: BrochureDraft;
