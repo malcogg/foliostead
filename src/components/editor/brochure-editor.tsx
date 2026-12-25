@@ -190,7 +190,8 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
       const box = stage.getBoundingClientRect();
       const width = 816;
       const height = 1056;
-      const fitted = Math.min((box.width - 64) / width, (box.height - 100) / height, 1);
+      const frame = phoneView ? Math.min(390, box.width - 32) : box.width - 64;
+      const fitted = Math.min(frame / width, (box.height - 100) / height, 1);
       const next = fit ? Math.max(0.2, fitted) : zoom;
       setPlace({
         scale: next,
@@ -826,7 +827,7 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
 
         <div ref={canvasRef} className="relative min-h-0 overflow-hidden bg-[#E8E5DE]">
           <div
-            className="absolute origin-top-left shadow-[0_30px_70px_-20px_rgba(12,13,15,0.35)]"
+            className={`absolute origin-top-left shadow-[0_30px_70px_-20px_rgba(12,13,15,0.35)] ${phoneView ? "rounded-[12px]" : ""}`}
             style={{
               transform: `scale(${place.scale})`,
               left: place.left,
@@ -1050,6 +1051,7 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
         live={draft.status === "live" && Boolean(liveUrl)}
         url={liveUrl}
         persist={persist}
+        variant="drawer"
         onPublish={() => void publishBook()}
       />
     </div>

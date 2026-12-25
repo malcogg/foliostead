@@ -137,6 +137,7 @@ export function ShareModal({
   url,
   persist,
   onPublish,
+  variant = "sheet",
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -144,6 +145,7 @@ export function ShareModal({
   url: string | null;
   persist: boolean;
   onPublish?: () => void;
+  variant?: "sheet" | "drawer";
 }) {
   const toast = useToast();
   const titleId = useId();
@@ -166,64 +168,99 @@ export function ShareModal({
     }
   }
 
+  const body = (
+    <>
+      <div className="flex items-start justify-between gap-3">
+        {variant === "drawer" ? (
+          <h2 id={titleId} className="font-serif text-[24px] font-[350]">
+            {live && url ? "Published" : "Share"}
+          </h2>
+        ) : (
+          <SheetTitle id={titleId} className="font-serif text-[24px] font-[350]">
+            {live && url ? "Published" : "Share"}
+          </SheetTitle>
+        )}
+        {variant === "drawer" ? (
+          <button type="button" className={appButtonClass("light", "sm")} onClick={() => onOpenChange(false)}>
+            Close
+          </button>
+        ) : null}
+      </div>
+      {live && url ? (
+        <>
+          <div className="mt-3">
+            <Pill tone="ok">Live</Pill>
+          </div>
+          <label className="mt-4 flex flex-col gap-1.5 text-[12.5px] font-semibold">
+            Live link
+            <input
+              readOnly
+              value={url}
+              className="h-[42px] rounded-[10px] border border-line-strong px-3 font-medium"
+            />
+          </label>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <a href={url} target="_blank" rel="noreferrer" className={appButtonClass("dark", "sm")}>
+              Open live book
+            </a>
+            <button type="button" className={appButtonClass("light", "sm")} onClick={() => void copy("link", url)}>
+              {copied === "link" ? "Copied" : "Copy link"}
+            </button>
+          </div>
+          <QrBlock url={url} />
+          <label className="mt-4 flex flex-col gap-1.5 text-[12.5px] font-semibold">
+            Embed
+            <textarea
+              readOnly
+              value={embed}
+              className="min-h-[88px] w-full rounded-[10px] border border-line-strong px-3 py-2.5 text-[13px] font-medium"
+            />
+          </label>
+          <button type="button" className={cnEmbed()} onClick={() => void copy("embed", embed)}>
+            {copied === "embed" ? "Copied" : "Copy embed"}
+          </button>
+        </>
+      ) : (
+        <div className="mt-4">
+          <p className="text-[14px] text-muted">Publish this brochure to get a permanent live link, QR code, and embed.</p>
+          <button
+            type="button"
+            className={`${appButtonClass("accent")} mt-4`}
+            onClick={() => {
+              if (!persist) {
+                toast("Publish is not connected yet.");
+                return;
+              }
+              onPublish?.();
+            }}
+          >
+            Publish now
+          </button>
+        </div>
+      )}
+    </>
+  );
+
+  if (variant === "drawer") {
+    if (!open) return null;
+    return (
+      <>
+        <div className="fixed inset-0 z-40 bg-ink/45 min-[761px]:hidden" onClick={() => onOpenChange(false)} />
+        <aside
+          role="complementary"
+          aria-labelledby={titleId}
+          className="fixed z-40 overflow-y-auto bg-panel shadow-[0_30px_80px_rgba(0,0,0,0.18)] max-[760px]:inset-x-0 max-[760px]:bottom-0 max-[760px]:max-h-[min(92dvh,100dvh)] max-[760px]:rounded-t-[24px] max-[760px]:p-5 min-[761px]:bottom-0 min-[761px]:right-[54px] min-[761px]:top-14 min-[761px]:w-[360px] min-[761px]:border-l min-[761px]:border-line min-[761px]:p-5"
+        >
+          {body}
+        </aside>
+      </>
+    );
+  }
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent aria-labelledby={titleId} className="min-[761px]:w-[480px]">
-        <SheetTitle id={titleId} className="font-serif text-[24px] font-[350]">
-          {live && url ? "Published" : "Share"}
-        </SheetTitle>
-        {live && url ? (
-          <>
-            <div className="mt-3">
-              <Pill tone="ok">Live</Pill>
-            </div>
-            <label className="mt-4 flex flex-col gap-1.5 text-[12.5px] font-semibold">
-              Live link
-              <input
-                readOnly
-                value={url}
-                className="h-[42px] rounded-[10px] border border-line-strong px-3 font-medium"
-              />
-            </label>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <a href={url} target="_blank" rel="noreferrer" className={appButtonClass("dark", "sm")}>
-                Open live flipbook
-              </a>
-              <button type="button" className={appButtonClass("light", "sm")} onClick={() => void copy("link", url)}>
-                {copied === "link" ? "Copied" : "Copy link"}
-              </button>
-            </div>
-            <QrBlock url={url} />
-            <label className="mt-4 flex flex-col gap-1.5 text-[12.5px] font-semibold">
-              Embed
-              <textarea
-                readOnly
-                value={embed}
-                className="min-h-[88px] w-full rounded-[10px] border border-line-strong px-3 py-2.5 text-[13px] font-medium"
-              />
-            </label>
-            <button type="button" className={cnEmbed()} onClick={() => void copy("embed", embed)}>
-              {copied === "embed" ? "Copied" : "Copy embed"}
-            </button>
-          </>
-        ) : (
-          <div className="mt-4">
-            <p className="text-[14px] text-muted">Publish this brochure to get a permanent live link, QR code, and embed.</p>
-            <button
-              type="button"
-              className={`${appButtonClass("accent")} mt-4`}
-              onClick={() => {
-                if (!persist) {
-                  toast("Publish is not connected yet.");
-                  return;
-                }
-                onPublish?.();
-              }}
-            >
-              Publish now
-            </button>
-          </div>
-        )}
+        {body}
       </SheetContent>
     </Sheet>
   );

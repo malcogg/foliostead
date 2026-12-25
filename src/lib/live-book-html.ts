@@ -35,6 +35,7 @@ function slotHtml(slot: TextSlot, draft: BrochureDraft, tag: string, className: 
     slot.bold ? "font-weight:700" : "",
     slot.italic ? "font-style:italic" : "",
     slot.align === "center" ? "text-align:center" : "",
+    slot.size ? `font-size:${1 + slot.size * 0.12}em` : "",
   ]
     .filter(Boolean)
     .join(";");
@@ -207,7 +208,8 @@ function headHtml(book: LiveBook, extraCss: string) {
   const accent = escapeHtml(draft.brand.colors.accent);
   const tokens = designTokens(draft.style.design);
   const small = escapeHtml(readableOn(tokens.small, tokens.paper));
-  const designCss = `.pg-head,.pg-foot,.pg-stat-label{color:${small}}`;
+  const body = escapeHtml(readableOn("#2b3350", tokens.paper));
+  const designCss = `.pg{background:${tokens.paper};padding:${tokens.padY} ${tokens.padX} 20px}.pg-heading{font-family:${tokens.heading};font-size:${tokens.headingSize}}.pg-body{font-family:${tokens.body};color:${body}}.pg-foot b,.pg-stat-value{font-family:${tokens.heading}}.pg-head{letter-spacing:${tokens.tracking};border-bottom:${tokens.rule}}.pg-head,.pg-foot,.pg-stat-label{color:${small}}.pg-photos figure{border-radius:${tokens.radius}}`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><title>${title}</title>${jsonLdHtml(book)}<style>:root{--accent:${accent};--paper:${tokens.paper}}${PAGE_CSS}${designCss}${extraCss}</style><link rel="stylesheet" href="/assets/viewer-chrome.css"></head>`;
 }
 
