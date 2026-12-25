@@ -98,6 +98,7 @@ function specFromText(text: string, pattern: RegExp) {
 
 function spacedSpecs(text: string) {
   return text
+    .replace(/sleeps\s*(\d)\s*(\d{2,4})\s*(sq\.?\s*ft|square feet)/gi, " sleeps $1 $2 $3 ")
     .replace(/sleeps\s*(\d+)/gi, " sleeps $1 ")
     .replace(/([a-z])(\d)/gi, "$1 $2")
     .replace(/(\d)([a-z])/gi, "$1 $2")
@@ -296,8 +297,7 @@ export function parseImportPage(input: {
       specFromText(haystack, /([\d,]+)\s*(?:sq\.?\s*ft|square feet)/i),
     built:
       jsonLdFact(product, ["yearBuilt", "built"]) ||
-      specFromText(haystack, /\b(?:built|year)\s*[:\-]?\s*((?:19|20)\d{2})\b/i) ||
-      specFromText(haystack, /\b((?:19|20)\d{2})\b/),
+      specFromText(haystack, /\b(?:year\s+built|model\s+year|built(?:\s+in)?|constructed(?:\s+in)?)\s*[:\-]?\s*((?:19|20)\d{2})\b/i),
     description: clipMultiline(description, 4000),
     features: groupedFeatures(input.markdown).map((item) => clip(item, 180)),
   };

@@ -118,7 +118,7 @@ Delivery is $3 per mile from Lake Butler. Land is not included.
     expect(review.facts.beds).toBe("2");
     expect(review.facts.baths).toBe("1");
     expect(review.facts.sqft).toBe("160");
-    expect(review.facts.built).toBe("2025");
+    expect(review.facts.built).toBe("");
     expect(review.facts.description).toContain("Kitchenette has a two-burner cooktop");
     expect(review.facts.description).not.toBe("$33,000 used · 20×8 · full bed + twin loft · kitchenette");
     expect(review.facts.features).toEqual(
@@ -150,6 +150,31 @@ Delivery is $3 per mile from Lake Butler. Land is not included.
       "https://cdn.example-photos.com/a1b2c3/front.jpg",
       "https://cdn.example-photos.com/a1b2c3/kitchen.jpg",
     ]);
+  });
+
+  it("splits concatenated Sleeps 3 and 160 sq ft when JSON-LD is absent", () => {
+    const review = parseImportPage({
+      sourceUrl: "https://www.prefabricated.co/tiny-homes-for-sale/tulsi-used-tiny-home-lake-butler-fl",
+      markdown: "# Tulsi Tiny Home\n\nSleeps 3160 sq ft2 bed1 bath\n\nLake Butler, FL",
+      html: "",
+      images: [],
+      metadata: { title: "Tulsi Tiny Home" },
+    });
+    expect(review.facts.sqft).toBe("160");
+    expect(review.facts.sqft).not.toBe("3160");
+    expect(review.facts.beds).toBe("2");
+    expect(review.facts.baths).toBe("1");
+  });
+
+  it("does not treat a copyright year as the built year", () => {
+    const review = parseImportPage({
+      sourceUrl: "https://listings.example.com/homes/12",
+      markdown: "# Oak Street\n\n$100,000\n\nLake Park, FL\n\nCopyright 2019",
+      html: "",
+      images: [],
+      metadata: { title: "Oak Street" },
+    });
+    expect(review.facts.built).toBe("");
   });
 
   it("unwraps a Next image URL to the original file", () => {

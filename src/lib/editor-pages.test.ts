@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { emptyBrand, emptyFacts, type BrochureDraft } from "./brochure-draft";
 import {
+  addPageAtomic,
   applyLayoutAtomic,
+  canMakeSpread,
   cleanSlotText,
   deletePageAtomic,
+  layoutChoices,
   pagesFromDraft,
   pagesFromStored,
   readPages,
@@ -208,5 +211,47 @@ describe("editor pages", () => {
     const trimmed = deletePageAtomic(paired, 1);
     expect(trimmed).toHaveLength(pages.length - 2);
     expect(trimmed[1]?.layout).not.toBe("spread");
+  });
+
+  it("adds a normal interior page after a spread instead of a third spread half", () => {
+    const pages = sampleEditorPages();
+    const added = addPageAtomic(pages, 1, {
+      ...pages[1]!,
+      id: "added-spread",
+      heading: { ...pages[1]!.heading, text: "New page" },
+    });
+    expect(added).toHaveLength(pages.length + 1);
+    expect(added[1]?.layout).toBe("spread");
+    expect(added[2]?.layout).toBe("spread");
+    expect(added[1]?.spreadId).toBe(added[2]?.spreadId);
+    expect(added[3]?.layout).toBe("essay");
+    expect(added[3]?.spreadId).toBeUndefined();
+    expect(added[3]?.spreadSide).toBeUndefined();
+    expect(added.filter((page) => page.layout === "spread" && page.spreadId === "s1")).toHaveLength(2);
+  });
+
+  it("refuses to turn the page next to the back cover into a spread", () => {
+    const pages = sampleEditorPages();
+    const edge = pages.length - 2;
+    expect(pages[edge + 1]?.layout).toBe("back");
+    expect(canMakeSpread(pages, edge)).toBe(false);
+    expect(layoutChoices(pages[edge]!, pages, edge).some((item) => item.id === "spread")).toBe(false);
+    const next = applyLayoutAtomic(pages, edge, "spread", pages[edge]!.photos);
+    expect(next).toBe(pages);
+    expect(next[edge]?.layout).not.toBe("spread");
+    expect(next[edge + 1]?.layout).toBe("back");
+  });
+
+  it("downgrades an orphaned half-spread to hero when reading pages", () => {
+    const pages = sampleEditorPages();
+    const orphaned = pages.map((page, index) =>
+      index === 2 ? { ...page, layout: "essay" as const, spreadSide: undefined, spreadId: undefined } : page,
+    );
+    const read = readPages(orphaned);
+    expect(read?.[1]?.layout).toBe("hero");
+    expect(read?.[1]?.spreadId).toBeUndefined();
+    expect(read?.[1]?.spreadSide).toBeUndefined();
+    expect(read?.[2]?.layout).toBe("essay");
+    expect(read?.some((page) => page.layout === "spread" && page.spreadId === "s1")).toBe(false);
   });
 });

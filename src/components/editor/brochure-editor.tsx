@@ -48,7 +48,7 @@ import {
   deletePageAtomic,
   duplicatePageAtomic,
   emptySlot,
-  facingSpreadIndexes,
+  editorFlipbookPair,
   hidePageAtomic,
   layoutChoices,
   MAX_PAGES,
@@ -154,9 +154,9 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
   const liveUrl = publishedUrl ?? (draft.flipSlug ? sharePageUrl(draft.flipSlug) : null);
   const page = pages[index] ?? pages[0];
   const flipbook = draft.style.format === "flipbook" && spreadView && !phoneUi && !phoneView;
-  const pair = facingSpreadIndexes(index);
-  const leftIndex = flipbook ? (pair[0] ?? index) : index;
-  const rightIndex = flipbook && pair[1] != null && pages[pair[1]] ? pair[1] : null;
+  const pair = editorFlipbookPair(pages, index);
+  const leftIndex = flipbook ? pair.left : index;
+  const rightIndex = flipbook ? pair.right : null;
   const stageWidth = rightIndex != null ? 1632 : 816;
   const rewriteLabel = `Rewrite · ${formatCredits(3).label}`;
 
@@ -588,7 +588,7 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
 
   const layoutTools = (
     <div className="flex items-center gap-1 rounded-full border border-white/70 bg-white/70 px-1.5 py-1 shadow-[0_10px_30px_-16px_rgba(12,13,15,0.35)] backdrop-blur-xl">
-      {layoutChoices(page).map(({ id: layout, label }) => (
+      {layoutChoices(page, pages, index).map(({ id: layout, label }) => (
         <button
           key={layout}
           type="button"
@@ -825,10 +825,14 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
                 return;
               }
               remember();
+              const source = clonePages([page])[0]!;
               const added: EditorPage = {
-                ...clonePages([page])[0],
+                ...source,
                 id: `p-${Date.now().toString(36)}`,
                 heading: emptySlot("New page"),
+                layout: source.layout === "spread" || source.layout === "cover" || source.layout === "back" ? "essay" : source.layout,
+                spreadSide: undefined,
+                spreadId: undefined,
               };
               const next = addPageAtomic(pages, index, added);
               commitPages(next);

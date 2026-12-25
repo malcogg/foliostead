@@ -114,7 +114,7 @@ export function photoLimit(layout: PageLayout) {
   return 2;
 }
 
-export function layoutChoices(page: EditorPage): { id: PageLayout; label: string }[] {
+export function layoutChoices(page: EditorPage, pages: EditorPage[] = [], index = 0): { id: PageLayout; label: string }[] {
   if (page.layout === "cover" || page.layout === "bleed") {
     return [
       { id: "cover", label: "Cover" },
@@ -132,6 +132,7 @@ export function layoutChoices(page: EditorPage): { id: PageLayout; label: string
       { id: "residence", label: "Residence" },
     ];
   }
+  const allowSpread = pages.length > 0 && canMakeSpread(pages, index);
   const interior: { id: PageLayout; label: string }[] = [
     { id: "residence", label: "Residence" },
     { id: "features", label: "Features" },
@@ -139,7 +140,7 @@ export function layoutChoices(page: EditorPage): { id: PageLayout; label: string
     { id: "duo", label: "2-up" },
     { id: "trio", label: "3-up" },
     { id: "hero", label: "Hero" },
-    { id: "spread", label: "Spread" },
+    ...(allowSpread ? [{ id: "spread" as const, label: "Spread" }] : []),
   ];
   if (page.layout === "plan") {
     return [
@@ -149,8 +150,9 @@ export function layoutChoices(page: EditorPage): { id: PageLayout; label: string
     ];
   }
   const current = interior.find((item) => item.id === page.layout) ?? PAGE_LAYOUTS.find((item) => item.id === page.layout);
-  const rest = interior.filter((item) => item.id !== page.layout);
-  return [...(current ? [current] : []), ...rest].slice(0, 4);
+  const spread = allowSpread ? interior.find((item) => item.id === "spread") : undefined;
+  const rest = interior.filter((item) => item.id !== page.layout && item.id !== "spread");
+  return [...(current ? [current] : []), ...(spread ? [spread] : []), ...rest].slice(0, 4);
 }
 
 export function spreadPartnerIndex(pages: EditorPage[], index: number) {
@@ -171,6 +173,102 @@ export function facingSpreadIndexes(index: number) {
   return [left, left + 1] as const;
 }
 
+export function canMakeSpread(pages: EditorPage[], index: number) {
+  return spreadLayoutPair(pages, index) != null;
+}
+
+export function editorFlipbookPair(pages: EditorPage[], index: number) {
+  const partner = spreadPartnerIndex(pages, index);
+  if (partner != null) {
+    if (pages[index]?.spreadSide === "right" || partner < index) return { left: partner, right: index };
+    return { left: index, right: partner };
+  }
+  if (index <= 0 || !pages[index]) return { left: Math.max(0, index), right: null as number | null };
+  const pair = facingSpreadIndexes(index);
+  const left = pair[0] ?? index;
+  const right = pair[1] != null && pages[pair[1]] ? pair[1] : null;
+  const leftPartner = spreadPartnerIndex(pages, left);
+  if (leftPartner != null && leftPartner !== right) {
+    return editorFlipbookPair(pages, left);
+  }
+  const rightPartner = right != null ? spreadPartnerIndex(pages, right) : null;
+  if (right != null && rightPartner != null && rightPartner !== left) {
+    return editorFlipbookPair(pages, right);
+  }
+  return { left, right };
+}
+
+function spreadLayoutPair(pages: EditorPage[], index: number): [number, number] | null {
+  const current = pages[index];
+  if (!current || index <= 0 || index >= pages.length - 1) return null;
+  if (current.layout === "cover" || current.layout === "back") return null;
+  if (current.layout === "spread") {
+    const partner = spreadPartnerIndex(pages, index);
+    if (partner == null || partner <= 0 || partner >= pages.length - 1) return null;
+    return [Math.min(index, partner), Math.max(index, partner)];
+  }
+  const pair = facingSpreadIndexes(index);
+  const left = pair[0];
+  const right = pair[1];
+  if (left == null || right == null || left <= 0 || right >= pages.length - 1) return null;
+  const leftPage = pages[left];
+  const rightPage = pages[right];
+  if (!leftPage || !rightPage) return null;
+  if (leftPage.layout === "cover" || rightPage.layout === "cover" || leftPage.layout === "back" || rightPage.layout === "back") {
+    return null;
+  }
+  if (leftPage.layout === "spread" && spreadPartnerIndex(pages, left) !== right) return null;
+  if (rightPage.layout === "spread" && spreadPartnerIndex(pages, right) !== left) return null;
+  return [left, right];
+}
+
+function clearSpread(page: EditorPage, layout: PageLayout = "hero"): EditorPage {
+  return {
+    ...page,
+    layout,
+    photos: page.photos.filter((photo) => photo.src).slice(0, photoLimit(layout)),
+    spreadSide: undefined,
+    spreadId: undefined,
+  };
+}
+
+function interiorAddedPage(added: EditorPage): EditorPage {
+  const layout = added.layout === "spread" || added.layout === "cover" || added.layout === "back" ? "essay" : added.layout;
+  return {
+    ...added,
+    layout,
+    photos: added.photos.filter((photo) => photo.src).slice(0, photoLimit(layout)),
+    spreadSide: undefined,
+    spreadId: undefined,
+  };
+}
+
+function snapInsertOutsideSpread(pages: EditorPage[], insertAt: number) {
+  if (insertAt > 0 && insertAt < pages.length && spreadPartnerIndex(pages, insertAt - 1) === insertAt) return insertAt + 1;
+  return insertAt;
+}
+
+function normalizeSpreadPages(pages: EditorPage[]): EditorPage[] {
+  const next = pages.map((page) => ({ ...page, photos: page.photos.map(clonePhoto), body: page.body.map((slot) => ({ ...slot })) }));
+  const paired = new Set<number>();
+  for (let i = 1; i < next.length - 2; i += 1) {
+    const left = next[i];
+    const right = next[i + 1];
+    if (
+      left?.layout === "spread" &&
+      right?.layout === "spread" &&
+      left.spreadSide === "left" &&
+      right.spreadSide === "right" &&
+      (!left.spreadId || !right.spreadId || left.spreadId === right.spreadId)
+    ) {
+      paired.add(i);
+      paired.add(i + 1);
+      i += 1;
+    }
+  }
+  return next.map((page, i) => (page.layout === "spread" && !paired.has(i) ? clearSpread(page, "hero") : page));
+}
+
 function clonePhoto(photo: EditorPhoto): EditorPhoto {
   return { ...photo, caption: { ...photo.caption } };
 }
@@ -181,10 +279,9 @@ export function applyLayoutAtomic(pages: EditorPage[], index: number, layout: Pa
   if (!current) return pages;
   const partnerIndex = spreadPartnerIndex(next, index);
   if (layout === "spread") {
-    const pair = facingSpreadIndexes(index);
-    const leftIndex = pair[0] ?? index;
-    const rightIndex = pair[1];
-    if (rightIndex == null || !next[leftIndex] || !next[rightIndex] || leftIndex === 0) return pages;
+    const pair = spreadLayoutPair(next, index);
+    if (!pair) return pages;
+    const [leftIndex, rightIndex] = pair;
     const shot = photos[0] ?? current.photos[0];
     if (!shot?.src) return pages;
     const spreadId = current.spreadId || `spread-${leftIndex + 1}`;
@@ -245,19 +342,30 @@ export function duplicatePageAtomic(pages: EditorPage[], index: number, copyId: 
 export function addPageAtomic(pages: EditorPage[], index: number, added: EditorPage) {
   const partner = spreadPartnerIndex(pages, index);
   const insertAt = partner != null ? Math.max(index, partner) + 1 : index + 1;
-  return [...pages.slice(0, insertAt), added, ...pages.slice(insertAt)];
+  return [...pages.slice(0, insertAt), interiorAddedPage(added), ...pages.slice(insertAt)];
 }
 
 export function reorderPageAtomic(pages: EditorPage[], from: number, to: number) {
   if (from === to || from < 0 || to < 0 || from >= pages.length || to >= pages.length) return pages;
   const partner = spreadPartnerIndex(pages, from);
   const moving = partner != null ? [Math.min(from, partner), Math.max(from, partner)] : [from];
+  if (moving.some((i) => i <= 0 || (pages[i]?.layout === "back" && i === pages.length - 1))) return pages;
   const block = moving.map((i) => pages[i]!);
   const rest = pages.filter((_, i) => !moving.includes(i));
   const destPartner = spreadPartnerIndex(rest, Math.min(to, rest.length - 1));
   let insertAt = Math.max(0, Math.min(to, rest.length));
   if (destPartner != null) insertAt = Math.max(insertAt, destPartner + 1);
-  if (insertAt === 0 && block.some((page) => page.layout === "spread")) insertAt = 1;
+  insertAt = snapInsertOutsideSpread(rest, insertAt);
+  if (insertAt === 0) insertAt = Math.min(1, rest.length);
+  const lastIsBack = rest[rest.length - 1]?.layout === "back";
+  if (lastIsBack && insertAt + block.length > rest.length) insertAt = Math.max(0, rest.length - block.length);
+  if (block.some((page) => page.layout === "spread")) {
+    if (insertAt <= 0) insertAt = 1;
+    if (lastIsBack && insertAt + block.length - 1 >= rest.length) insertAt = Math.max(1, rest.length - block.length);
+  }
+  insertAt = snapInsertOutsideSpread(rest, insertAt);
+  if (insertAt === 0 && block.some((page) => page.layout === "spread")) return pages;
+  if (lastIsBack && block.some((page) => page.layout === "spread") && insertAt + block.length > rest.length - 1) return pages;
   return [...rest.slice(0, insertAt), ...block, ...rest.slice(insertAt)];
 }
 
@@ -467,7 +575,6 @@ function readPage(value: unknown): EditorPage | null {
     }
     page.lists = lists;
   }
-  if (pageLayout === "spread" && page.spreadSide !== "left" && page.spreadSide !== "right") return null;
   return page;
 }
 
@@ -483,7 +590,7 @@ export function readPages(value: unknown): EditorPage[] | null {
     seen.add(page.id);
     pages.push(page);
   }
-  return pages;
+  return normalizeSpreadPages(pages);
 }
 
 /** Stored rows are cleaned on read so a bad document never reaches the canvas as HTML. */
