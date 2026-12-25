@@ -102,7 +102,7 @@ export function InspectorStyle({
         <label className="text-[12.5px] text-[#A1A1A8]">Background</label>
         <div className="flex h-7 min-w-0 items-center gap-1.5 overflow-hidden rounded-[7px] border border-white/[0.06] bg-[#1C1C1F] px-2 text-[12.5px]">
           <span className="size-4 shrink-0 rounded-[4px] border border-white/20" style={{ background: paper }} />
-          <span className="min-w-0 truncate">{paper}</span>
+          <span className="shrink-0 tabular-nums">{paper}</span>
           <span className="ml-auto flex shrink-0 gap-1">
             {papers.map((item) => (
               <button
