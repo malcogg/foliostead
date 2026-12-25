@@ -1,3 +1,5 @@
+import { escapeJsonLd } from "./safe-url";
+
 // JSON-LD only. Do not pass page markup through this helper.
 
 type JsonLdProps = {
@@ -8,7 +10,7 @@ export function JsonLd({ data }: JsonLdProps) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      dangerouslySetInnerHTML={{ __html: escapeJsonLd(JSON.stringify(data)) }}
     />
   );
 }

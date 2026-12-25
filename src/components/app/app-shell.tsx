@@ -1,37 +1,31 @@
 "use client";
 
-import { CreditCard, Menu } from "lucide-react";
+import { CreditCard, Menu, Plus } from "lucide-react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { appButtonClass } from "@/components/app/chrome";
 import { IconButton } from "@/components/ui/icon-button";
 import { Sidebar, type SideGroup, type SideItem } from "@/components/ui/sidebar";
 import { formatCredits } from "@/lib/credits";
 import { sampleBalance } from "@/lib/demo/fixtures";
 import { demoNav, iconFor } from "@/lib/demo/nav";
 
+function itemsFor(group: "workspace" | "public" | "account") {
+  return demoNav
+    .filter((item) => item.ready && item.group === group)
+    .map((item) => ({
+      id: item.id,
+      label: item.label,
+      href: item.href,
+      icon: iconFor(item.id),
+    }));
+}
+
 const groups: SideGroup[] = [
-  {
-    label: "",
-    items: demoNav
-      .filter((item) => item.ready && item.group === "workspace")
-      .map((item) => ({
-        id: item.id,
-        label: item.label,
-        href: item.href,
-        icon: iconFor(item.id),
-      })),
-  },
-  {
-    label: "Account",
-    items: demoNav
-      .filter((item) => item.ready && item.group === "account")
-      .map((item) => ({
-        id: item.id,
-        label: item.label,
-        href: item.href,
-        icon: iconFor(item.id),
-      })),
-  },
+  { label: "", items: itemsFor("workspace") },
+  { label: "Public pages", items: itemsFor("public") },
+  { label: "Account", items: itemsFor("account") },
 ];
 
 export function AppShell({
@@ -63,6 +57,12 @@ export function AppShell({
         groups={groups}
         footer={footer}
         account={account}
+        create={
+          <Link href="/new" className={appButtonClass("accent", "sm") + " mx-1 mb-2 w-[calc(100%-8px)]"}>
+            <Plus aria-hidden size={15} strokeWidth={2} />
+            Create brochure
+          </Link>
+        }
         currentId={current?.id ?? ""}
         preferCollapsed={editor}
         open={open}

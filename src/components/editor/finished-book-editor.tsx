@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight, Download, Eye } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { AccountButton } from "@/components/app/account-button";
 import { IconButton } from "@/components/ui/icon-button";
 import { Pill } from "@/components/ui/pill";
 import type { BrochureDraft } from "@/lib/brochure-draft";
@@ -15,9 +16,9 @@ export function FinishedBookEditor({ draft, book }: { draft: BrochureDraft; book
   const pdfHref = `/app/brochures/${draft.id}/pdf`;
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-paper">
-      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-white px-3">
-        <Link href="/app/brochures" className="text-[13px] font-semibold text-ink no-underline">
+    <div className="flex h-dvh flex-col overflow-hidden bg-[#0D0D0F]">
+      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-white/10 bg-[#141518] px-3 text-white">
+        <Link href="/app/brochures" className="text-[13px] font-semibold text-white no-underline">
           Brochures
         </Link>
         <b className="max-w-[220px] truncate text-[14px]">{draft.streetAddress || "Untitled draft"}</b>
@@ -27,7 +28,7 @@ export function FinishedBookEditor({ draft, book }: { draft: BrochureDraft; book
           href={flipbookHref}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex h-9 items-center gap-1.5 rounded-control px-3 text-[13px] font-semibold text-ink no-underline hover:bg-paper-2"
+          className="inline-flex h-9 items-center gap-1.5 rounded-control px-3 text-[13px] font-semibold text-white no-underline hover:bg-white/10"
         >
           <Eye aria-hidden size={16} strokeWidth={1.8} />
           Preview flipbook
@@ -39,6 +40,7 @@ export function FinishedBookEditor({ draft, book }: { draft: BrochureDraft; book
           <Download aria-hidden size={16} strokeWidth={1.8} />
           Download PDF
         </a>
+        <AccountButton />
       </header>
 
       <div className="grid min-h-0 flex-1 grid-cols-[104px_1fr] overflow-hidden max-[760px]:grid-cols-[72px_1fr]">

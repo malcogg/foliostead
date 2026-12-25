@@ -80,7 +80,7 @@ test("security headers cover the app and leave brochure books embeddable", async
   expect(book.headers()["x-frame-options"] ?? "").not.toBe("DENY");
 });
 
-test("homepage Sign in and Start free open the auth pages", async ({ page }, info) => {
+test("homepage Sign in and Create brochure open the auth pages", async ({ page }, info) => {
   await page.goto("/");
   await expect(page.getByText("Create your account")).toHaveCount(0);
   await expect(page.locator("header").getByRole("link", { name: "Start free" })).toHaveCount(0);
@@ -93,8 +93,13 @@ test("homepage Sign in and Start free open the auth pages", async ({ page }, inf
     await expect(page).toHaveURL(/\/sign-in/);
   }
   await page.goto("/");
-  await page.getByRole("link", { name: "Start free →" }).click();
+  await page.getByRole("button", { name: "Create brochure →" }).click();
   await expect(page).toHaveURL(/\/sign-up/);
+});
+
+test("unknown company page slug is a 404", async ({ page }) => {
+  const response = await page.goto("/c/not-a-public-slug");
+  expect(response?.status()).toBe(404);
 });
 
 test("pricing and capture-guide auth links open the auth pages", async ({ page }) => {

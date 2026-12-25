@@ -107,6 +107,8 @@ const appShots = [
   { path: "/app/3d-jobs", name: "app-3d-jobs" },
   { path: "/app/settings", name: "app-settings" },
   { path: "/app/notifications", name: "app-notifications" },
+  { path: "/app/company", name: "app-company" },
+  { path: "/app/agent", name: "app-agent" },
 ] as const;
 
 const tabShots = [
@@ -137,9 +139,13 @@ async function appReady(page: Page, path: string) {
             ? page.getByText("Views", { exact: true }).first()
             : path.includes("/3d-jobs")
               ? page.getByText("Running", { exact: true }).first()
-              : path.includes("/notifications")
+                : path.includes("/notifications")
                 ? page.getByRole("button", { name: "Mark read" })
-                : page.getByText("220 Lake Shore DR #1008").first();
+                : path.includes("/company")
+                  ? page.getByRole("button", { name: "Generate with Folio" })
+                  : path.includes("/agent")
+                    ? page.getByRole("button", { name: "Auto-fill with Folio" })
+                    : page.getByText("220 Lake Shore DR #1008").first();
     await expect(marker).toBeVisible();
   }
   await settle(page);

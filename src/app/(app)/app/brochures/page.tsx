@@ -5,7 +5,10 @@ import { Suspense } from "react";
 import { BrochuresEmpty } from "@/components/app/brochures-empty";
 import { BrochuresList, type BrochureCard } from "@/components/app/brochures-list";
 import { BrochuresPageBody } from "@/components/app/brochures-page-body";
-import { mainClass, MobileTitle, PageHeader } from "@/components/app/chrome";
+import { FolioComposer } from "@/components/app/folio-composer";
+import { PageDrop } from "@/components/app/page-drop";
+import { appButtonClass, mainClass, MobileTitle, PageHeader } from "@/components/app/chrome";
+import Link from "next/link";
 import { getSql } from "@/lib/db";
 import { clerkConfigured } from "@/lib/payments";
 import { listBrochures } from "@/lib/tenant";
@@ -17,9 +20,23 @@ export const metadata: Metadata = {
 export default function BrochuresPage() {
   return (
     <>
-      <PageHeader title="Brochures" />
+      <PageHeader
+        title="Brochures"
+        action={
+          <Link href="/new" className={appButtonClass("accent", "sm")}>
+            Create brochure
+          </Link>
+        }
+      />
       <main className={mainClass}>
-        <MobileTitle title="Brochures" />
+        <MobileTitle
+          title="Brochures"
+          action={
+            <Link href="/new" className={appButtonClass("accent", "sm")}>
+              Create brochure
+            </Link>
+          }
+        />
         {clerkConfigured() ? (
           <Suspense fallback={<p className="text-[13px] text-muted">Loading brochures</p>}>
             <SignedInBrochures />
@@ -53,5 +70,21 @@ async function SignedInBrochures() {
       books = [];
     }
   }
-  return books.length === 0 ? <BrochuresEmpty signedIn /> : <BrochuresList books={books} />;
+  if (books.length === 0) {
+    return (
+      <>
+        <PageDrop />
+        <BrochuresEmpty signedIn />
+      </>
+    );
+  }
+  return (
+    <>
+      <PageDrop />
+      <div className="flex flex-col gap-4">
+        <FolioComposer />
+        <BrochuresList books={books} />
+      </div>
+    </>
+  );
 }

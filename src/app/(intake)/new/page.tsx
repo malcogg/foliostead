@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function NewBrochurePage({
   searchParams,
 }: {
-  searchParams: Promise<{ state?: string; tab?: string }>;
+  searchParams: Promise<{ state?: string; tab?: string; q?: string }>;
 }) {
   return (
     <Suspense fallback={<p className="p-6 text-[13px] text-muted">Loading</p>}>
@@ -23,22 +23,31 @@ export default function NewBrochurePage({
 async function NewBrochureBody({
   searchParams,
 }: {
-  searchParams: Promise<{ state?: string; tab?: string }>;
+  searchParams: Promise<{ state?: string; tab?: string; q?: string }>;
 }) {
   const query = await searchParams;
   const failed = query.state === "failed";
-  const startTab = query.tab === "upload" || query.tab === "manual" ? query.tab : "link";
+  const startTab = query.tab === "upload" || query.tab === "manual" || query.tab === "folio" ? query.tab : "link";
+  const startQuery = typeof query.q === "string" ? query.q : "";
   if (!clerkConfigured()) {
-    return <SourceStart persist={false} signedIn={false} failed={failed} startTab={startTab} />;
+    return <SourceStart persist={false} signedIn={false} failed={failed} startTab={startTab} startQuery={startQuery} />;
   }
   return (
     <Suspense fallback={<p className="p-6 text-[13px] text-muted">Loading</p>}>
-      <SignedInStart failed={failed} startTab={startTab} />
+      <SignedInStart failed={failed} startTab={startTab} startQuery={startQuery} />
     </Suspense>
   );
 }
 
-async function SignedInStart({ failed, startTab }: { failed: boolean; startTab: "link" | "upload" | "manual" }) {
+async function SignedInStart({
+  failed,
+  startTab,
+  startQuery,
+}: {
+  failed: boolean;
+  startTab: "link" | "upload" | "manual" | "folio";
+  startQuery: string;
+}) {
   const { userId } = await auth();
-  return <SourceStart persist={Boolean(userId)} signedIn={Boolean(userId)} failed={failed} startTab={startTab} />;
+  return <SourceStart persist={Boolean(userId)} signedIn={Boolean(userId)} failed={failed} startTab={startTab} startQuery={startQuery} />;
 }

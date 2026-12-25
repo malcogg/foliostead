@@ -44,6 +44,9 @@ describe("live 3D flipbook HTML", () => {
     expect(html).not.toContain(".book::after");
     expect(html).toContain("width:816px;height:1056px");
     expect(html).toContain('class="book closed"');
+    expect(html).toContain('data-theater="1"');
+    expect(html).toContain('data-drag-turn="1"');
+    expect(html).toContain('data-matching-pdf="1"');
     expect(html).toContain('class="face front"');
     expect(html).toContain('class="face back"');
     expect(html).toContain("ArrowRight");

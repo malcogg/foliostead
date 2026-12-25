@@ -1,4 +1,6 @@
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
+import { getSql } from "@/lib/db";
+import { isPublicSlug, readPublicAgent, readPublicCompany } from "@/lib/public-pages";
 
 type ProxyHandler = (request: NextRequest, event: NextFetchEvent) => Response | Promise<Response>;
 
@@ -23,12 +25,34 @@ function invalidEditorId(pathname: string) {
   return id !== "local" && !DRAFT_UUID.test(id);
 }
 
+/** Unknown or unpublished /c/ pages 404 before the streamed shell, so the status is 404. */
+async function missingPublicPage(pathname: string) {
+  const match = pathname.match(/^\/c\/([^/]+)(?:\/([^/]+))?\/?$/);
+  if (!match) return false;
+  let slug = "";
+  let agent = "";
+  try {
+    slug = decodeURIComponent(match[1] ?? "");
+    agent = match[2] ? decodeURIComponent(match[2]) : "";
+  } catch {
+    return true;
+  }
+  if (!isPublicSlug(slug) || (agent && !isPublicSlug(agent))) return true;
+  const sql = getSql();
+  if (!sql) return true;
+  if (agent) return !(await readPublicAgent(sql, slug, agent));
+  return !(await readPublicCompany(sql, slug));
+}
+
 /**
  * Next.js 16 proxy. With Clerk keys missing, every request continues and /app stays the sample shell.
  * With keys set, a signed-out visit to /app goes to /sign-in. Public pages and the Stripe webhook stay open.
  */
 export async function proxy(request: NextRequest, event: NextFetchEvent) {
   if (invalidEditorId(request.nextUrl.pathname)) {
+    return new NextResponse("Not found", { status: 404 });
+  }
+  if (await missingPublicPage(request.nextUrl.pathname)) {
     return new NextResponse("Not found", { status: 404 });
   }
   if (!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || !process.env.CLERK_SECRET_KEY) {

@@ -18,6 +18,8 @@ ${FLAGSHIP_FONT_CSS}
 .bp .ft b,.pg .ft b,.pg-foot b{color:var(--bink,#101B3A);font-weight:600}
 .bp .ft .pn,.pg .ft .pn{margin-left:auto;white-space:nowrap}
 .bp .ft .mid,.pg .ft .mid{flex:1;text-align:center;padding:0 8px}
+.pg[data-phone=true] .hd,.pg[data-phone=true] .ft{left:40px;right:40px}
+.pg[data-phone=true]{font-size:13.5px}
 .bp .dark,.pg.dark,.pg.dark[data-design]{background:var(--bpanel,#101B3A);color:#F5F3EE}
 .bp .dark .hd,.pg.dark .hd,.bp .dark .ft,.pg.dark .ft,.pg.dark .pg-head,.pg.dark .pg-foot{color:rgba(245,243,238,.62);border-color:rgba(245,243,238,.18)}
 .bp .dark .ft b,.pg.dark .ft b,.pg.dark .pg-foot b{color:#fff}

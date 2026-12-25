@@ -28,9 +28,9 @@ test("editor interactions", async ({ page }, info) => {
   await expect(page.locator("#pg")).toHaveAttribute("data-layout", "essay");
 
   await page.getByRole("button", { name: "Page 7" }).click();
-  await expect(page.getByText("7 / 15", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Pages 6–7 of 15|Page 7 of 15/)).toBeVisible();
   await page.getByRole("button", { name: "Next page" }).click();
-  await expect(page.getByText("8 / 15", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Pages 8–9 of 15|Page 8 of 15/)).toBeVisible();
 
   await page.getByRole("button", { name: "Phone view" }).click();
   await expect(page.locator("#pg")).toHaveAttribute("data-phone", "true");
