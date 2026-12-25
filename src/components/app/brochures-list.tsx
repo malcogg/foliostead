@@ -180,6 +180,11 @@ export function BrochuresList({ books = sampleBooks }: { books?: BrochureCard[] 
                     <span className="absolute left-2.5 top-2.5">
                       <Pill tone={book.status === "live" ? "ok" : "neutral"}>{statusLabel(book.status)}</Pill>
                     </span>
+                    {book.photo ? (
+                      <span className="absolute bottom-2.5 right-2.5 h-[72px] w-[54px] overflow-hidden rounded-[6px] border border-white/70 shadow-[0_8px_18px_-10px_rgba(12,13,15,.45)]">
+                        <img src={book.photo} alt="" className="h-full w-full object-cover" />
+                      </span>
+                    ) : null}
                   </div>
                   <div className="px-3.5 py-3">
                     <b className="font-serif text-[17px] font-[450]">{book.address}</b>

@@ -52,7 +52,7 @@ export function AppShell({
   ];
 
   if (editor) {
-    return <div className="flex h-dvh min-h-0 flex-col overflow-hidden bg-[#09090B] font-dm text-[15px] leading-normal text-ink">{children}</div>;
+    return <div className="flex h-dvh min-h-0 flex-col overflow-hidden bg-[#0D0D0F] font-dm text-[15px] leading-normal text-ink">{children}</div>;
   }
 
   return (

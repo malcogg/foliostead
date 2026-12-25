@@ -3,12 +3,9 @@
 import {
   Clock,
   Ellipsis,
-  Eye,
   Grid2x2,
   Home,
-  Image as ImageIcon,
   Paperclip,
-  Pencil,
   Send,
   Sparkles,
   X,
@@ -18,42 +15,36 @@ import { useState } from "react";
 import { AccountButton } from "@/components/app/account-button";
 import { useToast } from "@/components/ui/toast";
 import { BOOK_FORMATS, type BookFormat } from "@/lib/brochure-formats";
+import type { DraftStyle } from "@/lib/brochure-draft";
 import { FoldIcon } from "@/components/ui/fold-icon";
+import { PREMIUM_ROWS } from "./premium-toggles";
 
 export function MobileEditorChrome({
   title,
   format,
-  preview,
-  onPreview,
+  style,
   onPublish,
   onPrint,
   onShare,
-  onSide,
-  onGuides,
   onFormat,
-  onPhotos,
-  onText,
+  onPages,
   onAsk,
-  photos,
+  onStyle,
 }: {
   title: string;
   format: BookFormat;
-  preview: boolean;
-  onPreview: (preview: boolean) => void;
+  style: DraftStyle;
   onPublish: () => void;
   onPrint: () => void;
   onShare: () => void;
-  onSide: () => void;
-  onGuides: () => void;
   onFormat: (format: BookFormat) => void;
-  onPhotos: () => void;
-  onText: () => void;
+  onPages: () => void;
   onAsk: (prompt: string) => void;
-  photos: { id: string; src: string; name: string }[];
+  onStyle: (style: DraftStyle) => void;
 }) {
   const toast = useToast();
   const [more, setMore] = useState(false);
-  const [pop, setPop] = useState<"text" | "photos" | "formats" | null>(null);
+  const [formats, setFormats] = useState(false);
   const [ask, setAsk] = useState(false);
   const [prompt, setPrompt] = useState("");
   const [hist, setHist] = useState(false);
@@ -69,87 +60,59 @@ export function MobileEditorChrome({
           <button type="button" aria-label="More" title="More" className="grid size-9 place-items-center rounded-full border border-white/10 bg-[#17171A]" onClick={() => setMore(true)}>
             <Ellipsis aria-hidden size={18} />
           </button>
-          <button type="button" className="h-[34px] rounded-full bg-[#F4F4F5] px-4 text-[14.5px] font-semibold text-[#0A0A0C]" onClick={onPublish}>
+          <button type="button" className="h-[34px] rounded-full bg-white px-4 text-[14.5px] font-semibold text-[#0D0D0F]" onClick={onPublish}>
             Publish
           </button>
         </div>
       </header>
 
-      <div className="pointer-events-auto absolute bottom-3.5 left-3.5 flex items-center gap-0.5 rounded-full border border-white/10 bg-[#0A0A0C] p-1.5">
-        <button
-          type="button"
-          aria-label="Edit"
-          title="Edit"
-          aria-pressed={!preview}
-          className={`grid size-[42px] place-items-center rounded-full ${preview ? "text-[#E4E4E7]" : "bg-white/15 text-white"}`}
-          onClick={() => {
-            if (preview) onPreview(false);
-            else onText();
-          }}
-        >
-          <Pencil aria-hidden size={18} strokeWidth={1.8} />
-        </button>
-        <button
-          type="button"
-          aria-label="Preview"
-          title="Preview"
-          aria-pressed={preview}
-          className={`grid size-[42px] place-items-center rounded-full ${preview ? "bg-white/15 text-white" : "text-[#E4E4E7]"}`}
-          onClick={() => {
-            if (preview) toast("Already previewing");
-            else onPreview(true);
-          }}
-        >
-          <Eye aria-hidden size={18} strokeWidth={1.8} />
+      <div
+        data-mobile-pill="pages"
+        className="pointer-events-auto absolute left-3.5 flex items-center gap-0.5 rounded-full border border-white/10 bg-[#0A0A0C] p-1.5"
+        style={{ bottom: "calc(16px + env(safe-area-inset-bottom))" }}
+      >
+        <button type="button" aria-label="Pages" title="Pages" className="grid size-[42px] place-items-center rounded-full text-[#E4E4E7]" onClick={onPages}>
+          <Grid2x2 aria-hidden size={18} strokeWidth={1.8} />
         </button>
       </div>
 
-      <div className="pointer-events-auto absolute bottom-3.5 right-3.5 flex items-center gap-0.5 rounded-full border border-white/10 bg-[#0A0A0C] p-1.5">
-        <button type="button" aria-label="Text" title="Text" className="grid size-[42px] place-items-center rounded-full text-[19px] font-medium text-[#E4E4E7]" onClick={() => { setPop(pop === "text" ? null : "text"); onText(); }}>
-          T
-        </button>
-        <button type="button" aria-label="Photos" title="Photos" className="grid size-[42px] place-items-center rounded-full text-[#E4E4E7]" onClick={() => { setPop(pop === "photos" ? null : "photos"); onPhotos(); }}>
-          <ImageIcon aria-hidden size={18} strokeWidth={1.8} />
-        </button>
-        <button type="button" aria-label="Formats" title="Formats" className="grid size-[42px] place-items-center rounded-full text-[#E4E4E7]" onClick={() => setPop(pop === "formats" ? null : "formats")}>
+      <div
+        data-mobile-pill="tools"
+        className="pointer-events-auto absolute right-3.5 flex items-center gap-0.5 rounded-full border border-white/10 bg-[#0A0A0C] p-1.5"
+        style={{ bottom: "calc(16px + env(safe-area-inset-bottom))" }}
+      >
+        <button type="button" aria-label="Format" title="Format" className="grid size-[42px] place-items-center rounded-full text-[#E4E4E7]" onClick={() => setFormats((value) => !value)}>
           <Grid2x2 aria-hidden size={18} strokeWidth={1.8} />
+        </button>
+        <button type="button" aria-label="More actions" title="More" className="grid size-[42px] place-items-center rounded-full text-[#E4E4E7]" onClick={() => setMore(true)}>
+          <Ellipsis aria-hidden size={18} />
         </button>
         <button type="button" aria-label="Ask Folio" title="Ask Folio" className="grid size-[42px] place-items-center rounded-full text-[#E4E4E7]" onClick={() => setAsk(true)}>
           <Sparkles aria-hidden size={18} strokeWidth={1.8} />
         </button>
       </div>
 
-      {pop ? (
-        <div className="pointer-events-auto absolute bottom-[74px] right-3.5 max-h-[calc(100dvh-150px)] w-[min(340px,calc(100vw-28px))] overflow-auto rounded-2xl border border-white/10 bg-[#0A0A0C] p-2 text-[#F4F4F5]">
-          {pop === "formats"
-            ? BOOK_FORMATS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`flex min-h-11 w-full items-center gap-3 rounded-[10px] px-2.5 text-left ${format === item.id ? "bg-white/10" : ""}`}
-                  onClick={() => {
-                    onFormat(item.id);
-                    setPop(null);
-                  }}
-                >
-                  <FoldIcon format={item.id} className="h-5 w-8" />
-                  {item.label}
-                </button>
-              ))
-            : null}
-          {pop === "photos" ? (
-            <div className="grid grid-cols-4 gap-1.5 p-1">
-              {photos.map((photo) => (
-                <img key={photo.id} src={photo.src} alt={photo.name} className="aspect-square rounded-[9px] object-cover" />
-              ))}
-            </div>
-          ) : null}
-          {pop === "text" ? <p className="px-2 py-3 text-[14px] text-white/70">Tap a heading on the page to edit it.</p> : null}
+      {formats ? (
+        <div className="pointer-events-auto absolute right-3.5 max-h-[calc(100dvh-150px)] w-[min(340px,calc(100vw-28px))] overflow-auto rounded-2xl border border-white/10 bg-[#0A0A0C] p-2 text-[#F4F4F5]" style={{ bottom: "calc(74px + env(safe-area-inset-bottom))" }}>
+          {BOOK_FORMATS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`flex min-h-11 w-full items-center gap-3 rounded-[10px] px-2.5 text-left ${format === item.id ? "bg-white/10" : ""}`}
+              onClick={() => {
+                onFormat(item.id);
+                setFormats(false);
+              }}
+            >
+              <FoldIcon format={item.id} className="h-5 w-8" />
+              {item.label}
+            </button>
+          ))}
         </div>
       ) : null}
 
       {more ? (
-        <div className="pointer-events-auto absolute inset-x-0 bottom-0 rounded-t-[20px] border-t border-white/10 bg-[#0A0A0C] pb-5 text-[#F4F4F5]">
+        <div className="pointer-events-auto absolute inset-x-0 bottom-0 max-h-[78vh] overflow-auto rounded-t-[20px] border-t border-white/10 bg-[#0A0A0C] pb-5 text-[#F4F4F5]">
           <div className="mx-auto mt-3 h-1 w-9 rounded bg-[#3A3A40]" />
           <div className="flex items-center justify-between px-5 py-3">
             <b>Brochure</b>
@@ -160,8 +123,6 @@ export function MobileEditorChrome({
           {[
             ["Print PDF", onPrint],
             ["Share", onShare],
-            ["Outside / Inside", onSide],
-            ["Fold guides", onGuides],
           ].map(([label, action]) => (
             <button
               key={String(label)}
@@ -175,6 +136,29 @@ export function MobileEditorChrome({
               {label as string}
             </button>
           ))}
+          <div className="px-5 pb-2 pt-3 text-[12px] font-semibold uppercase tracking-[0.1em] text-[#6E6E76]">Premium · Standard</div>
+          {PREMIUM_ROWS.map((row, index) => {
+            const checked = Boolean(style[row.key]);
+            return (
+              <button
+                key={row.key}
+                type="button"
+                role="switch"
+                aria-checked={checked}
+                aria-label={row.label}
+                className="flex min-h-11 w-full items-center justify-between px-5 text-left text-[15.5px]"
+                onClick={() => onStyle({ ...style, [row.key]: !checked })}
+              >
+                <span>
+                  <span className="mr-2 text-[11px] text-white/40">{String(index + 1).padStart(2, "0")}</span>
+                  {row.label}
+                </span>
+                <span className={`relative h-[21px] w-9 rounded-full ${checked ? "bg-[#B08D4C]" : "bg-[#2A2A2E]"}`}>
+                  <span className={`absolute top-[2.5px] size-4 rounded-full bg-white transition-transform ${checked ? "translate-x-[17px]" : "translate-x-[2.5px]"}`} />
+                </span>
+              </button>
+            );
+          })}
         </div>
       ) : null}
 
@@ -216,7 +200,7 @@ export function MobileEditorChrome({
             <button type="button" aria-label="Attach" className="grid size-8 place-items-center text-white/60" onClick={() => toast("Photo attach is not connected yet.")}>
               <Paperclip aria-hidden size={16} />
             </button>
-            <button type="submit" aria-label="Send" disabled={!prompt.trim()} className="grid size-8 place-items-center rounded-full bg-[#F4F4F5] text-[#0A0A0C] disabled:opacity-40">
+            <button type="submit" aria-label="Send" disabled={!prompt.trim()} className="grid size-8 place-items-center rounded-full bg-white text-[#0D0D0F] disabled:opacity-40">
               <Send aria-hidden size={14} />
             </button>
           </form>

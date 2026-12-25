@@ -15,13 +15,15 @@ export function FormatView({
   doc,
   side = "outside",
   device = "desktop",
+  onSelect,
 }: {
   format: BookFormat;
   doc: BrochureDocument;
   side?: FoldSide;
   device?: "desktop" | "mobile";
+  onSelect?: (kind: string, node: HTMLElement) => void;
 }) {
-  if (format === "single") return device === "mobile" ? <SinglePageMobile doc={doc} /> : <SinglePageDesktop doc={doc} />;
+  if (format === "single") return device === "mobile" ? <SinglePageMobile doc={doc} onSelect={onSelect} /> : <SinglePageDesktop doc={doc} />;
   if (format === "trifold") return <TrifoldSheet doc={doc} side={side} />;
   if (format === "gatefold") return <GatefoldSheet doc={doc} side={side} />;
   if (format === "double-gatefold") return <DoubleGatefoldSheet doc={doc} side={side} />;

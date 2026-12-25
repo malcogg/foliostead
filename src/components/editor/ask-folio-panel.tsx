@@ -1,9 +1,10 @@
 "use client";
 
-import { Sparkles, Undo2, X } from "lucide-react";
+import { ArrowUp, Clock, Paperclip, Sparkles, X } from "lucide-react";
 import { useState } from "react";
-import { IconButton } from "@/components/ui/icon-button";
 import { useToast } from "@/components/ui/toast";
+
+const suggestions = ["Tighten residence headline", "Add Nearby Places spread", "Switch right page to 2-up gallery"];
 
 export function AskFolioPanel({
   open,
@@ -11,36 +12,61 @@ export function AskFolioPanel({
   onAsk,
   onUndo,
   canUndo,
-  embedded = false,
+  context,
 }: {
   open: boolean;
   onClose: () => void;
   onAsk: (prompt: string) => void;
   onUndo: () => void;
   canUndo: boolean;
-  embedded?: boolean;
+  context: string;
 }) {
   const toast = useToast();
   const [prompt, setPrompt] = useState("");
+  const [log, setLog] = useState<string[]>([]);
   if (!open) return null;
   return (
-    <aside className={embedded ? "flex min-h-0 flex-1 flex-col bg-[#141518] text-white" : "flex w-[280px] shrink-0 flex-col border-l border-white/10 bg-[#141518] text-white max-[980px]:hidden"} aria-label="Ask Folio">
-      <div className="flex h-12 items-center gap-2 px-3">
-        <Sparkles aria-hidden size={15} />
-        <b className="text-[13px]">Ask Folio</b>
-        <span className="flex-1" />
-        <IconButton label="Undo last Folio edit" className="text-white hover:bg-white/10 hover:text-white" onClick={onUndo} disabled={!canUndo}>
-          <Undo2 aria-hidden size={16} strokeWidth={1.8} />
-        </IconButton>
-        <IconButton label="Close Ask Folio" className="text-white hover:bg-white/10 hover:text-white" onClick={onClose}>
-          <X aria-hidden size={16} strokeWidth={1.8} />
-        </IconButton>
+    <aside className="flex w-[320px] shrink-0 flex-col bg-[#0D0D0F] px-3.5 pb-3 text-white max-[768px]:hidden" aria-label="Ask Folio">
+      <div className="flex h-11 items-center justify-between px-1">
+        <div className="flex items-center gap-2 text-[13.5px] font-medium text-[#E8E8EA]">
+          <Sparkles aria-hidden size={15} className="text-[#E8C98A]" />
+          Ask Folio
+        </div>
+        <div className="flex gap-0.5">
+          <button type="button" aria-label="Undo last Folio edit" title="Undo last Folio edit" className="grid size-7 place-items-center rounded-[8px] text-[#A1A1A8] hover:bg-white/5 hover:text-white" onClick={onUndo} disabled={!canUndo}>
+            <Clock aria-hidden size={15} strokeWidth={1.8} />
+          </button>
+          <button type="button" aria-label="Close Ask Folio" title="Close" className="grid size-7 place-items-center rounded-[8px] text-[#A1A1A8] hover:bg-white/5 hover:text-white" onClick={onClose}>
+            <X aria-hidden size={15} strokeWidth={1.9} />
+          </button>
+        </div>
       </div>
-      <div className="flex-1 overflow-auto px-3 text-[12.5px] text-white/70">
-        Folio previews a local edit. Undo restores the previous pages.
+      <div className="flex min-h-0 flex-1 flex-col justify-end gap-2.5 overflow-auto px-0.5 pb-3">
+        <div className="flex flex-col gap-0.5">
+          <div className="px-2 pb-1.5 text-[11.5px] text-[#6E6E76]">Suggested for this spread</div>
+          {suggestions.map((item, index) => (
+            <button
+              key={item}
+              type="button"
+              className="flex items-center gap-2.5 rounded-[9px] px-2 py-2 text-left text-[13px] text-[#D4D4D8] hover:bg-white/5 hover:text-white"
+              onClick={() => {
+                onAsk(item);
+                setLog((rows) => [...rows, item]);
+              }}
+            >
+              <span className="grid size-[18px] shrink-0 place-items-center rounded-[5px] border border-white/15 text-[10.5px] text-[#A1A1A8]">{index + 1}</span>
+              {item}
+            </button>
+          ))}
+        </div>
+        {log.map((item) => (
+          <p key={item} className="self-end rounded-[12px] rounded-br-[4px] bg-[#26262A] px-3 py-2 text-[12.5px] text-[#F2F2F3]">
+            {item}
+          </p>
+        ))}
       </div>
       <form
-        className="border-t border-white/10 p-3"
+        className="rounded-[14px] border border-white/[0.08] bg-[#161618] px-2.5 pb-2 pt-2.5 focus-within:border-white/20"
         onSubmit={(event) => {
           event.preventDefault();
           const next = prompt.trim();
@@ -49,20 +75,32 @@ export function AskFolioPanel({
             return;
           }
           onAsk(next);
+          setLog((rows) => [...rows, next]);
           setPrompt("");
         }}
       >
         <textarea
           value={prompt}
           onChange={(event) => setPrompt(event.target.value)}
-          rows={3}
+          rows={2}
           aria-label="Ask Folio"
           placeholder="Ask Folio to edit this brochure…"
-          className="w-full resize-none rounded-[10px] border border-white/15 bg-white/5 px-3 py-2 text-[13px] text-white outline-none"
+          className="min-h-10 w-full resize-none bg-transparent text-[13px] leading-[1.45] text-[#F2F2F3] outline-none placeholder:text-[#6E6E76]"
         />
-        <button type="submit" className="mt-2 h-8 rounded-full bg-accent px-3 text-[12.5px] font-semibold text-white">
-          Ask Folio
-        </button>
+        <div className="mt-1 flex items-center justify-between">
+          <span className="inline-flex h-6 max-w-[200px] items-center gap-1.5 truncate rounded-[7px] border border-white/[0.06] bg-[#1F1F22] px-2 text-[11.5px] text-[#C9C9CE]">
+            <i className="size-1.5 shrink-0 rounded-full bg-[#B08D4C]" />
+            <span className="truncate">{context}</span>
+          </span>
+          <div className="flex items-center gap-1">
+            <button type="button" aria-label="Attach" title="Attach photos or PDF" className="grid size-7 place-items-center rounded-[8px] text-[#A1A1A8] hover:bg-white/5 hover:text-white" onClick={() => toast("Photo attach is not connected yet.")}>
+              <Paperclip aria-hidden size={15} strokeWidth={1.8} />
+            </button>
+            <button type="submit" aria-label="Send" title="Send" className="grid size-7 place-items-center rounded-full bg-[#F2F2F3] text-[#111113] hover:bg-white">
+              <ArrowUp aria-hidden size={14} strokeWidth={2.2} />
+            </button>
+          </div>
+        </div>
       </form>
     </aside>
   );

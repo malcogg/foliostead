@@ -1,17 +1,15 @@
 "use client";
 
-import { Image as ImageIcon, Settings, Sparkles, Type } from "lucide-react";
-import { IconButton } from "@/components/ui/icon-button";
+import { PanelRightClose } from "lucide-react";
 import type { BrochureDraft, DraftStyle } from "@/lib/brochure-draft";
-import type { BookDesign } from "@/lib/brochure-designs";
-import type { BookFormat } from "@/lib/brochure-formats";
-import type { EditorPage } from "@/lib/editor-pages";
-import { AskFolioPanel } from "./ask-folio-panel";
-import { FormatPicker } from "./format-picker";
+import { designTokens, type BookDesign } from "@/lib/brochure-designs";
+import type { EditorPage, PageLayout } from "@/lib/editor-pages";
+import { cn } from "@/lib/cn";
+import { InspectorStyle } from "./inspector-style";
 import { PhotoLibrary, type LibraryPhoto } from "./photo-library";
 import { PremiumToggles } from "./premium-toggles";
 
-export type InspectorTab = "folio" | "copy" | "photos" | "settings";
+export type InspectorTab = "style" | "photos" | "premium";
 
 export function StudioInspector({
   open,
@@ -21,14 +19,16 @@ export function StudioInspector({
   page,
   draft,
   photos,
-  canUndo,
-  onAsk,
-  onUndo,
+  slotLabel,
+  slotSrc,
   onPickPhoto,
-  onFormat,
+  onUpload,
+  onDrop,
   onDesign,
+  onLayout,
   onStyle,
-  onStatus,
+  onEditTheme,
+  onPageCss,
 }: {
   open: boolean;
   tab: InspectorTab;
@@ -37,85 +37,71 @@ export function StudioInspector({
   page: EditorPage;
   draft: BrochureDraft;
   photos: LibraryPhoto[];
-  canUndo: boolean;
-  onAsk: (prompt: string) => void;
-  onUndo: () => void;
+  slotLabel: string;
+  slotSrc?: string;
   onPickPhoto: (photo: LibraryPhoto) => void;
-  onFormat: (format: BookFormat) => void;
+  onUpload: () => void;
+  onDrop: () => void;
   onDesign: (design: BookDesign) => void;
+  onLayout: (layout: PageLayout) => void;
   onStyle: (style: DraftStyle) => void;
-  onStatus: (status: BrochureDraft["status"]) => void;
+  onEditTheme: () => void;
+  onPageCss: () => void;
 }) {
+  const tokens = designTokens(draft.style.design);
   return (
-    <div className="flex h-full shrink-0">
-      <div className="flex w-[54px] flex-col items-center gap-1 border-l border-white/10 bg-[#141518] py-2.5">
-        {(
-          [
-            ["folio", "Ask Folio", Sparkles],
-            ["copy", "Copy", Type],
-            ["photos", "Photos", ImageIcon],
-            ["settings", "Settings", Settings],
-          ] as const
-        ).map(([id, label, Icon]) => (
-          <IconButton
-            key={id}
-            label={label}
-            side="left"
-            pressed={open && tab === id}
-            className="text-white/80 hover:bg-white/10 hover:text-white"
-            onClick={() => {
-              if (open && tab === id) onClose();
-              else onTab(id);
-            }}
-          >
-            <Icon aria-hidden size={18} strokeWidth={1.8} />
-          </IconButton>
-        ))}
+    <aside
+      className={cn(
+        "absolute bottom-3 right-3 top-3 z-[32] flex w-[284px] flex-col overflow-hidden rounded-[14px] border border-white/[0.08] bg-[#111113] text-[#E8E8EA] shadow-[0_24px_50px_-22px_rgba(0,0,0,.55),0_2px_8px_rgba(0,0,0,.18)] transition-[transform,opacity] duration-300",
+        open ? "translate-x-0 opacity-100" : "pointer-events-none translate-x-[calc(100%+20px)] opacity-0",
+      )}
+      aria-label="Inspector"
+      aria-hidden={!open}
+    >
+      <div className="flex items-center gap-2 px-2.5 pb-2 pt-2.5">
+        <div className="flex flex-1 gap-0.5 rounded-[9px] border border-white/[0.05] bg-[#1A1A1D] p-[3px]" role="tablist">
+          {(
+            [
+              ["style", "Style"],
+              ["photos", "Photos"],
+              ["premium", "Premium · Standard"],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              className={cn("h-[26px] flex-1 rounded-[7px] text-[12px] font-medium", tab === id ? "bg-[#2A2A2E] text-white shadow-[0_1px_2px_rgba(0,0,0,.4)]" : "text-[#9A9AA2]")}
+              onClick={() => onTab(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <button type="button" aria-label="Collapse inspector" title="Collapse inspector" className="grid size-7 place-items-center rounded-[8px] text-[#9A9AA2] hover:bg-white/5 hover:text-white" onClick={onClose}>
+          <PanelRightClose aria-hidden size={15} strokeWidth={1.8} />
+        </button>
       </div>
-      {open ? (
-        <aside className="flex w-[280px] flex-col overflow-hidden border-l border-white/10 bg-[#141518] text-white" aria-label="Inspector">
-          {tab === "folio" ? (
-            <AskFolioPanel open onClose={onClose} onAsk={onAsk} onUndo={onUndo} canUndo={canUndo} embedded />
-          ) : null}
-          {tab === "copy" ? (
-            <div className="overflow-auto p-3 text-[13px]">
-              <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-white/50">Copy</div>
-              <p className="mt-2 font-serif text-[18px]">{page.heading.text || draft.streetAddress}</p>
-              {page.body.map((slot) => (
-                <p key={slot.text} className="mt-2 text-white/70">
-                  {slot.text}
-                </p>
-              ))}
-              <p className="mt-3 text-white/55">{[draft.facts.beds, draft.facts.baths, draft.facts.sqft].filter(Boolean).join(" · ")}</p>
-            </div>
-          ) : null}
-          {tab === "photos" ? (
-            <div className="overflow-auto p-3">
-              <PhotoLibrary photos={photos} onPick={onPickPhoto} />
-            </div>
-          ) : null}
-          {tab === "settings" ? (
-            <div className="overflow-auto p-3">
-              <FormatPicker format={draft.style.format} design={draft.style.design} onFormat={onFormat} onDesign={onDesign} />
-              <div className="mt-4">
-                <PremiumToggles style={draft.style} onChange={onStyle} />
-              </div>
-              <div className="mt-4 flex flex-col gap-1">
-                {(["draft", "live", "archived"] as const).map((status) => (
-                  <button
-                    key={status}
-                    type="button"
-                    className={`rounded-lg px-2 py-2 text-left text-[13px] ${draft.status === status ? "bg-white/10 font-bold" : ""}`}
-                    onClick={() => onStatus(status)}
-                  >
-                    {status === "live" ? "Live" : status === "archived" ? "Archived" : "Draft"}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : null}
-        </aside>
-      ) : null}
-    </div>
+      <div className="min-h-0 flex-1 overflow-auto px-3.5 pb-4">
+        {tab === "style" ? (
+          <InspectorStyle
+            design={draft.style.design}
+            layout={page.layout}
+            chapter={page.headerMid.text || page.heading.text || "Page"}
+            paper={tokens.paper}
+            accent={draft.brand.colors.accent || "#B08D4C"}
+            onDesign={onDesign}
+            onLayout={onLayout}
+            onEditTheme={onEditTheme}
+            onPageCss={onPageCss}
+          />
+        ) : null}
+        {tab === "photos" ? (
+          <PhotoLibrary photos={photos} slotLabel={slotLabel} slotSrc={slotSrc} onPick={onPickPhoto} onUpload={onUpload} onDrop={onDrop} />
+        ) : null}
+        {tab === "premium" ? <PremiumToggles style={draft.style} onChange={onStyle} /> : null}
+      </div>
+    </aside>
   );
 }
