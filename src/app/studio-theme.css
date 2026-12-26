@@ -57,13 +57,37 @@
   background: var(--studio-panel) !important;
 }
 
-[data-theme="light"] [data-studio] [aria-label="Text format"] {
+[data-studio] [aria-label="Text format"],
+[data-studio] [aria-label="Text format"] .bg-ink {
   background: #111111 !important;
   color: #ffffff !important;
 }
 
-[data-theme="light"] [data-studio] [aria-label="Text format"] button,
-[data-theme="light"] [data-studio] [aria-label="Text format"] .text-white {
+[data-studio] [aria-label="Text format"] button,
+[data-studio] [aria-label="Text format"] .text-white,
+[data-studio] [aria-label="Text format"] span {
+  color: #ffffff !important;
+}
+
+[data-studio] [data-studio-hairline] {
+  background: var(--studio-border);
+}
+
+[data-theme="light"] [data-studio] [aria-label="Fold sheet controls"],
+[data-theme="light"] [data-studio] [aria-label="Story chapters"] {
+  background: #ffffff !important;
+  color: #111111 !important;
+  border-color: #e6e4de !important;
+}
+
+[data-theme="light"] [data-studio] [aria-label="Fold sheet controls"] button,
+[data-theme="light"] [data-studio] [aria-label="Story chapters"] button {
+  color: #3a3d42;
+}
+
+[data-theme="light"] [data-studio] [aria-label="Fold sheet controls"] button[aria-pressed="true"],
+[data-theme="light"] [data-studio] [aria-label="Story chapters"] button[aria-current="true"] {
+  background: #111111 !important;
   color: #ffffff !important;
 }
 

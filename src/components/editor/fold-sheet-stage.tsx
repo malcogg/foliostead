@@ -65,7 +65,7 @@ export function FoldSheetStage({
       <style>{FORMAT_CSS}</style>
       {folded ? (
         <div
-          className="absolute top-3 z-[25] flex -translate-x-1/2 items-center gap-2 overflow-x-auto rounded-full border border-white/10 bg-[rgba(17,17,19,.88)] px-1.5 py-1 text-[11.5px] font-medium text-[#E8E8EA] shadow-[0_10px_28px_-12px_rgba(0,0,0,.55)] backdrop-blur-[12px] max-[768px]:scale-[.92]"
+          className="absolute top-3 z-[25] flex h-auto -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-white/10 bg-[rgba(17,17,19,.88)] px-1.5 py-1 text-[11.5px] font-medium leading-none text-[#E8E8EA] shadow-[0_10px_28px_-12px_rgba(0,0,0,.55)] backdrop-blur-[12px] max-[768px]:scale-[.92]"
           role="toolbar"
           aria-label="Fold sheet controls"
           style={{
@@ -98,7 +98,6 @@ export function FoldSheetStage({
             <i className="size-1.5 rounded-full bg-current" />
             Fold & Safe Zones
           </button>
-          <span className="hidden px-2 text-[11px] tracking-[0.02em] text-[#9A9AA2] min-[769px]:inline">{layout.spec}</span>
         </div>
       ) : null}
       <div

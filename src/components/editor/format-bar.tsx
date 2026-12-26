@@ -29,7 +29,7 @@ export function FormatBar({
   onPhoneView: (phone: boolean) => void;
 }) {
   return (
-    <div className="flex items-center rounded-full border border-white/[0.08] bg-white/[0.05] p-[3px] backdrop-blur-[12px]" role="tablist" aria-label="Brochure format">
+    <div className="flex shrink-0 items-center rounded-full border border-white/[0.08] bg-white/[0.05] p-[2px] backdrop-blur-[12px]" role="tablist" aria-label="Brochure format">
       {BOOK_FORMATS.map((item) => (
         <Tooltip key={item.id} label={tips[item.id]} side="bottom">
           <button
@@ -39,22 +39,22 @@ export function FormatBar({
             aria-label={tips[item.id]}
             onClick={() => onFormat(item.id)}
             className={cn(
-              "grid h-6 place-items-center rounded-full px-2 outline-none focus-visible:outline-none",
+              "grid h-6 place-items-center rounded-full px-0.5 outline-none focus-visible:outline-none",
               format === item.id ? "bg-[#2A2A2E] text-white shadow-[0_1px_2px_rgba(0,0,0,.4),inset_0_0_0_1px_rgba(255,255,255,.06)]" : "text-[#A1A1A8] hover:text-white",
             )}
           >
             {item.id === "flipbook" ? (
-              <svg viewBox="0 0 72 48" className="h-[18px] w-[27px]" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8">
+              <svg viewBox="0 0 72 48" className="h-[16px] w-[24px]" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8">
                 <path d="M36 10c-6-4-16-4-24-1v29c8-3 18-3 24 1 6-4 16-4 24-1V9c-8-3-18-3-24 1z" />
                 <path d="M36 10v29" />
               </svg>
             ) : item.id === "single" ? (
-              <svg viewBox="0 0 72 48" className="h-[18px] w-[27px]" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8">
+              <svg viewBox="0 0 72 48" className="h-[16px] w-[24px]" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8">
                 <rect x="24" y="3" width="24" height="42" rx="3" />
                 <path d="M29 12h14M29 18h14M29 24h9" />
               </svg>
             ) : (
-              <FoldIcon format={item.id} className="h-[18px] w-[27px]" />
+              <FoldIcon format={item.id} className="h-[16px] w-[24px]" />
             )}
           </button>
         </Tooltip>
