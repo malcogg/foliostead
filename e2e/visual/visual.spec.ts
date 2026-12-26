@@ -171,7 +171,7 @@ async function appReady(page: Page, path: string) {
 for (const shot of appShots) {
   test(shot.name, async ({ page }, info) => {
     const viewport = info.project.name;
-    await page.addInitScript(() => localStorage.removeItem("fs-side"));
+    await page.addInitScript(() => localStorage.setItem("fs-rail", "expanded"));
     await page.goto(shot.path);
     await appReady(page, shot.path);
     await compare(page, `${shot.name}-${viewport}.png`, shot.path, viewport, { fullPage: true });
@@ -180,7 +180,7 @@ for (const shot of appShots) {
   test(`${shot.name} collapsed`, async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "Collapsed icons are the desktop sidebar.");
     test.skip(shot.path.includes("/edit"), "The editor is full screen and has no sidebar.");
-    await page.addInitScript(() => localStorage.setItem("fs-side", "collapsed"));
+    await page.addInitScript(() => localStorage.setItem("fs-rail", "collapsed"));
     await page.goto(shot.path);
     await page.locator("aside[data-collapsed=true]").waitFor({ state: "visible" });
     await appReady(page, shot.path);
@@ -191,7 +191,7 @@ for (const shot of appShots) {
 for (const shot of tabShots) {
   test(shot.name, async ({ page }, info) => {
     const viewport = info.project.name;
-    await page.addInitScript(() => localStorage.removeItem("fs-side"));
+    await page.addInitScript(() => localStorage.setItem("fs-rail", "expanded"));
     await page.goto(shot.path);
     await appReady(page, shot.path);
     await compare(page, `${shot.name}-${viewport}.png`, shot.path, viewport, { fullPage: true });
@@ -200,7 +200,7 @@ for (const shot of tabShots) {
 
 test("app brochures drawer", async ({ page }, info) => {
   test.skip(info.project.name !== "mobile", "The drawer is the mobile sidebar.");
-  await page.addInitScript(() => localStorage.removeItem("fs-side"));
+  await page.addInitScript(() => localStorage.removeItem("fs-rail"));
   await page.goto("/app/brochures");
   await appReady(page, "/app/brochures");
   await page.getByRole("button", { name: "Menu" }).click();
@@ -210,8 +210,8 @@ test("app brochures drawer", async ({ page }, info) => {
 });
 
 const intakeShots = [
-  { path: "/new", name: "new-start", ready: "Build my brochure" },
-  { path: "/app/new", name: "app-new", ready: "Build my brochure" },
+  { path: "/new", name: "new-start", ready: "What should we build?" },
+  { path: "/app/new", name: "app-new", ready: "What should we build?" },
   { path: "/new?state=failed", name: "new-start-failed", ready: "We couldn’t import that link." },
   { path: "/new/local/details", name: "new-details", ready: "Details & Photos" },
   { path: "/new/local/style", name: "new-style", ready: "Format & Style" },

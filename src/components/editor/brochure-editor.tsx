@@ -58,7 +58,8 @@ import { PageThumb } from "./page-thumb";
 import { EditorMoreMenu } from "./editor-more-menu";
 import { StudioInspector, type InspectorTab } from "./studio-inspector";
 import { MobileEditorChrome } from "./mobile-editor-chrome";
-import { StudioRail } from "./studio-rail";
+import { StudioShellRail } from "@/components/app/studio-shell-rail";
+import { LiveBuildStage } from "./live-build-stage";
 import { StudioRightRail } from "./studio-right-rail";
 import { AskFolioPanel } from "./ask-folio-panel";
 import { PublishModal } from "./publish-modal";
@@ -132,7 +133,7 @@ function usePhone() {
   return phone;
 }
 
-export function BrochureEditor({ persist, draft: initial }: { persist: boolean; draft: BrochureDraft }) {
+export function BrochureEditor({ persist, draft: initial, building = false }: { persist: boolean; draft: BrochureDraft; building?: boolean }) {
   const toast = useToast();
   const phoneUi = usePhone();
   const canvasRef = useRef<HTMLDivElement>(null);
@@ -168,6 +169,11 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
   const [foldSide, setFoldSide] = useState<FoldSide>("outside");
   const [guides, setGuides] = useState(false);
   const [folioUndo, setFolioUndo] = useState(false);
+  const [folioThinking, setFolioThinking] = useState(false);
+  const [buildLive, setBuildLive] = useState(building);
+  const [buildLabel, setBuildLabel] = useState("Composing your brochure…");
+  const [seedPrompt, setSeedPrompt] = useState("");
+  const pinch = useRef<{ distance: number; zoom: number } | null>(null);
   const [publishedUrl, setPublishedUrl] = useState<string | null>(
     initial.flipSlug ? sharePageUrl(initial.flipSlug) : null,
   );
@@ -250,7 +256,7 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
       const availH = Math.max(120, box.height - topReserve - bottomReserve);
       const frame = phoneView ? Math.min(390, availW) : availW;
       const fitted = Math.min(frame / width, availH / height, 1);
-      const next = fit ? Math.max(0.05, fitted) : zoom;
+      const next = fit ? Math.max(0.05, fitted) : Math.min(3, Math.max(0.2, zoom));
       setPlace({
         scale: next,
         left: Math.round(toolsReserve + (availW - width * next) / 2),
@@ -263,6 +269,115 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
     observer.observe(stage);
     return () => observer.disconnect();
   }, [draft.style.chapters, fit, inspectorOpen, inspectorReserve, phoneUi, phoneView, stageWidth, toolsReserve, zoom]);
+
+  useEffect(() => {
+    const stage = canvasRef.current;
+    if (!stage) return;
+    const onWheel = (event: WheelEvent) => {
+      if (!(event.ctrlKey || event.metaKey)) return;
+      event.preventDefault();
+      setFit(false);
+      const factor = event.deltaY < 0 ? 1.08 : 0.92;
+      setZoom((value) => Math.min(3, Math.max(0.2, value * factor)));
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey)) return;
+      if (event.key === "=" || event.key === "+") {
+        event.preventDefault();
+        setFit(false);
+        setZoom((value) => Math.min(3, value + 0.1));
+      } else if (event.key === "-" || event.key === "_") {
+        event.preventDefault();
+        setFit(false);
+        setZoom((value) => Math.max(0.2, value - 0.1));
+      } else if (event.key === "0") {
+        event.preventDefault();
+        setFit(true);
+      }
+    };
+    const distance = (touches: TouchList) => {
+      const a = touches[0];
+      const b = touches[1];
+      if (!a || !b) return 0;
+      return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    };
+    const onTouchStart = (event: TouchEvent) => {
+      if (event.touches.length === 2) pinch.current = { distance: distance(event.touches), zoom };
+    };
+    const onTouchMove = (event: TouchEvent) => {
+      if (event.touches.length !== 2 || !pinch.current) return;
+      event.preventDefault();
+      const next = pinch.current.zoom * (distance(event.touches) / Math.max(1, pinch.current.distance));
+      setFit(false);
+      setZoom(Math.min(3, Math.max(0.2, next)));
+    };
+    const onTouchEnd = () => {
+      pinch.current = null;
+    };
+    stage.addEventListener("wheel", onWheel, { passive: false });
+    stage.addEventListener("touchstart", onTouchStart, { passive: true });
+    stage.addEventListener("touchmove", onTouchMove, { passive: false });
+    stage.addEventListener("touchend", onTouchEnd);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      stage.removeEventListener("wheel", onWheel);
+      stage.removeEventListener("touchstart", onTouchStart);
+      stage.removeEventListener("touchmove", onTouchMove);
+      stage.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [zoom]);
+
+  useEffect(() => {
+    if (!persist || !building) return;
+    let cancelled = false;
+    const prompt = (() => {
+      try {
+        return sessionStorage.getItem("fs-build-prompt") ?? draft.facts.description;
+      } catch {
+        return draft.facts.description;
+      }
+    })();
+    void (async () => {
+      setSeedPrompt(prompt);
+      setAskOpen(true);
+      setBuildLive(true);
+      setBuildLabel("Reading uploaded photos…");
+      try {
+        const response = await fetch(`/api/brochures/${draft.id}/generate`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ prompt }),
+        });
+        const body = (await response.json()) as { ok?: boolean; draft?: BrochureDraft; message?: string };
+        if (cancelled) return;
+        if (response.status === 429) {
+          setBuildLabel(body.message || "Folio is cooling down. Wait a moment, then build again.");
+          setBuildLive(false);
+          return;
+        }
+        const nextPages = body.draft?.pages?.length ? body.draft.pages : pages;
+        if (body.draft) setDraft(body.draft);
+        const spreads = Math.max(1, Math.ceil(nextPages.length / 2));
+        for (let i = 0; i < spreads; i += 1) {
+          if (cancelled) return;
+          setBuildLabel(`Composing spread ${i + 1} of ${spreads}…`);
+          setPages(nextPages.slice(0, Math.min(nextPages.length, (i + 1) * 2)));
+          setIndex(Math.min(nextPages.length - 1, i * 2));
+          await new Promise((resolve) => window.setTimeout(resolve, 1400));
+        }
+        setPages(nextPages);
+        setBuildLive(false);
+      } catch {
+        if (!cancelled) setBuildLive(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // Live build runs once when the editor opens from /app/new.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [building, persist, draft.id]);
 
   useEffect(() => {
     if (!persist) return;
@@ -598,13 +713,35 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
 
   function applyAsk(prompt: string) {
     remember();
-    const preview = mockFolioBrochurePatch(prompt, draft, pages);
-    if (preview.pages) commitPages(preview.pages);
-    if (preview.patch.facts) {
-      setDraft((current) => ({ ...current, facts: preview.patch.facts! }));
-      void persistNow({ facts: preview.patch.facts, pages: preview.pages ?? pages, brand: draft.brand, style: draft.style, status: draft.status });
+    if (!persist) {
+      const preview = mockFolioBrochurePatch(prompt, draft, pages);
+      if (preview.pages) commitPages(preview.pages);
+      if (preview.patch.facts) {
+        setDraft((current) => ({ ...current, facts: preview.patch.facts! }));
+      }
+      setFolioUndo(true);
+      return;
     }
-    setFolioUndo(true);
+    setFolioThinking(true);
+    void (async () => {
+      try {
+        const response = await fetch(`/api/brochures/${draft.id}/folio`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ prompt, pageIndex: index }),
+        });
+        const body = (await response.json()) as { ok?: boolean; draft?: BrochureDraft; message?: string };
+        if (!response.ok || !body.draft) {
+          if (body.message) setSaved(body.message);
+          return;
+        }
+        setDraft(body.draft);
+        setPages(body.draft.pages);
+        setFolioUndo(true);
+      } finally {
+        setFolioThinking(false);
+      }
+    })();
   }
 
   function applyPageLayout(layout: PageLayout) {
@@ -699,7 +836,7 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
     <div
       data-app-ready={ready ? "true" : undefined}
       data-studio
-      className="relative grid h-dvh min-h-0 grid-cols-[48px_1fr] grid-rows-[48px_1fr_34px] overflow-hidden bg-[var(--studio-bg)] text-[var(--studio-text)] max-[768px]:block max-[768px]:h-dvh"
+      className="relative grid h-dvh min-h-0 grid-cols-[auto_1fr] grid-rows-[48px_1fr_34px] overflow-hidden bg-[var(--studio-bg)] text-[var(--studio-text)] max-[768px]:block max-[768px]:h-dvh"
     >
       <input
         ref={uploadRef}
@@ -708,7 +845,8 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
         hidden
         onChange={(event) => void replaceUploadedPhoto(event.target.files?.[0])}
       />
-      <StudioRail
+      <StudioShellRail
+        editor
         onExport={() => {
           if (draft.status === "live" && persist) {
             window.open(`/app/brochures/${draft.id}/pdf`, "_blank");
@@ -783,7 +921,7 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
               className="size-[30px] text-[#C9C9CE] hover:bg-white/5 hover:text-white"
               onClick={() => {
                 setFit(false);
-                setZoom((value) => Math.min(1.4, value + 0.1));
+                setZoom((value) => Math.min(3, value + 0.1));
               }}
             >
               <Plus aria-hidden size={15} strokeWidth={1.8} />
@@ -891,6 +1029,7 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
             setIndex((value) => Math.max(0, Math.min(pages.length - 1, value + (dx < 0 ? 1 : -1))));
           }}
         >
+          {buildLive ? <LiveBuildStage label={buildLabel} /> : null}
           {draft.style.readingLight ? (
             <div
               aria-hidden
@@ -1305,6 +1444,8 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
           }}
           canUndo={folioUndo}
           context={askContext}
+          thinking={folioThinking}
+          seedPrompt={seedPrompt}
         />
       </div>
 
