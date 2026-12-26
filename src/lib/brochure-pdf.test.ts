@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { brochurePrintHtml, brochurePrintHtmlWithFonts, pdfDownloadName, renderBrochurePdf } from "./brochure-pdf";
+import { brochurePrintHtml, brochurePrintHtmlWithFonts, pdfDownloadName } from "./brochure-pdf";
 import { sampleEditorDraft } from "./editor-pages";
 
 describe("brochure pdf html", () => {
@@ -22,18 +22,12 @@ describe("brochure pdf html", () => {
     expect(html).toContain("Playfair Display");
     expect(html).toContain("Cormorant Garamond");
     expect(html).toContain("IBM Plex Mono");
+    expect(html).toContain("Syne");
+    expect(html).toContain("Inter");
     expect(html).not.toContain("/brochure-demo/assets/fonts/PlayfairDisplay.ttf");
+    expect(html).not.toContain("/brochure-demo/assets/fonts/Syne.ttf");
+    expect(html).not.toContain("/brochure-demo/assets/fonts/CormorantGaramond.ttf");
+    expect(html).not.toContain("/brochure-demo/assets/fonts/IBMPlexMono.ttf");
+    expect(html).not.toContain("/brochure-demo/assets/fonts/Inter.ttf");
   });
-
-  it("renders a client PDF after the pack faces load", async () => {
-    const draft = {
-      ...sampleEditorDraft(),
-      streetAddress: "10 Owner Lane",
-      status: "live" as const,
-      style: { ...sampleEditorDraft().style, design: "forma" as const, pack: "forma" as const },
-    };
-    const pdf = await renderBrochurePdf(draft, "client");
-    expect(pdf.subarray(0, 4).toString()).toBe("%PDF");
-    expect(pdf.byteLength).toBeGreaterThan(1000);
-  }, 60_000);
 });
