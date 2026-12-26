@@ -66,6 +66,8 @@ test("desktop editor is full screen with live page thumbs", async ({ page }, inf
   await page.locator("[data-app-ready]").waitFor();
   await expect(page.locator("aside.fs-side")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Dashboard" })).toBeVisible();
+  await expect(page.getByRole("complementary", { name: "Inspector" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Inspector" }).click();
   await expect(page.getByRole("complementary", { name: "Inspector" })).toBeVisible();
   await page.getByRole("button", { name: "Page grid" }).click();
   await expect(page.getByRole("button", { name: "Page 1", exact: true }).locator("article")).toBeVisible();
@@ -80,6 +82,7 @@ test("desktop spread stays clear of the inspector from 1024 to 1440", async ({ p
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/app/brochures/local/edit");
     await page.locator("[data-app-ready]").waitFor();
+    await page.getByRole("button", { name: "Inspector" }).click();
     await expect(page.getByRole("complementary", { name: "Inspector" })).toBeVisible();
     await expect(page.getByRole("complementary", { name: "Ask Folio" })).toBeVisible();
     const pages = page.locator("article.bp.pg");

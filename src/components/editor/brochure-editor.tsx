@@ -67,6 +67,7 @@ import { MobileEditorChrome } from "./mobile-editor-chrome";
 import { StudioRail } from "./studio-rail";
 import { StudioRightRail } from "./studio-right-rail";
 import { AskFolioPanel } from "./ask-folio-panel";
+import { PublishModal } from "./publish-modal";
 import { premiumOnCount } from "./premium-toggles";
 import { brochureDocument } from "@/lib/brochure-document";
 import { isFoldFormat } from "@/lib/brochure-formats";
@@ -157,6 +158,12 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>("style");
   const [inspectorOpen, setInspectorOpen] = useState(false);
   const [askOpen, setAskOpen] = useState(true);
+  const [publishOpen, setPublishOpen] = useState(false);
+  const [publishShort, setPublishShort] = useState(false);
+  const [publishBalance, setPublishBalance] = useState(0);
+  const [publishing, setPublishing] = useState(false);
+  const [lamp, setLamp] = useState({ x: 50, y: 40 });
+  const dragTurn = useRef<{ x: number; moved: boolean } | null>(null);
   const [pageGridOpen, setPageGridOpen] = useState(false);
   const [factsOpen, setFactsOpen] = useState(false);
   const [foldSide, setFoldSide] = useState<FoldSide>("outside");
@@ -169,7 +176,7 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
   const page = pages[index] ?? pages[0];
   const canvasFormat = phoneUi && draft.style.format === "flipbook" ? "single" : draft.style.format;
   const canvasDevice = phoneUi || phoneView ? "mobile" : "desktop";
-  const showFlipbook = canvasFormat === "flipbook" && spreadView && !phoneUi && !phoneView;
+  const showFlipbook = canvasFormat === "flipbook" && spreadView && !phoneUi && !phoneView && draft.style.wide;
   const flipbook = showFlipbook;
   const formatDoc = brochureDocument({ ...draft, pages }, pages);
   const pair = editorFlipbookPair(pages, index);
@@ -259,14 +266,43 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
   }, [draft.style.chapters, fit, inspectorOpen, inspectorReserve, phoneUi, phoneView, stageWidth, toolsReserve, zoom]);
 
   useEffect(() => {
-    const query = window.matchMedia("(min-width: 1024px)");
-    const apply = () => {
-      setInspectorOpen(query.matches);
+    if (!persist) return;
+    const params = new URLSearchParams(window.location.search);
+    const sessionId = params.get("session_id");
+    if (params.get("checkout") !== "success" || !sessionId) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const response = await fetch("/api/stripe/complete", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ sessionId }),
+        });
+        const body = (await response.json()) as {
+          ok?: boolean;
+          published?: { url?: string; draft?: BrochureDraft };
+          error?: string;
+        };
+        if (cancelled) return;
+        if (body.published?.draft && body.published.url) {
+          setDraft(body.published.draft);
+          setPublishedUrl(body.published.url);
+          setShareOpen(true);
+        } else if (response.status === 402) {
+          setPublishShort(true);
+          setPublishOpen(true);
+        } else if (!response.ok) {
+          toast(body.error === "credits" ? "Add credits to publish this brochure." : "Checkout finished. Publish when you are ready.");
+        }
+        window.history.replaceState({}, "", `/app/brochures/${draft.id}/edit`);
+      } catch {
+        if (!cancelled) toast("Checkout finished. Publish when you are ready.");
+      }
+    })();
+    return () => {
+      cancelled = true;
     };
-    apply();
-    query.addEventListener("change", apply);
-    return () => query.removeEventListener("change", apply);
-  }, []);
+  }, [draft.id, persist, toast]);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -363,6 +399,7 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
       toast("Publish is not connected yet.");
       return;
     }
+    setPublishing(true);
     try {
       const saved = await persistNow({
         pages,
@@ -376,10 +413,18 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
         ok?: boolean;
         url?: string;
         draft?: BrochureDraft;
+        error?: string;
+        balance?: number;
         errors?: { message: string }[];
       };
       if (response.status === 503) {
         toast("Publish is not connected yet.");
+        return;
+      }
+      if (response.status === 402 || body.error === "credits") {
+        setPublishBalance(body.balance ?? 0);
+        setPublishShort(true);
+        setPublishOpen(true);
         return;
       }
       if (!response.ok || !body.ok || !body.url || !body.draft) {
@@ -388,10 +433,26 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
       }
       setDraft(body.draft);
       setPublishedUrl(body.url);
+      setPublishOpen(false);
       setShareOpen(true);
     } catch {
       toast("The brochure was not published.");
+    } finally {
+      setPublishing(false);
     }
+  }
+
+  async function openPublish() {
+    if (!persist) {
+      toast("Publish is not connected yet.");
+      return;
+    }
+    if (draft.status === "live") {
+      await publishBook();
+      return;
+    }
+    setPublishShort(false);
+    setPublishOpen(true);
   }
 
   function applyFormat( partial: Partial<TextSlot>) {
@@ -587,7 +648,6 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
       void persistNow({ facts: preview.patch.facts, pages: preview.pages ?? pages, brand: draft.brand, style: draft.style, status: draft.status });
     }
     setFolioUndo(true);
-    toast(preview.summary);
   }
 
   function applyPageLayout(layout: PageLayout) {
@@ -690,7 +750,15 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
         hidden
         onChange={(event) => void replaceUploadedPhoto(event.target.files?.[0])}
       />
-      <StudioRail onExport={() => toast("Print PDF is not connected yet.")} />
+      <StudioRail
+        onExport={() => {
+          if (draft.status === "live" && persist) {
+            window.open(`/app/brochures/${draft.id}/pdf`, "_blank");
+            return;
+          }
+          toast(draft.status === "live" ? "Print PDF is not connected yet." : "Publish this brochure to download the PDF.");
+        }}
+      />
 
       <header className="col-start-2 grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-3.5 max-[768px]:hidden">
         <div className="flex min-w-0 items-center gap-2 text-[13px] text-[#A1A1A8]">
@@ -806,14 +874,20 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
           <AccountButton />
           <EditorMoreMenu
             onRebuild={() => void rebuildPages()}
-            onPrint={() => toast("Print PDF is not connected yet.")}
+            onPrint={() => {
+              if (draft.status === "live" && persist) {
+                window.open(`/app/brochures/${draft.id}/pdf?kind=print`, "_blank");
+                return;
+              }
+              toast(draft.status === "live" ? "Print PDF is not connected yet." : "Publish this brochure to download the PDF.");
+            }}
             onShare={() => setShareOpen(true)}
             onGuides={() => setGuides((value) => !value)}
             onSide={() => setFoldSide((value) => (value === "outside" ? "inside" : "outside"))}
             side={foldSide}
             guides={guides}
           />
-          <button type="button" className="inline-flex h-[30px] items-center rounded-[8px] bg-white px-3.5 text-[12.5px] font-semibold text-[#0D0D0F] hover:bg-[#F4F4F5]" onClick={() => void publishBook()}>
+          <button type="button" className="inline-flex h-[30px] items-center rounded-[8px] bg-white px-3.5 text-[12.5px] font-semibold text-[#0D0D0F] hover:bg-[#F4F4F5]" onClick={() => void openPublish()}>
             Publish
           </button>
         </div>
@@ -823,7 +897,43 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
         <div
           ref={canvasRef}
           className={`relative min-h-0 min-w-0 flex-1 overflow-hidden rounded-[18px] border border-white/10 max-[768px]:rounded-t-[20px] max-[768px]:rounded-b-none max-[768px]:border-0 ${draft.style.theater ? "bg-[#070708]" : "bg-white"}`}
+          onPointerMove={(event) => {
+            if (!draft.style.readingLight) return;
+            const box = event.currentTarget.getBoundingClientRect();
+            setLamp({
+              x: ((event.clientX - box.left) / Math.max(1, box.width)) * 100,
+              y: ((event.clientY - box.top) / Math.max(1, box.height)) * 100,
+            });
+          }}
+          onPointerDown={(event) => {
+            if (!draft.style.dragTurn) return;
+            dragTurn.current = { x: event.clientX, moved: false };
+          }}
+          onPointerUp={(event) => {
+            if (!draft.style.dragTurn || !dragTurn.current) return;
+            const dx = event.clientX - dragTurn.current.x;
+            dragTurn.current = null;
+            if (Math.abs(dx) < 40) return;
+            setIndex((value) => Math.max(0, Math.min(pages.length - 1, value + (dx < 0 ? 1 : -1))));
+          }}
         >
+          {draft.style.readingLight ? (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 z-[5]"
+              style={{
+                background: `radial-gradient(circle at ${lamp.x}% ${lamp.y}%, rgba(255,236,196,.22), rgba(7,7,8,.55) 58%)`,
+              }}
+            />
+          ) : null}
+          {draft.style.matchingPdf ? (
+            <div aria-hidden className="pointer-events-none absolute inset-3 z-[6] border border-dashed border-[#B08D4C]/70">
+              <i className="absolute -left-1.5 -top-1.5 size-3 border-l border-t border-[#B08D4C]" />
+              <i className="absolute -right-1.5 -top-1.5 size-3 border-r border-t border-[#B08D4C]" />
+              <i className="absolute -bottom-1.5 -left-1.5 size-3 border-b border-l border-[#B08D4C]" />
+              <i className="absolute -bottom-1.5 -right-1.5 size-3 border-b border-r border-[#B08D4C]" />
+            </div>
+          ) : null}
           <style>{FLAGSHIP_PAGE_CSS}</style>
           {draft.style.chapters && !phoneUi ? (
             <div
@@ -1281,8 +1391,14 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
         title={draft.streetAddress || "Untitled draft"}
         format={canvasFormat}
         style={draft.style}
-        onPublish={() => void publishBook()}
-        onPrint={() => toast("Print PDF is not connected yet.")}
+        onPublish={() => void openPublish()}
+        onPrint={() => {
+          if (draft.status === "live" && persist) {
+            window.open(`/app/brochures/${draft.id}/pdf?kind=print`, "_blank");
+            return;
+          }
+          toast(draft.status === "live" ? "Print PDF is not connected yet." : "Publish this brochure to download the PDF.");
+        }}
         onShare={() => setShareOpen(true)}
         onFormat={setBookFormat}
         onPages={() => setPageGridOpen(true)}
@@ -1296,6 +1412,16 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
         url={liveUrl}
         persist={persist}
         variant="drawer"
+        onPublish={() => void openPublish()}
+        brochureId={draft.id}
+      />
+      <PublishModal
+        open={publishOpen}
+        onOpenChange={setPublishOpen}
+        brochureId={draft.id}
+        balance={publishBalance}
+        short={publishShort}
+        pending={publishing}
         onPublish={() => void publishBook()}
       />
     </div>

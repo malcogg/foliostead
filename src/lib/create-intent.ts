@@ -68,11 +68,9 @@ export function intentKind(text: string, fileCount: number): CreateIntent["kind"
 }
 
 export function newBrochureHref(intent: CreateIntent | null) {
-  if (!intent) return "/new";
+  if (!intent) return "/app/new";
   const params = new URLSearchParams();
-  if (intent.kind === "url") params.set("tab", "link");
-  else if (intent.kind === "files") params.set("tab", "upload");
-  else params.set("tab", "folio");
   if (intent.text) params.set("q", intent.text.slice(0, 500));
-  return `/new?${params.toString()}`;
+  const suffix = params.toString();
+  return suffix ? `/app/new?${suffix}` : "/app/new";
 }

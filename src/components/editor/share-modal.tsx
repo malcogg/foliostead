@@ -136,6 +136,7 @@ export function ShareModal({
   live,
   url,
   persist,
+  brochureId,
   onPublish,
   variant = "sheet",
 }: {
@@ -144,6 +145,7 @@ export function ShareModal({
   live: boolean;
   url: string | null;
   persist: boolean;
+  brochureId?: string;
   onPublish?: () => void;
   variant?: "sheet" | "drawer";
 }) {
@@ -219,6 +221,16 @@ export function ShareModal({
           <button type="button" className={cnEmbed()} onClick={() => void copy("embed", embed)}>
             {copied === "embed" ? "Copied" : "Copy embed"}
           </button>
+          {brochureId ? (
+            <div className="mt-3 flex flex-wrap gap-2">
+              <a href={`/app/brochures/${brochureId}/pdf`} className={appButtonClass("light", "sm")}>
+                Client PDF
+              </a>
+              <a href={`/app/brochures/${brochureId}/pdf?kind=print`} className={appButtonClass("light", "sm")}>
+                Print-Bleed PDF
+              </a>
+            </div>
+          ) : null}
         </>
       ) : (
         <div className="mt-4">

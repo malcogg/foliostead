@@ -50,10 +50,10 @@ export function PremiumToggles({
               role="switch"
               aria-checked={checked}
               aria-label={row.label}
-              className={`relative h-5 w-[34px] shrink-0 rounded-full border border-white/[0.06] ${checked ? "bg-[#F2F2F3]" : "bg-[#2E2E33]"}`}
+              className={`relative h-5 w-[34px] shrink-0 rounded-full border border-white/[0.06] ${checked ? "bg-[#22C55E]" : "bg-[#2E2E34]"}`}
               onClick={() => onChange({ ...style, [row.key]: !checked })}
             >
-              <span className={`absolute top-0.5 size-3.5 rounded-full shadow-[0_1px_2px_rgba(0,0,0,.4)] transition-transform ${checked ? "translate-x-[16px] bg-[#0D0D0F]" : "translate-x-0.5 bg-white"}`} />
+              <span className={`absolute left-0.5 top-0.5 size-3.5 rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,.4)] transition-transform ${checked ? "translate-x-[16px]" : ""}`} />
             </button>
           </div>
         );

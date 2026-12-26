@@ -1,5 +1,6 @@
 import { auth } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { SourceStart } from "@/components/intake/source-start";
 import { clerkConfigured } from "@/lib/payments";
@@ -27,27 +28,17 @@ async function NewBrochureBody({
 }) {
   const query = await searchParams;
   const failed = query.state === "failed";
-  const startTab = query.tab === "upload" || query.tab === "manual" || query.tab === "folio" ? query.tab : "link";
   const startQuery = typeof query.q === "string" ? query.q : "";
   if (!clerkConfigured()) {
-    return <SourceStart persist={false} signedIn={false} failed={failed} startTab={startTab} startQuery={startQuery} />;
+    return <SourceStart persist={false} signedIn={false} failed={failed} startQuery={startQuery} />;
   }
-  return (
-    <Suspense fallback={<p className="p-6 text-[13px] text-muted">Loading</p>}>
-      <SignedInStart failed={failed} startTab={startTab} startQuery={startQuery} />
-    </Suspense>
-  );
-}
-
-async function SignedInStart({
-  failed,
-  startTab,
-  startQuery,
-}: {
-  failed: boolean;
-  startTab: "link" | "upload" | "manual" | "folio";
-  startQuery: string;
-}) {
   const { userId } = await auth();
-  return <SourceStart persist={Boolean(userId)} signedIn={Boolean(userId)} failed={failed} startTab={startTab} startQuery={startQuery} />;
+  if (userId) {
+    const params = new URLSearchParams();
+    if (failed) params.set("state", "failed");
+    if (startQuery) params.set("q", startQuery);
+    const suffix = params.toString();
+    redirect(suffix ? `/app/new?${suffix}` : "/app/new");
+  }
+  return <SourceStart persist={false} signedIn={false} failed={failed} startQuery={startQuery} />;
 }

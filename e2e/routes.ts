@@ -14,6 +14,7 @@ export const routes = [
   { path: "/app/notifications", name: "app-notifications" },
   { path: "/app/company", name: "app-company" },
   { path: "/app/agent", name: "app-agent" },
+  { path: "/app/new", name: "app-new" },
   { path: "/new", name: "new-start" },
   { path: "/new?state=failed", name: "new-start-failed" },
   { path: "/new/local/details", name: "new-details" },

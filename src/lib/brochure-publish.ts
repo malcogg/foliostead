@@ -11,9 +11,11 @@ import {
 } from "./brochure-draft";
 import { pagesFromDraft } from "./editor-pages";
 import { preflightBrochure, type PreflightError } from "./brochure-preflight";
+import { PUBLISH_CREDITS, readAvailableCredits, spendPublishCredits } from "./credits";
 import type { Sql } from "./db";
 import { isFlipKind, mintDraftFlipLink, mintFlipLink } from "./flip-link";
 import { sharePageUrl } from "./brochure-og";
+import { fillEmptyProfileFromBrochure } from "./profile-from-brochure";
 
 export type PublishOk = {
   ok: true;
@@ -22,7 +24,14 @@ export type PublishOk = {
   url: string;
   draft: BrochureDraft;
 };
-export type PublishFail = { ok: false; status: number; error: string; errors?: PreflightError[] };
+export type PublishFail = {
+  ok: false;
+  status: number;
+  error: string;
+  errors?: PreflightError[];
+  needed?: number;
+  balance?: number;
+};
 export type PublishResult = PublishOk | PublishFail;
 
 function fail(status: number, error: string, errors?: PreflightError[]): PublishFail {
@@ -44,11 +53,16 @@ async function storeOwnedSlug(sql: Sql, draft: BrochureDraft, userId: string) {
   return readOwnedFlipSlug(sql, draft.id, userId);
 }
 
-/** Owner publish: reuse the permanent slug, then set the book live. */
+export type PublishOptions = {
+  unlimited?: boolean;
+};
+
+/** Owner publish: debit 1,000 credits once, reuse the permanent slug, then set the book live. */
 export async function publishOwnedBrochure(
   sql: Sql,
   brochureId: string,
   userId: string,
+  options: PublishOptions = {},
 ): Promise<PublishResult> {
   if (!isDraftId(brochureId)) return fail(404, "not_found");
   let current = await readOwnedDraft(sql, brochureId, userId);
@@ -69,6 +83,14 @@ export async function publishOwnedBrochure(
     if (!saved) return fail(404, "not_found");
     current = saved;
   }
+  const alreadyLive = current.status === "live";
+  if (!alreadyLive && !options.unlimited) {
+    const spent = await spendPublishCredits(sql, userId, brochureId);
+    if (spent === "insufficient") {
+      const balance = await readAvailableCredits(sql, userId);
+      return { ok: false, status: 402, error: "credits", needed: PUBLISH_CREDITS, balance };
+    }
+  }
   let slug: string | null;
   try {
     slug = await storeOwnedSlug(sql, current, userId);
@@ -76,8 +98,13 @@ export async function publishOwnedBrochure(
     return fail(500, "link service unavailable");
   }
   if (!slug) return fail(500, "link service unavailable");
-  const draft = await markOwnedDraftLive(sql, brochureId, userId);
+  const draft = alreadyLive ? current : await markOwnedDraftLive(sql, brochureId, userId);
   if (!draft) return fail(404, "not_found");
+  try {
+    await fillEmptyProfileFromBrochure(sql, { ...draft, status: "live" }, userId);
+  } catch {
+    // The book is live even if the profile bonus cannot write.
+  }
   return {
     ok: true,
     slug,

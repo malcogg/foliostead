@@ -193,7 +193,8 @@ test("app brochures drawer", async ({ page }, info) => {
 });
 
 const intakeShots = [
-  { path: "/new", name: "new-start", ready: "Where should we start?" },
+  { path: "/new", name: "new-start", ready: "Build my brochure" },
+  { path: "/app/new", name: "app-new", ready: "Build my brochure" },
   { path: "/new?state=failed", name: "new-start-failed", ready: "We couldn’t import that link." },
   { path: "/new/local/details", name: "new-details", ready: "Details & Photos" },
   { path: "/new/local/style", name: "new-style", ready: "Format & Style" },
@@ -234,6 +235,7 @@ test("editor layout popover", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "The layout popover shot is the desktop editor.");
   await page.goto("/app/brochures/local/edit");
   await appReady(page, "/app/brochures/local/edit");
+  await page.getByRole("button", { name: "Inspector" }).click();
   await page.getByRole("tab", { name: "Style" }).click();
   await expect(page.getByRole("button", { name: "Residence", exact: true })).toBeVisible();
   await settle(page);

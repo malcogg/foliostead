@@ -89,6 +89,12 @@ function memorySql(books: Book[]) {
       row.status = "live";
       return [row as unknown as Row];
     }
+    if (text.includes("already_paid") || text.includes("credit_spend") || text.includes("credit_ledger") || text.includes("credit_balance")) {
+      return [{ already_paid: true, charged: false, available: 1000, credits: 1000 }];
+    }
+    if (text.includes("from account_profile") || text.includes("insert into account_profile") || text.includes("from company") || text.includes("from agent") || text.includes("insert into company") || text.includes("insert into agent") || text.includes("update company") || text.includes("update agent")) {
+      return [];
+    }
     if (text.includes("update brochure") && text.includes("pages =")) {
       const id = String(values[10] ?? "");
       const userId = String(values[11] ?? "");
