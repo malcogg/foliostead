@@ -238,7 +238,7 @@ function SampleAnalyticsView() {
               role="tab"
               aria-selected={book === id}
               onClick={() => chooseBook(id)}
-              className={cn(chipClass, book === id && "bg-ink text-white")}
+              className={cn(chipClass, book === id && "bg-[var(--studio-solid-bg)] text-[var(--studio-solid-ink)]")}
             >
               {analyticsBookLabels[id]}
             </button>
@@ -253,7 +253,7 @@ function SampleAnalyticsView() {
                 role="tab"
                 aria-selected={range === id}
                 onClick={() => chooseRange(id)}
-                className={cn(chipClass, range === id && "bg-ink text-white")}
+                className={cn(chipClass, range === id && "bg-[var(--studio-solid-bg)] text-[var(--studio-solid-ink)]")}
               >
                 {id} d
               </button>
@@ -320,7 +320,7 @@ function OwnedAnalytics({ books, events }: { books: TenantBrochure[]; events: Te
               role="tab"
               aria-selected={book === chip.id}
               onClick={() => chooseBook(chip.id)}
-              className={cn(chipClass, book === chip.id && "bg-ink text-white")}
+              className={cn(chipClass, book === chip.id && "bg-[var(--studio-solid-bg)] text-[var(--studio-solid-ink)]")}
             >
               {chip.label}
             </button>

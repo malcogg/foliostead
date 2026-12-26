@@ -29,7 +29,7 @@ export function FormatBar({
   onPhoneView: (phone: boolean) => void;
 }) {
   return (
-    <div className="flex shrink-0 items-center rounded-full border border-white/[0.08] bg-white/[0.05] p-[2px] backdrop-blur-[12px]" role="tablist" aria-label="Brochure format">
+    <div className="flex shrink-0 items-center rounded-full border border-[var(--border-subtle)] bg-[var(--chip-bg)] p-[2px] backdrop-blur-[12px]" role="tablist" aria-label="Brochure format">
       {BOOK_FORMATS.map((item) => (
         <Tooltip key={item.id} label={tips[item.id]} side="bottom">
           <button
@@ -40,7 +40,9 @@ export function FormatBar({
             onClick={() => onFormat(item.id)}
             className={cn(
               "grid h-6 place-items-center rounded-full px-0.5 outline-none focus-visible:outline-none",
-              format === item.id ? "bg-[#2A2A2E] text-white shadow-[0_1px_2px_rgba(0,0,0,.4),inset_0_0_0_1px_rgba(255,255,255,.06)]" : "text-[#A1A1A8] hover:text-white",
+              format === item.id
+                ? "bg-[var(--studio-solid-bg)] text-[var(--studio-solid-ink)] shadow-[0_1px_2px_rgba(0,0,0,.12)]"
+                : "text-[var(--studio-text-secondary)] hover:text-[var(--studio-text)]",
             )}
           >
             {item.id === "flipbook" ? (
@@ -60,13 +62,16 @@ export function FormatBar({
         </Tooltip>
       ))}
       {format === "single" ? (
-        <span className="ml-0.5 flex items-center gap-0.5 border-l border-white/10 pl-1" role="group" aria-label="Single page device">
+        <span className="ml-0.5 flex items-center gap-0.5 border-l border-[var(--border-subtle)] pl-1" role="group" aria-label="Single page device">
           <Tooltip label="Desktop single page" side="bottom">
             <button
               type="button"
               aria-label="Desktop single page"
               aria-pressed={!phoneView}
-              className={cn("grid size-6 place-items-center rounded-full", !phoneView ? "bg-[#2A2A2E] text-white" : "text-[#A1A1A8]")}
+              className={cn(
+                "grid size-6 place-items-center rounded-full",
+                !phoneView ? "bg-[var(--studio-solid-bg)] text-[var(--studio-solid-ink)]" : "text-[var(--studio-text-secondary)]",
+              )}
               onClick={() => onPhoneView(false)}
             >
               <Monitor aria-hidden size={15} strokeWidth={1.8} />
@@ -77,7 +82,10 @@ export function FormatBar({
               type="button"
               aria-label="Mobile single page"
               aria-pressed={phoneView}
-              className={cn("grid size-6 place-items-center rounded-full", phoneView ? "bg-[#2A2A2E] text-white" : "text-[#A1A1A8]")}
+              className={cn(
+                "grid size-6 place-items-center rounded-full",
+                phoneView ? "bg-[var(--studio-solid-bg)] text-[var(--studio-solid-ink)]" : "text-[var(--studio-text-secondary)]",
+              )}
               onClick={() => onPhoneView(true)}
             >
               <Smartphone aria-hidden size={15} strokeWidth={1.8} />

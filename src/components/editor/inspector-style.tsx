@@ -98,11 +98,11 @@ export function InspectorStyle({
   const papers = BOOK_DESIGNS.map((item) => ({ id: item.id, color: stylePack(item.id).paper }));
   return (
     <div>
-      <div className="flex items-center gap-1.5 py-3 text-[12.5px] font-semibold text-[#F2F2F3]">Page style</div>
+      <div className="flex items-center gap-1.5 py-3 text-[12.5px] font-semibold text-[var(--studio-text)]">Page style</div>
       <div className="grid min-h-9 grid-cols-[72px_minmax(0,1fr)] items-center gap-2">
-        <label className="text-[12.5px] text-[#A1A1A8]">Background</label>
-        <div className="flex h-7 min-w-0 items-center gap-1.5 overflow-hidden rounded-[7px] border border-white/[0.06] bg-[#1C1C1F] px-2 text-[12.5px]">
-          <span className="size-4 shrink-0 rounded-[4px] border border-white/20" style={{ background: paper }} />
+        <label className="text-[12.5px] text-[var(--studio-text-secondary)]">Background</label>
+        <div className="flex h-7 min-w-0 items-center gap-1.5 overflow-hidden rounded-[7px] border border-[var(--border-subtle)] bg-[var(--input-bg)] px-2 text-[12.5px]">
+          <span className="size-4 shrink-0 rounded-[4px] border border-[var(--border-strong)]" style={{ background: paper }} />
           <span className="shrink-0 tabular-nums">{paper}</span>
           <span className="ml-auto flex shrink-0 gap-1">
             {papers.map((item) => (
@@ -110,7 +110,7 @@ export function InspectorStyle({
                 key={item.id}
                 type="button"
                 aria-label={`${item.id} paper`}
-                className={cn("size-[16px] rounded-[4px] border border-white/15", selected === item.id && "shadow-[0_0_0_2px_#111113,0_0_0_3.5px_#F2F2F3]")}
+                className={cn("size-[16px] rounded-[4px] border border-[var(--border-strong)] text-[#111111]", selected === item.id && "shadow-[0_0_0_2px_var(--studio-solid-bg),0_0_0_3.5px_var(--studio-solid-ink)]")}
                 style={{ background: item.color }}
                 onClick={() => onDesign(item.id)}
               />
@@ -119,43 +119,43 @@ export function InspectorStyle({
         </div>
       </div>
       <div className="grid min-h-9 grid-cols-[72px_minmax(0,1fr)] items-center gap-2">
-        <label className="text-[12.5px] text-[#A1A1A8]">Size</label>
-        <div className="grid h-7 min-w-0 grid-cols-2 overflow-hidden rounded-[7px] border border-white/[0.06] bg-[#1C1C1F] text-[12.5px]">
+        <label className="text-[12.5px] text-[var(--studio-text-secondary)]">Size</label>
+        <div className="grid h-7 min-w-0 grid-cols-2 overflow-hidden rounded-[7px] border border-[var(--border-subtle)] bg-[var(--input-bg)] text-[12.5px]">
           <span className="flex items-center px-2">
-            816 <span className="ml-auto text-[11.5px] text-[#7A7A82]">w</span>
+            816 <span className="ml-auto text-[11.5px] text-[var(--studio-text-muted)]">w</span>
           </span>
-          <span className="flex items-center border-l border-white/[0.06] px-2">
-            1056 <span className="ml-auto text-[11.5px] text-[#7A7A82]">h</span>
+          <span className="flex items-center border-l border-[var(--border-subtle)] px-2">
+            1056 <span className="ml-auto text-[11.5px] text-[var(--studio-text-muted)]">h</span>
           </span>
         </div>
       </div>
       <div className="grid min-h-9 grid-cols-[72px_minmax(0,1fr)] items-center gap-2">
-        <label className="text-[12.5px] text-[#A1A1A8]">Margins</label>
-        <div className="flex h-7 min-w-0 items-center rounded-[7px] border border-white/[0.06] bg-[#1C1C1F] px-2 text-[12.5px]">
+        <label className="text-[12.5px] text-[var(--studio-text-secondary)]">Margins</label>
+        <div className="flex h-7 min-w-0 items-center rounded-[7px] border border-[var(--border-subtle)] bg-[var(--input-bg)] px-2 text-[12.5px]">
           {padX.replace("px", "")}
-          <span className="ml-auto text-[11.5px] text-[#7A7A82]">px · sides</span>
+          <span className="ml-auto text-[11.5px] text-[var(--studio-text-muted)]">px · sides</span>
         </div>
       </div>
       <div className="grid min-h-9 grid-cols-[72px_minmax(0,1fr)] items-center gap-2">
-        <label className="text-[12.5px] text-[#A1A1A8]">Typography</label>
-        <div className="flex h-7 min-w-0 items-center gap-1.5 overflow-hidden rounded-[7px] border border-white/[0.06] bg-[#1C1C1F] px-2 text-[12.5px]">
+        <label className="text-[12.5px] text-[var(--studio-text-secondary)]">Typography</label>
+        <div className="flex h-7 min-w-0 items-center gap-1.5 overflow-hidden rounded-[7px] border border-[var(--border-subtle)] bg-[var(--input-bg)] px-2 text-[12.5px]">
           <span className="truncate text-[14px]" style={{ fontFamily: heading }}>
             {heading.split(",")[0]?.replaceAll('"', "")}
           </span>
-          <span className="text-[#7A7A82]">+</span>
+          <span className="text-[var(--studio-text-muted)]">+</span>
           <span className="truncate">{body.split(",")[0]?.replaceAll('"', "")}</span>
         </div>
       </div>
       <div className="grid min-h-9 grid-cols-[72px_minmax(0,1fr)] items-center gap-2">
-        <label className="text-[12.5px] text-[#A1A1A8]">Accent</label>
-        <div className="flex h-7 min-w-0 items-center gap-2 overflow-hidden rounded-[7px] border border-white/[0.06] bg-[#1C1C1F] px-2 text-[12.5px]">
-          <span className="size-4 shrink-0 rounded-[4px] border border-white/20" style={{ background: accent }} />
+        <label className="text-[12.5px] text-[var(--studio-text-secondary)]">Accent</label>
+        <div className="flex h-7 min-w-0 items-center gap-2 overflow-hidden rounded-[7px] border border-[var(--border-subtle)] bg-[var(--input-bg)] px-2 text-[12.5px]">
+          <span className="size-4 shrink-0 rounded-[4px] border border-[var(--border-strong)]" style={{ background: accent }} />
           <span className="min-w-0 truncate">{accent}</span>
-          {accentLabel(accent) ? <span className="ml-auto shrink-0 text-[11.5px] text-[#7A7A82]">{accentLabel(accent)}</span> : null}
+          {accentLabel(accent) ? <span className="ml-auto shrink-0 text-[11.5px] text-[var(--studio-text-muted)]">{accentLabel(accent)}</span> : null}
         </div>
       </div>
-      <div className="mt-2.5 border-t border-white/[0.06]">
-        <div className="py-3 text-[12.5px] font-semibold text-[#F2F2F3]">Layout · {chapter}</div>
+      <div className="mt-2.5 border-t border-[var(--border-subtle)]">
+        <div className="py-3 text-[12.5px] font-semibold text-[var(--studio-text)]">Layout · {chapter}</div>
         <div className="grid grid-cols-4 gap-1.5">
           {layouts.map((item) => (
             <button
@@ -163,8 +163,8 @@ export function InspectorStyle({
               type="button"
               aria-label={item.label}
               className={cn(
-                "flex flex-col items-stretch gap-1 rounded-[9px] border bg-[#1A1A1D] px-1.5 pb-1.5 pt-1.5 text-[10.5px] text-[#B9B9C0]",
-                layout === item.id ? "border-[#F2F2F3] text-white" : "border-white/[0.06]",
+                "flex flex-col items-stretch gap-1 rounded-[9px] border bg-[var(--bg-elevated)] px-1.5 pb-1.5 pt-1.5 text-[10.5px] text-[var(--studio-text-secondary)]",
+                layout === item.id ? "border-[var(--studio-text)] text-[var(--studio-text)]" : "border-[var(--border-subtle)]",
               )}
               onClick={() => onLayout(item.id)}
             >
@@ -174,8 +174,8 @@ export function InspectorStyle({
           ))}
         </div>
       </div>
-      <div className="mt-2.5 border-t border-white/[0.06]">
-        <div className="py-3 text-[12.5px] font-semibold text-[#F2F2F3]">Design</div>
+      <div className="mt-2.5 border-t border-[var(--border-subtle)]">
+        <div className="py-3 text-[12.5px] font-semibold text-[var(--studio-text)]">Design</div>
         <div className="grid grid-cols-2 gap-1.5">
           {BOOK_DESIGNS.map((item) => {
             const tokens = tokensForStyle({ design: item.id, pack: item.id });
@@ -184,23 +184,23 @@ export function InspectorStyle({
                 key={item.id}
                 type="button"
                 className={cn(
-                  "flex h-8 items-center gap-1.5 rounded-[8px] border bg-[#1A1A1D] px-2 text-[12px] text-[#C9C9CE]",
-                  selected === item.id ? "border-[#F2F2F3] text-white" : "border-white/[0.06]",
+                  "flex h-8 items-center gap-1.5 rounded-[8px] border bg-[var(--bg-elevated)] px-2 text-[12px] text-[var(--studio-text-secondary)]",
+                  selected === item.id ? "border-[var(--studio-text)] text-[var(--studio-text)]" : "border-[var(--border-subtle)]",
                 )}
                 onClick={() => onDesign(item.id)}
               >
-                <i className="size-3 rounded-full border border-white/20" style={{ background: tokens.accent }} />
+                <i className="size-3 rounded-full border border-[var(--border-strong)]" style={{ background: tokens.accent }} />
                 {item.label}
               </button>
             );
           })}
         </div>
       </div>
-      <div className="-mx-3.5 mt-3.5 flex items-center justify-between border-t border-white/[0.06] px-3.5 py-2.5 text-[12.5px] text-[#C9C9CE]">
-        <button type="button" className="hover:text-white" onClick={onEditTheme}>
+      <div className="-mx-3.5 mt-3.5 flex items-center justify-between border-t border-[var(--border-subtle)] px-3.5 py-2.5 text-[12.5px] text-[var(--studio-text-secondary)]">
+        <button type="button" className="hover:text-[var(--studio-text)]" onClick={onEditTheme}>
           Edit theme
         </button>
-        <button type="button" className="flex items-center gap-1.5 hover:text-white" onClick={onPageCss} aria-label="Flagship stylesheet">
+        <button type="button" className="flex items-center gap-1.5 hover:text-[var(--studio-text)]" onClick={onPageCss} aria-label="Flagship stylesheet">
           Page CSS{" "}
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
             <path d="m9 8-4 4 4 4m6-8 4 4-4 4" />

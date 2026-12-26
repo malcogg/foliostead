@@ -30,10 +30,10 @@ export function IconButton({
         aria-label={label}
         aria-pressed={pressed}
         className={cn(
-          "inline-grid size-[34px] shrink-0 place-items-center rounded-control border-0 bg-transparent p-0 text-ink-soft",
-          "hover:bg-paper-2 hover:text-ink",
+          "inline-grid size-[34px] shrink-0 place-items-center rounded-control border-0 bg-transparent p-0 text-[var(--studio-text-secondary)]",
+          "hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]",
           "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-          pressed && "bg-ink text-white hover:bg-ink hover:text-white",
+          pressed && "bg-[var(--studio-solid-bg)] text-[var(--studio-solid-ink)] hover:bg-[var(--studio-solid-bg)] hover:text-[var(--studio-solid-ink)]",
           className,
         )}
         {...props}

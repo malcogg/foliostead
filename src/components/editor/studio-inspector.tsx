@@ -53,14 +53,14 @@ export function StudioInspector({
   return (
     <aside
       className={cn(
-        "absolute bottom-3 right-3 top-3 z-[32] flex w-[284px] flex-col overflow-hidden rounded-[14px] border border-white/[0.08] bg-[#111113] text-[#E8E8EA] shadow-[0_24px_50px_-22px_rgba(0,0,0,.55),0_2px_8px_rgba(0,0,0,.18)] transition-[transform,opacity] duration-300",
+        "absolute bottom-3 right-3 top-3 z-[32] flex w-[284px] flex-col overflow-hidden rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--studio-text)] shadow-[0_24px_50px_-22px_rgba(0,0,0,.55),0_2px_8px_rgba(0,0,0,.18)] transition-[transform,opacity] duration-300",
         open ? "translate-x-0 opacity-100" : "pointer-events-none translate-x-[calc(100%+20px)] opacity-0",
       )}
       aria-label="Inspector"
       aria-hidden={!open}
     >
       <div className="flex items-center gap-2 px-2.5 pb-2 pt-2.5">
-        <div className="flex flex-1 gap-0.5 rounded-[9px] border border-white/[0.05] bg-[#1A1A1D] p-[3px]" role="tablist">
+        <div className="flex flex-1 gap-0.5 rounded-[9px] border border-[var(--border-subtle)] bg-[var(--studio-hover)] p-[3px]" role="tablist">
           {(
             [
               ["style", "Style", "Style"],
@@ -74,7 +74,7 @@ export function StudioInspector({
               role="tab"
               aria-label={name}
               aria-selected={tab === id}
-              className={cn("h-[26px] min-w-0 flex-1 whitespace-nowrap rounded-[7px] px-1.5 text-[12px] font-medium", tab === id ? "bg-[#2A2A2E] text-white shadow-[0_1px_2px_rgba(0,0,0,.4)]" : "text-[#9A9AA2]")}
+              className={cn("h-[26px] min-w-0 flex-1 whitespace-nowrap rounded-[7px] px-1.5 text-[12px] font-medium", tab === id ? "bg-[var(--bg-elevated)] text-[var(--studio-text)] shadow-[0_1px_2px_rgba(0,0,0,.15)]" : "text-[var(--studio-text-secondary)]")}
               onClick={() => onTab(id)}
             >
               {label}
@@ -82,7 +82,7 @@ export function StudioInspector({
           ))}
         </div>
         <Tooltip label="Collapse inspector" side="left">
-          <button type="button" aria-label="Collapse inspector" className="grid size-7 place-items-center rounded-[8px] text-[#9A9AA2] hover:bg-white/5 hover:text-white" onClick={onClose}>
+          <button type="button" aria-label="Collapse inspector" className="grid size-7 place-items-center rounded-[8px] text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]" onClick={onClose}>
             <PanelRightClose aria-hidden size={15} strokeWidth={1.8} />
           </button>
         </Tooltip>

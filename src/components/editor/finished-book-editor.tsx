@@ -17,20 +17,20 @@ export function FinishedBookEditor({ draft, book }: { draft: BrochureDraft; book
   const pdfHref = `/app/brochures/${draft.id}/pdf`;
 
   return (
-    <div data-studio className="flex h-dvh flex-col overflow-hidden bg-[var(--studio-bg)]">
-      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-white/10 bg-[#141518] px-3 text-white">
-        <Link href="/app/brochures" className="text-[13px] font-semibold text-white no-underline">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden">
+      <header data-studio-top className="flex h-[54px] shrink-0 items-center gap-2 px-2 text-[var(--studio-text)] max-[768px]:h-14">
+        <Link href="/app/brochures" className="text-[13px] font-semibold text-[var(--studio-text)] no-underline">
           Brochures
         </Link>
         <b className="max-w-[220px] truncate text-[14px]">{draft.streetAddress || "Untitled draft"}</b>
         <Pill tone={draft.status === "live" ? "ok" : "neutral"}>{draft.status === "live" ? "Live" : "Draft"}</Pill>
         <span className="flex-1" />
-        <ThemeToggle className="size-9" />
+        <ThemeToggle className="size-8" />
         <a
           href={flipbookHref}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex h-9 items-center gap-1.5 rounded-control px-3 text-[13px] font-semibold text-white no-underline hover:bg-white/10"
+          className="inline-flex h-9 items-center gap-1.5 rounded-control px-3 text-[13px] font-semibold text-[var(--studio-text)] no-underline hover:bg-[var(--studio-hover)]"
         >
           <Eye aria-hidden size={16} strokeWidth={1.8} />
           Preview flipbook
@@ -46,7 +46,7 @@ export function FinishedBookEditor({ draft, book }: { draft: BrochureDraft; book
       </header>
 
       <div className="grid min-h-0 flex-1 grid-cols-[104px_1fr] overflow-hidden max-[760px]:grid-cols-[72px_1fr]">
-        <div className="flex min-h-0 flex-col items-center gap-2 overflow-y-auto border-r border-line bg-white px-2.5 py-2.5">
+        <div className="flex min-h-0 flex-col items-center gap-2 overflow-y-auto border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2.5">
           <div className="self-start text-[10px] font-bold uppercase tracking-[0.1em] text-muted">Pages</div>
           {book.pages.map((src, i) => (
             <button
@@ -64,13 +64,13 @@ export function FinishedBookEditor({ draft, book }: { draft: BrochureDraft; book
           ))}
         </div>
 
-        <div className="relative flex min-h-0 items-center justify-center overflow-auto bg-[#E8E5DE] p-6">
+        <div data-stage className="relative flex min-h-0 items-center justify-center overflow-auto rounded-[20px] border border-[var(--border-subtle)] bg-[var(--studio-stage)] p-6">
           <img
             src={page}
             alt={`Page ${index + 1}`}
             className="max-h-full max-w-full object-contain shadow-[0_30px_70px_-20px_rgba(12,13,15,0.35)]"
           />
-          <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full border border-line bg-white px-2 py-1">
+          <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--chip-bg)] px-2 py-1">
             <IconButton
               label="Previous page"
               onClick={() => setIndex((value) => Math.max(0, value - 1))}

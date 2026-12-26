@@ -151,7 +151,7 @@ export function BrandKitEditor({ profile = sampleProfile }: { profile?: BrandPro
             <h3 className="font-serif text-[19px] font-[450] leading-[1.25]">
               {profile.sample ? "Active Life" : draft.company || "Your brand"}
             </h3>
-            <span className="inline-flex h-6 items-center rounded-full bg-ink px-[9px] text-[12px] font-semibold text-white">
+            <span className="inline-flex h-6 items-center rounded-full bg-[var(--studio-solid-bg)] px-[9px] text-[12px] font-semibold text-[var(--studio-solid-ink)]">
               Default
             </span>
           </div>

@@ -10,7 +10,6 @@ import {
   EyeOff,
   Image as ImageIcon,
   LayoutGrid,
-  Minus,
   Monitor,
   PanelRight,
   Plus,
@@ -25,7 +24,6 @@ import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { appButtonClass } from "@/components/app/chrome";
 import { IconButton } from "@/components/ui/icon-button";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useToast } from "@/components/ui/toast";
@@ -58,7 +56,8 @@ import { PageThumb } from "./page-thumb";
 import { EditorMoreMenu } from "./editor-more-menu";
 import { StudioInspector, type InspectorTab } from "./studio-inspector";
 import { MobileEditorChrome } from "./mobile-editor-chrome";
-import { StudioShellRail } from "@/components/app/studio-shell-rail";
+import { StudioTopBar } from "@/components/app/studio-top-bar";
+import { useTheme } from "@/components/ui/theme-provider";
 import { LiveBuildStage } from "./live-build-stage";
 import { StudioRightRail } from "./studio-right-rail";
 import { AskFolioPanel } from "./ask-folio-panel";
@@ -68,7 +67,7 @@ import { brochureDocument } from "@/lib/brochure-document";
 import { isFoldFormat } from "@/lib/brochure-formats";
 import { designLabel, tokensForStyle } from "@/lib/brochure-designs";
 import { isStylePackId } from "@/lib/style-packs";
-import { formatLayout, type FoldSide } from "@/lib/format-layouts";
+import { type FoldSide } from "@/lib/format-layouts";
 import { TextFormatBar } from "./text-format-bar";
 import { AccountButton } from "@/components/app/account-button";
 import { sharePageUrl } from "@/lib/brochure-og";
@@ -78,10 +77,6 @@ type History = { pages: EditorPage[]; brand: BrochureDraft["brand"]; style: Broc
 
 function clonePages(pages: EditorPage[]) {
   return JSON.parse(JSON.stringify(pages)) as EditorPage[];
-}
-
-function HeaderHairline() {
-  return <i data-studio-hairline aria-hidden className="h-4 w-px shrink-0" />;
 }
 
 function setPath(page: EditorPage, path: string, slot: TextSlot): EditorPage {
@@ -135,6 +130,7 @@ function usePhone() {
 }
 
 export function BrochureEditor({ persist, draft: initial, building = false }: { persist: boolean; draft: BrochureDraft; building?: boolean }) {
+  const { theme } = useTheme();
   const toast = useToast();
   const phoneUi = usePhone();
   const canvasRef = useRef<HTMLDivElement>(null);
@@ -689,27 +685,9 @@ export function BrochureEditor({ persist, draft: initial, building = false }: { 
     rows.push({ label, index: i });
     return rows;
   }, []);
-  const shortDesign = designLabel(draft.style.design, draft.style.pack);
-  const shortFormat =
-    draft.style.format === "flipbook"
-      ? "Flipbook"
-      : draft.style.format === "single"
-        ? "Single page"
-        : draft.style.format === "trifold"
-          ? "Letter tri-fold"
-          : draft.style.format === "gatefold"
-            ? "Gatefold"
-            : draft.style.format === "double-gatefold"
-              ? "Double gatefold"
-              : draft.style.format === "accordion"
-                ? "Accordion"
-                : draft.style.format === "double-parallel"
-                  ? "Double parallel"
-                  : "French fold";
   const pageLabel =
     flipbook && rightIndex != null ? `Pages ${leftIndex + 1}–${rightIndex + 1} of ${pages.length}` : `Page ${index + 1} of ${pages.length}`;
   const askContext = `${draft.streetAddress || "Untitled draft"} · ${pageLabel}`;
-  const savedLine = persist ? (saved === "Saved" ? "Saved just now" : saved) : "Sample";
 
   function applyAsk(prompt: string) {
     remember();
@@ -835,8 +813,7 @@ export function BrochureEditor({ persist, draft: initial, building = false }: { 
   return (
     <div
       data-app-ready={ready ? "true" : undefined}
-      data-studio
-      className="relative grid h-dvh min-h-0 grid-cols-[auto_1fr] grid-rows-[48px_1fr_34px] overflow-hidden bg-[var(--studio-bg)] text-[var(--studio-text)] max-[768px]:block max-[768px]:h-dvh"
+      className="relative flex h-full min-h-0 flex-col overflow-hidden text-[var(--studio-text)] max-[768px]:block max-[768px]:h-dvh"
     >
       <input
         ref={uploadRef}
@@ -845,68 +822,50 @@ export function BrochureEditor({ persist, draft: initial, building = false }: { 
         hidden
         onChange={(event) => void replaceUploadedPhoto(event.target.files?.[0])}
       />
-      <StudioShellRail
-        editor
-        onExport={() => {
-          if (draft.status === "live" && persist) {
-            window.open(`/app/brochures/${draft.id}/pdf`, "_blank");
-            return;
-          }
-          toast(draft.status === "live" ? "Print PDF is not connected yet." : "Publish this brochure to download the PDF.");
-        }}
-      />
-
-      <header className="col-start-2 flex min-w-0 items-center gap-1 overflow-hidden px-2.5 max-[768px]:hidden">
-        <div className="flex min-w-0 shrink items-center gap-1.5 overflow-hidden text-[13px] text-[#A1A1A8]">
-          <BookOpen aria-hidden size={15} strokeWidth={1.8} className="shrink-0 text-[#6E6E76]" />
-          <Link href="/app/brochures" className="shrink-0 text-[#A1A1A8] no-underline hover:text-white">
-            Brochures
-          </Link>
-          <span className="shrink-0 text-[#4A4A50]">/</span>
-          <b className="min-w-[72px] max-w-[160px] shrink truncate font-medium text-[#F2F2F3] xl:max-w-[220px]">{draft.streetAddress || "Untitled draft"}</b>
-          <span className="shrink-0 rounded-[6px] border border-white/[0.08] bg-[#232326] px-1.5 py-0.5 text-[11px] text-[#C9C9CE]">
-            {draft.status === "live" ? "Live" : draft.status === "archived" ? "Archived" : "Draft"}
-          </span>
-        </div>
-        <HeaderHairline />
-        <FormatBar
-          format={draft.style.format}
-          phoneView={phoneView}
-          onFormat={setBookFormat}
-          onPhoneView={(phone) => {
-            if (phoneView === phone) toast(phone ? "Already on the phone view" : "Already on the desktop page");
-            setPhoneView(phone);
-          }}
-        />
-        <HeaderHairline />
-        <div className="flex shrink-0 items-center gap-0.5">
-          <button type="button" className="inline-flex h-[30px] items-center gap-1.5 rounded-[8px] px-2 text-[12.5px] font-medium text-[#C9C9CE] hover:bg-white/5 hover:text-white" onClick={saveDraft}>
-            <Check aria-hidden size={13} strokeWidth={2} />
-            {saved === "Saved" || saved === "Sample" ? "Saved" : saved}
-          </button>
-          <IconButton label="Undo (⌘Z)" side="bottom" className="size-[30px] text-[#C9C9CE] hover:bg-white/5 hover:text-white" onClick={undo}>
-            <Undo2 aria-hidden size={15} strokeWidth={1.8} />
-          </IconButton>
-          <IconButton label="Redo (⇧⌘Z)" side="bottom" className="size-[30px] text-[#C9C9CE] hover:bg-white/5 hover:text-white" onClick={redo}>
-            <Redo2 aria-hidden size={15} strokeWidth={1.8} />
-          </IconButton>
-          <span className="flex items-center">
-            <IconButton
-              label="Zoom out"
-              side="bottom"
-              className="size-[30px] text-[#C9C9CE] hover:bg-white/5 hover:text-white"
-              onClick={() => {
-                setFit(false);
-                setZoom((value) => Math.max(0.2, value - 0.1));
-              }}
-            >
-              <Minus aria-hidden size={15} strokeWidth={1.8} />
+      <StudioTopBar
+        account={<AccountButton />}
+        crumb={
+          <div className="flex shrink-0 items-center gap-1.5 overflow-hidden text-[13px] text-[var(--studio-text-secondary)]">
+            <BookOpen aria-hidden size={15} strokeWidth={1.8} className="shrink-0 text-[var(--studio-text-muted)]" />
+            <Link href="/app/brochures" className="shrink-0 text-[var(--studio-text-secondary)] no-underline hover:text-[var(--studio-text)]">
+              Brochures
+            </Link>
+            <span className="shrink-0 text-[var(--studio-text-muted)]">/</span>
+            <b className="min-w-[72px] max-w-[120px] shrink truncate font-medium text-[var(--studio-text)] min-[1440px]:max-w-[140px]">{draft.streetAddress || "Untitled draft"}</b>
+            <span className="shrink-0 rounded-full border border-[var(--border-strong)] px-2 py-0.5 text-[11px] font-medium text-[var(--studio-text-secondary)]">
+              {draft.status === "live" ? "Live" : draft.status === "archived" ? "Archived" : "Draft"}
+            </span>
+          </div>
+        }
+        badge={null}
+        center={
+          <FormatBar
+            format={draft.style.format}
+            phoneView={phoneView}
+            onFormat={setBookFormat}
+            onPhoneView={(phone) => {
+              if (phoneView === phone) toast(phone ? "Already on the phone view" : "Already on the desktop page");
+              setPhoneView(phone);
+            }}
+          />
+        }
+        actions={
+          <div className="flex shrink-0 items-center gap-0.5">
+            <button type="button" className="inline-flex h-[30px] items-center gap-1.5 rounded-[8px] px-2 text-[12.5px] font-medium text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]" onClick={saveDraft}>
+              <Check aria-hidden size={13} strokeWidth={2} />
+              {saved === "Saved" || saved === "Sample" ? "Saved" : saved}
+            </button>
+            <IconButton label="Undo (⌘Z)" side="bottom" className="size-[30px]" onClick={undo}>
+              <Undo2 aria-hidden size={15} strokeWidth={1.8} />
+            </IconButton>
+            <IconButton label="Redo (⇧⌘Z)" side="bottom" className="size-[30px]" onClick={redo}>
+              <Redo2 aria-hidden size={15} strokeWidth={1.8} />
             </IconButton>
             <Tooltip label="Fit to screen" side="bottom">
               <button
                 type="button"
                 aria-label="Fit to screen"
-                className="h-[30px] rounded-[8px] px-1.5 text-[12.5px] font-medium text-[#C9C9CE] hover:bg-white/5 hover:text-white"
+                className="h-[30px] rounded-[8px] px-1.5 text-[12.5px] font-medium text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
                 onClick={() => {
                   if (fit) toast("Already fit");
                   setFit(true);
@@ -916,94 +875,82 @@ export function BrochureEditor({ persist, draft: initial, building = false }: { 
               </button>
             </Tooltip>
             <IconButton
-              label="Zoom in"
+              label="Desktop page"
               side="bottom"
-              className="size-[30px] text-[#C9C9CE] hover:bg-white/5 hover:text-white"
+              className="size-[30px]"
+              pressed={!phoneView}
               onClick={() => {
-                setFit(false);
-                setZoom((value) => Math.min(3, value + 0.1));
+                if (!phoneView) toast("Already on the desktop page");
+                setPhoneView(false);
               }}
             >
-              <Plus aria-hidden size={15} strokeWidth={1.8} />
+              <Monitor aria-hidden size={15} strokeWidth={1.8} />
             </IconButton>
-          </span>
-        </div>
-        <HeaderHairline />
-        <div className="flex shrink-0 items-center gap-0.5">
-          <IconButton
-            label="Desktop page"
-            side="bottom"
-            className="size-[30px] text-[#C9C9CE] hover:bg-white/5 hover:text-white"
-            pressed={!phoneView}
-            onClick={() => {
-              if (!phoneView) toast("Already on the desktop page");
-              setPhoneView(false);
-            }}
-          >
-            <Monitor aria-hidden size={15} strokeWidth={1.8} />
-          </IconButton>
-          <IconButton
-            label="Phone view"
-            side="bottom"
-            className="size-[30px] text-[#C9C9CE] hover:bg-white/5 hover:text-white"
-            pressed={phoneView}
-            onClick={() => {
-              if (phoneView) toast("Already on the phone view");
-              setPhoneView(true);
-            }}
-          >
-            <Smartphone aria-hidden size={15} strokeWidth={1.8} />
-          </IconButton>
-          <IconButton label="Preview flipbook" side="bottom" className="size-[30px] text-[#C9C9CE] hover:bg-white/5 hover:text-white" onClick={() => toast("Preview is not connected yet.")}>
-            <Eye aria-hidden size={15} strokeWidth={1.8} />
-          </IconButton>
-        </div>
-        <HeaderHairline />
-        <div className="ml-auto flex shrink-0 items-center gap-0.5">
-          <button type="button" aria-label="Share · link, QR, embed" className="h-[30px] rounded-[8px] px-2 text-[12.5px] font-medium text-[#C9C9CE] hover:bg-white/5 hover:text-white" onClick={() => setShareOpen(true)}>
-            Share
-          </button>
-          <button type="button" aria-label="Rebuild pages from listing" className="h-[30px] whitespace-nowrap rounded-[8px] px-2 text-[12.5px] font-medium text-[#C9C9CE] hover:bg-white/5 hover:text-white" onClick={() => void rebuildPages()}>
-            Rebuild pages
-          </button>
-          <button
-            type="button"
-            aria-pressed={inspectorOpen}
-            className={`inline-flex h-[30px] items-center gap-1.5 rounded-[8px] px-2 text-[12.5px] font-medium ${inspectorOpen ? "bg-white/10 text-white" : "text-[#C9C9CE] hover:bg-white/5 hover:text-white"}`}
-            onClick={() => setInspectorOpen((open) => !open)}
-          >
-            <PanelRight aria-hidden size={14} strokeWidth={1.8} />
-            Inspector
-          </button>
-          <ThemeToggle className="size-[30px]" />
-          <AccountButton />
-          <EditorMoreMenu
-            onRebuild={() => void rebuildPages()}
-            onPrint={() => {
-              if (draft.status === "live" && persist) {
-                window.open(`/app/brochures/${draft.id}/pdf?kind=print`, "_blank");
-                return;
-              }
-              toast(draft.status === "live" ? "Print PDF is not connected yet." : "Publish this brochure to download the PDF.");
-            }}
-            onShare={() => setShareOpen(true)}
-            onGuides={() => setGuides((value) => !value)}
-            onSide={() => setFoldSide((value) => (value === "outside" ? "inside" : "outside"))}
-            side={foldSide}
-            guides={guides}
-          />
-          <button type="button" className="inline-flex h-[30px] items-center rounded-[8px] bg-white px-3 text-[12.5px] font-semibold text-[#0D0D0F] hover:bg-[#F4F4F5]" onClick={() => void openPublish()}>
-            Publish
-          </button>
-        </div>
-      </header>
+            <IconButton
+              label="Phone view"
+              side="bottom"
+              className="size-[30px]"
+              pressed={phoneView}
+              onClick={() => {
+                if (phoneView) toast("Already on the phone view");
+                setPhoneView(true);
+              }}
+            >
+              <Smartphone aria-hidden size={15} strokeWidth={1.8} />
+            </IconButton>
+            <button type="button" aria-label="Share · link, QR, embed" className="h-[30px] rounded-[8px] px-2 text-[12.5px] font-medium text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]" onClick={() => setShareOpen(true)}>
+              Share
+            </button>
+            <button type="button" aria-label="Rebuild pages from listing" className="h-[30px] whitespace-nowrap rounded-[8px] px-2 text-[12.5px] font-medium text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]" onClick={() => void rebuildPages()}>
+              Rebuild pages
+            </button>
+            <button
+              type="button"
+              aria-label="Inspector"
+              aria-pressed={inspectorOpen}
+              className={`inline-flex h-[30px] items-center gap-1.5 rounded-[8px] px-2 text-[12.5px] font-medium ${inspectorOpen ? "bg-[var(--studio-hover)] text-[var(--studio-text)]" : "text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"}`}
+              onClick={() => setInspectorOpen((open) => !open)}
+            >
+              <PanelRight aria-hidden size={14} strokeWidth={1.8} />
+              <span className="max-[1439px]:hidden">Inspector</span>
+            </button>
+            <button
+              type="button"
+              aria-label="Ask Folio"
+              aria-pressed={askOpen}
+              className={`inline-flex h-[30px] items-center gap-1.5 rounded-[8px] px-2 text-[12.5px] font-medium ${askOpen ? "bg-[var(--studio-hover)] text-[var(--studio-text)]" : "text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)]"}`}
+              onClick={() => setAskOpen((open) => !open)}
+            >
+              <span className="max-[1439px]:hidden">Ask Folio</span>
+            </button>
+            <EditorMoreMenu
+              onRebuild={() => void rebuildPages()}
+              onPrint={() => {
+                if (draft.status === "live" && persist) {
+                  window.open(`/app/brochures/${draft.id}/pdf?kind=print`, "_blank");
+                  return;
+                }
+                toast(draft.status === "live" ? "Print PDF is not connected yet." : "Publish this brochure to download the PDF.");
+              }}
+              onShare={() => setShareOpen(true)}
+              onGuides={() => setGuides((value) => !value)}
+              onSide={() => setFoldSide((value) => (value === "outside" ? "inside" : "outside"))}
+              side={foldSide}
+              guides={guides}
+            />
+            <button type="button" className="inline-flex h-[30px] items-center rounded-[8px] bg-[var(--studio-solid-bg)] px-3 text-[12.5px] font-semibold text-[var(--studio-solid-ink)]" onClick={() => void openPublish()}>
+              Publish
+            </button>
+          </div>
+        }
+      />
 
-      <div className="col-start-2 flex min-h-0 min-w-0 pr-2.5 max-[768px]:absolute max-[768px]:inset-x-0 max-[768px]:bottom-0 max-[768px]:top-[52px] max-[768px]:pr-0">
+      <div className="flex min-h-0 min-w-0 flex-1 gap-2.5 max-[768px]:absolute max-[768px]:inset-x-0 max-[768px]:bottom-0 max-[768px]:top-[52px]">
         <div
           ref={canvasRef}
           data-stage
           data-theater={draft.style.theater ? "true" : "false"}
-          className={`relative min-h-0 min-w-0 flex-1 overflow-hidden rounded-[18px] border border-white/10 max-[768px]:rounded-t-[20px] max-[768px]:rounded-b-none max-[768px]:border-0 ${draft.style.theater ? "bg-[#070708]" : "bg-[var(--studio-stage)]"}`}
+          className="relative min-h-0 min-w-0 flex-1 overflow-hidden rounded-[20px] border border-[var(--border-subtle)] bg-[var(--studio-stage)] max-[768px]:rounded-t-[20px] max-[768px]:rounded-b-none max-[768px]:border-0"
           onPointerMove={(event) => {
             if (!draft.style.readingLight) return;
             const box = event.currentTarget.getBoundingClientRect();
@@ -1030,12 +977,16 @@ export function BrochureEditor({ persist, draft: initial, building = false }: { 
           }}
         >
           {buildLive ? <LiveBuildStage label={buildLabel} /> : null}
+          <p className="pointer-events-none absolute right-3 top-3 z-[6] text-[11px] text-[var(--studio-text-muted)] max-[768px]:hidden">1,000 credits to publish</p>
           {draft.style.readingLight ? (
             <div
               aria-hidden
               className="pointer-events-none absolute inset-0 z-[5]"
               style={{
-                background: `radial-gradient(circle at ${lamp.x}% ${lamp.y}%, rgba(255,236,196,.22), rgba(7,7,8,.55) 58%)`,
+                background:
+                  theme === "light"
+                    ? `radial-gradient(circle at ${lamp.x}% ${lamp.y}%, rgba(255,236,196,.28), rgba(239,238,233,.18) 58%)`
+                    : `radial-gradient(circle at ${lamp.x}% ${lamp.y}%, rgba(255,236,196,.22), rgba(7,7,8,.55) 58%)`,
               }}
             />
           ) : null}
@@ -1050,7 +1001,7 @@ export function BrochureEditor({ persist, draft: initial, building = false }: { 
           <style>{FLAGSHIP_PAGE_CSS}</style>
           {draft.style.chapters && !phoneUi && !isFoldFormat(canvasFormat) ? (
             <div
-              className="absolute top-3.5 z-[8] flex -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-full border border-white/[0.08] bg-[#18181B] p-1 shadow-[0_8px_20px_-12px_rgba(0,0,0,.55)]"
+              className="absolute top-3.5 z-[8] flex -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-full border border-[var(--border-subtle)] bg-[var(--chip-bg)] p-1 shadow-[0_8px_20px_-12px_rgba(0,0,0,.55)]"
               aria-label="Story chapters"
               style={{
                 left: canvasCenter,
@@ -1062,7 +1013,7 @@ export function BrochureEditor({ persist, draft: initial, building = false }: { 
                   key={chapter.label}
                   type="button"
                   aria-current={index === chapter.index || (rightIndex != null && chapter.index === rightIndex) ? "true" : undefined}
-                  className={`flex h-6 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[11.5px] font-medium ${index === chapter.index || (rightIndex != null && chapter.index === rightIndex) ? "bg-[#F2F2F3] text-[#0D0D0F]" : "text-[#A1A1A8] hover:text-[#F2F2F3]"}`}
+                  className={`flex h-6 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[11.5px] font-medium ${index === chapter.index || (rightIndex != null && chapter.index === rightIndex) ? "bg-[var(--studio-solid-bg)] text-[var(--studio-solid-ink)]" : "text-[var(--studio-text-secondary)] hover:text-[var(--studio-text)]"}`}
                   onClick={() => setIndex(chapter.index)}
                 >
                   <i className="not-italic text-[10px] tabular-nums opacity-60">{String(i + 1).padStart(2, "0")}</i>
@@ -1175,7 +1126,7 @@ export function BrochureEditor({ persist, draft: initial, building = false }: { 
                 </div>
               </div>
               {cropping ? (
-                <div className="absolute left-1/2 top-4 z-[6] flex -translate-x-1/2 items-center gap-3 rounded-xl bg-white py-1.5 pl-3.5 pr-1.5 text-[#0C0D0F] shadow-[0_10px_30px_rgba(0,0,0,0.25)]">
+                <div className="absolute left-1/2 top-4 z-[6] flex -translate-x-1/2 items-center gap-3 rounded-xl bg-[var(--bg-surface)] py-1.5 pl-3.5 pr-1.5 text-[var(--studio-text)] shadow-[0_10px_30px_rgba(0,0,0,0.25)]">
                   <span className="text-[13px]">Drag to reposition · scroll to zoom</span>
                   <button
                     type="button"
@@ -1192,9 +1143,9 @@ export function BrochureEditor({ persist, draft: initial, building = false }: { 
             </>
           )}
 
-          <div className="absolute left-3.5 top-1/2 z-[30] flex -translate-y-1/2 flex-col gap-0.5 rounded-[14px] border border-white/[0.08] bg-[#161618] p-[5px] shadow-[0_14px_30px_-14px_rgba(0,0,0,.55)] max-[768px]:hidden" role="toolbar" aria-label="Editor tools">
+          <div className="absolute left-3.5 top-1/2 z-[30] flex -translate-y-1/2 flex-col gap-0.5 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--chip-bg)] p-[5px] shadow-[0_14px_30px_-14px_rgba(0,0,0,.55)] max-[768px]:hidden" role="toolbar" aria-label="Editor tools">
             <Tooltip label="Text" side="right">
-              <button type="button" aria-label="Text" className="grid size-[34px] place-items-center rounded-[10px] text-[#B9B9C0] hover:bg-white/5 hover:text-white" onClick={() => toast("Click a heading on the page to edit it.")}>
+              <button type="button" aria-label="Text" className="grid size-[34px] place-items-center rounded-[10px] text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]" onClick={() => toast("Click a heading on the page to edit it.")}>
                 <Type aria-hidden size={16} strokeWidth={1.9} />
               </button>
             </Tooltip>
@@ -1202,7 +1153,7 @@ export function BrochureEditor({ persist, draft: initial, building = false }: { 
               <button
                 type="button"
                 aria-label="Photos"
-                className="grid size-[34px] place-items-center rounded-[10px] text-[#B9B9C0] hover:bg-white/5 hover:text-white"
+                className="grid size-[34px] place-items-center rounded-[10px] text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
                 onClick={() => {
                   setInspectorTab("photos");
                   setInspectorOpen(true);
@@ -1215,7 +1166,7 @@ export function BrochureEditor({ persist, draft: initial, building = false }: { 
               <button
                 type="button"
                 aria-label="Layout"
-                className="grid size-[34px] place-items-center rounded-[10px] text-[#B9B9C0] hover:bg-white/5 hover:text-white"
+                className="grid size-[34px] place-items-center rounded-[10px] text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
                 onClick={() => {
                   setInspectorTab("style");
                   setInspectorOpen(true);
@@ -1224,16 +1175,16 @@ export function BrochureEditor({ persist, draft: initial, building = false }: { 
                 <LayoutGrid aria-hidden size={16} strokeWidth={1.8} />
               </button>
             </Tooltip>
-            <i className="mx-1.5 my-0.5 h-px bg-white/[0.08]" />
+            <i className="mx-1.5 my-0.5 h-px bg-[var(--border-subtle)]" />
             <Tooltip label="Add spread" side="right">
-              <button type="button" aria-label="Add spread" className="grid size-[34px] place-items-center rounded-[10px] text-[#B9B9C0] hover:bg-white/5 hover:text-white" onClick={addSpread}>
+              <button type="button" aria-label="Add spread" className="grid size-[34px] place-items-center rounded-[10px] text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]" onClick={addSpread}>
                 <Plus aria-hidden size={16} strokeWidth={1.9} />
               </button>
             </Tooltip>
           </div>
 
           <div
-            className="absolute bottom-[18px] z-[20] flex -translate-x-1/2 items-center gap-0.5 overflow-x-auto rounded-full border border-white/[0.08] bg-[rgba(17,17,19,.92)] px-1 py-1 text-[#E8E8EA] shadow-[0_12px_30px_-14px_rgba(0,0,0,.55)] backdrop-blur-[12px] max-[768px]:hidden"
+            className="absolute bottom-[18px] z-[20] flex -translate-x-1/2 items-center gap-0.5 overflow-x-auto rounded-full border border-[var(--border-subtle)] bg-[var(--chip-bg)] px-1 py-1 text-[var(--studio-text)] shadow-[0_12px_30px_-14px_rgba(0,0,0,.55)] backdrop-blur-[12px] max-[768px]:hidden"
             style={{
               left: canvasCenter,
               maxWidth: `calc(100% - ${toolsReserve + inspectorReserve + 16}px)`,
@@ -1242,7 +1193,7 @@ export function BrochureEditor({ persist, draft: initial, building = false }: { 
             <IconButton
               label="Previous page"
               side="top"
-              className="size-7 text-[#D4D4D8] hover:bg-white/10 hover:text-white"
+              className="size-7 text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
               onClick={() => {
                 setIndex((value) => Math.max(0, value - 1));
                 if (index === 0) toast("Already on the first page");
@@ -1250,11 +1201,11 @@ export function BrochureEditor({ persist, draft: initial, building = false }: { 
             >
               <ChevronLeft aria-hidden size={14} strokeWidth={2} />
             </IconButton>
-            <span className="whitespace-nowrap px-2 text-[12.5px] tabular-nums text-[#F2F2F3]">{pageLabel}</span>
+            <span className="whitespace-nowrap px-2 text-[12.5px] tabular-nums text-[var(--studio-text)]">{pageLabel}</span>
             <IconButton
               label="Next page"
               side="top"
-              className="size-7 text-[#D4D4D8] hover:bg-white/10 hover:text-white"
+              className="size-7 text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
               onClick={() => {
                 setIndex((value) => Math.min(pages.length - 1, value + 1));
                 if (index === pages.length - 1) toast("Already on the last page");
@@ -1262,30 +1213,30 @@ export function BrochureEditor({ persist, draft: initial, building = false }: { 
             >
               <ChevronRight aria-hidden size={14} strokeWidth={2} />
             </IconButton>
-            <i className="mx-1 h-4 w-px bg-white/10" />
+            <i className="mx-1 h-4 w-px bg-[var(--border-subtle)]" />
             <Tooltip label="Viewer features (7 standard)" side="top">
               <button
                 type="button"
                 aria-label="Viewer features (7 standard)"
-                className="inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[12.5px] text-[#D4D4D8] hover:bg-white/10 hover:text-white"
+                className="inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[12.5px] text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
                 onClick={() => {
                   setInspectorTab("premium");
                   setInspectorOpen(true);
                 }}
               >
-                <span className="size-1.5 rounded-full bg-[#F2F2F3]" />
+                <span className="size-1.5 rounded-full bg-[var(--studio-text)]" />
                 <Star aria-hidden size={14} strokeWidth={1.9} />
-                <b className="font-semibold text-white">{premiumOnCount(draft.style)}</b>
+                <b className="font-semibold text-[var(--studio-text)]">{premiumOnCount(draft.style)}</b>
               </button>
             </Tooltip>
-            <i className="mx-1 h-4 w-px bg-white/10" />
-            <IconButton label="Page grid" side="top" className="size-7 text-[#D4D4D8] hover:bg-white/10 hover:text-white" onClick={() => setPageGridOpen((open) => !open)}>
+            <i className="mx-1 h-4 w-px bg-[var(--border-subtle)]" />
+            <IconButton label="Page grid" side="top" className="size-7 text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]" onClick={() => setPageGridOpen((open) => !open)}>
               <LayoutGrid aria-hidden size={15} strokeWidth={1.8} />
             </IconButton>
             <IconButton
               label="Duplicate page"
               side="top"
-              className="size-7 text-[#D4D4D8] hover:bg-white/10 hover:text-white"
+              className="size-7 text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
               onClick={() => {
                 const partner = spreadPartnerIndex(pages, index);
                 if (pages.length + (partner != null ? 2 : 1) > MAX_PAGES) {
@@ -1303,7 +1254,7 @@ export function BrochureEditor({ persist, draft: initial, building = false }: { 
             <IconButton
               label="Hide page in book"
               side="top"
-              className="size-7 text-[#D4D4D8] hover:bg-white/10 hover:text-white"
+              className="size-7 text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
               onClick={() => {
                 remember();
                 commitPages(hidePageAtomic(pages, index));
@@ -1314,7 +1265,7 @@ export function BrochureEditor({ persist, draft: initial, building = false }: { 
             <IconButton
               label="Delete page"
               side="top"
-              className="size-7 text-[#D4D4D8] hover:bg-white/10 hover:text-white"
+              className="size-7 text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
               onClick={() => {
                 const partner = spreadPartnerIndex(pages, index);
                 if (pages.length - (partner != null ? 2 : 1) < 1) {
@@ -1329,17 +1280,17 @@ export function BrochureEditor({ persist, draft: initial, building = false }: { 
             >
               <Trash2 aria-hidden size={15} strokeWidth={1.8} />
             </IconButton>
-            <i className="mx-1 h-4 w-px bg-white/10" />
-            <IconButton label="Undo last edit" side="top" className="size-7 text-[#D4D4D8] hover:bg-white/10 hover:text-white" onClick={undo} disabled={past.length === 0}>
+            <i className="mx-1 h-4 w-px bg-[var(--border-subtle)]" />
+            <IconButton label="Undo last edit" side="top" className="size-7 text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]" onClick={undo} disabled={past.length === 0}>
               <Undo2 aria-hidden size={14} strokeWidth={1.9} />
             </IconButton>
           </div>
 
           {pageGridOpen ? (
-            <div className="absolute inset-x-8 bottom-16 top-16 z-[28] overflow-auto rounded-[14px] border border-white/10 bg-[#111113] p-4 shadow-[0_24px_50px_-22px_rgba(0,0,0,.55)]">
-              <div className="mb-3 flex items-center justify-between text-[13px] text-[#F2F2F3]">
+            <div className="absolute inset-x-8 bottom-16 top-16 z-[28] overflow-auto rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[0_24px_50px_-22px_rgba(0,0,0,.55)]">
+              <div className="mb-3 flex items-center justify-between text-[13px] text-[var(--studio-text)]">
                 <b>Pages</b>
-                <button type="button" className="text-[#A1A1A8] hover:text-white" onClick={() => setPageGridOpen(false)}>
+                <button type="button" className="text-[var(--studio-text-secondary)] hover:text-[var(--studio-text)]" onClick={() => setPageGridOpen(false)}>
                   Close
                 </button>
               </div>
@@ -1350,7 +1301,7 @@ export function BrochureEditor({ persist, draft: initial, building = false }: { 
                     type="button"
                     title={`Page ${i + 1}`}
                     aria-label={`Page ${i + 1}`}
-                    className={`flex flex-col items-center gap-1 text-[11px] ${i === index ? "text-white" : "text-[#A1A1A8]"} ${item.hidden ? "opacity-30" : ""}`}
+                    className={`flex flex-col items-center gap-1 text-[11px] ${i === index ? "text-[var(--studio-text)]" : "text-[var(--studio-text-secondary)]"} ${item.hidden ? "opacity-30" : ""}`}
                     onClick={() => {
                       setIndex(i);
                       setPageGridOpen(false);
@@ -1367,16 +1318,16 @@ export function BrochureEditor({ persist, draft: initial, building = false }: { 
           ) : null}
 
           {factsOpen ? (
-            <div className="absolute left-16 top-16 z-[28] w-[280px] rounded-[14px] border border-white/10 bg-[#111113] p-4 text-[13px] text-[#E8E8EA] shadow-[0_24px_50px_-22px_rgba(0,0,0,.55)]">
+            <div className="absolute left-16 top-16 z-[28] w-[280px] rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-[13px] text-[var(--studio-text)] shadow-[0_24px_50px_-22px_rgba(0,0,0,.55)]">
               <div className="mb-2 flex items-center justify-between">
                 <b>Facts</b>
-                <button type="button" className="text-[#A1A1A8]" onClick={() => setFactsOpen(false)}>
+                <button type="button" className="text-[var(--studio-text-secondary)]" onClick={() => setFactsOpen(false)}>
                   Close
                 </button>
               </div>
               <p>{draft.price || "Price not set"}</p>
-              <p className="mt-1 text-[#A1A1A8]">{[draft.facts.beds, draft.facts.baths, draft.facts.sqft].filter(Boolean).join(" · ") || "Beds, baths, and size stay on the listing."}</p>
-              <p className="mt-1 text-[#A1A1A8]">{draft.facts.hoa ? `HOA ${draft.facts.hoa}` : "HOA is not on this listing."}</p>
+              <p className="mt-1 text-[var(--studio-text-secondary)]">{[draft.facts.beds, draft.facts.baths, draft.facts.sqft].filter(Boolean).join(" · ") || "Beds, baths, and size stay on the listing."}</p>
+              <p className="mt-1 text-[var(--studio-text-secondary)]">{draft.facts.hoa ? `HOA ${draft.facts.hoa}` : "HOA is not on this listing."}</p>
             </div>
           ) : null}
 
@@ -1448,28 +1399,6 @@ export function BrochureEditor({ persist, draft: initial, building = false }: { 
           seedPrompt={seedPrompt}
         />
       </div>
-
-      <footer className="col-start-2 flex items-center justify-between px-3.5 text-[12px] text-[#6E6E76] max-[768px]:hidden">
-        <div className="flex items-center gap-3">
-          <span className="flex items-center gap-1.5">
-            <i className="size-1.5 rounded-full bg-[#3FB27F]" />
-            {savedLine}
-          </span>
-          <span>
-            {shortDesign} · {shortFormat} · {pages.length} pages
-            {isFoldFormat(draft.style.format) ? ` · ${formatLayout(draft.style.format).spec}` : ""}
-          </span>
-          <span>Free preview draft · 1,000 credits to publish</span>
-        </div>
-        <button
-          type="button"
-          className={`inline-flex h-[26px] items-center gap-1.5 rounded-[7px] px-2.5 text-[12.5px] font-medium ${askOpen ? "bg-white/10 text-white" : "text-[#D4D4D8] hover:bg-white/5 hover:text-white"}`}
-          onClick={() => setAskOpen((open) => !open)}
-        >
-          <Plus aria-hidden size={13} strokeWidth={2} />
-          Ask Folio
-        </button>
-      </footer>
 
       {phoneUi ? formatBar : null}
 

@@ -26,31 +26,31 @@ export function PremiumToggles({
   const on = premiumOnCount(style);
   return (
     <div>
-      <div className="mt-2 rounded-[10px] border border-white/[0.05] bg-[#1C1C1F] px-2.5 py-2.5 text-[11.5px] leading-[1.45] text-[#9A9AA2]">
-        <b className="block text-[12.5px] font-semibold text-[#F2F2F3]">Standard on every new brochure</b>
+      <div className="mt-2 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--input-bg)] px-2.5 py-2.5 text-[11.5px] leading-[1.45] text-[var(--studio-text-secondary)]">
+        <b className="block text-[12.5px] font-semibold text-[var(--studio-text)]">Standard on every new brochure</b>
         All 7 viewer features are included for every brochure Folio makes — not an add-on and no extra credits. Switch any off if you prefer.
       </div>
       <div className="flex items-center justify-between pt-2.5">
-        <div className="text-[12.5px] font-semibold text-[#F2F2F3]">Viewer features</div>
-        <span className="text-[11.5px] text-[#8A8A92]">{on} of 7 on</span>
+        <div className="text-[12.5px] font-semibold text-[var(--studio-text)]">Viewer features</div>
+        <span className="text-[11.5px] text-[var(--studio-text-muted)]">{on} of 7 on</span>
       </div>
       {PREMIUM_ROWS.map((row, index) => {
         const checked = Boolean(style[row.key]);
         return (
-          <div key={row.key} className="grid grid-cols-[1fr_auto] items-center gap-2.5 border-b border-white/[0.06] py-2.5">
+          <div key={row.key} className="grid grid-cols-[1fr_auto] items-center gap-2.5 border-b border-[var(--border-subtle)] py-2.5">
             <div>
-              <div className="flex items-center gap-1.5 text-[12.5px] font-medium text-[#F2F2F3]">
-                <em className="not-italic text-[10px] tabular-nums text-[#7A7A82]">{String(index + 1).padStart(2, "0")}</em>
+              <div className="flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--studio-text)]">
+                <em className="not-italic text-[10px] tabular-nums text-[var(--studio-text-muted)]">{String(index + 1).padStart(2, "0")}</em>
                 {row.label}
               </div>
-              <div className="mt-0.5 text-[11.5px] leading-[1.4] text-[#8A8A92]">{row.detail}</div>
+              <div className="mt-0.5 text-[11.5px] leading-[1.4] text-[var(--studio-text-muted)]">{row.detail}</div>
             </div>
             <button
               type="button"
               role="switch"
               aria-checked={checked}
               aria-label={row.label}
-              className={`relative h-5 w-[34px] shrink-0 rounded-full border border-white/[0.06] ${checked ? "bg-[#22C55E]" : "bg-[#2E2E34]"}`}
+              className={`relative h-5 w-[34px] shrink-0 rounded-full border border-[var(--border-subtle)] ${checked ? "bg-[#22C55E]" : "bg-[#2E2E34]"}`}
               onClick={() => onChange({ ...style, [row.key]: !checked })}
             >
               <span className={`absolute left-0.5 top-0.5 size-3.5 rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,.4)] transition-transform ${checked ? "translate-x-[16px]" : ""}`} />
@@ -58,7 +58,7 @@ export function PremiumToggles({
           </div>
         );
       })}
-      <p className="mt-3 rounded-[10px] border border-white/[0.05] bg-[#1C1C1F] px-2.5 py-2.5 text-[11.5px] leading-[1.45] text-[#9A9AA2]">
+      <p className="mt-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--input-bg)] px-2.5 py-2.5 text-[11.5px] leading-[1.45] text-[var(--studio-text-secondary)]">
         These buyer-facing viewer features are standard on every new brochure and appear on the published /b/ flipbook. Toggle them here to preview exactly what buyers see.
       </p>
     </div>

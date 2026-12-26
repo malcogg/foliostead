@@ -36,6 +36,12 @@ test("every page is click-tested and has baselines", () => {
     for (const viewport of ["desktop", "mobile"]) {
       const file = path.join("e2e", "visual", "baselines", `${listed.name}-${viewport}.png`);
       expect(existsSync(file), `${file} is missing`).toBe(true);
+      if (listed.path.startsWith("/app")) {
+        for (const theme of ["light", "dark"]) {
+          const dual = path.join("e2e", "visual", "baselines", `${listed.name}-${theme}-${viewport}.png`);
+          expect(existsSync(dual), `${dual} is missing`).toBe(true);
+        }
+      }
     }
   }
 });

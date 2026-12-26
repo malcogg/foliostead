@@ -30,20 +30,20 @@ export function StudioRightRail({
           <button
             type="button"
             aria-label={label}
-            className="grid size-8 place-items-center rounded-[8px] text-[#8A8A92] hover:bg-white/5 hover:text-[#F2F2F3]"
+            className="grid size-8 place-items-center rounded-[8px] text-[var(--studio-text-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
             onClick={() => onAction(id)}
           >
             <Icon aria-hidden size={17} strokeWidth={1.8} />
           </button>
         </Tooltip>
       ))}
-      <i className="my-1 h-px w-5 bg-white/10" />
+      <i className="my-1 h-px w-5 bg-[var(--border-subtle)]" />
       {after.map(({ id, label, Icon }) => (
         <Tooltip key={id} label={label} side="left">
           <button
             type="button"
             aria-label={label}
-            className="grid size-8 place-items-center rounded-[8px] text-[#8A8A92] hover:bg-white/5 hover:text-[#F2F2F3]"
+            className="grid size-8 place-items-center rounded-[8px] text-[var(--studio-text-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
             onClick={() => onAction(id)}
           >
             <Icon aria-hidden size={17} strokeWidth={1.8} />
@@ -54,10 +54,10 @@ export function StudioRightRail({
         <button
           type="button"
           aria-label="Accent color"
-          className="grid size-8 place-items-center rounded-[8px] hover:bg-white/5"
+          className="grid size-8 place-items-center rounded-[8px] hover:bg-[var(--studio-hover)]"
           onClick={() => onAction("accent")}
         >
-          <span className="size-3.5 rounded-full border border-white/20" style={{ background: accent }} />
+          <span className="size-3.5 rounded-full border border-[var(--border-strong)]" style={{ background: accent }} />
         </button>
       </Tooltip>
     </aside>

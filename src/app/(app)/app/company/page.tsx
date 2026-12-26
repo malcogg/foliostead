@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { CompanyPageEditor } from "@/components/app/public-page-editor";
-import { mainClass, MobileTitle, PageHeader } from "@/components/app/chrome";
+import { mainClass, MobileTitle } from "@/components/app/chrome";
 import { readAccountProfile } from "@/lib/account";
 import { getSql } from "@/lib/db";
 import { clerkConfigured } from "@/lib/payments";
@@ -17,7 +17,6 @@ export const metadata: Metadata = {
 export default function CompanyDashboardPage() {
   return (
     <>
-      <PageHeader title="Company Page" />
       <main className={mainClass}>
         <MobileTitle title="Company Page" />
         {clerkConfigured() ? (

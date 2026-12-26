@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { LeadsView } from "@/components/app/leads-view";
-import { mainClass, MobileTitle, PageHeader } from "@/components/app/chrome";
+import { mainClass, MobileTitle } from "@/components/app/chrome";
 import { getSql } from "@/lib/db";
 import { clerkConfigured } from "@/lib/payments";
 import { listLeads, type TenantLead } from "@/lib/tenant";
@@ -15,7 +15,6 @@ export const metadata: Metadata = {
 export default function LeadsPage() {
   return (
     <>
-      <PageHeader title="Leads" />
       <main className={mainClass}>
         <MobileTitle title="Leads" />
         {clerkConfigured() ? (

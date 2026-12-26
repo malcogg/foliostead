@@ -24,7 +24,7 @@ export function EditorMoreMenu({
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <IconButton label="More" className="text-white/80 hover:bg-white/10 hover:text-white">
+        <IconButton label="More" className="text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]">
           <Ellipsis aria-hidden size={18} strokeWidth={1.8} />
         </IconButton>
       </PopoverTrigger>

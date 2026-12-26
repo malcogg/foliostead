@@ -70,7 +70,7 @@ function SampleNotices() {
                 className={cn(
                   "inline-flex h-7 items-center rounded-full bg-paper-2 px-[11px] text-[12.5px] font-semibold text-ink-soft",
                   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-                  tab === id && "bg-ink text-white",
+                  tab === id && "bg-[var(--studio-solid-bg)] text-[var(--studio-solid-ink)]",
                 )}
               >
                 {tabLabels[id]}
@@ -170,7 +170,7 @@ function OwnedNotices({ notices, persist }: { notices: TenantNotice[]; persist: 
                 className={cn(
                   "inline-flex h-7 items-center rounded-full bg-paper-2 px-[11px] text-[12.5px] font-semibold text-ink-soft",
                   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-                  tab === id && "bg-ink text-white",
+                  tab === id && "bg-[var(--studio-solid-bg)] text-[var(--studio-solid-ink)]",
                 )}
               >
                 {tabLabels[id]}
