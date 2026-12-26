@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { emptyBrand, emptyFacts, type BrochureDraft } from "./brochure-draft";
 import { pagesFromFolioJson } from "./folio-generate";
-import { lockFacts } from "./folio-facts";
+import { factsFromPrompt, lockFacts } from "./folio-facts";
+import { sanitizePastedSource } from "./sanitize-pasted-source";
 
 const draft: BrochureDraft = {
   id: "local",
@@ -61,5 +62,23 @@ describe("folio generate mapping", () => {
     });
     expect(locked.facts.beds).toBe("3");
     expect(locked.price).toBe("$4,850,000");
+  });
+
+  it("seeds generate facts from the cleaned subject listing, not portal chrome", () => {
+    const prompt = sanitizePastedSource(`Skip main navigation
+Back to search
+Zestimate® $9,999,999
+1420 Ocean Blvd #8B
+$4,850,000
+3 beds 3.5 baths 2,940 sqft
+Nearby homes
+9 Other St
+$1
+Equal Housing Opportunity`);
+    const seeded = factsFromPrompt(prompt, emptyFacts, "");
+    expect(seeded.price).toBe("$4,850,000");
+    expect(seeded.facts.beds).toBe("3");
+    expect(prompt).not.toMatch(/Zestimate/i);
+    expect(prompt).not.toMatch(/Nearby homes/i);
   });
 });

@@ -101,6 +101,9 @@ test("brochure send and inquiry show Email sent only after the server accepts", 
   expect(minted.ok(), await minted.text()).toBeTruthy();
   const body = (await minted.json()) as { path: string };
   await page.goto(body.path);
+  if ((page.viewportSize()?.width ?? 1440) <= 768) {
+    await page.getByRole("button", { name: "Brochure tools" }).click();
+  }
   const field = page.locator(".vsend:visible");
   const email = field.getByLabel("Send it to someone");
   await email.fill("friend@example.com");
@@ -146,7 +149,13 @@ test("brochure send and inquiry show Email sent only after the server accepts", 
   await expect(email).toHaveValue("");
   await expect(field.getByText("Email sent")).toBeHidden();
 
-  await page.locator("#leadFab").click();
+  if ((page.viewportSize()?.width ?? 1440) <= 768) {
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Brochure tools" }).click();
+    await page.getByRole("button", { name: "Contact / Request info" }).click();
+  } else {
+    await page.locator("#leadFab").click();
+  }
   await page.locator("#leadForm input[name=name]").fill("Ada");
   await page.locator("#leadForm input[name=phone]").fill("5615550100");
   await page.locator("#leadForm input[name=email]").fill("ada@example.com");

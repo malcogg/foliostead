@@ -4,6 +4,7 @@ import type { EditorPage } from "./editor-pages";
 import { pagesFromFolioJson } from "./folio-generate";
 import { lockFacts } from "./folio-facts";
 import { mockFolioBrochurePatch, type FolioPatch } from "./folio-mock";
+import { sanitizePastedSource } from "./sanitize-pasted-source";
 import { xaiChatJson, xaiConfigured } from "./xai";
 
 function asRecord(value: unknown) {
@@ -16,14 +17,15 @@ export async function editFolioBrochure(input: {
   pages: EditorPage[];
   pageIndex: number;
 }): Promise<FolioPatch> {
-  if (!xaiConfigured()) return mockFolioBrochurePatch(input.prompt, input.draft, input.pages);
+  const prompt = sanitizePastedSource(input.prompt);
+  if (!xaiConfigured()) return mockFolioBrochurePatch(prompt, input.draft, input.pages);
   const result = await xaiChatJson([
     { role: "system", content: designBibleForStyle(input.draft.style) },
     {
       role: "user",
       content: JSON.stringify({
         task: "edit",
-        prompt: input.prompt,
+        prompt,
         pageIndex: input.pageIndex,
         streetAddress: input.draft.streetAddress,
         city: input.draft.city,
@@ -41,10 +43,10 @@ export async function editFolioBrochure(input: {
       }),
     },
   ]);
-  if (!result.ok) return mockFolioBrochurePatch(input.prompt, input.draft, input.pages);
+  if (!result.ok) return mockFolioBrochurePatch(prompt, input.draft, input.pages);
   const row = asRecord(result.json);
   const locked = lockFacts({
-    prompt: `${input.prompt} ${input.draft.facts.description} ${input.draft.streetAddress} ${input.draft.price}`,
+    prompt: `${prompt} ${input.draft.facts.description} ${input.draft.streetAddress} ${input.draft.price}`,
     current: input.draft.facts,
     price: input.draft.price,
     streetAddress: input.draft.streetAddress,
