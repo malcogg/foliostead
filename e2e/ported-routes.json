@@ -2,5 +2,6 @@
   { "route": "/pricing", "legacy": "public/pricing.html" },
   { "route": "/pricing", "legacy": "public/pricing-tool.html" },
   { "route": "/agents", "legacy": "public/agents.html" },
-  { "route": "/app/brochures", "legacy": "public/dashboard.html" }
+  { "route": "/app/brochures", "legacy": "public/dashboard.html" },
+  { "route": "/", "legacy": "public/index-mosaic.html" }
 ]

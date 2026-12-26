@@ -1,8 +1,10 @@
 import { expect, test } from "@playwright/test";
+import { waitForStream } from "../stream";
 
 test("editor interactions", async ({ page }, info) => {
   await page.goto("/app/brochures/local/edit");
   await page.locator("[data-app-ready]").waitFor();
+  await waitForStream(page);
 
   if (info.project.name === "desktop") {
     await expect(page.locator("aside.fs-side")).toHaveCount(0);

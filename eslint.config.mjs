@@ -15,7 +15,7 @@ const eslintConfig = defineConfig([
   ]),
   {
     files: ["src/**/*.{ts,tsx}"],
-    ignores: ["src/lib/json-ld.tsx"],
+    ignores: ["src/lib/json-ld.tsx", "src/lib/theme-boot.tsx"],
     rules: {
       "no-restricted-syntax": [
         "error",

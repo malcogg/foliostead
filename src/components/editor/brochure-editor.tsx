@@ -31,6 +31,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { appButtonClass } from "@/components/app/chrome";
 import { IconButton } from "@/components/ui/icon-button";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useToast } from "@/components/ui/toast";
@@ -741,7 +742,8 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
   return (
     <div
       data-app-ready={ready ? "true" : undefined}
-      className="relative grid h-dvh min-h-0 grid-cols-[48px_1fr] grid-rows-[48px_1fr_34px] overflow-hidden bg-[#0D0D0F] text-white max-[768px]:block max-[768px]:h-dvh"
+      data-studio
+      className="relative grid h-dvh min-h-0 grid-cols-[48px_1fr] grid-rows-[48px_1fr_34px] overflow-hidden bg-[var(--studio-bg)] text-[var(--studio-text)] max-[768px]:block max-[768px]:h-dvh"
     >
       <input
         ref={uploadRef}
@@ -871,6 +873,7 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
             <PanelRight aria-hidden size={14} strokeWidth={1.8} />
             Inspector
           </button>
+          <ThemeToggle className="size-[30px]" />
           <AccountButton />
           <EditorMoreMenu
             onRebuild={() => void rebuildPages()}
@@ -896,7 +899,9 @@ export function BrochureEditor({ persist, draft: initial }: { persist: boolean; 
       <div className="col-start-2 flex min-h-0 min-w-0 pr-2.5 max-[768px]:absolute max-[768px]:inset-x-0 max-[768px]:bottom-0 max-[768px]:top-[52px] max-[768px]:pr-0">
         <div
           ref={canvasRef}
-          className={`relative min-h-0 min-w-0 flex-1 overflow-hidden rounded-[18px] border border-white/10 max-[768px]:rounded-t-[20px] max-[768px]:rounded-b-none max-[768px]:border-0 ${draft.style.theater ? "bg-[#070708]" : "bg-white"}`}
+          data-stage
+          data-theater={draft.style.theater ? "true" : "false"}
+          className={`relative min-h-0 min-w-0 flex-1 overflow-hidden rounded-[18px] border border-white/10 max-[768px]:rounded-t-[20px] max-[768px]:rounded-b-none max-[768px]:border-0 ${draft.style.theater ? "bg-[#070708]" : "bg-[var(--studio-stage)]"}`}
           onPointerMove={(event) => {
             if (!draft.style.readingLight) return;
             const box = event.currentTarget.getBoundingClientRect();

@@ -4,18 +4,19 @@ import Link from "next/link";
 import { useState } from "react";
 import { IconButton } from "@/components/ui/icon-button";
 import { useToast } from "@/components/ui/toast";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { cn } from "@/lib/cn";
 import { marketingType } from "./fonts";
 
 export function Logo() {
   return (
-    <a href="/" className="flex items-center gap-[9px] text-[16px] font-bold leading-none text-ink no-underline">
+    <Link href="/" className="flex items-center gap-[9px] text-[16px] font-bold leading-none text-ink no-underline">
       <span
         aria-hidden
         className="relative inline-block h-[22px] w-5 rounded-[5px] bg-ink before:absolute before:top-[5px] before:right-[5px] before:left-[5px] before:h-[3px] before:bg-accent before:shadow-[0_5px_0_#fff,0_10px_0_#fff] before:content-['']"
       />
       Foliostead
-    </a>
+    </Link>
   );
 }
 
@@ -96,6 +97,7 @@ export function MarketingNav({ current }: { current?: string }) {
           ),
         )}
       </div>
+      <ThemeToggle />
       <Link href="/sign-in" className={buttonClass("light", true)}>
         Sign in
       </Link>

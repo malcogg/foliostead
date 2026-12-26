@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { waitForStream } from "../stream";
 import { masksFor } from "./masks";
 
 function pngSize(name: string) {
@@ -60,10 +61,25 @@ async function compare(
   }
 }
 
+test.beforeEach(async ({ page }, info) => {
+  const path = info.title.includes("editor") || info.title.includes("app-editor") ? "dark" : "light";
+  await page.addInitScript((theme) => {
+    localStorage.setItem("fs-theme", theme);
+  }, path);
+});
+
+test("home", async ({ page }, info) => {
+  await page.goto("/?shot=1");
+  await settle(page);
+  const viewport = info.project.name;
+  await compare(page, viewport === "mobile" ? "home-mobile.png" : "home-desktop.png", "/", viewport, { fullPage: true });
+});
+
 test("kit", async ({ page }, info) => {
   await page.goto("/kit");
   await page.evaluate(() => localStorage.removeItem("fs-side"));
   await page.reload();
+  await waitForStream(page);
   await page.locator("aside[data-ready=true]").waitFor({ state: "attached" });
   await settle(page);
   const viewport = info.project.name;

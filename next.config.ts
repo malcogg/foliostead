@@ -15,7 +15,6 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return {
         beforeFiles: [
-        { source: "/", destination: "/index-mosaic.html" },
         { source: "/index.html", destination: "/classic-home.html" },
         { source: "/a/active-life", destination: "/a/active-life.html" },
         { source: "/a/active-life-properties", destination: "/a/active-life-properties.html" },

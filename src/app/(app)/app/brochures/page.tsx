@@ -8,6 +8,7 @@ import { BrochuresPageBody } from "@/components/app/brochures-page-body";
 import { FolioComposer } from "@/components/app/folio-composer";
 import { PageDrop } from "@/components/app/page-drop";
 import { appButtonClass, mainClass, MobileTitle } from "@/components/app/chrome";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import Link from "next/link";
 import { getSql } from "@/lib/db";
 import { clerkConfigured } from "@/lib/payments";
@@ -27,6 +28,7 @@ export default function BrochuresPage() {
           Foliostead / <b className="font-medium text-ink">Brochures</b>
         </span>
         <span className="flex-1" />
+        <ThemeToggle />
         <span className="text-[12px] text-muted">/app/brochures</span>
         <span className="rounded-full border border-line bg-white px-2.5 py-1 text-[12px] font-semibold text-ink">{formatCredits(sampleBalance.credits).label}</span>
       </header>

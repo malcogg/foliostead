@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { brochureQuote, brochureStep } from "@/lib/brochure-packs";
 
@@ -99,12 +100,12 @@ export function BrochureOrderCard() {
       </p>
       <p className="px-[18px] pb-3.5 text-[12.5px] leading-[1.45] text-muted">Michael makes each brochure personally right now. There is no public checkout for a starter pack.</p>
       <div className="mt-auto px-[18px] pb-[18px]">
-        <a
+        <Link
           href="/?lead=1"
           className="inline-flex h-11 w-full items-center justify-center rounded-full bg-accent text-[14px] font-semibold text-white no-underline"
         >
           Request a brochure
-        </a>
+        </Link>
       </div>
     </div>
   );

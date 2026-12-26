@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { waitForStream } from "../stream";
 
 async function assertNoOverflow(page: import("@playwright/test").Page, label: string) {
   const size = await page.evaluate(() => ({
@@ -21,12 +22,14 @@ test("mobile dashboard and studio editor have zero horizontal overflow", async (
 
   await page.goto("/app/brochures");
   await page.locator("[data-app-ready]").waitFor();
+  await waitForStream(page);
   await assertNoOverflow(page, "mobile dashboard");
   await expect(page.getByText("Ask Grok")).toHaveCount(0);
   await expect(page.getByText("scraped", { exact: false })).toHaveCount(0);
 
   await page.goto("/app/brochures/local/edit");
   await page.locator("[data-app-ready]").waitFor();
+  await waitForStream(page);
   await assertNoOverflow(page, "mobile studio editor");
   await expect(page.getByRole("button", { name: "Ask Folio" })).toBeVisible();
   await expect(page.getByText("Ask Grok")).toHaveCount(0);
@@ -64,6 +67,7 @@ test("desktop editor is full screen with live page thumbs", async ({ page }, inf
   test.skip(info.project.name !== "desktop", "Full-screen editor is the desktop studio.");
   await page.goto("/app/brochures/local/edit");
   await page.locator("[data-app-ready]").waitFor();
+  await waitForStream(page);
   await expect(page.locator("aside.fs-side")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Dashboard" })).toBeVisible();
   await expect(page.getByRole("complementary", { name: "Inspector" })).toHaveCount(0);
@@ -82,6 +86,7 @@ test("desktop spread stays clear of the inspector from 1024 to 1440", async ({ p
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/app/brochures/local/edit");
     await page.locator("[data-app-ready]").waitFor();
+    await waitForStream(page);
     await page.getByRole("button", { name: "Inspector" }).click();
     await expect(page.getByRole("complementary", { name: "Inspector" })).toBeVisible();
     await expect(page.getByRole("complementary", { name: "Ask Folio" })).toBeVisible();
