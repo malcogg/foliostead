@@ -12,7 +12,7 @@ export function PageCanvas({
   pageNumber,
   pageCount,
   brand,
-  design = "editorial",
+  design = "classic",
   phone,
   sample,
   active = true,
@@ -69,6 +69,16 @@ export function PageCanvas({
       data-cropping={cropping ? "true" : "false"}
       style={{ width: 816, height: 1056 }}
       onClick={(event) => {
+        const vellum = (event.target as HTMLElement).closest<HTMLElement>("[data-vellum-toggle]");
+        if (vellum) {
+          event.stopPropagation();
+          const sheet = vellum.closest(".vellum-stage")?.querySelector("[data-vellum-sheet]");
+          if (sheet) {
+            const peeled = sheet.classList.toggle("peeled");
+            vellum.textContent = peeled ? "Lower map" : "Peel / Lift";
+          }
+          return;
+        }
         const target = (event.target as HTMLElement).closest<HTMLElement>("[data-photo-index]");
         if (!target) return;
         const index = Number(target.dataset.photoIndex);

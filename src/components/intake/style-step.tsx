@@ -55,13 +55,14 @@ function StyleFields({ persist, draft }: { persist: boolean; draft: BrochureDraf
         <FormatPicker
           format={style.format}
           design={style.design}
+          pack={style.pack}
           onFormat={(format) => {
             if (style.format === format) toast("This format is selected");
             else setStyle((current) => ({ ...current, format }));
           }}
           onDesign={(design) => {
-            if (style.design === design) toast("This design is selected");
-            else setStyle((current) => ({ ...current, design }));
+            if (style.design === design && style.pack === design) toast("This design is selected");
+            else setStyle((current) => ({ ...current, design, pack: design === "classic" || design === "flagship" || design === "forma" || design === "gallery" || design === "heritage" ? design : current.pack }));
           }}
         />
         <h3 className="mt-6 font-serif text-[19px] font-[450]">Layout</h3>

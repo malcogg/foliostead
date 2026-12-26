@@ -50,6 +50,7 @@ export const MATRIX_LAYOUTS: PageLayout[] = [
   "split",
   "bleed",
   "text",
+  "vellum",
 ];
 
 export function matrixPages(brandImages: boolean): EditorPage[] {
@@ -88,6 +89,10 @@ export function matrixPages(brandImages: boolean): EditorPage[] {
     }),
     page("bleed", "bleed", { photos: [photo("bath", PHOTO.bath, "Primary bath")] }),
     page("text", "text", { photos: [] }),
+    page("vellum", "vellum", {
+      heading: emptySlot("220 Lake Shore DR #1008"),
+      photos: [photo("water", PHOTO.water, "Water view")],
+    }),
   ];
 }
 
@@ -126,6 +131,7 @@ export function matrixDraft(
       layout: "portrait",
       format,
       design,
+      pack: design === "classic" || design === "flagship" || design === "forma" || design === "gallery" || design === "heritage" ? design : undefined,
       theater: true,
       links: true,
       wide: false,

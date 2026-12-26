@@ -1,5 +1,5 @@
 import type { BrochureDraft, DraftPatch } from "./brochure-draft";
-import { DESIGN_BIBLE_V1 } from "./design-bible";
+import { designBibleForStyle } from "./design-bible";
 import type { EditorPage } from "./editor-pages";
 import { pagesFromFolioJson } from "./folio-generate";
 import { lockFacts } from "./folio-facts";
@@ -18,7 +18,7 @@ export async function editFolioBrochure(input: {
 }): Promise<FolioPatch> {
   if (!xaiConfigured()) return mockFolioBrochurePatch(input.prompt, input.draft, input.pages);
   const result = await xaiChatJson([
-    { role: "system", content: DESIGN_BIBLE_V1 },
+    { role: "system", content: designBibleForStyle(input.draft.style) },
     {
       role: "user",
       content: JSON.stringify({

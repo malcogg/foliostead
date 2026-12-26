@@ -3,7 +3,7 @@
 import { PanelRightClose } from "lucide-react";
 import { Tooltip } from "@/components/ui/tooltip";
 import type { BrochureDraft, DraftStyle } from "@/lib/brochure-draft";
-import { designTokens, type BookDesign } from "@/lib/brochure-designs";
+import { tokensForStyle, type BookDesign } from "@/lib/brochure-designs";
 import type { EditorPage, PageLayout } from "@/lib/editor-pages";
 import { cn } from "@/lib/cn";
 import { InspectorStyle } from "./inspector-style";
@@ -49,7 +49,7 @@ export function StudioInspector({
   onEditTheme: () => void;
   onPageCss: () => void;
 }) {
-  const tokens = designTokens(draft.style.design);
+  const tokens = tokensForStyle(draft.style);
   return (
     <aside
       className={cn(
@@ -91,10 +91,14 @@ export function StudioInspector({
         {tab === "style" ? (
           <InspectorStyle
             design={draft.style.design}
+            pack={draft.style.pack}
             layout={page.layout}
             chapter={page.headerMid.text || page.heading.text || "Page"}
             paper={tokens.paper}
-            accent={draft.brand.colors.accent || "#B08D4C"}
+            accent={tokens.accent}
+            heading={tokens.heading}
+            body={tokens.body}
+            padX={tokens.padX}
             onDesign={onDesign}
             onLayout={onLayout}
             onEditTheme={onEditTheme}

@@ -66,7 +66,8 @@ import { PublishModal } from "./publish-modal";
 import { premiumOnCount } from "./premium-toggles";
 import { brochureDocument } from "@/lib/brochure-document";
 import { isFoldFormat } from "@/lib/brochure-formats";
-import { designLabel } from "@/lib/brochure-designs";
+import { designLabel, tokensForStyle } from "@/lib/brochure-designs";
+import { isStylePackId } from "@/lib/style-packs";
 import { formatLayout, type FoldSide } from "@/lib/format-layouts";
 import { TextFormatBar } from "./text-format-bar";
 import { AccountButton } from "@/components/app/account-button";
@@ -688,8 +689,7 @@ export function BrochureEditor({ persist, draft: initial, building = false }: { 
     rows.push({ label, index: i });
     return rows;
   }, []);
-  const shortDesign =
-    draft.style.design === "minimal" ? "Minimal" : draft.style.design === "heritage" ? "Heritage" : draft.style.design === "coastal" ? "Coastal" : "Editorial";
+  const shortDesign = designLabel(draft.style.design, draft.style.pack);
   const shortFormat =
     draft.style.format === "flipbook"
       ? "Flipbook"
@@ -821,7 +821,7 @@ export function BrochureEditor({ persist, draft: initial, building = false }: { 
 
   function setBookDesign(design: BrochureDraft["style"]["design"]) {
     remember();
-    const style = { ...draft.style, design };
+    const style = { ...draft.style, design, pack: isStylePackId(design) ? design : draft.style.pack };
     setDraft((current) => ({ ...current, style }));
     void persistNow({ pages, brand: draft.brand, style, status: draft.status });
   }
@@ -1409,8 +1409,8 @@ export function BrochureEditor({ persist, draft: initial, building = false }: { 
               onDesign={setBookDesign}
               onLayout={applyPageLayout}
               onStyle={setBookStyle}
-              onEditTheme={() => toast(`Theme: ${designLabel(draft.style.design)} · Fraunces + DM Sans`)}
-              onPageCss={() => toast("Flagship stylesheet · 816 × 1056 · 56px margins")}
+              onEditTheme={() => toast(`Theme: ${designLabel(draft.style.design, draft.style.pack)}`)}
+              onPageCss={() => toast(`Flagship stylesheet · 816 × 1056 · ${tokensForStyle(draft.style).padX} margins`)}
             />
           </div>
         </div>

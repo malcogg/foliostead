@@ -33,7 +33,8 @@ function layoutNeedsPhoto(layout: EditorPage["layout"]) {
     layout === "features" ||
     layout === "essay" ||
     layout === "duo" ||
-    layout === "trio"
+    layout === "trio" ||
+    layout === "vellum"
   );
 }
 

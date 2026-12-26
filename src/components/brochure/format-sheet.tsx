@@ -6,11 +6,11 @@ export function sheetVars(doc: BrochureDocument): CSSProperties {
     ["--bpaper" as string]: doc.paper || "#FBFAF7",
     ["--bink" as string]: doc.ink || "#101B3A",
     ["--baccent" as string]: doc.accent || "#B08D4C",
-    ["--bmuted" as string]: "#5E6B66",
-    ["--brule" as string]: "#DCD8CC",
-    ["--bpanel" as string]: "#101B3A",
-    ["--bd" as string]: "Fraunces, Georgia, serif",
-    ["--bt" as string]: '"DM Sans", system-ui, sans-serif',
+    ["--bmuted" as string]: doc.muted || "#5E6B66",
+    ["--brule" as string]: doc.rule || "#DCD8CC",
+    ["--bpanel" as string]: doc.dark || "#101B3A",
+    ["--bd" as string]: doc.heading || "Fraunces, Georgia, serif",
+    ["--bt" as string]: doc.body || '"DM Sans", system-ui, sans-serif',
   };
 }
 

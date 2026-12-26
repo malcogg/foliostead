@@ -186,6 +186,27 @@ describe("live 3D flipbook HTML", () => {
     expect(html).toContain(".pg[data-design=minimal]");
   });
 
+  it("paints each style pack on the live book without a second listing copy", () => {
+    const pages = sampleEditorPages().slice(0, 1);
+    for (const pack of ["classic", "flagship", "forma", "gallery", "heritage"] as const) {
+      const html = liveBookHtml({
+        slug: "live-slug",
+        draft: { ...draft, style: { ...draft.style, design: pack, pack } },
+        pages,
+      });
+      expect(html).toContain(`data-pack="${pack}"`);
+      expect(html).toContain("10 Owner Lane");
+    }
+    const forma = liveBookHtml({
+      slug: "live-slug",
+      draft: { ...draft, style: { ...draft.style, design: "forma", pack: "forma" } },
+      pages,
+    });
+    expect(forma).toContain("#F7F4EF");
+    expect(forma).toContain("Playfair Display");
+    expect(forma).not.toContain("xAI");
+  });
+
   it("prints the full company name and keeps bleed to the first photo", () => {
     const base = sampleEditorPages()[0]!;
     const pages = [

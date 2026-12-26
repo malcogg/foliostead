@@ -1,6 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
 import { readableOn } from "@/lib/brochure-contrast";
-import { designTokens, type BookDesign } from "@/lib/brochure-designs";
+import { lookIdForStyle, tokensForStyle } from "@/lib/brochure-designs";
+import { resolveStylePack } from "@/lib/style-packs";
+import { VellumSpread } from "@/components/brochure/vellum-spread";
 import { identityName, realFact } from "@/lib/brochure-facts";
 import type { BrochureDraft } from "@/lib/brochure-draft";
 import {
@@ -41,6 +43,7 @@ export function FlagshipPage({
   sample = false,
   phone = false,
   active = false,
+  print = false,
   edit,
 }: {
   page: EditorPage;
@@ -50,22 +53,35 @@ export function FlagshipPage({
   sample?: boolean;
   phone?: boolean;
   active?: boolean;
+  print?: boolean;
   edit?: FlagshipEdit;
 }) {
-  const design = draft.style.design;
-  const tokens = designTokens(design);
-  const accent = readableOn(draft.brand.colors.accent, page.layout === "cover" || page.layout === "back" ? "#101B3A" : tokens.paper);
+  const pack = resolveStylePack(draft.style);
+  const tokens = tokensForStyle(draft.style);
+  const paper = tokens.paper;
+  const ink = pack ? tokens.ink : draft.brand.colors.ink || tokens.ink;
+  const accentSource = pack ? tokens.accent : draft.brand.colors.accent;
+  const accent = readableOn(accentSource, page.layout === "cover" || page.layout === "back" ? tokens.dark : paper);
   const photos = visiblePhotos(page);
   const dark = page.layout === "cover" || page.layout === "back";
+  const look = lookIdForStyle(draft.style);
   const style = {
-    "--bpaper": tokens.paper,
-    "--bink": draft.brand.colors.ink || "#101B3A",
+    "--bpaper": paper,
+    "--bink": ink,
     "--bmuted": tokens.small,
     "--baccent": accent,
-    "--brule": tokens.rule.replace(/^1px solid /, "").replace(/^2px solid /, "") || "#DCD8CC",
-    "--bpanel": "#101B3A",
+    "--brule": tokens.rule.replace(/^[0-9.]+px solid /, "") || "#DCD8CC",
+    "--bpanel": tokens.dark,
     "--bd": tokens.heading,
+    "--bn": tokens.numeral,
     "--bt": tokens.body,
+    "--bm": tokens.mono,
+    "--bweight": String(tokens.headingWeight),
+    "--btrack": tokens.tracking,
+    "--bscale": String(tokens.scale),
+    "--brulew": tokens.ruleWidth,
+    "--bpadx": tokens.padX,
+    "--bpady": tokens.padY,
   } as CSSProperties;
 
   return (
@@ -73,7 +89,8 @@ export function FlagshipPage({
       id={active ? "pg" : undefined}
       className={`bp pg h-[1056px] w-[816px]${dark ? " dark" : ""}${page.layout === "spread" ? ` spread-pg is-${page.spreadSide ?? "left"}` : ""}`}
       data-layout={page.layout}
-      data-design={design}
+      data-design={look}
+      data-pack={pack ?? undefined}
       data-photos={String(photos.length)}
       data-phone={phone ? "true" : "false"}
       data-photo-motion={draft.style.photoMotion ? "1" : "0"}
@@ -88,6 +105,8 @@ export function FlagshipPage({
         <Hero page={page} photos={photos} pageNumber={pageNumber} pageCount={pageCount} edit={edit} />
       ) : page.layout === "back" ? (
         <Back page={page} draft={draft} photos={photos} pageNumber={pageNumber} pageCount={pageCount} sample={sample} edit={edit} />
+      ) : page.layout === "vellum" ? (
+        <VellumSpread page={page} draft={draft} print={print} />
       ) : (
         <Interior
           page={page}
@@ -96,7 +115,6 @@ export function FlagshipPage({
           pageCount={pageCount}
           sample={sample}
           edit={edit}
-          design={design}
         />
       )}
     </article>
@@ -415,7 +433,6 @@ function Interior({
   pageCount: number;
   sample: boolean;
   edit?: FlagshipEdit;
-  design: BookDesign;
 }) {
   const layout = page.layout;
   return (

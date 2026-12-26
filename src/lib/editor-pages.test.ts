@@ -35,11 +35,13 @@ describe("editor pages", () => {
 
   it("keeps split, bleed, and text readable and accepts the new layouts", () => {
     const base = sampleEditorPages()[0];
-    for (const layout of ["split", "bleed", "text", "cover", "hero", "editorial", "gallery", "stats", "plan", "back"] as const) {
+    for (const layout of ["split", "bleed", "text", "cover", "hero", "editorial", "gallery", "stats", "plan", "back", "vellum"] as const) {
       const photos =
         layout === "gallery"
           ? [...base.photos, ...base.photos, ...base.photos, ...base.photos].slice(0, 4)
-          : base.photos.slice(0, 2);
+          : layout === "vellum"
+            ? base.photos.slice(0, 1)
+            : base.photos.slice(0, 2);
       expect(readPages([{ ...base, id: `lay-${layout}`, layout, photos }])?.[0]?.layout).toBe(layout);
     }
   });

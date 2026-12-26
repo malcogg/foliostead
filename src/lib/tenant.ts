@@ -138,7 +138,8 @@ export function brochureCardMedia(row: {
         style: {
           layout: "wide",
           format: "flipbook",
-          design: "editorial",
+          design: "classic",
+          pack: "classic",
           theater: true,
           links: true,
           wide: true,

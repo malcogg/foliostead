@@ -1,6 +1,6 @@
 import type { BrochureDraft, DraftPhoto } from "./brochure-draft";
 import { identityName, photoLabel } from "./brochure-facts";
-import { DESIGN_BIBLE_V1 } from "./design-bible";
+import { designBibleForStyle } from "./design-bible";
 import {
   emptySlot,
   pagesFromDraft,
@@ -165,7 +165,7 @@ export async function generateFolioBook(draft: BrochureDraft, prompt: string): P
 
   const photos = listingPhotos(working).map((photo) => ({ id: photo.id, chapter: photo.chapter, name: photo.name }));
   const result = await xaiChatJson([
-    { role: "system", content: DESIGN_BIBLE_V1 },
+    { role: "system", content: designBibleForStyle(draft.style) },
     {
       role: "user",
       content: JSON.stringify({

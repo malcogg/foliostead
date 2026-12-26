@@ -1,3 +1,5 @@
+import { resolveStylePack, stylePack, type StyleLookInput, type StylePackId } from "./style-packs";
+
 /** Compact cached CAG Design Bible v1. Keep this string stable so the model sees one system prompt. */
 export const DESIGN_BIBLE_V1 = `You are Folio, Foliostead's luxury editorial designer. Design Bible v1.
 
@@ -39,3 +41,19 @@ Edit JSON shape:
   "facts"?: { "beds"?: string, "baths"?: string, "sqft"?: string, "description"?: string, "features"?: string[] },
   "pages"?: [same page objects as generate]
 }`;
+
+export function designBibleFor(pack: StylePackId) {
+  const item = stylePack(pack);
+  return `${DESIGN_BIBLE_V1}
+
+Active style pack: ${item.label}.
+Voice: ${item.voice}
+Density: ${item.density}
+Visual grammar: ${item.grammar}
+Paper ${item.paper}, ink ${item.ink}, accent ${item.accent}. Headings ${item.heading}. Body ${item.body}.
+Keep every fact from the prompt, notes, and existing listing. Do not invent nearby places.`;
+}
+
+export function designBibleForStyle(style: StyleLookInput) {
+  return designBibleFor(resolveStylePack(style) ?? "classic");
+}

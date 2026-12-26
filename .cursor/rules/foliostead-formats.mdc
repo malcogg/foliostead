@@ -7,7 +7,7 @@ alwaysApply: true
 
 The Flagship Flipbook draft is the single source of truth. `brochureDocument(draft)` projects title, price, specs, story, highlights, photos, agent, company, and palette. All 8 formats read that projection. An edit updates every format. Do not store a second copy of listing state and do not call a model to switch formats.
 
-Flagship tokens: paper `#FBFAF7`, navy `#101B3A`, gold `#B08D4C`, Fraunces + DM Sans.
+Flagship tokens: paper `#FBFAF7`, navy `#101B3A`, gold `#B08D4C`, Fraunces + DM Sans. Classic and Flagship use that pair. Forma, Gallery, and Heritage use their own pack tokens.
 
 1. Flipbook is the 2-page spread at 1632×1056. Single page is 816×1056 on desktop and a native 390px scroll layout on a phone. Never CSS-scale the letter page down to 390.
 2. Folded formats use the print canvases in `src/lib/format-layouts.ts`, Outside / Inside, 0.125″ bleed, 0.25″ safe margin, and dashed gold creases.

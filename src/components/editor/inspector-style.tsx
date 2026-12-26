@@ -1,22 +1,10 @@
 "use client";
 
-import type { BookDesign } from "@/lib/brochure-designs";
+import { BOOK_DESIGNS, tokensForStyle, type BookDesign } from "@/lib/brochure-designs";
+import type { DraftStyle } from "@/lib/brochure-draft";
 import type { PageLayout } from "@/lib/editor-pages";
+import { pickerPackId, stylePack } from "@/lib/style-packs";
 import { cn } from "@/lib/cn";
-
-const papers: { id: BookDesign; color: string }[] = [
-  { id: "editorial", color: "#FBFAF7" },
-  { id: "minimal", color: "#FFFFFF" },
-  { id: "heritage", color: "#F3EEE4" },
-  { id: "coastal", color: "#F4F7F6" },
-];
-
-const designs: { id: BookDesign; label: string; color: string }[] = [
-  { id: "editorial", label: "Editorial", color: "#B08D4C" },
-  { id: "minimal", label: "Minimal", color: "#101B3A" },
-  { id: "heritage", label: "Heritage", color: "#6B4F2A" },
-  { id: "coastal", label: "Coastal", color: "#2F5D50" },
-];
 
 const accentNames: Record<string, string> = {
   "#B08D4C": "gold",
@@ -24,6 +12,9 @@ const accentNames: Record<string, string> = {
   "#101B3A": "navy",
   "#6B4F2A": "umber",
   "#2F5D50": "green",
+  "#B85D3B": "clay",
+  "#4A5D4E": "forest",
+  "#B5945B": "brass",
 };
 
 function accentLabel(accent: string) {
@@ -76,25 +67,35 @@ const layouts: { id: PageLayout; label: string; art: React.ReactNode }[] = [
 
 export function InspectorStyle({
   design,
+  pack,
   layout,
   chapter,
   paper,
   accent,
+  heading,
+  body,
+  padX,
   onDesign,
   onLayout,
   onEditTheme,
   onPageCss,
 }: {
   design: BookDesign;
+  pack?: DraftStyle["pack"];
   layout: PageLayout;
   chapter: string;
   paper: string;
   accent: string;
+  heading: string;
+  body: string;
+  padX: string;
   onDesign: (design: BookDesign) => void;
   onLayout: (layout: PageLayout) => void;
   onEditTheme: () => void;
   onPageCss: () => void;
 }) {
+  const selected = pickerPackId({ design, pack });
+  const papers = BOOK_DESIGNS.map((item) => ({ id: item.id, color: stylePack(item.id).paper }));
   return (
     <div>
       <div className="flex items-center gap-1.5 py-3 text-[12.5px] font-semibold text-[#F2F2F3]">Page style</div>
@@ -109,7 +110,7 @@ export function InspectorStyle({
                 key={item.id}
                 type="button"
                 aria-label={`${item.id} paper`}
-                className={cn("size-[16px] rounded-[4px] border border-white/15", design === item.id && "shadow-[0_0_0_2px_#111113,0_0_0_3.5px_#F2F2F3]")}
+                className={cn("size-[16px] rounded-[4px] border border-white/15", selected === item.id && "shadow-[0_0_0_2px_#111113,0_0_0_3.5px_#F2F2F3]")}
                 style={{ background: item.color }}
                 onClick={() => onDesign(item.id)}
               />
@@ -131,14 +132,18 @@ export function InspectorStyle({
       <div className="grid min-h-9 grid-cols-[72px_minmax(0,1fr)] items-center gap-2">
         <label className="text-[12.5px] text-[#A1A1A8]">Margins</label>
         <div className="flex h-7 min-w-0 items-center rounded-[7px] border border-white/[0.06] bg-[#1C1C1F] px-2 text-[12.5px]">
-          56<span className="ml-auto text-[11.5px] text-[#7A7A82]">px · sides</span>
+          {padX.replace("px", "")}
+          <span className="ml-auto text-[11.5px] text-[#7A7A82]">px · sides</span>
         </div>
       </div>
       <div className="grid min-h-9 grid-cols-[72px_minmax(0,1fr)] items-center gap-2">
         <label className="text-[12.5px] text-[#A1A1A8]">Typography</label>
         <div className="flex h-7 min-w-0 items-center gap-1.5 overflow-hidden rounded-[7px] border border-white/[0.06] bg-[#1C1C1F] px-2 text-[12.5px]">
-          <span className="font-serif text-[14px]">Fraunces</span>
-          <span className="text-[#7A7A82]">+</span> DM Sans
+          <span className="truncate text-[14px]" style={{ fontFamily: heading }}>
+            {heading.split(",")[0]?.replaceAll('"', "")}
+          </span>
+          <span className="text-[#7A7A82]">+</span>
+          <span className="truncate">{body.split(",")[0]?.replaceAll('"', "")}</span>
         </div>
       </div>
       <div className="grid min-h-9 grid-cols-[72px_minmax(0,1fr)] items-center gap-2">
@@ -172,20 +177,23 @@ export function InspectorStyle({
       <div className="mt-2.5 border-t border-white/[0.06]">
         <div className="py-3 text-[12.5px] font-semibold text-[#F2F2F3]">Design</div>
         <div className="grid grid-cols-2 gap-1.5">
-          {designs.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={cn(
-                "flex h-8 items-center gap-1.5 rounded-[8px] border bg-[#1A1A1D] px-2 text-[12px] text-[#C9C9CE]",
-                design === item.id ? "border-[#F2F2F3] text-white" : "border-white/[0.06]",
-              )}
-              onClick={() => onDesign(item.id)}
-            >
-              <i className="size-3 rounded-full border border-white/20" style={{ background: item.color }} />
-              {item.label}
-            </button>
-          ))}
+          {BOOK_DESIGNS.map((item) => {
+            const tokens = tokensForStyle({ design: item.id, pack: item.id });
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={cn(
+                  "flex h-8 items-center gap-1.5 rounded-[8px] border bg-[#1A1A1D] px-2 text-[12px] text-[#C9C9CE]",
+                  selected === item.id ? "border-[#F2F2F3] text-white" : "border-white/[0.06]",
+                )}
+                onClick={() => onDesign(item.id)}
+              >
+                <i className="size-3 rounded-full border border-white/20" style={{ background: tokens.accent }} />
+                {item.label}
+              </button>
+            );
+          })}
         </div>
       </div>
       <div className="-mx-3.5 mt-3.5 flex items-center justify-between border-t border-white/[0.06] px-3.5 py-2.5 text-[12.5px] text-[#C9C9CE]">

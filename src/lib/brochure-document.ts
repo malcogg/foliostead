@@ -1,4 +1,5 @@
 import type { BrochureDraft } from "./brochure-draft";
+import { tokensForStyle } from "./brochure-designs";
 import { cleanCity, identityName, photoLabel, realFact } from "./brochure-facts";
 import { allowedPhotoSrc, type EditorPage } from "./editor-pages";
 
@@ -39,6 +40,11 @@ export type BrochureDocument = {
   paper: string;
   ink: string;
   accent: string;
+  muted: string;
+  heading: string;
+  body: string;
+  rule: string;
+  dark: string;
 };
 
 function pageText(page: EditorPage | undefined) {
@@ -99,6 +105,7 @@ export function brochureDocument(draft: BrochureDraft, pages: EditorPage[] = dra
     { value: realFact(draft.facts.built), label: "Year built" },
   ].filter((item) => item.value);
   const title = draft.streetAddress.trim() || cover?.heading.text.trim() || "";
+  const tokens = tokensForStyle(draft.style);
   return {
     title,
     city: cleanCity(draft.city) || cover?.headerMid.text.trim() || "",
@@ -131,9 +138,14 @@ export function brochureDocument(draft: BrochureDraft, pages: EditorPage[] = dra
     hoa: realFact(draft.facts.hoa),
     pricePerSqft: realFact(draft.facts.pricePerSqft),
     qrPath: draft.flipSlug ? `/b/${draft.flipSlug}` : "",
-    paper: draft.brand.colors.paper || "#FBFAF7",
-    ink: draft.brand.colors.ink || "#101B3A",
-    accent: draft.brand.colors.accent || "#B08D4C",
+    paper: tokens.paper,
+    ink: tokens.ink || draft.brand.colors.ink || "#101B3A",
+    accent: tokens.accent || draft.brand.colors.accent || "#B08D4C",
+    muted: tokens.small,
+    heading: tokens.heading,
+    body: tokens.body,
+    rule: tokens.rule.replace(/^[0-9.]+px solid /, "") || "#DCD8CC",
+    dark: tokens.dark,
   };
 }
 

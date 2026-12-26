@@ -242,7 +242,8 @@ describe("readStyle", () => {
   it("defaults missing format and design so existing books stay flipbooks", () => {
     const style = readStyle({});
     expect(style.format).toBe("flipbook");
-    expect(style.design).toBe("editorial");
+    expect(style.design).toBe("classic");
+    expect(style.pack).toBe("classic");
   });
 
   it("keeps a stored fold format and design", () => {

@@ -3,7 +3,7 @@ import { FlagshipPage } from "@/components/brochure/flagship-page";
 import { renderFlagshipHtml } from "./render-flagship-html";
 import type { BrochureDraft } from "./brochure-draft";
 import { readableOn } from "./brochure-contrast";
-import { designTokens } from "./brochure-designs";
+import { tokensForStyle } from "./brochure-designs";
 import { cleanCity, identityName, realFact } from "./brochure-facts";
 import { isFoldFormat, readBookFormat } from "./brochure-formats";
 import { FLAGSHIP_PAGE_CSS } from "./flagship-css";
@@ -230,7 +230,7 @@ function headHtml(book: LiveBook, extraCss: string) {
     ? `${escapeHtml(draft.streetAddress.trim())} — Foliostead`
     : "Foliostead";
   const accent = escapeHtml(draft.brand.colors.accent);
-  const tokens = designTokens(draft.style.design);
+  const tokens = tokensForStyle(draft.style);
   const small = escapeHtml(readableOn(tokens.small, tokens.paper));
   const body = escapeHtml(readableOn("#2b3350", tokens.paper));
   const designCss = `.pg:not(.dark),.pg[data-design]:not(.dark){background:${tokens.paper}}.pg-heading{font-family:${tokens.heading}}.pg-body{font-family:${tokens.body};color:${body}}.pg-foot b,.pg-stat-value{font-family:${tokens.heading}}.pg-head{letter-spacing:${tokens.tracking}}.pg:not(.dark) .pg-head,.pg:not(.dark) .pg-foot,.pg:not(.dark) .pg-stat-label{color:${small}}`;
@@ -300,6 +300,18 @@ document.querySelectorAll('.back-qr').forEach(card=>{
   if(!window.folioQr)return;
   const box=card.querySelector('div');
   if(box)box.innerHTML=window.folioQr.svg(location.href);
+});
+document.querySelectorAll('[data-vellum-toggle]').forEach(btn=>{
+  btn.addEventListener('pointerdown',e=>e.stopPropagation());
+  btn.addEventListener('pointerup',e=>e.stopPropagation());
+  btn.addEventListener('click',e=>{
+    e.stopPropagation();
+    const stage=btn.closest('.vellum-stage');
+    const sheet=stage&&stage.querySelector('[data-vellum-sheet]');
+    if(!sheet)return;
+    const peeled=sheet.classList.toggle('peeled');
+    btn.textContent=peeled?'Lower map':'Peel / Lift';
+  });
 });
 `;
 

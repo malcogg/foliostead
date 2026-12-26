@@ -1,22 +1,26 @@
 "use client";
 
 import { FoldIcon } from "@/components/ui/fold-icon";
-import { BOOK_DESIGNS, designTokens, type BookDesign } from "@/lib/brochure-designs";
+import { BOOK_DESIGNS, tokensForStyle, type BookDesign } from "@/lib/brochure-designs";
+import { pickerPackId } from "@/lib/style-packs";
 import { BOOK_FORMATS, type BookFormat } from "@/lib/brochure-formats";
 import { cn } from "@/lib/cn";
 
 export function FormatPicker({
   format,
   design,
+  pack,
   onFormat,
   onDesign,
 }: {
   format: BookFormat;
   design: BookDesign;
+  pack?: BookDesign;
   onFormat: (format: BookFormat) => void;
   onDesign: (design: BookDesign) => void;
 }) {
   const selected = BOOK_FORMATS.find((item) => item.id === format) ?? BOOK_FORMATS[0];
+  const selectedPack = pickerPackId({ design, pack });
   return (
     <div className="flex flex-col gap-5">
       <div>
@@ -43,7 +47,7 @@ export function FormatPicker({
         <h3 className="font-serif text-[19px] font-[450]">Design</h3>
         <div className="mt-3 grid grid-cols-2 gap-2">
           {BOOK_DESIGNS.map((item) => {
-            const tokens = designTokens(item.id);
+            const tokens = tokensForStyle({ design: item.id, pack: item.id });
             return (
               <button
                 key={item.id}
@@ -51,7 +55,7 @@ export function FormatPicker({
                 onClick={() => onDesign(item.id)}
                 className={cn(
                   "rounded-[14px] border p-2 text-left",
-                  design === item.id ? "border-ink" : "border-line-strong",
+                  selectedPack === item.id ? "border-ink" : "border-line-strong",
                 )}
               >
                 <span
