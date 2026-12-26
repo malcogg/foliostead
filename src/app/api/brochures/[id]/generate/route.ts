@@ -4,6 +4,7 @@ import { brochureJson, brochureUser } from "@/lib/brochure-route";
 import { getSql } from "@/lib/db";
 import { folioCallerUnlimited } from "@/lib/folio-caller";
 import { claimFolioSlot } from "@/lib/folio-rate-limit";
+import { sanitizePromptForFolio } from "@/lib/sanitize-pasted-source";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -17,7 +18,7 @@ export async function POST(request: Request, context: RouteContext) {
   let prompt = "";
   try {
     const body = (await request.json()) as { prompt?: unknown };
-    if (typeof body.prompt === "string") prompt = body.prompt.slice(0, 4000);
+    if (typeof body.prompt === "string") prompt = sanitizePromptForFolio(body.prompt, 4000);
   } catch {
     prompt = "";
   }

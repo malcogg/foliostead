@@ -234,7 +234,7 @@ function headHtml(book: LiveBook, extraCss: string) {
   const small = escapeHtml(readableOn(tokens.small, tokens.paper));
   const body = escapeHtml(readableOn("#2b3350", tokens.paper));
   const designCss = `.pg:not(.dark),.pg[data-design]:not(.dark){background:${tokens.paper}}.pg-heading{font-family:${tokens.heading}}.pg-body{font-family:${tokens.body};color:${body}}.pg-foot b,.pg-stat-value{font-family:${tokens.heading}}.pg-head{letter-spacing:${tokens.tracking}}.pg:not(.dark) .pg-head,.pg:not(.dark) .pg-foot,.pg:not(.dark) .pg-stat-label{color:${small}}`;
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><title>${title}</title>${jsonLdHtml(book)}<style>:root{--accent:${accent};--paper:${tokens.paper}}${PAGE_CSS}${FLAGSHIP_PAGE_CSS}${designCss}${PREMIUM_CSS}${extraCss}</style><link rel="stylesheet" href="/assets/viewer-chrome.css"></head>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><title>${title}</title>${jsonLdHtml(book)}<style>:root{--accent:${accent};--paper:${tokens.paper}}${PAGE_CSS}${FLAGSHIP_PAGE_CSS}${designCss}${PREMIUM_CSS}${extraCss}</style><link rel="stylesheet" href="/assets/viewer-chrome.css"></head>`;
 }
 
 const TURN_JS = `

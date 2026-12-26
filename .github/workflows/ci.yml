@@ -51,7 +51,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run build
-      - run: npx playwright test e2e/click-crawl.spec.ts e2e/smoke.spec.ts e2e/kit.spec.ts e2e/route-coverage.spec.ts e2e/redirects.spec.ts e2e/interactions/editor.spec.ts e2e/interactions/formats.spec.ts e2e/interactions/intake.spec.ts e2e/interactions/toast.spec.ts e2e/interactions/site-leads.spec.ts e2e/interactions/theme.spec.ts e2e/interactions/studio-contrast.spec.ts e2e/brochure-matrix.spec.ts
+      - run: npx playwright test e2e/click-crawl.spec.ts e2e/smoke.spec.ts e2e/kit.spec.ts e2e/route-coverage.spec.ts e2e/redirects.spec.ts e2e/interactions/editor.spec.ts e2e/interactions/formats.spec.ts e2e/interactions/intake.spec.ts e2e/interactions/toast.spec.ts e2e/interactions/site-leads.spec.ts e2e/interactions/theme.spec.ts e2e/interactions/studio-contrast.spec.ts e2e/interactions/mobile-viewer.spec.ts e2e/brochure-matrix.spec.ts
       - uses: actions/upload-artifact@v4
         if: always()
         with:

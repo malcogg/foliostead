@@ -13,6 +13,7 @@ import { emptyFacts, LOCAL_DRAFT_ID, type BrochureDraft } from "@/lib/brochure-d
 import { cn } from "@/lib/cn";
 import type { ImportReview } from "@/lib/firecrawl-parse";
 import { uploadBrochurePhoto } from "@/lib/photo-upload-client";
+import { sanitizePastedSource } from "@/lib/sanitize-pasted-source";
 import { isBlockedSource, readHttpUrl } from "@/lib/source-blocklist";
 import { writeLocalDraft } from "./draft-client";
 import { IntakeHint } from "./hint";
@@ -218,7 +219,8 @@ export function SourceStart({
         await importAndOpen(parsed);
         return;
       }
-      await createManual(streetFromPrompt(value), value, photos.length ? "upload" : "manual");
+      const notes = sanitizePastedSource(value);
+      await createManual(streetFromPrompt(notes), notes, photos.length ? "upload" : "manual");
     } finally {
       setBusy(false);
     }

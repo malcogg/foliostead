@@ -289,7 +289,9 @@
     return wrap;
   }
 
+  var phone = window.matchMedia("(max-width:768px)");
   document.querySelectorAll(".ctrl").forEach(function (bar) {
+    if (phone.matches && bar.classList.contains("mob")) return;
     if (!bar.querySelector(".vtools")) bar.appendChild(tools());
   });
 
@@ -362,4 +364,250 @@
   }
   next.addEventListener("click", after);
   prev.addEventListener("click", after);
+})();
+
+(function () {
+  var phone = window.matchMedia("(max-width:768px)");
+  if (!phone.matches) return;
+  var bar = document.querySelector(".ctrl.mob");
+  if (!bar) return;
+
+  var pdf = bar.querySelector("a[download]") || document.querySelector("a[download]");
+  var pdfHref = pdf ? pdf.getAttribute("href") : "";
+  var pdfName = pdf ? pdf.getAttribute("download") || "" : "";
+  var shareUrl = location.origin + location.pathname;
+  if (document.body.dataset.theater === "1") document.body.classList.add("vm-theater");
+
+  function pageNodes() {
+    var fits = Array.prototype.slice.call(document.querySelectorAll(".reader .fit"));
+    if (fits.length) return fits;
+    return Array.prototype.slice.call(document.querySelectorAll(".reader img")).filter(function (img) {
+      return !img.closest(".i360");
+    });
+  }
+  function pageLabel(node, index) {
+    var heading = node.querySelector && node.querySelector(".pg-heading, h1, h2, .pg-head");
+    var text = heading ? (heading.textContent || "").trim() : "";
+    if (!text && node.getAttribute) text = (node.getAttribute("alt") || "").trim();
+    return text || "Page " + (index + 1);
+  }
+
+  bar.className = "ctrl mob vm-pill";
+  bar.setAttribute("role", "navigation");
+  bar.setAttribute("aria-label", "Brochure controls");
+  bar.innerHTML = "";
+
+  var prev = document.createElement("button");
+  prev.type = "button";
+  prev.className = "vm-nav";
+  prev.setAttribute("aria-label", "Previous page");
+  prev.textContent = "‹";
+  var count = document.createElement("span");
+  count.className = "vm-count";
+  count.setAttribute("aria-live", "polite");
+  var chaptersBtn = document.createElement("button");
+  chaptersBtn.type = "button";
+  chaptersBtn.className = "vm-chapters";
+  chaptersBtn.setAttribute("aria-haspopup", "dialog");
+  chaptersBtn.textContent = "Chapters";
+  var more = document.createElement("button");
+  more.type = "button";
+  more.className = "vm-more";
+  more.setAttribute("aria-label", "Brochure tools");
+  more.setAttribute("aria-haspopup", "dialog");
+  more.textContent = "•••";
+  var next = document.createElement("button");
+  next.type = "button";
+  next.className = "vm-nav";
+  next.setAttribute("aria-label", "Next page");
+  next.textContent = "›";
+  bar.appendChild(prev);
+  bar.appendChild(count);
+  bar.appendChild(chaptersBtn);
+  bar.appendChild(more);
+  bar.appendChild(next);
+
+  var scrim = document.createElement("div");
+  scrim.className = "vm-scrim";
+  var chapSheet = document.createElement("section");
+  chapSheet.className = "vm-sheet";
+  chapSheet.id = "vmChapters";
+  chapSheet.setAttribute("role", "dialog");
+  chapSheet.setAttribute("aria-label", "Chapters and pages");
+  chapSheet.setAttribute("aria-hidden", "true");
+  chapSheet.innerHTML = '<div class="vm-grab"></div><h3>Chapters</h3><div class="vm-chaplist"></div>';
+  var toolsSheet = document.createElement("section");
+  toolsSheet.className = "vm-sheet";
+  toolsSheet.id = "vmTools";
+  toolsSheet.setAttribute("role", "dialog");
+  toolsSheet.setAttribute("aria-label", "Brochure tools");
+  toolsSheet.setAttribute("aria-hidden", "true");
+  toolsSheet.innerHTML = '<div class="vm-grab"></div><h3>Brochure tools</h3><div class="vm-tools"></div>';
+  document.body.appendChild(scrim);
+  document.body.appendChild(chapSheet);
+  document.body.appendChild(toolsSheet);
+
+  var current = 0;
+  var hideTimer = 0;
+  var lastY = window.scrollY || 0;
+
+  function pages() {
+    return pageNodes();
+  }
+  function setCurrent(index) {
+    var list = pages();
+    current = Math.max(0, Math.min(list.length - 1, index));
+    count.textContent = "Page " + (list.length ? current + 1 : 0) + " / " + list.length;
+    prev.disabled = current <= 0;
+    next.disabled = current >= list.length - 1;
+    chapSheet.querySelectorAll("[data-go]").forEach(function (btn) {
+      btn.setAttribute("aria-current", btn.getAttribute("data-go") === String(current) ? "true" : "false");
+    });
+  }
+  function goTo(index) {
+    var list = pages();
+    var node = list[index];
+    if (!node) return;
+    var top = node.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - 12;
+    window.scrollTo(0, Math.max(0, top));
+    setCurrent(index);
+    showPill();
+  }
+  function detectCurrent() {
+    var list = pages();
+    var mid = (window.scrollY || 0) + window.innerHeight * 0.42;
+    var best = 0;
+    list.forEach(function (node, i) {
+      var top = node.getBoundingClientRect().top + (window.scrollY || 0);
+      if (top <= mid) best = i;
+    });
+    if (best !== current) setCurrent(best);
+  }
+  function showPill() {
+    bar.classList.remove("is-hidden");
+  }
+  function hidePill() {
+    if (chapSheet.classList.contains("is-on") || toolsSheet.classList.contains("is-on")) return;
+    bar.classList.add("is-hidden");
+  }
+  function closeSheets() {
+    chapSheet.classList.remove("is-on");
+    toolsSheet.classList.remove("is-on");
+    chapSheet.setAttribute("aria-hidden", "true");
+    toolsSheet.setAttribute("aria-hidden", "true");
+    scrim.classList.remove("is-on");
+  }
+  function openSheet(sheet) {
+    closeSheets();
+    showPill();
+    sheet.classList.add("is-on");
+    sheet.setAttribute("aria-hidden", "false");
+    scrim.classList.add("is-on");
+  }
+
+  var chapList = chapSheet.querySelector(".vm-chaplist");
+  pages().forEach(function (node, i) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.setAttribute("data-go", String(i));
+    btn.innerHTML = '<span class="k">' + (i + 1) + "</span><span>" + pageLabel(node, i).replace(/</g, "") + "</span>";
+    btn.addEventListener("click", function () {
+      closeSheets();
+      goTo(i);
+    });
+    chapList.appendChild(btn);
+  });
+
+  var toolsGrid = toolsSheet.querySelector(".vm-tools");
+  if (pdfHref) {
+    var pdfLink = document.createElement("a");
+    pdfLink.href = pdfHref;
+    pdfLink.setAttribute("download", pdfName || "");
+    pdfLink.className = "vpdf";
+    pdfLink.textContent = "Download PDF";
+    pdfLink.setAttribute("aria-label", pdf && pdf.getAttribute("aria-label") ? pdf.getAttribute("aria-label") : "Download PDF");
+    toolsGrid.appendChild(pdfLink);
+  }
+  var shareBtn = document.createElement("button");
+  shareBtn.type = "button";
+  shareBtn.textContent = "Share link";
+  shareBtn.addEventListener("click", function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(shareUrl);
+    shareBtn.textContent = "Copied";
+    setTimeout(function () {
+      shareBtn.textContent = "Share link";
+    }, 1400);
+  });
+  toolsGrid.appendChild(shareBtn);
+  var themeBtn = document.createElement("button");
+  themeBtn.type = "button";
+  function themeLabel() {
+    themeBtn.textContent = document.body.classList.contains("vm-theater") ? "Light theater" : "Dark theater";
+  }
+  themeLabel();
+  themeBtn.addEventListener("click", function () {
+    var dark = !document.body.classList.contains("vm-theater");
+    document.body.classList.toggle("vm-theater", dark);
+    document.body.dataset.theater = dark ? "1" : "0";
+    themeLabel();
+  });
+  toolsGrid.appendChild(themeBtn);
+  var contactBtn = document.createElement("button");
+  contactBtn.type = "button";
+  contactBtn.textContent = "Contact / Request info";
+  contactBtn.addEventListener("click", function () {
+    closeSheets();
+    var fab = document.getElementById("leadFab");
+    if (fab) {
+      fab.click();
+      return;
+    }
+    var who = document.querySelector(".who-btn");
+    if (who) who.click();
+  });
+  toolsGrid.appendChild(contactBtn);
+
+  var deskTools = document.querySelector(".ctrl.desk .vtools");
+  if (deskTools) toolsSheet.appendChild(deskTools);
+
+  prev.addEventListener("click", function () {
+    goTo(current - 1);
+  });
+  next.addEventListener("click", function () {
+    goTo(current + 1);
+  });
+  chaptersBtn.addEventListener("click", function () {
+    openSheet(chapSheet);
+  });
+  more.addEventListener("click", function () {
+    openSheet(toolsSheet);
+  });
+  scrim.addEventListener("click", closeSheets);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeSheets();
+  });
+  var reader = document.querySelector(".reader");
+  if (reader) {
+    reader.addEventListener("click", function () {
+      if (bar.classList.contains("is-hidden")) showPill();
+    });
+  }
+  window.addEventListener(
+    "scroll",
+    function () {
+      var y = window.scrollY || 0;
+      var dy = y - lastY;
+      if (Math.abs(dy) > 8) {
+        if (dy > 0 && y > 48) hidePill();
+        else showPill();
+        lastY = y;
+      }
+      detectCurrent();
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(showPill, 1400);
+    },
+    { passive: true },
+  );
+
+  setCurrent(0);
 })();

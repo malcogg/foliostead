@@ -4,6 +4,7 @@ import { getSql } from "@/lib/db";
 import { resolveEditorPages } from "@/lib/editor-pages";
 import { folioCallerUnlimited } from "@/lib/folio-caller";
 import { editFolioBrochure } from "@/lib/folio-edit";
+import { sanitizePromptForFolio } from "@/lib/sanitize-pasted-source";
 import {
   bumpFolioEditCount,
   claimFolioSlot,
@@ -25,7 +26,7 @@ export async function POST(request: Request, context: RouteContext) {
   let pageIndex = 0;
   try {
     const body = (await request.json()) as { prompt?: unknown; pageIndex?: unknown };
-    if (typeof body.prompt === "string") prompt = body.prompt.trim().slice(0, 2000);
+    if (typeof body.prompt === "string") prompt = sanitizePromptForFolio(body.prompt, 2000);
     if (typeof body.pageIndex === "number" && Number.isFinite(body.pageIndex)) pageIndex = Math.max(0, Math.trunc(body.pageIndex));
   } catch {
     return brochureJson({ ok: false, error: "bad_request" }, 400);

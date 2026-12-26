@@ -4,6 +4,7 @@ import { ArrowUp, Clock, Paperclip, Sparkles, X } from "lucide-react";
 import { useState } from "react";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useToast } from "@/components/ui/toast";
+import { sanitizePastedSource } from "@/lib/sanitize-pasted-source";
 
 const suggestions = ["Tighten residence headline", "Add Nearby Places spread", "Switch right page to 2-up gallery"];
 
@@ -106,7 +107,7 @@ export function AskFolioPanel({
         className="shrink-0 border-t border-[var(--border-subtle)] px-3 pb-3 pt-2.5"
         onSubmit={(event) => {
           event.preventDefault();
-          const next = prompt.trim();
+          const next = sanitizePastedSource(prompt).trim();
           if (!next) {
             toast("Write a Folio request first.");
             return;

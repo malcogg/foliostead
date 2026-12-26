@@ -9,6 +9,7 @@ import {
   type PageLayout,
 } from "./editor-pages";
 import { factsFromPrompt, lockFacts } from "./folio-facts";
+import { sanitizePastedSource } from "./sanitize-pasted-source";
 import { xaiChatJson, xaiConfigured } from "./xai";
 
 const GENERATE_LAYOUTS = new Set<PageLayout>([
@@ -153,12 +154,13 @@ export function pagesFromFolioJson(draft: BrochureDraft, payload: unknown): Edit
 }
 
 export async function generateFolioBook(draft: BrochureDraft, prompt: string): Promise<{ draft: BrochureDraft; pages: EditorPage[]; source: "grok" | "fallback" }> {
-  const seeded = factsFromPrompt(prompt, draft.facts, draft.price);
+  const source = sanitizePastedSource(prompt);
+  const seeded = factsFromPrompt(source, draft.facts, draft.price);
   const working: BrochureDraft = {
     ...draft,
     price: seeded.price,
     facts: seeded.facts,
-    streetAddress: draft.streetAddress.trim() || prompt.trim().slice(0, 180) || draft.streetAddress,
+    streetAddress: draft.streetAddress.trim() || source.trim().slice(0, 180) || draft.streetAddress,
   };
   const fallbackPages = pagesFromDraft(working);
   if (!xaiConfigured()) return { draft: working, pages: fallbackPages, source: "fallback" };
@@ -170,7 +172,7 @@ export async function generateFolioBook(draft: BrochureDraft, prompt: string): P
       role: "user",
       content: JSON.stringify({
         task: "generate",
-        prompt,
+        prompt: source,
         streetAddress: working.streetAddress,
         city: working.city,
         price: working.price,
@@ -181,7 +183,7 @@ export async function generateFolioBook(draft: BrochureDraft, prompt: string): P
   ]);
   if (!result.ok) return { draft: working, pages: fallbackPages, source: "fallback" };
   const locked = lockFacts({
-    prompt,
+    prompt: source,
     current: working.facts,
     price: working.price,
     streetAddress: working.streetAddress,

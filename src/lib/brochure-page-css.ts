@@ -19,8 +19,8 @@ body{font-family:Inter,-apple-system,"Segoe UI",sans-serif;background:#ECEBE7;co
 .ctrl .arrow{width:44px;padding:0;justify-content:center}
 .count{font:500 13px Inter,sans-serif;color:#3D4454;min-width:60px;text-align:center}
 .reader{display:none}
-@media (max-width:760px){.stage,.ctrl.desk{display:none}.reader{display:flex;flex-direction:column;align-items:center;gap:16px;padding:12px 16px 108px;overflow-x:hidden}.reader .fit{width:100%;max-width:390px;aspect-ratio:816/1056;overflow:hidden;border-radius:12px;box-shadow:0 10px 30px -14px rgba(0,0,0,.4);background:#fff}.reader .pg{margin:0;width:816px;height:1056px}.reader .pg .hd,.reader .pg .ft{left:40px;right:40px}.ctrl.mob{position:fixed;left:0;right:0;bottom:0;background:rgba(236,235,231,.92);backdrop-filter:blur(10px);padding:12px;z-index:15}}
-@media (min-width:761px){.ctrl.mob{display:none}}
+@media (max-width:768px){.stage,.ctrl.desk{display:none}.reader{display:flex;flex-direction:column;align-items:center;gap:16px;padding:12px 16px 108px;overflow-x:hidden}.reader .fit{width:100%;max-width:390px;aspect-ratio:816/1056;overflow:hidden;border-radius:12px;box-shadow:0 10px 30px -14px rgba(0,0,0,.4);background:#fff}.reader .pg{margin:0;width:816px;height:1056px}.reader .pg .hd,.reader .pg .ft{left:40px;right:40px}.ctrl.mob{position:fixed;left:0;right:0;bottom:0;background:rgba(236,235,231,.92);backdrop-filter:blur(10px);padding:12px;z-index:15}}
+@media (min-width:769px){.ctrl.mob{display:none}}
 .fold-stage{display:flex;justify-content:center;padding:12px 20px 0;perspective:2200px;overflow-x:hidden}
 .fold{display:flex;transform-style:preserve-3d;align-items:stretch;justify-content:center}
 .fold .panel{flex:1 1 0;position:relative;transform-style:preserve-3d;backface-visibility:hidden;transition:transform .85s cubic-bezier(.3,.1,.2,1);background:#FAF8F3;box-shadow:0 18px 40px -22px rgba(0,0,0,.4);overflow:hidden;aspect-ratio:816/1056}
@@ -49,7 +49,7 @@ body{font-family:Inter,-apple-system,"Segoe UI",sans-serif;background:#ECEBE7;co
 .fold.french:not(.open) .panel:nth-child(3){transform:rotateX(-10deg) translateZ(-16px);z-index:4}
 .fold.french:not(.open) .panel:nth-child(4){transform:rotateX(-10deg) rotateY(-8deg) translateZ(-24px);z-index:2}
 .fold[hidden]{display:none!important}
-@media (max-width:760px){.fold-stage,.ctrl.fold-desk{display:none}}
+@media (max-width:768px){.fold-stage,.ctrl.fold-desk{display:none}}
 .format-stage{display:flex;justify-content:center;align-items:center;min-height:calc(100vh - 140px);padding:16px;overflow:hidden}
 .format-fit{position:relative;overflow:hidden}
 .format-sheet{transform-origin:top left}
