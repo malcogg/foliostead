@@ -45,8 +45,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <ClerkProvider
             signInUrl="/sign-in"
             signUpUrl="/sign-up"
-            signInFallbackRedirectUrl="/app/brochures"
-            signUpFallbackRedirectUrl="/app/brochures"
+            signInFallbackRedirectUrl="/app"
+            signUpFallbackRedirectUrl="/app"
             afterSignOutUrl="/"
           >
             {children}

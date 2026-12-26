@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Stripe from "stripe";
-import { formatCredits, grantCredits, readCreditAccount } from "./credits";
+import { formatCredits, grantCredits, readCreditAccount, spendPublishCredits } from "./credits";
+import { emailHasUnlimitedCredits } from "./unlimited-credits";
 import type { Sql } from "./db";
 import {
   appOrigin,
@@ -41,8 +42,22 @@ const paid = {
 function memoryCredits() {
   const ledger = new Map<string, { userId: string; usd: number; credits: number }>();
   const balances = new Map<string, number>();
+  const spends = new Map<string, { userId: string; brochureId: string; credits: number }>();
   const sql: Sql = async (strings, ...values) => {
     const text = strings.join(" ").replace(/\s+/g, " ").trim().toLowerCase();
+    if (text.includes("already_paid")) {
+      const userId = String(values[0]);
+      const brochureId = String(values.find((value) => /^[0-9a-f-]{36}$/i.test(String(value))) ?? "");
+      const granted = [...ledger.values()].filter((row) => row.userId === userId).reduce((sum, row) => sum + row.credits, 0);
+      const spent = [...spends.values()].filter((row) => row.userId === userId).reduce((sum, row) => sum + row.credits, 0);
+      const available = granted - spent;
+      const already = spends.has(`${brochureId}:publish`);
+      if (already) return [{ already_paid: true, charged: false, available }];
+      if (available < 1000) return [{ already_paid: false, charged: false, available }];
+      spends.set(`${brochureId}:publish`, { userId, brochureId, credits: 1000 });
+      balances.set(userId, available - 1000);
+      return [{ already_paid: false, charged: true, available }];
+    }
     if (text.includes("insert into credit_ledger")) {
       const userId = String(values[0]);
       const sessionId = String(values[1]);
@@ -53,9 +68,46 @@ function memoryCredits() {
       balances.set(userId, (balances.get(userId) ?? 0) + credits);
       return [{ clerk_user_id: userId }];
     }
+    if (text.includes("insert into credit_balance") && text.includes("on conflict") && text.includes("updated_at = now()")) {
+      const userId = String(values[0]);
+      if (!balances.has(userId)) balances.set(userId, 0);
+      return [{ clerk_user_id: userId }];
+    }
+    if (text.includes("from credit_spend") && text.includes("brochure_id")) {
+      const userId = String(values[0]);
+      const brochureId = String(values[1]);
+      return [...spends.values()].filter((row) => row.userId === userId && row.brochureId === brochureId).map(() => ({ ok: 1 }));
+    }
+    if (text.includes("insert into credit_spend")) {
+      const userId = String(values[0]);
+      const brochureId = String(values[1]);
+      const credits = Number(values[2]);
+      const key = `${brochureId}:publish`;
+      if (spends.has(key)) return [];
+      spends.set(key, { userId, brochureId, credits });
+      return [{ credits }];
+    }
+    if (text.includes("update credit_balance")) {
+      return [];
+    }
+    if (text.includes("from credit_ledger") && text.includes("sum(credits)")) {
+      const userId = String(values[0]);
+      const granted = [...ledger.values()].filter((row) => row.userId === userId).reduce((sum, row) => sum + row.credits, 0);
+      const spent = [...spends.values()].filter((row) => row.userId === userId).reduce((sum, row) => sum + row.credits, 0);
+      return [{ credits: granted - spent }];
+    }
     if (text.includes("from credit_balance")) {
       const credits = balances.get(String(values[0]));
       return credits === undefined ? [] : [{ credits }];
+    }
+    if (text.includes("from credit_spend")) {
+      return [...spends.values()]
+        .filter((row) => row.userId === String(values[0]))
+        .map((row) => ({
+          brochure_id: row.brochureId,
+          credits: row.credits,
+          created_at: "2026-12-18T16:00:00.000Z",
+        }));
     }
     if (text.includes("from credit_ledger")) {
       return [...ledger.entries()]
@@ -69,7 +121,7 @@ function memoryCredits() {
     }
     throw new Error(text);
   };
-  return { sql, balances };
+  return { sql, balances, spends };
 }
 
 describe("credit packs", () => {
@@ -122,6 +174,21 @@ describe("credit packs", () => {
     ]);
   });
 
+  it("subtracts publish spends from ledger grants and refuses a second charge", async () => {
+    const decision = grantDecision(paid);
+    expect(decision.ok).toBe(true);
+    if (!decision.ok) return;
+    const memory = memoryCredits();
+    expect(await grantCredits(memory.sql, decision)).toBe("inserted");
+    const brochureId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+    expect(await spendPublishCredits(memory.sql, "user_1", brochureId)).toBe("charged");
+    expect(await spendPublishCredits(memory.sql, "user_1", brochureId)).toBe("already");
+    expect((await readCreditAccount(memory.sql, "user_1")).credits).toBe(0);
+    expect(await spendPublishCredits(memory.sql, "user_1", "cccccccc-cccc-4ccc-8ccc-cccccccccccc")).toBe("insufficient");
+    expect(emailHasUnlimitedCredits("Owner@Example.com", "owner@example.com, other@example.com")).toBe(true);
+    expect(emailHasUnlimitedCredits("guest@example.com", "owner@example.com")).toBe(false);
+  });
+
   it("pins checkout return urls to the production origin", () => {
     const previous = process.env.APP_URL;
     try {
@@ -145,6 +212,9 @@ describe("credit packs", () => {
       const live = checkoutSessionParams(pack, "user_1", appOrigin());
       expect(live.success_url.startsWith("https://www.foliostead.app/app/billing?checkout=success")).toBe(true);
       expect(live.cancel_url).toBe("https://www.foliostead.app/app/billing?checkout=cancel");
+      const editor = checkoutSessionParams(pack, "user_1", appOrigin(), "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb");
+      expect(editor.success_url).toContain("/app/brochures/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/edit?checkout=success");
+      expect(editor.metadata.brochureId).toBe("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb");
     } finally {
       if (previous === undefined) delete process.env.APP_URL;
       else process.env.APP_URL = previous;

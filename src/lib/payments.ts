@@ -9,7 +9,7 @@ export type PaidSession = {
   currency?: string | null;
   amount_total?: number | null;
   client_reference_id?: string | null;
-  metadata?: { clerkUserId?: string; packUsd?: string; credits?: string } | null;
+  metadata?: { clerkUserId?: string; packUsd?: string; credits?: string; brochureId?: string } | null;
 };
 
 export type Grant =
@@ -62,17 +62,31 @@ export function checkoutLineItem(pack: Pack): Stripe.Checkout.SessionCreateParam
   };
 }
 
-export function checkoutSessionParams(pack: Pack, clerkUserId: string, origin: string) {
+const DRAFT_UUID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export function readCheckoutBrochureId(body: unknown): string | null {
+  if (!body || typeof body !== "object") return null;
+  const brochureId = (body as { brochureId?: unknown }).brochureId;
+  if (typeof brochureId !== "string" || !DRAFT_UUID.test(brochureId)) return null;
+  return brochureId;
+}
+
+export function checkoutSessionParams(pack: Pack, clerkUserId: string, origin: string, brochureId?: string | null) {
+  const editor = brochureId && DRAFT_UUID.test(brochureId) ? `/app/brochures/${brochureId}/edit` : null;
   return {
     mode: "payment" as const,
     line_items: [checkoutLineItem(pack)],
-    success_url: `${origin}/app/billing?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${origin}/app/billing?checkout=cancel`,
+    success_url: editor
+      ? `${origin}${editor}?checkout=success&session_id={CHECKOUT_SESSION_ID}`
+      : `${origin}/app/billing?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: editor ? `${origin}${editor}?checkout=cancel` : `${origin}/app/billing?checkout=cancel`,
     client_reference_id: clerkUserId,
     metadata: {
       clerkUserId,
       packUsd: String(pack.usd),
       credits: String(pack.cr),
+      ...(editor && brochureId ? { brochureId } : {}),
     },
   };
 }

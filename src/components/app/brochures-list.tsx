@@ -335,6 +335,7 @@ export function BrochuresList({ books = sampleBooks }: { books?: BrochureCard[] 
         live={shareBook?.status === "live" && Boolean(shareUrl)}
         url={shareUrl}
         persist={Boolean(shareBook?.flipSlug)}
+        brochureId={shareBook?.id}
       />
       <Sheet
         open={Boolean(pendingDelete)}

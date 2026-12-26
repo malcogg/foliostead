@@ -9,6 +9,8 @@ ${FLAGSHIP_FONT_CSS}
 .bp,.pg{position:relative;display:block;width:816px;height:1056px;overflow:hidden;padding:0;background:var(--bpaper,#FBFAF7);color:var(--bink,#101B3A);font-family:var(--bt,"DM Sans",system-ui,sans-serif);font-size:13px;line-height:1.5}
 .bp .abs,.pg .abs{position:absolute}
 .bp img,.pg img{display:block;width:100%;height:100%;object-fit:cover}
+.pg[data-photo-motion="1"] .ph img,.bp[data-photo-motion="1"] .ph img{animation:folio-ken 18s ease-in-out infinite alternate}
+@keyframes folio-ken{from{transform:scale(1)}to{transform:scale(1.04)}}
 .bp .ph,.pg .ph{position:absolute;overflow:hidden;border-radius:6px;background:#d9d6ce}
 .bp .ph figcaption,.pg .ph figcaption,.bp .cap,.pg .cap{position:absolute;left:0;right:0;bottom:0;padding:18px 12px 8px;font-size:10.5px;letter-spacing:.04em;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55))}
 .bp .eb,.pg .eb,.pg-kicker{font:600 11px/1 var(--bt,"DM Sans",system-ui,sans-serif);letter-spacing:.17em;text-transform:uppercase;color:var(--baccent,#B08D4C)}

@@ -8,6 +8,7 @@ import { Providers } from "@/components/ui/providers";
 import { formatCredits, readCreditAccount } from "@/lib/credits";
 import { getSql } from "@/lib/db";
 import { clerkConfigured } from "@/lib/payments";
+import { listBrochures } from "@/lib/tenant";
 
 export const metadata: Metadata = {
   title: "Dashboard · Foliostead",
@@ -19,7 +20,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     return (
       <Providers>
         <Suspense fallback={<div className="min-h-screen bg-paper" />}>
-          <AppShell>{children}</AppShell>
+          <AppShell hasPublished>{children}</AppShell>
         </Suspense>
       </Providers>
     );
@@ -37,6 +38,7 @@ async function SignedInShell({ children }: { children: React.ReactNode }) {
   const { userId } = await auth();
   if (!userId) redirect("/sign-in");
   let creditLabel = formatCredits(0).label;
+  let hasPublished = false;
   const sql = getSql();
   if (sql) {
     try {
@@ -44,9 +46,14 @@ async function SignedInShell({ children }: { children: React.ReactNode }) {
     } catch {
       creditLabel = formatCredits(0).label;
     }
+    try {
+      hasPublished = (await listBrochures(sql, userId)).some((book) => book.status === "live");
+    } catch {
+      hasPublished = false;
+    }
   }
   return (
-    <AppShell creditLabel={creditLabel} account={<AccountButton />} mobileAccount={<AccountButton />}>
+    <AppShell creditLabel={creditLabel} hasPublished={hasPublished} account={<AccountButton />} mobileAccount={<AccountButton />}>
       {children}
     </AppShell>
   );

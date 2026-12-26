@@ -7,8 +7,10 @@ test("editor interactions", async ({ page }, info) => {
   if (info.project.name === "desktop") {
     await expect(page.locator("aside.fs-side")).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Dashboard" })).toBeVisible();
-    await expect(page.getByRole("complementary", { name: "Inspector" })).toBeVisible();
+    await expect(page.getByRole("complementary", { name: "Inspector" })).toHaveCount(0);
     await expect(page.getByRole("complementary", { name: "Ask Folio" })).toBeVisible();
+    await page.getByRole("button", { name: "Inspector" }).click();
+    await expect(page.getByRole("complementary", { name: "Inspector" })).toBeVisible();
     await expect(page.getByText("1,000 credits to publish")).toBeVisible();
     await page.locator("#pg").getByRole("heading", { name: "The water is on the balcony." }).click();
     await expect(page.getByRole("toolbar", { name: "Text format" })).toBeVisible();

@@ -7,7 +7,8 @@ describe("create intent", () => {
       JSON.stringify({ text: "https://example.com/listing", kind: "url", fileNames: [], sections: {} }),
     );
     expect(intent?.kind).toBe("url");
-    expect(newBrochureHref(intent)).toContain("tab=link");
+    expect(newBrochureHref(intent)).toContain("/app/new");
+    expect(newBrochureHref(intent)).toContain("q=");
   });
 
   it("classifies files, urls, and asks", () => {

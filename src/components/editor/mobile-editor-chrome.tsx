@@ -153,8 +153,8 @@ export function MobileEditorChrome({
                   <span className="mr-2 text-[11px] text-white/40">{String(index + 1).padStart(2, "0")}</span>
                   {row.label}
                 </span>
-                <span className={`relative h-[21px] w-9 rounded-full ${checked ? "bg-[#B08D4C]" : "bg-[#2A2A2E]"}`}>
-                  <span className={`absolute top-[2.5px] size-4 rounded-full bg-white transition-transform ${checked ? "translate-x-[17px]" : "translate-x-[2.5px]"}`} />
+                <span className={`relative h-[21px] w-9 rounded-full ${checked ? "bg-[#22C55E]" : "bg-[#2E2E34]"}`}>
+                  <span className={`absolute left-0.5 top-[2.5px] size-4 rounded-full bg-white transition-transform ${checked ? "translate-x-[16px]" : ""}`} />
                 </span>
               </button>
             );

@@ -16,7 +16,7 @@ const steps: { id: IntakeStep; label: string; icon: typeof Link2; n: number }[] 
 ];
 
 function hrefFor(step: IntakeStep, draftId: string | null) {
-  if (step === "source") return "/new";
+  if (step === "source") return "/app/new";
   if (!draftId) return null;
   if (step === "details" || step === "style") return `/new/${draftId}/${step}`;
   return null;
@@ -40,7 +40,7 @@ export function WizardShell({
   const progress = `${Math.round((current.n / 3) * 100)}%`;
 
   return (
-    <div className="min-h-dvh bg-[#09090B] font-dm text-[15px] leading-normal text-ink min-[769px]:bg-paper" data-intake-ready="true">
+    <div className="min-h-dvh bg-[#09090B] font-dm text-[15px] leading-normal text-ink min-[769px]:bg-paper" data-intake-ready="true" data-app-ready="true">
       <div className="flex h-[52px] items-center gap-2.5 bg-[#09090B] px-3 text-[#EDEDEF] min-[769px]:hidden">
         <Link href="/app/brochures" className="grid size-9 place-items-center rounded-full" aria-label="Home">
           <span className="block h-[3px] w-2.5 bg-accent" />

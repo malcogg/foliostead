@@ -14,7 +14,7 @@ export type DemoNavItem = {
  * Phase 2b and later flip `ready` when the page exists.
  */
 export const demoNav = [
-  { id: "new", label: "New brochure", href: "/new", ready: true, group: "workspace" },
+  { id: "new", label: "New brochure", href: "/app/new", ready: true, group: "workspace" },
   { id: "brochures", label: "Brochures", href: "/app/brochures", ready: true, group: "workspace" },
   { id: "leads", label: "Leads", href: "/app/leads", ready: true, group: "workspace" },
   { id: "showings", label: "Showings", href: "/app/leads?tab=showings", ready: false, group: "workspace" },

@@ -76,6 +76,7 @@ export function FlagshipPage({
       data-design={design}
       data-photos={String(photos.length)}
       data-phone={phone ? "true" : "false"}
+      data-photo-motion={draft.style.photoMotion ? "1" : "0"}
       data-page-id={page.id}
       style={style}
     >

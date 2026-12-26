@@ -37,14 +37,14 @@ export default function BrochuresPage() {
             <h1 className="mt-1 font-serif text-[28px] font-[350] leading-[1.15] tracking-[-0.015em]">Brochures</h1>
             <p className="mt-1 max-w-[560px] text-[14px] text-muted">Start a new brochure with Folio, or pick up where you left off. Your first live preview draft is free; 1,000 credits publishes it.</p>
           </div>
-          <Link href="/new" className={appButtonClass("accent", "sm")}>
+          <Link href="/app/new" className={appButtonClass("accent", "sm")}>
             Create brochure
           </Link>
         </div>
         <MobileTitle
           title="Brochures"
           action={
-            <Link href="/new" className={appButtonClass("accent", "sm")}>
+            <Link href="/app/new" className={appButtonClass("accent", "sm")}>
               Create brochure
             </Link>
           }

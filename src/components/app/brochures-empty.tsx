@@ -15,7 +15,7 @@ export function BrochuresEmpty({ signedIn = false }: { signedIn?: boolean }) {
           {signedIn ? "Create your first brochure" : "Make your first brochure"}
         </h2>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-          <Link href="/new" className={appButtonClass("accent", "lg")}>
+          <Link href="/app/new" className={appButtonClass("accent", "lg")}>
             <Plus aria-hidden size={16} strokeWidth={1.8} />
             {signedIn ? "Create your first brochure" : "New brochure"}
           </Link>
