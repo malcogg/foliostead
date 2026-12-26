@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AnalyticsView } from "@/components/app/analytics-view";
-import { mainClass, MobileTitle, PageHeader } from "@/components/app/chrome";
+import { mainClass, MobileTitle } from "@/components/app/chrome";
 import { getSql } from "@/lib/db";
 import { clerkConfigured } from "@/lib/payments";
 import { listBrochures, listViewEvents, summarizeAnalytics, type TenantBrochure, type TenantViewEvent } from "@/lib/tenant";
@@ -15,7 +15,6 @@ export const metadata: Metadata = {
 export default function AnalyticsPage() {
   return (
     <>
-      <PageHeader title="Analytics" />
       <main className={mainClass}>
         <MobileTitle title="Analytics" />
         {clerkConfigured() ? (

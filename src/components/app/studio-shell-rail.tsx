@@ -83,7 +83,7 @@ export function StudioShellRail({
               aria-label={label}
               aria-current={active ? "page" : undefined}
               className={`relative flex h-[38px] items-center gap-3 rounded-[10px] px-2.5 text-[13px] font-medium ${
-                active ? "bg-[var(--studio-hover)] text-[var(--studio-text)]" : "text-[var(--studio-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
+                active ? "bg-[var(--studio-hover)] text-[var(--studio-text)]" : "text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
               }`}
             >
               <Icon aria-hidden size={17} strokeWidth={1.8} className="shrink-0" />
@@ -97,7 +97,7 @@ export function StudioShellRail({
           <button
             type="button"
             aria-label="Export PDF"
-            className="flex h-[38px] items-center gap-3 rounded-[10px] px-2.5 text-[13px] font-medium text-[var(--studio-muted)] hover:bg-[var(--studio-hover)]"
+            className="flex h-[38px] items-center gap-3 rounded-[10px] px-2.5 text-[13px] font-medium text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)]"
             onClick={onExport}
           >
             <span className="grid size-[17px] place-items-center text-[11px]">PDF</span>
@@ -110,7 +110,7 @@ export function StudioShellRail({
         <button
           type="button"
           aria-label={themeLabel}
-          className="flex h-[38px] items-center gap-3 rounded-[10px] px-2.5 text-[13px] font-medium text-[var(--studio-muted)] hover:bg-[var(--studio-hover)]"
+          className="flex h-[38px] items-center gap-3 rounded-[10px] px-2.5 text-[13px] font-medium text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)]"
           onClick={toggleTheme}
         >
           {theme === "dark" ? <Sun aria-hidden size={17} strokeWidth={1.8} /> : <Moon aria-hidden size={17} strokeWidth={1.8} />}
@@ -121,7 +121,7 @@ export function StudioShellRail({
         <button
           type="button"
           aria-label={expanded ? "Collapse sidebar" : "Expand sidebar"}
-          className="flex h-[38px] items-center gap-3 rounded-[10px] px-2.5 text-[13px] font-medium text-[var(--studio-muted)] hover:bg-[var(--studio-hover)]"
+          className="flex h-[38px] items-center gap-3 rounded-[10px] px-2.5 text-[13px] font-medium text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)]"
           onClick={toggle}
         >
           {expanded ? <PanelLeftClose aria-hidden size={17} strokeWidth={1.8} /> : <PanelLeftOpen aria-hidden size={17} strokeWidth={1.8} />}

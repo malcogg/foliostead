@@ -11,7 +11,7 @@ function Initials({ name }: { name: string }) {
     .map((part) => part[0]?.toUpperCase() ?? "")
     .join("");
   return (
-    <span className="grid size-7 place-items-center rounded-full bg-ink text-[11px] font-semibold text-white">
+    <span className="grid size-7 place-items-center rounded-full bg-[var(--studio-solid-bg)] text-[11px] font-semibold text-[var(--studio-solid-ink)]">
       {letters || "A"}
     </span>
   );

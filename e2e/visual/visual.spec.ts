@@ -62,10 +62,11 @@ async function compare(
 }
 
 test.beforeEach(async ({ page }, info) => {
-  const path = info.title.includes("editor") || info.title.includes("app-editor") ? "dark" : "light";
-  await page.addInitScript((theme) => {
-    localStorage.setItem("fs-theme", theme);
-  }, path);
+  if (/ (light|dark)$/.test(info.title)) return;
+  const theme = info.title.includes("editor") || info.title.includes("app-editor") ? "dark" : "light";
+  await page.addInitScript((value) => {
+    localStorage.setItem("fs-theme", value);
+  }, theme);
 });
 
 test("home", async ({ page }, info) => {
@@ -261,6 +262,33 @@ test("editor layout popover", async ({ page }, info) => {
   await settle(page);
   await compare(page, "app-editor-layout-popover.png", "/app/brochures/local/edit", "desktop");
 });
+
+const dualThemeShots = [
+  ...appShots,
+  { path: "/app/new", name: "app-new" },
+] as const;
+
+for (const shot of dualThemeShots) {
+  for (const theme of ["light", "dark"] as const) {
+    test(`${shot.name} ${theme}`, async ({ page }, info) => {
+      const viewport = info.project.name;
+      await page.addInitScript((value) => {
+        localStorage.setItem("fs-theme", value);
+        localStorage.setItem("fs-rail", "expanded");
+      }, theme);
+      await page.goto(shot.path);
+      if (shot.path === "/app/new") {
+        await expect(page.getByRole("heading", { name: "What should we build?" })).toBeVisible();
+        await waitForStream(page);
+        await settle(page);
+      } else {
+        await appReady(page, shot.path);
+      }
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      await compare(page, `${shot.name}-${theme}-${viewport}.png`, shot.path, viewport, { fullPage: true });
+    });
+  }
+}
 
 test("agents", async ({ page }, info) => {
   await page.goto("/agents", { waitUntil: "networkidle" });

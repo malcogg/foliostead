@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { JobsView } from "@/components/app/jobs-view";
-import { mainClass, MobileTitle, PageHeader } from "@/components/app/chrome";
+import { mainClass, MobileTitle } from "@/components/app/chrome";
 import { getSql } from "@/lib/db";
 import { clerkConfigured } from "@/lib/payments";
 import { listAddonJobs, type TenantJob } from "@/lib/tenant";
@@ -15,7 +15,6 @@ export const metadata: Metadata = {
 export default function JobsPage() {
   return (
     <>
-      <PageHeader title="3D jobs" />
       <main className={mainClass}>
         <MobileTitle title="3D jobs" />
         {clerkConfigured() ? (

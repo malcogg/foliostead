@@ -258,7 +258,7 @@ function TabButton({
       className={cn(
         "inline-flex h-7 items-center rounded-full bg-paper-2 px-[11px] text-[12.5px] font-semibold text-ink-soft",
         "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-        current && "bg-ink text-white",
+        current && "bg-[var(--studio-solid-bg)] text-[var(--studio-solid-ink)]",
       )}
     >
       {children}

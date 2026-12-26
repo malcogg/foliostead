@@ -336,7 +336,7 @@ export function SourceStart({
             className="min-h-[118px] w-full resize-none bg-transparent px-1.5 py-1 text-[14.5px] leading-[1.6] outline-none"
             value={text}
             onChange={(event) => setText(event.target.value)}
-            placeholder="220 Lake Shore Drive, a page you own, or notes for Folio"
+            placeholder="Describe your property, project, or paste a listing URL you own..."
             aria-label="Address, listing link, or notes"
             onKeyDown={(event) => {
               if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {

@@ -5,9 +5,9 @@ export function appButtonClass(kind: "light" | "dark" | "accent" = "light", size
   return cn(
     "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border font-semibold",
     "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-    kind === "light" && "border-line-strong bg-white text-ink",
-    kind === "dark" && "border-ink bg-ink text-white",
-    kind === "accent" && "border-accent bg-accent text-white",
+    kind === "light" && "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--studio-text)]",
+    kind === "dark" && "border-transparent bg-[var(--studio-solid-bg)] text-[var(--studio-solid-ink)]",
+    kind === "accent" && "border-[var(--studio-accent)] bg-[var(--studio-accent)] text-[#111111]",
     size === "sm" && "h-8 px-[13px] text-[13px]",
     size === "md" && "h-10 px-[18px] text-[14px]",
     size === "lg" && "h-[50px] px-[26px] text-[15.5px]",

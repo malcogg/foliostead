@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BillingView } from "@/components/app/billing-view";
-import { mainClass, MobileTitle, PageHeader } from "@/components/app/chrome";
+import { mainClass, MobileTitle } from "@/components/app/chrome";
 import { LiveBilling } from "@/components/app/live-billing";
 import { clerkConfigured } from "@/lib/payments";
 
@@ -12,7 +12,6 @@ export const metadata: Metadata = {
 export default function BillingPage() {
   return (
     <>
-      <PageHeader title="Billing and credits" />
       <main className={mainClass}>
         <MobileTitle title="Billing and credits" />
         {clerkConfigured() ? (

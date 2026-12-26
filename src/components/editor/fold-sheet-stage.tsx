@@ -65,7 +65,7 @@ export function FoldSheetStage({
       <style>{FORMAT_CSS}</style>
       {folded ? (
         <div
-          className="absolute top-3 z-[25] flex h-auto -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-white/10 bg-[rgba(17,17,19,.88)] px-1.5 py-1 text-[11.5px] font-medium leading-none text-[#E8E8EA] shadow-[0_10px_28px_-12px_rgba(0,0,0,.55)] backdrop-blur-[12px] max-[768px]:scale-[.92]"
+          className="absolute top-3 z-[25] flex h-auto -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-[var(--border-subtle)] bg-[var(--chip-bg)] px-1.5 py-1 text-[11.5px] font-medium leading-none text-[var(--studio-text)] shadow-[0_10px_28px_-12px_rgba(0,0,0,.55)] backdrop-blur-[12px] max-[768px]:scale-[.92]"
           role="toolbar"
           aria-label="Fold sheet controls"
           style={{
@@ -73,7 +73,7 @@ export function FoldSheetStage({
             maxWidth: `calc(100% - ${48 + reserveRight}px)`,
           }}
         >
-          <div className="inline-flex gap-0.5 rounded-full bg-white/[0.06] p-0.5" role="group" aria-label="Sheet side">
+          <div className="inline-flex gap-0.5 rounded-full bg-[var(--studio-hover)] p-0.5" role="group" aria-label="Sheet side">
             {layout.sideLabels.map((label, index) => {
               const value: FoldSide = index === 0 ? "outside" : "inside";
               return (
@@ -81,7 +81,7 @@ export function FoldSheetStage({
                   key={label}
                   type="button"
                   aria-pressed={side === value}
-                  className={`h-6 rounded-full px-2.5 text-[11.5px] ${side === value ? "bg-[#F2F2F3] font-semibold text-[#101B3A]" : "text-[#A1A1A8]"}`}
+                  className={`h-6 rounded-full px-2.5 text-[11.5px] ${side === value ? "bg-[var(--studio-solid-bg)] font-semibold text-[var(--studio-solid-ink)]" : "text-[var(--studio-text-secondary)]"}`}
                   onClick={() => onSide?.(value)}
                 >
                   {label}
@@ -89,10 +89,10 @@ export function FoldSheetStage({
               );
             })}
           </div>
-          <i className="h-3.5 w-px bg-white/10" />
+          <i className="h-3.5 w-px bg-[var(--border-subtle)]" />
           <button
             type="button"
-            className={`inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[11.5px] ${guides ? "border border-[#B08D4C]/45 bg-[#B08D4C]/20 text-[#F3D99B]" : "text-[#B9B9C0]"}`}
+            className={`inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[11.5px] ${guides ? "border border-[#B08D4C]/45 bg-[#B08D4C]/20 text-[var(--studio-text)]" : "text-[var(--studio-text-secondary)]"}`}
             onClick={() => onGuides?.()}
           >
             <i className="size-1.5 rounded-full bg-current" />
@@ -131,8 +131,13 @@ export function FoldSheetStage({
           ) : null}
         </div>
       </div>
+      {folded ? (
+        <p className="absolute bottom-3 left-1/2 z-[24] -translate-x-1/2 whitespace-nowrap text-[11px] text-[var(--studio-text-secondary)]">
+          {layout.spec}
+        </p>
+      ) : null}
       {folded && guides ? (
-        <div className="absolute bottom-16 left-1/2 z-[24] flex w-[min(520px,calc(100%-24px))] -translate-x-1/2 overflow-hidden rounded-[8px] border border-[#B08D4C]/40 bg-[rgba(17,17,19,.88)] text-[10px] font-medium text-[#F3D99B]">
+        <div className="absolute bottom-16 left-1/2 z-[24] flex w-[min(520px,calc(100%-24px))] -translate-x-1/2 overflow-hidden rounded-[8px] border border-[#B08D4C]/40 bg-[var(--chip-bg)] text-[10px] font-medium text-[var(--studio-text)]">
           {layout.ratios.map((ratio, index) => (
             <div
               key={`${layout.ratioLabels[index]}-${index}`}

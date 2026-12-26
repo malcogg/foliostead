@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { BrandKitEditor, BrandKitProvider, BrandSaveButton } from "@/components/app/brand-kit-editor";
-import { mainClass, MobileTitle, PageHeader } from "@/components/app/chrome";
+import { mainClass, MobileTitle } from "@/components/app/chrome";
 import { readAccountProfile } from "@/lib/account";
 import { getSql } from "@/lib/db";
 import { foliosteadColors } from "@/lib/demo/fixtures";
@@ -18,8 +18,10 @@ export default function BrandPage() {
   if (!clerkConfigured()) {
     return (
       <BrandKitProvider>
-        <PageHeader title="Brand kit" action={<BrandSaveButton />} />
         <main className={mainClass}>
+          <div className="mb-4 hidden justify-end min-[769px]:flex">
+            <BrandSaveButton />
+          </div>
           <MobileTitle title="Brand kit" action={<BrandSaveButton />} />
           <BrandKitEditor />
         </main>
@@ -66,8 +68,10 @@ async function SignedInBrand() {
   };
   return (
     <BrandKitProvider profile={profile}>
-      <PageHeader title="Brand kit" action={<BrandSaveButton />} />
       <main className={mainClass}>
+        <div className="mb-4 hidden justify-end min-[769px]:flex">
+          <BrandSaveButton />
+        </div>
         <MobileTitle title="Brand kit" action={<BrandSaveButton />} />
         <BrandKitEditor profile={profile} />
       </main>
