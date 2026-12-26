@@ -14,6 +14,8 @@ export function AskFolioPanel({
   onUndo,
   canUndo,
   context,
+  thinking = false,
+  seedPrompt = "",
 }: {
   open: boolean;
   onClose: () => void;
@@ -21,17 +23,21 @@ export function AskFolioPanel({
   onUndo: () => void;
   canUndo: boolean;
   context: string;
+  thinking?: boolean;
+  seedPrompt?: string;
 }) {
   const toast = useToast();
   const [prompt, setPrompt] = useState("");
   const [log, setLog] = useState<string[]>([]);
+  const rows = seedPrompt && !log.includes(seedPrompt) ? [seedPrompt, ...log] : log;
   if (!open) return null;
   return (
-    <aside className="flex w-[320px] shrink-0 flex-col border-l border-white/[0.08] bg-[#0D0D0F] px-3.5 pb-3 text-white max-[768px]:hidden" aria-label="Ask Folio">
+    <aside className="flex w-[340px] shrink-0 flex-col border-l border-white/[0.08] bg-[#0D0D0F] px-3.5 pb-3 text-white max-[768px]:hidden" aria-label="Ask Folio">
       <div className="flex h-11 items-center justify-between px-1">
         <div className="flex items-center gap-2 text-[13.5px] font-medium text-[#E8E8EA]">
           <Sparkles aria-hidden size={15} className="text-[#E8C98A]" />
           Ask Folio
+          <span className="text-[11px] text-[#6E6E76]">Design Bible v1</span>
         </div>
         <div className="flex gap-0.5">
           <Tooltip label="Undo last Folio edit" side="bottom">
@@ -64,11 +70,16 @@ export function AskFolioPanel({
             </button>
           ))}
         </div>
-        {log.map((item) => (
+        {rows.map((item) => (
           <p key={item} className="self-end rounded-[12px] rounded-br-[4px] bg-[#26262A] px-3 py-2 text-[12.5px] text-[#F2F2F3]">
             {item}
           </p>
         ))}
+        {thinking ? (
+          <p className="px-2 text-[12.5px] text-[#A1A1A8]" aria-live="polite">
+            Folio is thinking…
+          </p>
+        ) : null}
       </div>
       <form
         className="mt-1 rounded-[14px] border border-white/[0.08] bg-[#161618] px-2.5 pb-2 pt-2.5 focus-within:border-white/20"
@@ -79,6 +90,7 @@ export function AskFolioPanel({
             toast("Write a Folio request first.");
             return;
           }
+          if (thinking) return;
           onAsk(next);
           setLog((rows) => [...rows, next]);
           setPrompt("");

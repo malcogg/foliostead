@@ -14,4 +14,4 @@ Flagship tokens: paper `#FBFAF7`, navy `#101B3A`, gold `#B08D4C`, Fraunces + DM 
 3. Cover stays on the folded front. Leave zero empty photo slots. Do not pad a short book. Do not invent facts.
 4. At `<= 768px`, studio chrome is the black `#09090B` header, 20px rounded sheet, and icon docks with tooltips. Visible copy says Ask Folio and uploaded.
 5. Do not ship the mockup desktop/mobile switcher, iframe stage, or static HTML mockups.
-6. `/app/brochures/[id]/edit` is full-screen. The Dashboard sidebar stays off that route. The `<` control returns to `/app/brochures`.
+6. `/app/brochures/[id]/edit` is full-screen. The unified Studio rail stays on that route. The Dashboard sidebar stays off. The `<` control returns to `/app/brochures`.

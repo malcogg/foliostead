@@ -29,4 +29,13 @@ describe("readHttpUrl", () => {
     expect(readHttpUrl("javascript:alert(1)")).toBeNull();
     expect(readHttpUrl("")).toBeNull();
   });
+
+  it("does not treat decimals, abbreviations, or sentences as links", () => {
+    expect(readHttpUrl("3.5")).toBeNull();
+    expect(readHttpUrl("ft.")).toBeNull();
+    expect(readHttpUrl("3.5 bath, 2,940 sq ft.")).toBeNull();
+    expect(
+      readHttpUrl("Turn this into a luxury editorial residence page for 1420 Ocean Blvd #8B, Palm Beach FL — $4,850,000, 3 bed, 3.5 bath, 2,940 sq ft."),
+    ).toBeNull();
+  });
 });

@@ -189,19 +189,20 @@ test("empty brochures state has no dead clicks", async ({ page }) => {
 test("sidebar collapse persists across a route change and a reload", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "Collapsed icons are the desktop sidebar.");
   await page.goto("/app/brochures");
-  await page.evaluate(() => localStorage.removeItem("fs-side"));
+  await page.evaluate(() => localStorage.removeItem("fs-rail"));
   await page.reload();
   await waitForStream(page);
   await page.locator("aside[data-ready=true]").waitFor({ state: "attached" });
+  await page.getByRole("button", { name: "Expand sidebar" }).click();
   await page.getByRole("button", { name: "Collapse sidebar" }).click();
-  await expect(page.locator("aside")).toHaveAttribute("data-collapsed", "true");
+  await expect(page.locator("aside[aria-label='Studio rail']")).toHaveAttribute("data-collapsed", "true");
   await page.getByRole("link", { name: "Brand kit" }).click();
   await expect(page).toHaveURL(/\/app\/brand/);
-  await expect(page.locator("aside")).toHaveAttribute("data-collapsed", "true");
+  await expect(page.locator("aside[aria-label='Studio rail']")).toHaveAttribute("data-collapsed", "true");
   await page.reload();
   await waitForStream(page);
   await page.locator("aside[data-ready=true]").waitFor({ state: "attached" });
-  await expect(page.locator("aside")).toHaveAttribute("data-collapsed", "true");
+  await expect(page.locator("aside[aria-label='Studio rail']")).toHaveAttribute("data-collapsed", "true");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 });
 
