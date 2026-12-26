@@ -1,3 +1,4 @@
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { cn } from "@/lib/cn";
 
 export function appButtonClass(kind: "light" | "dark" | "accent" = "light", size: "sm" | "md" | "lg" = "md") {
@@ -23,6 +24,7 @@ export function PageHeader({ title, action }: { title: string; action?: React.Re
     <header className="sticky top-0 z-20 hidden h-14 items-center gap-3 border-b border-line bg-paper px-7 min-[769px]:flex">
       <b className="text-[15px]">{title}</b>
       <span className="flex-1" />
+      <ThemeToggle />
       {action}
     </header>
   );

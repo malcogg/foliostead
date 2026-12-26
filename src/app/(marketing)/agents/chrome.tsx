@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+
 import { useState } from "react";
 
 const links = [
@@ -18,7 +19,7 @@ export function AgentsNav() {
   return (
     <header className="nav" id="nav">
       <div className="wrap bar">
-        <a className="logo" href="/">
+        <Link className="logo" href="/">
           <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
             <rect x="5" y="3" width="18" height="24" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2" />
             <path d="M23 3l4 4v20a2 2 0 01-2 2H9" fill="none" stroke="currentColor" strokeWidth="2" />
@@ -26,7 +27,7 @@ export function AgentsNav() {
             <path d="M9 19h10M9 22.5h6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           </svg>
           Foliostead
-        </a>
+        </Link>
         <nav aria-label="Main">
           {links.map(([href, label]) =>
             href === "/agents" ? (

@@ -3,6 +3,7 @@
 import { Check, Image as ImageIcon, Link2, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { appButtonClass } from "@/components/app/chrome";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { IntakeHint } from "./hint";
@@ -40,8 +41,8 @@ export function WizardShell({
   const progress = `${Math.round((current.n / 3) * 100)}%`;
 
   return (
-    <div className="min-h-dvh bg-[#09090B] font-dm text-[15px] leading-normal text-ink min-[769px]:bg-paper" data-intake-ready="true" data-app-ready="true">
-      <div className="flex h-[52px] items-center gap-2.5 bg-[#09090B] px-3 text-[#EDEDEF] min-[769px]:hidden">
+    <div className="min-h-dvh bg-[var(--bg-app)] font-dm text-[15px] leading-normal text-ink min-[769px]:bg-paper" data-intake-ready="true" data-app-ready="true">
+      <div className="flex h-[52px] items-center gap-2.5 bg-[var(--bg-surface)] px-3 text-[var(--text-primary)] min-[769px]:hidden">
         <Link href="/app/brochures" className="grid size-9 place-items-center rounded-full" aria-label="Home">
           <span className="block h-[3px] w-2.5 bg-accent" />
         </Link>
@@ -53,6 +54,7 @@ export function WizardShell({
             <i className="block h-full bg-white" style={{ width: progress }} />
           </div>
         </div>
+        <ThemeToggle className="size-8" />
         <button type="button" className="h-8 rounded-full bg-[#F4F4F5] px-3 text-[13px] font-semibold text-[#0A0A0C]" onClick={onSave}>
           Save
         </button>
@@ -68,6 +70,9 @@ export function WizardShell({
             </span>
             Foliostead
           </Link>
+          <div className="mb-2 ml-1.5">
+            <ThemeToggle />
+          </div>
           {steps.map((item) => {
             const href = hrefFor(item.id, draftId);
             const done = item.n < current.n;

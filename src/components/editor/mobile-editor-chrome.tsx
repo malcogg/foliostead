@@ -13,6 +13,7 @@ import {
 import Link from "next/link";
 import { useState } from "react";
 import { AccountButton } from "@/components/app/account-button";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { useToast } from "@/components/ui/toast";
 import { BOOK_FORMATS, type BookFormat } from "@/lib/brochure-formats";
 import type { DraftStyle } from "@/lib/brochure-draft";
@@ -56,6 +57,7 @@ export function MobileEditorChrome({
           <Home aria-hidden size={20} strokeWidth={1.8} />
         </Link>
         <div className="flex items-center gap-2">
+          <ThemeToggle className="size-9" />
           <AccountButton />
           <button type="button" aria-label="More" title="More" className="grid size-9 place-items-center rounded-full border border-white/10 bg-[#17171A]" onClick={() => setMore(true)}>
             <Ellipsis aria-hidden size={18} />

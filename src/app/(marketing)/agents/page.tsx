@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { AgentsNav, ConnectTabs } from "./chrome";
 
 export const metadata: Metadata = {
@@ -256,7 +257,7 @@ export default function AgentsPage() {
         <div className="wrap">
           <span>Foliostead · property brochures, leads and follow-up</span>
           <span>
-            <a href="/">Home</a> · <span style={{ textDecoration: "underline" }}>AI agents</span> · <a href="/pricing">Credits & pricing</a> · <a href="/dashboard">Dashboard</a> · <a href="/whats-new.html">What’s new</a>
+            <Link href="/">Home</Link> · <span style={{ textDecoration: "underline" }}>AI agents</span> · <Link href="/pricing">Credits & pricing</Link> · <a href="/dashboard">Dashboard</a> · <a href="/whats-new.html">What’s new</a>
           </span>
         </div>
       </footer>

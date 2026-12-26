@@ -1,0 +1,75 @@
+/* Studio chrome follows the saved theme. Brochure page interiors stay on their own paper. */
+[data-studio] {
+  background: var(--studio-bg);
+  color: var(--studio-text);
+}
+
+[data-theme="light"] [data-studio] {
+  color-scheme: light;
+}
+
+[data-theme="light"] [data-studio] .studio-chrome,
+[data-theme="light"] [data-studio] header,
+[data-theme="light"] [data-studio] [aria-label="Studio rail"],
+[data-theme="light"] [data-studio] [aria-label="Inspector"],
+[data-theme="light"] [data-studio] [aria-label="Ask Folio"] {
+  background: var(--studio-chrome) !important;
+  color: var(--studio-text) !important;
+  border-color: var(--studio-border) !important;
+}
+
+[data-theme="light"] [data-studio] [data-stage]:not([data-theater="true"]) {
+  background: var(--studio-stage) !important;
+  box-shadow: 0 30px 70px -28px rgba(17, 17, 17, 0.28);
+}
+
+[data-theme="light"] [data-studio] [data-stage][data-theater="true"] {
+  background: #070708 !important;
+}
+
+[data-theme="light"] [data-studio] button,
+[data-theme="light"] [data-studio] a,
+[data-theme="light"] [data-studio] .text-white,
+[data-theme="light"] [data-studio] [class*="text-[#C9C9CE]"],
+[data-theme="light"] [data-studio] [class*="text-[#A1A1A8]"],
+[data-theme="light"] [data-studio] [class*="text-[#D4D4D8]"],
+[data-theme="light"] [data-studio] [class*="text-[#B9B9C0]"],
+[data-theme="light"] [data-studio] [class*="text-[#E8E8EA]"],
+[data-theme="light"] [data-studio] [class*="text-[#F2F2F3]"] {
+  color: var(--studio-text);
+}
+
+[data-theme="light"] [data-studio] [class*="text-[#8A8A92]"],
+[data-theme="light"] [data-studio] [class*="text-[#9A9AA2]"],
+[data-theme="light"] [data-studio] [class*="text-[#6E6E76]"] {
+  color: var(--studio-muted);
+}
+
+[data-theme="light"] [data-studio] [class*="bg-[#0D0D0F]"],
+[data-theme="light"] [data-studio] [class*="bg-[#09090B]"],
+[data-theme="light"] [data-studio] [class*="bg-[#0A0A0C]"],
+[data-theme="light"] [data-studio] [class*="bg-[#111113]"],
+[data-theme="light"] [data-studio] [class*="bg-[#161618]"],
+[data-theme="light"] [data-studio] [class*="bg-[#1A1A1D]"],
+[data-theme="light"] [data-studio] [class*="bg-[#1C1C1F]"],
+[data-theme="light"] [data-studio] [class*="bg-[#17171A]"],
+[data-theme="light"] [data-studio] [class*="bg-[#232326]"] {
+  background: var(--studio-panel) !important;
+}
+
+[data-theme="light"] [data-studio] [aria-label="Text format"] {
+  background: #111111 !important;
+  color: #ffffff !important;
+}
+
+[data-theme="light"] [data-studio] [aria-label="Text format"] button,
+[data-theme="light"] [data-studio] [aria-label="Text format"] .text-white {
+  color: #ffffff !important;
+}
+
+[data-theme="dark"] #app-main .bg-white,
+[data-theme="dark"] [data-intake-ready] .bg-white,
+[data-theme="dark"] [data-intake-ready] .bg-white\/95 {
+  background-color: var(--card);
+  color: var(--ink);
+}

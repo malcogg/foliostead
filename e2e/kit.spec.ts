@@ -1,9 +1,11 @@
 import { expect, test } from "@playwright/test";
+import { waitForStream } from "./stream";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/kit");
   await page.evaluate(() => localStorage.removeItem("fs-side"));
   await page.reload();
+  await waitForStream(page);
   await page.locator("aside[data-ready=true]").waitFor({ state: "attached" });
 });
 
@@ -32,6 +34,7 @@ test("escape closes the info popover", async ({ page }) => {
 test("reduced motion removes the sidebar transition", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
+  await waitForStream(page);
   await page.locator("aside[data-ready=true]").waitFor({ state: "attached" });
   const duration = await page.locator("aside").evaluate((el) => getComputedStyle(el).transitionDuration);
   expect(duration).toBe("0s");

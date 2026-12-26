@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { routes } from "./routes";
+import { waitForStream } from "./stream";
 
 const SEL =
   "a[href], button, [role=tab], [role=switch], .tg, .chip, [data-pick] > *, tr.opt, [data-option]";
@@ -190,6 +191,7 @@ test("sidebar collapse persists across a route change and a reload", async ({ pa
   await page.goto("/app/brochures");
   await page.evaluate(() => localStorage.removeItem("fs-side"));
   await page.reload();
+  await waitForStream(page);
   await page.locator("aside[data-ready=true]").waitFor({ state: "attached" });
   await page.getByRole("button", { name: "Collapse sidebar" }).click();
   await expect(page.locator("aside")).toHaveAttribute("data-collapsed", "true");
@@ -197,6 +199,7 @@ test("sidebar collapse persists across a route change and a reload", async ({ pa
   await expect(page).toHaveURL(/\/app\/brand/);
   await expect(page.locator("aside")).toHaveAttribute("data-collapsed", "true");
   await page.reload();
+  await waitForStream(page);
   await page.locator("aside[data-ready=true]").waitFor({ state: "attached" });
   await expect(page.locator("aside")).toHaveAttribute("data-collapsed", "true");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
@@ -368,6 +371,7 @@ async function crawl(page: Page, path: string, allow: Allow[]) {
 
   async function load() {
     await page.goto(path, { waitUntil: "load" });
+    await waitForStream(page);
     if ((await page.locator("aside[data-ready]").count()) > 0) {
       await page.locator("aside[data-ready=true]").waitFor({ state: "attached" });
     }

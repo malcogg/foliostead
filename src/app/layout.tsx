@@ -1,8 +1,11 @@
 import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
-import { DM_Sans, Fraunces, Geist, Geist_Mono } from "next/font/google";
+import { DM_Sans, Fraunces, Geist, Geist_Mono, Instrument_Serif, Inter } from "next/font/google";
+import { ThemeProvider } from "@/components/ui/theme-provider";
 import { clerkConfigured } from "@/lib/payments";
+import { ThemeBoot } from "@/lib/theme-boot";
 import "./globals.css";
+import "./studio-theme.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -27,6 +30,19 @@ const dmSans = DM_Sans({
   display: "block",
 });
 
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  display: "block",
+});
+
+const instrument = Instrument_Serif({
+  variable: "--font-instrument",
+  subsets: ["latin"],
+  weight: "400",
+  display: "block",
+});
+
 export const metadata: Metadata = {
   title: "Foliostead",
   description:
@@ -35,11 +51,13 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const fonts = `${geistSans.variable} ${geistMono.variable} ${fraunces.variable} ${dmSans.variable} ${inter.variable} ${instrument.variable} js h-full antialiased`;
+  const body = <ThemeProvider>{children}</ThemeProvider>;
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} ${dmSans.variable} h-full antialiased`}
-    >
+    <html lang="en" className={fonts} data-theme="light" suppressHydrationWarning>
+      <head>
+        <ThemeBoot />
+      </head>
       <body className="min-h-full flex flex-col">
         {clerkConfigured() ? (
           <ClerkProvider
@@ -49,10 +67,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             signUpFallbackRedirectUrl="/app"
             afterSignOutUrl="/"
           >
-            {children}
+            {body}
           </ClerkProvider>
         ) : (
-          children
+          body
         )}
       </body>
     </html>

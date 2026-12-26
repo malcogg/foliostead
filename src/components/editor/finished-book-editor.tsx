@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { AccountButton } from "@/components/app/account-button";
 import { IconButton } from "@/components/ui/icon-button";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Pill } from "@/components/ui/pill";
 import type { BrochureDraft } from "@/lib/brochure-draft";
 import type { FinishedBook } from "@/lib/finished-book";
@@ -16,7 +17,7 @@ export function FinishedBookEditor({ draft, book }: { draft: BrochureDraft; book
   const pdfHref = `/app/brochures/${draft.id}/pdf`;
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-[#0D0D0F]">
+    <div data-studio className="flex h-dvh flex-col overflow-hidden bg-[var(--studio-bg)]">
       <header className="flex h-14 shrink-0 items-center gap-2 border-b border-white/10 bg-[#141518] px-3 text-white">
         <Link href="/app/brochures" className="text-[13px] font-semibold text-white no-underline">
           Brochures
@@ -24,6 +25,7 @@ export function FinishedBookEditor({ draft, book }: { draft: BrochureDraft; book
         <b className="max-w-[220px] truncate text-[14px]">{draft.streetAddress || "Untitled draft"}</b>
         <Pill tone={draft.status === "live" ? "ok" : "neutral"}>{draft.status === "live" ? "Live" : "Draft"}</Pill>
         <span className="flex-1" />
+        <ThemeToggle className="size-9" />
         <a
           href={flipbookHref}
           target="_blank"

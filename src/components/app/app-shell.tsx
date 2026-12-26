@@ -56,11 +56,15 @@ export function AppShell({
   ];
 
   if (editor) {
-    return <div className="flex h-dvh min-h-0 flex-col overflow-hidden bg-[#0D0D0F] font-dm text-[15px] leading-normal text-ink">{children}</div>;
+    return (
+      <div data-studio className="flex h-dvh min-h-0 flex-col overflow-hidden bg-[var(--studio-bg)] font-dm text-[15px] leading-normal text-[var(--studio-text)]">
+        {children}
+      </div>
+    );
   }
 
   return (
-    <div className="flex min-h-screen bg-[#09090B] font-dm text-[15px] leading-normal text-ink min-[769px]:bg-paper">
+    <div className="flex min-h-screen bg-[var(--bg-app)] font-dm text-[15px] leading-normal text-ink min-[769px]:bg-paper">
       <Sidebar
         className="max-[768px]:hidden"
         groups={groups}
