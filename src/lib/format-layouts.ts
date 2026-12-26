@@ -114,7 +114,7 @@ export const FORMAT_LAYOUTS: Record<BookFormat, FormatLayout> = {
     ratios: [50, 50],
     ratioLabels: ["50% · Left quadrants (Q1 / Q3)", "50% · Right quadrants (Q2 / Q4)"],
     valleys: [],
-    sideLabels: ["Outside (2×2)", "Inside (Poster)"],
+    sideLabels: ["Outside", "Inside"],
     grid: true,
   },
 };
