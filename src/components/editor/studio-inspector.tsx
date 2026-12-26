@@ -1,6 +1,7 @@
 "use client";
 
 import { PanelRightClose } from "lucide-react";
+import { Tooltip } from "@/components/ui/tooltip";
 import type { BrochureDraft, DraftStyle } from "@/lib/brochure-draft";
 import { designTokens, type BookDesign } from "@/lib/brochure-designs";
 import type { EditorPage, PageLayout } from "@/lib/editor-pages";
@@ -62,26 +63,29 @@ export function StudioInspector({
         <div className="flex flex-1 gap-0.5 rounded-[9px] border border-white/[0.05] bg-[#1A1A1D] p-[3px]" role="tablist">
           {(
             [
-              ["style", "Style"],
-              ["photos", "Photos"],
-              ["premium", "Premium · Standard"],
+              ["style", "Style", "Style"],
+              ["photos", "Photos", "Photos"],
+              ["premium", "Premium", "Premium · Standard"],
             ] as const
-          ).map(([id, label]) => (
+          ).map(([id, label, name]) => (
             <button
               key={id}
               type="button"
               role="tab"
+              aria-label={name}
               aria-selected={tab === id}
-              className={cn("h-[26px] flex-1 rounded-[7px] text-[12px] font-medium", tab === id ? "bg-[#2A2A2E] text-white shadow-[0_1px_2px_rgba(0,0,0,.4)]" : "text-[#9A9AA2]")}
+              className={cn("h-[26px] min-w-0 flex-1 whitespace-nowrap rounded-[7px] px-1.5 text-[12px] font-medium", tab === id ? "bg-[#2A2A2E] text-white shadow-[0_1px_2px_rgba(0,0,0,.4)]" : "text-[#9A9AA2]")}
               onClick={() => onTab(id)}
             >
               {label}
             </button>
           ))}
         </div>
-        <button type="button" aria-label="Collapse inspector" title="Collapse inspector" className="grid size-7 place-items-center rounded-[8px] text-[#9A9AA2] hover:bg-white/5 hover:text-white" onClick={onClose}>
-          <PanelRightClose aria-hidden size={15} strokeWidth={1.8} />
-        </button>
+        <Tooltip label="Collapse inspector" side="left">
+          <button type="button" aria-label="Collapse inspector" className="grid size-7 place-items-center rounded-[8px] text-[#9A9AA2] hover:bg-white/5 hover:text-white" onClick={onClose}>
+            <PanelRightClose aria-hidden size={15} strokeWidth={1.8} />
+          </button>
+        </Tooltip>
       </div>
       <div className="min-h-0 flex-1 overflow-auto px-3.5 pb-4">
         {tab === "style" ? (

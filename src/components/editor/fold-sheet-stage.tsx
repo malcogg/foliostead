@@ -69,7 +69,7 @@ export function FoldSheetStage({
           role="toolbar"
           aria-label="Fold sheet controls"
           style={{
-            left: `calc(50% - ${reserveRight / 2}px)`,
+            left: `calc(48px + (100% - ${48 + reserveRight}px) / 2)`,
             maxWidth: `calc(100% - ${48 + reserveRight}px)`,
           }}
         >

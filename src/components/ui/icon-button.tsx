@@ -28,7 +28,6 @@ export function IconButton({
         type={type ?? "button"}
         data-slot="icon-button"
         aria-label={label}
-        title={label}
         aria-pressed={pressed}
         className={cn(
           "inline-grid size-[34px] shrink-0 place-items-center rounded-control border-0 bg-transparent p-0 text-ink-soft",

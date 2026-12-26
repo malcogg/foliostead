@@ -2,6 +2,7 @@
 
 import { ArrowUp, Clock, Paperclip, Sparkles, X } from "lucide-react";
 import { useState } from "react";
+import { Tooltip } from "@/components/ui/tooltip";
 import { useToast } from "@/components/ui/toast";
 
 const suggestions = ["Tighten residence headline", "Add Nearby Places spread", "Switch right page to 2-up gallery"];
@@ -26,22 +27,26 @@ export function AskFolioPanel({
   const [log, setLog] = useState<string[]>([]);
   if (!open) return null;
   return (
-    <aside className="flex w-[320px] shrink-0 flex-col bg-[#0D0D0F] px-3.5 pb-3 text-white max-[768px]:hidden" aria-label="Ask Folio">
+    <aside className="flex w-[320px] shrink-0 flex-col border-l border-white/[0.08] bg-[#0D0D0F] px-3.5 pb-3 text-white max-[768px]:hidden" aria-label="Ask Folio">
       <div className="flex h-11 items-center justify-between px-1">
         <div className="flex items-center gap-2 text-[13.5px] font-medium text-[#E8E8EA]">
           <Sparkles aria-hidden size={15} className="text-[#E8C98A]" />
           Ask Folio
         </div>
         <div className="flex gap-0.5">
-          <button type="button" aria-label="Undo last Folio edit" title="Undo last Folio edit" className="grid size-7 place-items-center rounded-[8px] text-[#A1A1A8] hover:bg-white/5 hover:text-white" onClick={onUndo} disabled={!canUndo}>
-            <Clock aria-hidden size={15} strokeWidth={1.8} />
-          </button>
-          <button type="button" aria-label="Close Ask Folio" title="Close" className="grid size-7 place-items-center rounded-[8px] text-[#A1A1A8] hover:bg-white/5 hover:text-white" onClick={onClose}>
-            <X aria-hidden size={15} strokeWidth={1.9} />
-          </button>
+          <Tooltip label="Undo last Folio edit" side="bottom">
+            <button type="button" aria-label="Undo last Folio edit" className="grid size-7 place-items-center rounded-[8px] text-[#A1A1A8] hover:bg-white/5 hover:text-white" onClick={onUndo} disabled={!canUndo}>
+              <Clock aria-hidden size={15} strokeWidth={1.8} />
+            </button>
+          </Tooltip>
+          <Tooltip label="Close" side="bottom">
+            <button type="button" aria-label="Close Ask Folio" className="grid size-7 place-items-center rounded-[8px] text-[#A1A1A8] hover:bg-white/5 hover:text-white" onClick={onClose}>
+              <X aria-hidden size={15} strokeWidth={1.9} />
+            </button>
+          </Tooltip>
         </div>
       </div>
-      <div className="flex min-h-0 flex-1 flex-col justify-end gap-2.5 overflow-auto px-0.5 pb-3">
+      <div className="flex min-h-0 flex-1 flex-col justify-end gap-2.5 overflow-auto px-0.5 pb-5">
         <div className="flex flex-col gap-0.5">
           <div className="px-2 pb-1.5 text-[11.5px] text-[#6E6E76]">Suggested for this spread</div>
           {suggestions.map((item, index) => (
@@ -66,7 +71,7 @@ export function AskFolioPanel({
         ))}
       </div>
       <form
-        className="rounded-[14px] border border-white/[0.08] bg-[#161618] px-2.5 pb-2 pt-2.5 focus-within:border-white/20"
+        className="mt-1 rounded-[14px] border border-white/[0.08] bg-[#161618] px-2.5 pb-2 pt-2.5 focus-within:border-white/20"
         onSubmit={(event) => {
           event.preventDefault();
           const next = prompt.trim();
@@ -93,12 +98,16 @@ export function AskFolioPanel({
             <span className="truncate">{context}</span>
           </span>
           <div className="flex items-center gap-1">
-            <button type="button" aria-label="Attach" title="Attach photos or PDF" className="grid size-7 place-items-center rounded-[8px] text-[#A1A1A8] hover:bg-white/5 hover:text-white" onClick={() => toast("Photo attach is not connected yet.")}>
-              <Paperclip aria-hidden size={15} strokeWidth={1.8} />
-            </button>
-            <button type="submit" aria-label="Send" title="Send" className="grid size-7 place-items-center rounded-full bg-[#F2F2F3] text-[#111113] hover:bg-white">
-              <ArrowUp aria-hidden size={14} strokeWidth={2.2} />
-            </button>
+            <Tooltip label="Attach photos or PDF" side="top">
+              <button type="button" aria-label="Attach" className="grid size-7 place-items-center rounded-[8px] text-[#A1A1A8] hover:bg-white/5 hover:text-white" onClick={() => toast("Photo attach is not connected yet.")}>
+                <Paperclip aria-hidden size={15} strokeWidth={1.8} />
+              </button>
+            </Tooltip>
+            <Tooltip label="Send" side="top">
+              <button type="submit" aria-label="Send" className="grid size-7 place-items-center rounded-full bg-[#F2F2F3] text-[#111113] hover:bg-white">
+                <ArrowUp aria-hidden size={14} strokeWidth={2.2} />
+              </button>
+            </Tooltip>
           </div>
         </div>
       </form>
