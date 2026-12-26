@@ -21,7 +21,8 @@ export type PageLayout =
   | "features"
   | "essay"
   | "duo"
-  | "trio";
+  | "trio"
+  | "vellum";
 export type SpreadSide = "left" | "right";
 export type SlotAlign = "left" | "center";
 export type SlotColor = "ink" | "accent" | "muted" | "orange";
@@ -103,6 +104,7 @@ export const PAGE_LAYOUTS: { id: PageLayout; label: string }[] = [
   { id: "split", label: "Text + photos" },
   { id: "bleed", label: "Full-bleed photo" },
   { id: "text", label: "Text only" },
+  { id: "vellum", label: "Street Map" },
 ];
 const LAYOUTS = new Set<PageLayout>(PAGE_LAYOUTS.map((item) => item.id));
 const PLAN_CHAPTER = /floor\s*plan|site\s*map/i;
@@ -110,7 +112,7 @@ const PLAN_CHAPTER = /floor\s*plan|site\s*map/i;
 export function photoLimit(layout: PageLayout) {
   if (layout === "gallery") return 4;
   if (layout === "features" || layout === "trio" || layout === "back") return 3;
-  if (layout === "spread") return 1;
+  if (layout === "spread" || layout === "vellum") return 1;
   return 2;
 }
 
@@ -801,6 +803,18 @@ export function pagesFromDraft(draft: BrochureDraft): EditorPage[] {
   if (planSrc && pages.length < MAX_PAGES - 1) {
     pages.push(planPage(planSrc, identity, address));
   }
+  if (unused.length && (address || city) && pages.length < MAX_PAGES - 1) {
+    const photo = unused[0]!;
+    unused = unused.slice(1);
+    pages.push(
+      interiorPage("vellum", "vellum", identity, city || "Street map", address, {
+        kicker: emptySlot(city, { color: "accent" }),
+        heading: emptySlot(address || city),
+        body: descriptionParts(draft.facts.description).slice(0, 1),
+        photos: [editorPhoto(photo, photoLabel(photo), true)],
+      }),
+    );
+  }
   if (pages.length < MAX_PAGES) {
     const strip = unused[0] ?? cover;
     pages.push(backPage(draft, identity, address, strip));
@@ -1165,7 +1179,8 @@ export function sampleEditorDraft(): BrochureDraft {
     style: {
       layout: "wide",
       format: "flipbook",
-      design: "editorial",
+      design: "classic",
+      pack: "classic",
       theater: true,
       links: true,
       wide: true,

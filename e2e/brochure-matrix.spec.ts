@@ -151,7 +151,7 @@ test.describe("brochure matrix", () => {
   }
 
   test("back layout without brand images", async ({ page }) => {
-    const draft = matrixDraft("flipbook", "editorial", false);
+    const draft = matrixDraft("flipbook", "classic", false);
     const pages = pagesFromDraft({ ...draft, pages: [] });
     await openBook(page, liveBookHtml({ slug: "matrix-slug", draft: { ...draft, pages }, pages }));
     const backs = page.locator('.pg[data-layout="back"]');

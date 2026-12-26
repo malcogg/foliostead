@@ -103,7 +103,8 @@ export function SourceStart({
         style: {
           layout: "wide",
           format: "flipbook",
-          design: "editorial",
+          design: "classic",
+          pack: "classic",
           theater: true,
           links: true,
           wide: true,

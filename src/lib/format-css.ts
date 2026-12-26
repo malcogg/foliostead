@@ -6,7 +6,7 @@ export const FORMAT_CSS = `
 .ps-pn{position:relative;overflow:hidden;height:100%;display:flex;flex-direction:column}
 .ps-dark{background:var(--bpanel,#101B3A);color:#F5F3EE}
 .ps-eb{font:600 11px/1.1 var(--bt,"DM Sans",system-ui,sans-serif);letter-spacing:.17em;text-transform:uppercase;color:var(--baccent,#B08D4C)}
-.ps-d{font-family:var(--bd,Fraunces,Georgia,serif);font-weight:400;letter-spacing:-.015em}
+.ps-d{font-family:var(--bd,Fraunces,Georgia,serif);font-weight:var(--bweight,400);letter-spacing:var(--btrack,-.015em)}
 .ps-rule-gold{height:1px;background:var(--baccent,#B08D4C);width:44px}
 .ps-p{font:400 13.5px/1.58 var(--bt,"DM Sans",system-ui,sans-serif);color:var(--bmuted,#5E6B66)}
 .ps-dark .ps-p{color:rgba(245,243,238,.78)}

@@ -4,6 +4,7 @@ import { foliosteadColors } from "./demo/fixtures";
 import type { Row, Sql } from "./db";
 import { readBookDesign, type BookDesign } from "./brochure-designs";
 import { readBookFormat, type BookFormat } from "./brochure-formats";
+import { readStylePack, type StylePackId } from "./style-packs";
 import { allowedPhotoSrc, pagesFromStored, readPages, type EditorPage } from "./editor-pages";
 import { isFlipKind } from "./flip-link";
 import { isBlockedSource, readHttpUrl } from "./source-blocklist";
@@ -52,6 +53,7 @@ export type DraftStyle = {
   layout: "portrait" | "wide" | "cinematic";
   format: BookFormat;
   design: BookDesign;
+  pack?: StylePackId;
   theater: boolean;
   links: boolean;
   wide: boolean;
@@ -133,7 +135,8 @@ export const emptyBrand: DraftBrand = {
 export const defaultStyle: DraftStyle = {
   layout: "wide",
   format: "flipbook",
-  design: "editorial",
+  design: "classic",
+  pack: "classic",
   theater: true,
   links: true,
   wide: true,
@@ -295,6 +298,7 @@ export function readStyle(value: unknown): DraftStyle {
     layout,
     format: readBookFormat(row.format),
     design: readBookDesign(row.design),
+    pack: readStylePack(row.pack) ?? (readBookDesign(row.design) === "classic" ? "classic" : undefined),
     theater: flag("theater", true),
     links: flag("links", true),
     wide: flag("wide", true),

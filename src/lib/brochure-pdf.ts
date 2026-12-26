@@ -1,4 +1,6 @@
 import { createElement } from "react";
+import { readFileSync } from "fs";
+import path from "path";
 import { FlagshipPage } from "@/components/brochure/flagship-page";
 import type { BrochureDraft } from "./brochure-draft";
 import { FLAGSHIP_PAGE_CSS } from "./flagship-css";
@@ -22,6 +24,7 @@ function pageHtml(draft: BrochureDraft, index: number, pages: ReturnType<typeof 
       pageCount: pages.length,
       draft,
       sample: false,
+      print: true,
     }),
   );
 }
@@ -73,13 +76,55 @@ async function launchChromium() {
   return playwright.chromium.launch({ args: ["--no-sandbox"] });
 }
 
+const PDF_FONT_FILES = [
+  "Fraunces.ttf",
+  "DMSans.ttf",
+  "PlayfairDisplay.ttf",
+  "Syne.ttf",
+  "CormorantGaramond.ttf",
+  "IBMPlexMono.ttf",
+  "IBMPlexMono-Medium.ttf",
+  "Inter.ttf",
+] as const;
+
+/** Inline self-hosted faces so Chromium setContent can paint them without a document URL. */
+export function brochurePrintHtmlWithFonts(draft: BrochureDraft, kind: PdfKind) {
+  let html = brochurePrintHtml(draft, kind);
+  const dir = path.join(process.cwd(), "public/brochure-demo/assets/fonts");
+  for (const file of PDF_FONT_FILES) {
+    const abs = path.join(dir, file);
+    const data = readFileSync(abs).toString("base64");
+    html = html.replaceAll(`/brochure-demo/assets/fonts/${file}`, `data:font/ttf;base64,${data}`);
+  }
+  return html;
+}
+
+export const PDF_FONT_FAMILIES = [
+  "Fraunces",
+  "DM Sans",
+  "Playfair Display",
+  "Syne",
+  "Cormorant Garamond",
+  "IBM Plex Mono",
+  "Inter",
+] as const;
+
 /** Screenshot-free Chromium PDF of the same pages. */
 export async function renderBrochurePdf(draft: BrochureDraft, kind: PdfKind): Promise<Buffer> {
-  const html = brochurePrintHtml(draft, kind);
+  const html = brochurePrintHtmlWithFonts(draft, kind);
   const browser = await launchChromium();
   try {
     const page = await browser.newPage();
-    await page.setContent(html, { waitUntil: "networkidle" });
+    await page.setContent(html, { waitUntil: "load" });
+    await page.evaluate(async (families) => {
+      await document.fonts.ready;
+      for (const family of families) {
+        const face = family.includes(" ") ? `"${family}"` : family;
+        await document.fonts.load(`16px ${face}`);
+        const loaded = document.fonts.check(`16px ${face}`);
+        if (!loaded) throw new Error(`PDF font failed to load: ${family}`);
+      }
+    }, [...PDF_FONT_FAMILIES]);
     const pdf = await page.pdf({
       printBackground: true,
       preferCSSPageSize: true,
