@@ -164,6 +164,7 @@ async function appReady(page: Page, path: string) {
                     : page.getByText("220 Lake Shore DR #1008").filter({ visible: true }).first();
     await expect(marker).toBeVisible();
   }
+  await waitForStream(page);
   await settle(page);
 }
 
@@ -230,6 +231,7 @@ test("editor text toolbar", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "The format bar shot is the desktop editor.");
   await page.goto("/app/brochures/local/edit");
   await appReady(page, "/app/brochures/local/edit");
+  await waitForStream(page);
   await page.locator("#pg").getByRole("heading", { name: "The water is on the balcony." }).click();
   await expect(page.getByRole("toolbar", { name: "Text format" })).toBeVisible();
   await settle(page);
@@ -240,7 +242,8 @@ test("editor photo popover", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "The photo popover shot is the desktop editor.");
   await page.goto("/app/brochures/local/edit");
   await appReady(page, "/app/brochures/local/edit");
-  await page.getByLabel(/Photo: Lake Park Harbor Marina/).click();
+  await waitForStream(page);
+  await page.locator("#pg").getByLabel(/Photo: Lake Park Harbor Marina/).click();
   await expect(page.getByRole("tab", { name: "Photos" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("button", { name: "Use Primary bath" })).toBeVisible();
   await settle(page);
@@ -251,6 +254,7 @@ test("editor layout popover", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "The layout popover shot is the desktop editor.");
   await page.goto("/app/brochures/local/edit");
   await appReady(page, "/app/brochures/local/edit");
+  await waitForStream(page);
   await page.getByRole("button", { name: "Inspector" }).click();
   await page.getByRole("tab", { name: "Style" }).click();
   await expect(page.getByRole("button", { name: "Residence", exact: true })).toBeVisible();
